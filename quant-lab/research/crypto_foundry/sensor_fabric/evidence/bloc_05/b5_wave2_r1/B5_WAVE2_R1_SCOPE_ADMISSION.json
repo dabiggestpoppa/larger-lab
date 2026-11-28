@@ -1,0 +1,183 @@
+{
+  "admission_law": "prospective exact-file admission: every Wave 2 module and test is named individually; a fourth module in any package is refused",
+  "all_results_pass": true,
+  "deferred_contracts": [
+    "REPLAY_EVIDENCE_RECORD_BINDING_V1",
+    "OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1",
+    "B5_I08_UNITS_V1"
+  ],
+  "directive": "AUTHORIZE_B5_WAVE2_BOUNDED_IMPLEMENTATION",
+  "gates": {
+    "DUPLICATE_REVISION_GATE": "NOT_EARNED",
+    "GOLDEN_T0_T1_GATE": "NOT_EARNED",
+    "LINEAGE_GATE": "NOT_CLOSED",
+    "REPLAY_SAFETY_GATE": "NOT_EARNED",
+    "note": "an implementation checkpoint earns no gate; LINEAGE_GATE stays open until approved provider evidence covers every family"
+  },
+  "governance": [
+    {
+      "path": "research/crypto_foundry/sensor_fabric/evidence/bloc_05/BLOC_05_I06_SCOPE_AUDIT.json",
+      "role": "mechanically republished evidence",
+      "sha256": "330b9f39871832dcdf0fed7a32f1dcb42c2e865d3505fcc458f43cfb0f45b37d"
+    },
+    {
+      "path": "research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_replay_safety_validation.json",
+      "role": "mechanically republished evidence",
+      "sha256": "ad7a69e8ad2da224e73c8ab18d883e0ffa1ec0ebb8abee1c6ec98d5e3d3cc414"
+    },
+    {
+      "path": "research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_semantic_validation.json",
+      "role": "mechanically republished evidence",
+      "sha256": "7c78438b2a867c4c5484c91a5967248ac6fd4f15ae592610d5e8deb12cd13636"
+    },
+    {
+      "path": "research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_time_validation.json",
+      "role": "mechanically republished evidence",
+      "sha256": "c9e310598d27850f75669684d6acedbc86d489874978f34691e2c91116a25086"
+    },
+    {
+      "path": "research/crypto_foundry/sensor_fabric/scripts/b5_i06_replay_safety.py",
+      "role": "DISCLOSED_SRC_PREFIXES + WAVE2_DISCLOSED_SHA256/_EVIDENCE_SHA256 pins",
+      "sha256": "e492d1ead78115d3e08a22ae98ff6ac4c7859e15f52f2aa3a3a54178117b8785"
+    },
+    {
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py",
+      "role": "subpackage allowlist gains duplicates/generation/query by name",
+      "sha256": "9cf0f4ae303619518c72ad98e1aaccd3b88d930ea5b2f7303c8627c83d0fcb36"
+    },
+    {
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i05_i06_replay_safety/test_b5_i06_replay_safety.py",
+      "role": "src-delta authority gains the Wave 2 packages; prior-evidence pin re-measured to the post-Wave-2 artifact",
+      "sha256": "6e455eb5315df3c4d0373779c61fe326dbfae77e483d7101c05f6dd13dc9682d"
+    },
+    {
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+      "role": "prospective exact-file admission: Wave 2 prefixes + WAVE2_EXACT_PATHS",
+      "sha256": "b3c42e20ef9f89e38c20d966be7fc4b5e9b4aaad6c18611dfa52d1db503b9b8f"
+    },
+    {
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py",
+      "role": "deferred-subpackage list and sealed-tree delta gain the Wave 2 packages",
+      "sha256": "cb1ccced7f8159969ef2248b727b96f8498b95153e7c6605a92ce196615f77b0"
+    },
+    {
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py",
+      "role": "deliberately-absent list loses duplicates/query",
+      "sha256": "181ddfc461f31a2cc1ea64f13420c4333d5c7d0a62270478dd073df9443ca629"
+    },
+    {
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py",
+      "role": "tracked-change admission gains WAVE2_SRC_PREFIXES + WAVE2_EXACT_PATHS",
+      "sha256": "1ba2ec93ed2a0481ee6a87dcbe1ee69bfc5a66f11bb42ed3dbeffb8527e8176a"
+    },
+    {
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_wave1_scope_audit.py",
+      "role": "lineage package pinned at its two admitted modules; later-surface tuple loses the three now-authorized Wave 2 packages",
+      "sha256": "0f0cc97f34506696767f5517ccccd282cdb1653acb77e8cf88f2d9cb058fa399"
+    }
+  ],
+  "manifest_activated": false,
+  "mission": "SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1",
+  "p3_ratified": "e8abe280f3b64f497756dcad8f5824899112afd4",
+  "provider_approved": false,
+  "replay_record_binding_established": false,
+  "run_date": "2026-11-28",
+  "source_inventory": [
+    {
+      "checkpoint": "duplicates",
+      "path": "src/crypto_sensor_fabric/normalization/duplicates/__init__.py",
+      "sha256": "f52db440dcb4e856d326d918a6ce90d1d48b49e42d2b92f9a6c9a32f38e84c21"
+    },
+    {
+      "checkpoint": "duplicates",
+      "path": "src/crypto_sensor_fabric/normalization/duplicates/engine.py",
+      "sha256": "0eb7d07eae66784fb04e814a6e0b493a7c692fcd582a5f237ed68d8f15ae475e"
+    },
+    {
+      "checkpoint": "duplicates",
+      "path": "src/crypto_sensor_fabric/normalization/duplicates/enums.py",
+      "sha256": "184f3257e10d20c44f62f7e9b8b6bcd2ac4c12f3affc44a90d70199443d992ef"
+    },
+    {
+      "checkpoint": "duplicates",
+      "path": "src/crypto_sensor_fabric/normalization/duplicates/models.py",
+      "sha256": "f151c4339f7de19720997564c2417b128bdc29d0e42e25224c5a98803c138149"
+    },
+    {
+      "checkpoint": "generation",
+      "path": "src/crypto_sensor_fabric/normalization/generation/__init__.py",
+      "sha256": "d913ec63351a8a8274792266b393ed1138d72684c4f9239340d6ea097f800b35"
+    },
+    {
+      "checkpoint": "generation",
+      "path": "src/crypto_sensor_fabric/normalization/generation/models.py",
+      "sha256": "67e2c60c503521c29fdfb6f65f2bc51eb9d70536c45ec48a7ef42de861b79941"
+    },
+    {
+      "checkpoint": "generation",
+      "path": "src/crypto_sensor_fabric/normalization/generation/writer.py",
+      "sha256": "54a398268508165fa0bd83f993c6c016f84c20b2bc1a6a452dc64dbd6ac35b16"
+    },
+    {
+      "checkpoint": "lineage",
+      "path": "src/crypto_sensor_fabric/normalization/lineage/__init__.py",
+      "sha256": "e60153472521f5d4064413795439a00ccb1c8477cf45eb87a176020bff779d57"
+    },
+    {
+      "checkpoint": "lineage",
+      "path": "src/crypto_sensor_fabric/normalization/lineage/evidence.py",
+      "sha256": "7b059029336fcf42e5512158161b1ea2c6ad1acf885251e7901b7ce60467e6c1"
+    },
+    {
+      "checkpoint": "query",
+      "path": "src/crypto_sensor_fabric/normalization/query/__init__.py",
+      "sha256": "1dd56ffcbf503a48850a41c1499115cb765fc177f973d8a6b89e341afef0e60e"
+    },
+    {
+      "checkpoint": "query",
+      "path": "src/crypto_sensor_fabric/normalization/query/boundary.py",
+      "sha256": "6fc736ad7ee6fd616a6e5c4a5d94e3abacae75e55cb7e85b23264ea7aa0ae45d"
+    },
+    {
+      "checkpoint": "query",
+      "path": "src/crypto_sensor_fabric/normalization/query/models.py",
+      "sha256": "4373285c06512193b5a6eda0d984835654f26b75ba000da5f9f40c4e8820618a"
+    },
+    {
+      "checkpoint": "tests",
+      "path": "tests/crypto_sensor_fabric/normalization/conftest.py",
+      "sha256": "dc53ea29dd941a2789b502c58baf9bc3bddd80d21a5c301d14b9140f8462f650"
+    },
+    {
+      "checkpoint": "tests",
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i16_lineage_resolution.py",
+      "sha256": "25e094adb7160bbd109cc42847bf4e48761472162a99f6304c0575aecc8b33c9"
+    },
+    {
+      "checkpoint": "tests",
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i17_duplicates_revisions.py",
+      "sha256": "ef4a9efa9411204298a9801d09042fa6c6fe9ac8bf1ec266b5d73ca2bd7f74ae"
+    },
+    {
+      "checkpoint": "tests",
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i18_generation_publication.py",
+      "sha256": "0f656c6ffe7c1ca77bed0d960e0bb922d263351f1bf18ee3e6b98a759a84cfb5"
+    },
+    {
+      "checkpoint": "tests",
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i19_canonical_query.py",
+      "sha256": "87b2ac90b48fefd02b0cc89d3e3415a3ed1602799ec36b6f51e8044b98b2d4b6"
+    },
+    {
+      "checkpoint": "tests",
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i21_wave1_controls.py",
+      "sha256": "30ddd4d2a3af2c4763707273b4a3195f6ca424f8acdbb568bdae39434914adec"
+    },
+    {
+      "checkpoint": "tests",
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_wave2_scope_audit.py",
+      "sha256": "905bafc348757e668f5503a5262a25a6a21ef06e97ab64e5e4d3218d94c26711"
+    }
+  ],
+  "wave1_base": "bc53ada805b8309e6aaf4d31684afb27a2b0e370"
+}

@@ -1,0 +1,67 @@
+{
+  "all_results_pass": true,
+  "configuration": {
+    "command": "python -m pytest <suite> -q",
+    "cwd": "quant-lab",
+    "note": "focused per-checkpoint accounting, not a consolidated run",
+    "pythonpath": "src"
+  },
+  "mission": "SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1",
+  "run_date": "2026-11-28",
+  "suites": [
+    {
+      "disposition": "PASS",
+      "passed": 53,
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i16_lineage_resolution.py",
+      "pytest_exit_code": 0,
+      "suite": "test_b5_i16_lineage_resolution.py",
+      "summary": "53 passed"
+    },
+    {
+      "disposition": "PASS",
+      "passed": 38,
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i17_duplicates_revisions.py",
+      "pytest_exit_code": 0,
+      "suite": "test_b5_i17_duplicates_revisions.py",
+      "summary": "38 passed"
+    },
+    {
+      "disposition": "PASS",
+      "passed": 31,
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i18_generation_publication.py",
+      "pytest_exit_code": 0,
+      "suite": "test_b5_i18_generation_publication.py",
+      "summary": "31 passed"
+    },
+    {
+      "disposition": "PASS",
+      "passed": 28,
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i19_canonical_query.py",
+      "pytest_exit_code": 0,
+      "suite": "test_b5_i19_canonical_query.py",
+      "summary": "28 passed"
+    },
+    {
+      "disposition": "PASS",
+      "passed": 26,
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_i21_wave1_controls.py",
+      "pytest_exit_code": 0,
+      "suite": "test_b5_i21_wave1_controls.py",
+      "summary": "26 passed"
+    },
+    {
+      "disposition": "PASS",
+      "passed": 15,
+      "path": "tests/crypto_sensor_fabric/normalization/test_b5_wave2_scope_audit.py",
+      "pytest_exit_code": 0,
+      "suite": "test_b5_wave2_scope_audit.py",
+      "summary": "15 passed"
+    }
+  ],
+  "summary": {
+    "failed_suites": [],
+    "passed": 191,
+    "rows": 6,
+    "suites": 6
+  }
+}
