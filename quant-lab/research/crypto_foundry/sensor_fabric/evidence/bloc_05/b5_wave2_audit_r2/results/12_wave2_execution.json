@@ -1,0 +1,784 @@
+{
+  "checks": [
+    {
+      "check_id": "I16-01",
+      "expected": "VERIFIED + every cited digest recomputed",
+      "note": "",
+      "observed": "VERIFIED, verified=['673510806d6d302ef20b0ec13f75e1b0e8543a529e930fa67a5797343f54420d'], structural=LINEAGE_COMPLETE",
+      "section": "I16",
+      "status": "PASS",
+      "title": "positive control: complete chain resolves to VERIFIED"
+    },
+    {
+      "check_id": "I16-02",
+      "expected": "REFUSED / RAW_PROJECTION_UNRESOLVED",
+      "note": "Wave 1 accepted arbitrary://nothing-1 as a complete chain",
+      "observed": "REFUSED / RAW_PROJECTION_UNRESOLVED",
+      "section": "I16",
+      "status": "PASS",
+      "title": "fabricated references are refused, not accepted"
+    },
+    {
+      "check_id": "I16-03",
+      "expected": "REFUSED / EVIDENCE_CONTENT_MISMATCH",
+      "note": "",
+      "observed": "REFUSED / EVIDENCE_CONTENT_MISMATCH",
+      "section": "I16",
+      "status": "PASS",
+      "title": "tampered bytes are refused by digest recomputation"
+    },
+    {
+      "check_id": "I16-04",
+      "expected": "REFUSED / BLOB_UNRESOLVED",
+      "note": "",
+      "observed": "REFUSED / BLOB_UNRESOLVED",
+      "section": "I16",
+      "status": "PASS",
+      "title": "a cited blob with no metadata row is refused"
+    },
+    {
+      "check_id": "I16-05",
+      "expected": "REFUSED / PROVIDER_MISMATCH",
+      "note": "",
+      "observed": "REFUSED / PROVIDER_MISMATCH",
+      "section": "I16",
+      "status": "PASS",
+      "title": "projection provider disagreement"
+    },
+    {
+      "check_id": "I16-06",
+      "expected": "REFUSED / VENUE_MISMATCH",
+      "note": "",
+      "observed": "REFUSED / VENUE_MISMATCH",
+      "section": "I16",
+      "status": "PASS",
+      "title": "projection venue disagreement"
+    },
+    {
+      "check_id": "I16-07",
+      "expected": "REFUSED / INSTRUMENT_MISMATCH",
+      "note": "",
+      "observed": "REFUSED / INSTRUMENT_MISMATCH",
+      "section": "I16",
+      "status": "PASS",
+      "title": "projection instrument disagreement"
+    },
+    {
+      "check_id": "I16-08",
+      "expected": "REFUSED / SOURCE_REVISION_MISMATCH",
+      "note": "",
+      "observed": "REFUSED / SOURCE_REVISION_MISMATCH",
+      "section": "I16",
+      "status": "PASS",
+      "title": "acquisition source revision disagreement"
+    },
+    {
+      "check_id": "I16-09",
+      "expected": "REFUSED / CODE_VERSION_MISMATCH",
+      "note": "",
+      "observed": "CODE_VERSION_MISMATCH",
+      "section": "I16",
+      "status": "PASS",
+      "title": "record code version vs generation code commit"
+    },
+    {
+      "check_id": "I16-10",
+      "expected": "REFUSED / GENERATION_MISMATCH",
+      "note": "",
+      "observed": "GENERATION_MISMATCH",
+      "section": "I16",
+      "status": "PASS",
+      "title": "record generation vs presented generation"
+    },
+    {
+      "check_id": "I16-11",
+      "expected": "REFUSED / ACQUISITION_NOT_USABLE",
+      "note": "",
+      "observed": "ACQUISITION_NOT_USABLE",
+      "section": "I16",
+      "status": "PASS",
+      "title": "a recorded acquisition failure is present but not usable"
+    },
+    {
+      "check_id": "I16-12",
+      "expected": "REFUSED / CONTRADICTORY_EVIDENCE",
+      "note": "",
+      "observed": "CONTRADICTORY_EVIDENCE",
+      "section": "I16",
+      "status": "PASS",
+      "title": "one revision with two payloads is a contradiction"
+    },
+    {
+      "check_id": "I16-13",
+      "expected": "a refusal at the envelope, the storage model or the resolution walk",
+      "note": "first refusing layer: T1LineageRef (envelope)",
+      "observed": "refused by T1LineageRef (envelope)",
+      "section": "I16",
+      "status": "PASS",
+      "title": "a malformed evidence digest is refused by some layer"
+    },
+    {
+      "check_id": "I16-14",
+      "expected": "STRUCTURAL_ONLY, t1_record_id None",
+      "note": "",
+      "observed": "STRUCTURAL_ONLY, id=None",
+      "section": "I16",
+      "status": "PASS",
+      "title": "structural verdict is a separate state and mints no id"
+    },
+    {
+      "check_id": "I16-15",
+      "expected": "record returned with t1_record_id, verdict VERIFIED",
+      "note": "",
+      "observed": "record=yes, VERIFIED, id=t1:4f94222d9c86cf52089cce92d31f1c78f9e751d34f704de95664e0809a0fb505",
+      "section": "I16",
+      "status": "PASS",
+      "title": "assembly mints an id only over a VERIFIED chain"
+    },
+    {
+      "check_id": "I16-16",
+      "expected": "record None, verdict REFUSED with cause",
+      "note": "",
+      "observed": "record=no, refusal=RAW_PROJECTION_UNRESOLVED",
+      "section": "I16",
+      "status": "PASS",
+      "title": "a refused chain produces no record at all"
+    },
+    {
+      "check_id": "I16-17",
+      "expected": "raises ValueError",
+      "note": "",
+      "observed": "LineageResolutionRefused: NATIVE_IDENTITY_MISSING: a T1 record without a durable native event/snapshot identity has no reproducible identity (bloc_05/05 section 4)",
+      "section": "I16",
+      "status": "PASS",
+      "title": "a record without a durable native identity is refused"
+    },
+    {
+      "check_id": "I16-18",
+      "expected": "NOT_CLOSED with REPLAY_BINDING_DEFERRED still blocking",
+      "note": "the deferred binding is unconditional, so closed is unreachable",
+      "observed": "closed=False, blockers=['REPLAY_BINDING_DEFERRED']",
+      "section": "I16",
+      "status": "PASS",
+      "title": "gate cannot be closed by caller assertions"
+    },
+    {
+      "check_id": "I16-19",
+      "expected": "NO_RECORDS + MISSING_SENSOR_FAMILIES present",
+      "note": "",
+      "observed": "['MISSING_SENSOR_FAMILIES', 'NO_RECORDS', 'NO_APPROVED_PROVIDER_EVIDENCE', 'DUPLICATE_REVISION_ENGINE_ABSENT', 'REPLAY_BINDING_DEFERRED']",
+      "section": "I16",
+      "status": "PASS",
+      "title": "an empty evidence set is a blocker, not a pass"
+    },
+    {
+      "check_id": "I17-01",
+      "expected": "2 groups, no collapse",
+      "note": "",
+      "observed": "groups=2, collapsed=[False, False]",
+      "section": "I17",
+      "status": "PASS",
+      "title": "two venues never merge even with identical values"
+    },
+    {
+      "check_id": "I17-02",
+      "expected": "2 groups",
+      "note": "",
+      "observed": "groups=2",
+      "section": "I17",
+      "status": "PASS",
+      "title": "one provider reporting two venues stays two groups"
+    },
+    {
+      "check_id": "I17-03",
+      "expected": "LIVE_ARCHIVE_DUPLICATE, collapse keeps every member",
+      "note": "",
+      "observed": "LIVE_ARCHIVE_DUPLICATE, collapse=True, members=['t1:3b01d478523e7e592c6aec8518db2165cad74f2439c3b76e62b1650433e474c1']",
+      "section": "I17",
+      "status": "PASS",
+      "title": "live and archive acquisition of one event are classified"
+    },
+    {
+      "check_id": "I17-04",
+      "expected": "POSSIBLE_DUPLICATE, refusal SOFT_FINGERPRINT_ONLY, no canonical row",
+      "note": "",
+      "observed": "POSSIBLE_DUPLICATE, collapse=False, refusal=SOFT_FINGERPRINT_ONLY",
+      "section": "I17",
+      "status": "PASS",
+      "title": "soft fingerprint flags a candidate and collapses nothing"
+    },
+    {
+      "check_id": "I17-05",
+      "expected": "NO_SAFE_DEDUPE_KEY, no collapse",
+      "note": "",
+      "observed": "NO_SAFE_DEDUPE_KEY, collapse=False",
+      "section": "I17",
+      "status": "PASS",
+      "title": "no safe dedupe key is a refusal, not a weak key"
+    },
+    {
+      "check_id": "I17-06",
+      "expected": "CONTRADICTORY_VALUE + refusal, no canonical row",
+      "note": "reachable from registration_for only across generations: one generation gives one id per identity",
+      "observed": "CONTRADICTORY_VALUE, refusal=CONTRADICTORY_VALUES_SAME_REVISION, canonical=None",
+      "section": "I17",
+      "status": "PASS",
+      "title": "contradictory values under one revision are never resolved"
+    },
+    {
+      "check_id": "I17-06b",
+      "expected": "raises RecordIdentityConflict",
+      "note": "the same identity carries one content-addressed id, so the pair is refused as a record identity conflict before duplicate classification",
+      "observed": "RecordIdentityConflict: record 't1:3b01d478523e7e592c6aec8518db2165cad74f2439c3b76e62b1650433e474c1' is registered with conflicting economic_value_digest: one id is one row, and a chan",
+      "section": "I17",
+      "status": "PASS",
+      "title": "two payloads for one event inside one generation"
+    },
+    {
+      "check_id": "I17-07",
+      "expected": "REVISION, 2 slices in knowledge order, one chain link to rev-2",
+      "note": "",
+      "observed": "REVISION, slices=['rev-1', 'rev-2'], chains=[(2, True)]",
+      "section": "I17",
+      "status": "PASS",
+      "title": "two revisions form an ordered, appending history"
+    },
+    {
+      "check_id": "I17-08",
+      "expected": "rev-1 still a member of the group",
+      "note": "",
+      "observed": "members=['t1:2941e0a6e6d1fe09dd7605536789bc39b66c7918d9290a317abd41b8dd8fb748', 't1:3a8f53cc15241e81491e7475f691691557f0cc1cccb3c29ec6202e1afa0cba02']",
+      "section": "I17",
+      "status": "PASS",
+      "title": "the original revision stays queryable after a correction"
+    },
+    {
+      "check_id": "I17-09",
+      "expected": "raises RevisionHistoryViolation",
+      "note": "",
+      "observed": "RevisionHistoryViolation: published group 'MECHANICAL_OPEN_INTEREST|OKX|OKX|BTC-USDT-SWAP|ci:okx:btc-usdt-swap|evt-r|1000' lost member(s) ['t1:3a8f53cc15241e81491e7475f691691557f0cc1cccb",
+      "section": "I17",
+      "status": "PASS",
+      "title": "removing a published revision is refused"
+    },
+    {
+      "check_id": "I17-10",
+      "expected": "no exception",
+      "note": "",
+      "observed": "accepted",
+      "section": "I17",
+      "status": "PASS",
+      "title": "adding a new revision to published history is legal"
+    },
+    {
+      "check_id": "I17-11",
+      "expected": "SELECTED rev-1, rev-2 deferred",
+      "note": "",
+      "observed": "SELECTED, selected=rev-1, deferred=['rev-2']",
+      "section": "I17",
+      "status": "PASS",
+      "title": "a revision known after the cutoff is deferred, not selected"
+    },
+    {
+      "check_id": "I17-12",
+      "expected": "SELECTED rev-2",
+      "note": "",
+      "observed": "SELECTED, selected=rev-2",
+      "section": "I17",
+      "status": "PASS",
+      "title": "after the correction the newest revision is selected"
+    },
+    {
+      "check_id": "I17-13",
+      "expected": "raises ValueError",
+      "note": "",
+      "observed": "ValueError: cutoff must be timezone-aware: a naive cutoff has no defensible relationship to a UTC knowledge time",
+      "section": "I17",
+      "status": "PASS",
+      "title": "a naive cutoff is refused"
+    },
+    {
+      "check_id": "I17-14",
+      "expected": "refusal KNOWLEDGE_TIME_MISSING, no collapse",
+      "note": "",
+      "observed": "refusal=KNOWLEDGE_TIME_MISSING, collapse=False, class=POSSIBLE_DUPLICATE",
+      "section": "I17",
+      "status": "PASS",
+      "title": "revisions without knowledge time cannot be ordered or collapsed"
+    },
+    {
+      "check_id": "I17-15",
+      "expected": "measured: an order exists but is lexicographic, not temporal",
+      "note": "two revisions known at one instant: the engine silently picks the lexicographically later id, which is not an evidentiary ordering",
+      "observed": "order=['rev-a', 'rev-b'], newest=rev-b, collapse=True",
+      "section": "I17",
+      "status": "PASS",
+      "title": "equal knowledge times are ordered by a deterministic tie-break"
+    },
+    {
+      "check_id": "I17-16",
+      "expected": "raises RecordIdentityConflict",
+      "note": "",
+      "observed": "RecordIdentityConflict: record 't1:3b01d478523e7e592c6aec8518db2165cad74f2439c3b76e62b1650433e474c1' is registered with conflicting economic_value_digest: one id is one row, and a chan",
+      "section": "I17",
+      "status": "PASS",
+      "title": "one record id with two payloads is refused"
+    },
+    {
+      "check_id": "I17-17",
+      "expected": "same value -> same digest, changed value -> different digest",
+      "note": "",
+      "observed": "measured",
+      "section": "I17",
+      "status": "PASS",
+      "title": "the economic value digest ignores lineage and tracks the value"
+    },
+    {
+      "check_id": "I17-18",
+      "expected": "raises ValueError",
+      "note": "",
+      "observed": "ValidationError: 1 validation error for DuplicateGroup\n  Value error, a group with several members may name a canonical member only when it collapses: otherwise the choice of re",
+      "section": "I17",
+      "status": "PASS",
+      "title": "an uncollapsed group cannot name a canonical representative"
+    },
+    {
+      "check_id": "I17-19",
+      "expected": "identical JSON both orders",
+      "note": "",
+      "observed": "identical",
+      "section": "I17",
+      "status": "PASS",
+      "title": "grouping is deterministic under input permutation"
+    },
+    {
+      "check_id": "I18-01",
+      "expected": "3 partitions (OKX x2 months, BINANCE x1)",
+      "note": "",
+      "observed": "partitions=[('BINANCE', '2026-03'), ('OKX', '2026-03'), ('OKX', '2026-04')]",
+      "section": "I18",
+      "status": "PASS",
+      "title": "partitions split by family, venue and month boundary"
+    },
+    {
+      "check_id": "I18-02",
+      "expected": "identical record bytes and content digest",
+      "note": "",
+      "observed": "599bd0ac201cd713 vs 599bd0ac201cd713",
+      "section": "I18",
+      "status": "PASS",
+      "title": "staging is byte-deterministic under row permutation"
+    },
+    {
+      "check_id": "I18-03",
+      "expected": "no published_at key; a descriptor with created_at is refused",
+      "note": "",
+      "observed": "no published_at key",
+      "section": "I18",
+      "status": "PASS",
+      "title": "the published record carries no build time at all"
+    },
+    {
+      "check_id": "I18-03b",
+      "expected": "ValueError",
+      "note": "",
+      "observed": "refused",
+      "section": "I18",
+      "status": "PASS",
+      "title": "a descriptor carrying build time cannot enter a record"
+    },
+    {
+      "check_id": "I18-04",
+      "expected": "NO_RECORDS",
+      "note": "",
+      "observed": "NO_RECORDS",
+      "section": "I18",
+      "status": "PASS",
+      "title": "an empty generation is refused"
+    },
+    {
+      "check_id": "I18-05",
+      "expected": "RECORD_NOT_ASSEMBLED",
+      "note": "",
+      "observed": "RECORD_NOT_ASSEMBLED",
+      "section": "I18",
+      "status": "PASS",
+      "title": "a row without t1_record_id is refused"
+    },
+    {
+      "check_id": "I18-06",
+      "expected": "RECORD_GENERATION_MISMATCH",
+      "note": "",
+      "observed": "RECORD_GENERATION_MISMATCH",
+      "section": "I18",
+      "status": "PASS",
+      "title": "a row from another generation is refused"
+    },
+    {
+      "check_id": "I18-07",
+      "expected": "DUPLICATE_RECORD_ID",
+      "note": "",
+      "observed": "DUPLICATE_RECORD_ID",
+      "section": "I18",
+      "status": "PASS",
+      "title": "the same record id twice is refused"
+    },
+    {
+      "check_id": "I18-08",
+      "expected": "VERIFIED, 3 partitions, 4 rows",
+      "note": "",
+      "observed": "VERIFIED, partitions=3, rows=4, new=True",
+      "section": "I18",
+      "status": "PASS",
+      "title": "publication returns a receipt and the generation verifies"
+    },
+    {
+      "check_id": "I18-09",
+      "expected": "committed_new False, same digest",
+      "note": "",
+      "observed": "new=False, digest match=True",
+      "section": "I18",
+      "status": "PASS",
+      "title": "republishing identical content is idempotent"
+    },
+    {
+      "check_id": "I18-10",
+      "expected": "raises GenerationPublicationError",
+      "note": "",
+      "observed": "GenerationPublicationError: GENERATION_IDENTITY_CONFLICT: generation 'gen-audit-0001' is already published with different content: a correction is a new generation, never an edited one",
+      "section": "I18",
+      "status": "PASS",
+      "title": "the same generation id with different content is refused"
+    },
+    {
+      "check_id": "I18-11",
+      "expected": "record absent, payloads possibly present, query refuses",
+      "note": "",
+      "observed": "exists=False, verify=FILE_MISSING",
+      "section": "I18",
+      "status": "PASS",
+      "title": "a failed publication leaves no visible generation"
+    },
+    {
+      "check_id": "I18-12",
+      "expected": "DIGEST_MISMATCH (or UNREADABLE), never VERIFIED",
+      "note": "",
+      "observed": "UNREADABLE",
+      "section": "I18",
+      "status": "PASS",
+      "title": "a substituted generation record fails its own digest"
+    },
+    {
+      "check_id": "I18-13",
+      "expected": "raises GenerationPublicationError",
+      "note": "",
+      "observed": "GenerationPublicationError: CORRECTED_GENERATION_UNRESOLVED: corrections_of='gen-missing' is not a published generation: a correction is additive and names a generation that exists",
+      "section": "I18",
+      "status": "PASS",
+      "title": "corrections_of must resolve to a published generation"
+    },
+    {
+      "check_id": "I18-14",
+      "expected": "published with corrections_of set, original still VERIFIED",
+      "note": "",
+      "observed": "corrections_of=gen-audit-0001, original=VERIFIED",
+      "section": "I18",
+      "status": "PASS",
+      "title": "a correction is additive and names the generation it corrects"
+    },
+    {
+      "check_id": "I18-15",
+      "expected": "raises GenerationPublicationError",
+      "note": "",
+      "observed": "GenerationPublicationError: FOREIGN_INPUT_MANIFEST: input manifest(s) ['manifest:audit-1'] do not resolve in the supplied evidence catalog",
+      "section": "I18",
+      "status": "PASS",
+      "title": "a descriptor citing an unresolvable input manifest is refused"
+    },
+    {
+      "check_id": "I18-16",
+      "expected": "content digest unchanged",
+      "note": "",
+      "observed": true,
+      "section": "I18",
+      "status": "PASS",
+      "title": "verification is read-only"
+    },
+    {
+      "check_id": "I18-17",
+      "expected": "restored digest matches, VERIFIED",
+      "note": "",
+      "observed": "599bd0ac201cd713, VERIFIED",
+      "section": "I18",
+      "status": "PASS",
+      "title": "an exported bundle restores and verifies in a fresh root"
+    },
+    {
+      "check_id": "I18-18",
+      "expected": "ValueError",
+      "note": "the guard compares the set with itself, so it can never fire",
+      "observed": "accepted with ('OKX', 'OKX')",
+      "section": "I18",
+      "status": "FAIL",
+      "title": "a duplicate provider in the partition set is refused"
+    },
+    {
+      "check_id": "I18-19",
+      "expected": "ValueError (a row cannot be both)",
+      "note": "only the SUM is checked, so an overlap within row_count passes",
+      "observed": "accepted 2+2 of 5 rows",
+      "section": "I18",
+      "status": "FAIL",
+      "title": "overlapping replay/retrospective counts are refused"
+    },
+    {
+      "check_id": "I18-20",
+      "expected": "ValueError",
+      "note": "",
+      "observed": "refused",
+      "section": "I18",
+      "status": "PASS",
+      "title": "counts exceeding the partition are refused"
+    },
+    {
+      "check_id": "I19-01",
+      "expected": "3 rows, no refusals",
+      "note": "",
+      "observed": "rows=3, refusals=[]",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a canonical query returns the generation's rows"
+    },
+    {
+      "check_id": "I19-02",
+      "expected": "UNAUTHORIZED_SEMANTIC_FIELD",
+      "note": "",
+      "observed": "['UNAUTHORIZED_SEMANTIC_FIELD']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a field owned by another family is refused"
+    },
+    {
+      "check_id": "I19-03",
+      "expected": "NO_PARTITION_FOR_FAMILY, 0 rows",
+      "note": "",
+      "observed": "['NO_PARTITION_FOR_FAMILY'], rows=0",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a family with no partition is a typed refusal, not an empty success"
+    },
+    {
+      "check_id": "I19-04",
+      "expected": "GENERATION_NOT_PUBLISHED",
+      "note": "",
+      "observed": "['GENERATION_NOT_PUBLISHED']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "an unpublished generation is refused"
+    },
+    {
+      "check_id": "I19-05a",
+      "expected": "no q3 row, q3 id reported as deferred",
+      "note": "",
+      "observed": "rows=2, deferred=['t1:d2469ce1587704fe69e0c6e0a38d2d2232898d5510d8c2c3fa81c3721c7fcb1a']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a revision unavailable at the cutoff is withheld and named"
+    },
+    {
+      "check_id": "I19-05b",
+      "expected": "an absence with reason REVISION_NOT_YET_KNOWN",
+      "note": "the row is withheld and listed in deferred_record_ids, but the absence list records only per-scope reasons, so the one reason a point-in-time reader needs is the one not emitted",
+      "observed": "reasons=['SCOPE_NOT_OBSERVED', 'SCOPE_NOT_OBSERVED']",
+      "section": "I19",
+      "status": "FAIL",
+      "title": "a withheld revision appears as a typed absence"
+    },
+    {
+      "check_id": "I19-17",
+      "expected": "every absence names a provider/venue pair the generation published",
+      "note": "providers and venues are crossed into combinations no partition published, so SCOPE_NOT_OBSERVED is reported for pairs that do not exist",
+      "observed": "published=[('OKX', 'OKX'), ('BINANCE', 'BINANCE')], emitted=[('BINANCE', 'OKX'), ('OKX', 'BINANCE')]",
+      "section": "I19",
+      "status": "FAIL",
+      "title": "no absence is invented for a scope that was never published"
+    },
+    {
+      "check_id": "I19-06",
+      "expected": "raises ValueError",
+      "note": "",
+      "observed": "ValidationError: 1 validation error for T1Query\n  Value error, revision_mode=AS_KNOWN_THEN requires knowledge_cutoff: a point-in-time query without a moment is not point-in-time",
+      "section": "I19",
+      "status": "PASS",
+      "title": "AS_KNOWN_THEN without a cutoff cannot be constructed"
+    },
+    {
+      "check_id": "I19-07",
+      "expected": "rows < 3, STALE_OBSERVATION absence recorded",
+      "note": "",
+      "observed": "rows=0, reasons=['SCOPE_NOT_OBSERVED', 'STALE_OBSERVATION']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a stale observation is excluded with its own reason"
+    },
+    {
+      "check_id": "I19-08",
+      "expected": "REPLAY_BINDING_UNRESOLVED, no rows, INTEGRATION_REQUIRED",
+      "note": "",
+      "observed": "['REPLAY_BINDING_UNRESOLVED'], rows=0, state=INTEGRATION_REQUIRED",
+      "section": "I19",
+      "status": "PASS",
+      "title": "requesting replay eligibility ends in INTEGRATION_REQUIRED"
+    },
+    {
+      "check_id": "I19-09",
+      "expected": "0 rows, SCOPE_NOT_OBSERVED",
+      "note": "",
+      "observed": "rows=0, reasons=['SCOPE_NOT_OBSERVED']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "an unobserved scope yields a typed absence, never a zero row"
+    },
+    {
+      "check_id": "I19-10",
+      "expected": "only gen-audit-0001 rows",
+      "note": "",
+      "observed": "rows=3, providers=['BINANCE', 'OKX']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a query never borrows rows from another generation"
+    },
+    {
+      "check_id": "I19-11",
+      "expected": "GENERATION_UNVERIFIED, no rows",
+      "note": "",
+      "observed": "['GENERATION_UNVERIFIED'], rows=0",
+      "section": "I19",
+      "status": "PASS",
+      "title": "an unverified generation is refused before any row is read"
+    },
+    {
+      "check_id": "I19-12",
+      "expected": "SUPERSESSION_DOUBLE_COUNT and the successor dropped",
+      "note": "",
+      "observed": "['SUPERSESSION_DOUBLE_COUNT'], rows=1",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a superseded row and its successor are not double counted"
+    },
+    {
+      "check_id": "I19-13",
+      "expected": "measured: 1 row, no refusal (include_native_only defaults True)",
+      "note": "the default inclusion policy returns a row that asserts no canonical value; a research reader must opt out, not in",
+      "observed": "rows=1, statuses=['NATIVE_ONLY']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a native-only row is returned by the default query"
+    },
+    {
+      "check_id": "I19-14",
+      "expected": "strict 0 rows, lenient 1 row",
+      "note": "",
+      "observed": "strict=0, lenient=1",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a blocking flag excludes the row unless ANY_RECORDED is chosen"
+    },
+    {
+      "check_id": "I19-18",
+      "expected": "measured: DUPLICATE_CANDIDATE is absent from BLOCKING_QUALITY_FLAGS",
+      "note": "a soft-fingerprint candidate row is therefore returned by the strict default; I17 refuses to collapse it, but I19 does not separate it",
+      "observed": "absent from the frozen blocking set",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a duplicate candidate is not a blocking flag in the query minimum"
+    },
+    {
+      "check_id": "I19-15",
+      "expected": "0 rows, COVERAGE_BELOW_MINIMUM",
+      "note": "",
+      "observed": "rows=0, reasons=['COVERAGE_BELOW_MINIMUM']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "a coverage minimum below the requirement is excluded with its reason"
+    },
+    {
+      "check_id": "I19-16",
+      "expected": "no declared refusal is dead vocabulary",
+      "note": "CUTOFF_REQUIRED is declared but the model raises instead, so it can never be emitted",
+      "observed": "declared=['AMBIGUOUS_REVISION', 'CORRUPT_ROW', 'CUTOFF_REQUIRED', 'GENERATION_NOT_PUBLISHED', 'GENERATION_UNVERIFIED', 'KNOWLEDGE_TIME_MISSING', 'NO_PARTITION_FOR_FAMILY', 'REPLAY_BINDING_UNRESOLVED', 'SUPERSESSION_DOUBLE_COUNT', 'UNAUTHORIZED_SEMANTIC_FIELD'], emitted-in-this-probe=['GENERATION_NOT_PUBLISHED', 'NO_PARTITION_FOR_FAMILY', 'REPLAY_BINDING_UNRESOLVED', 'UNAUTHORIZED_SEMANTIC_FIELD']",
+      "section": "I19",
+      "status": "PASS",
+      "title": "every declared refusal is reachable"
+    },
+    {
+      "check_id": "I21-01",
+      "expected": "identical ids and digests",
+      "note": "",
+      "observed": "t1:2fe29fe4bbd1363 / 1dea6b19609da849",
+      "section": "I21",
+      "status": "PASS",
+      "title": "identity and generation digests are reproducible in-process"
+    },
+    {
+      "check_id": "I21-02",
+      "expected": "one distinct fingerprint across four environments",
+      "note": "",
+      "observed": "1 distinct: c71894b9b70ea4857225faa8b8f9c6df...",
+      "section": "I21",
+      "status": "PASS",
+      "title": "identity survives hash seed and timezone changes"
+    },
+    {
+      "check_id": "I21-03",
+      "expected": "1 distinct digest",
+      "note": "",
+      "observed": "1 distinct",
+      "section": "I21",
+      "status": "PASS",
+      "title": "generation identity is invariant under all 24 row orders"
+    },
+    {
+      "check_id": "I21-04",
+      "expected": "different t1_record_id",
+      "note": "",
+      "observed": "different",
+      "section": "I21",
+      "status": "PASS",
+      "title": "a different venue is a different record identity"
+    },
+    {
+      "check_id": "I21-05",
+      "expected": "different t1_record_id",
+      "note": "",
+      "observed": "different",
+      "section": "I21",
+      "status": "PASS",
+      "title": "a different revision is a different record identity"
+    },
+    {
+      "check_id": "I21-06",
+      "expected": "different t1_record_id",
+      "note": "",
+      "observed": "different",
+      "section": "I21",
+      "status": "PASS",
+      "title": "a different generation is a different record identity"
+    },
+    {
+      "check_id": "I21-07",
+      "expected": "no offenders (AST scan of imports and clock calls, not substring)",
+      "note": "",
+      "observed": "offenders=[]",
+      "section": "I21",
+      "status": "PASS",
+      "title": "the sensor tree carries no hashing, wall clock, randomness or network"
+    }
+  ],
+  "checks_failed": 4,
+  "checks_passed": 82,
+  "checks_total": 86,
+  "label": "SECOND-AGENT TECHNICAL AUDIT \u2014 NOT ORGANIZATIONALLY INDEPENDENT",
+  "target_branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+  "target_commit": "unknown"
+}

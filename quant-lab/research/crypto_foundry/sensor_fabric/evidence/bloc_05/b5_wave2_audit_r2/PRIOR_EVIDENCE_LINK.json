@@ -1,0 +1,47 @@
+{
+  "label": "SECOND-AGENT TECHNICAL AUDIT \u2014 NOT ORGANIZATIONALLY INDEPENDENT",
+  "purpose": "Links this additive Wave 2 package to the preserved 58-fixture corpus and the Wave 1 R2 audit package. No README, inventory or fixture is overwritten by this directory; the prior evidence is referenced, never re-published.",
+  "namespace_note": "the implementation branch and the Wave 1 audit carrier both use evidence/bloc_05/b5_wave1_r1/; this package publishes under evidence/bloc_05/b5_wave2_audit_r2/ and touches neither",
+  "wave1_fixture_corpus": {
+    "package_dir": "evidence/bloc_05/b5_wave1_r1",
+    "carrier_branch": "agent/crypto-sensor-fabric-b5-wave1-audit-r1",
+    "carrier_commit": "02d17222375ea596e937b375b9c5be3dbae9184c",
+    "corpus_version": "b5-wave1-r1",
+    "file_count": 58,
+    "corpus_digest": "b15278b0696036dbdcce7dafa1fab677ba22daa01ce4c9403ba4eda13aa6295b",
+    "digest_algorithm": "sha256 over rows sorted by fixture_id, each '<path>\\0<sha256>\\n'",
+    "consumed_unchanged_by_this_run": true,
+    "tier_counts_preserved": {
+      "TIER_A_DOCUMENTED_FIELD_SHAPE": 27,
+      "TIER_B_SYNTHETIC_ADVERSARIAL": 28,
+      "TIER_C_PROVIDER_EVIDENCE_REFERENCED": 3
+    },
+    "ratification_state_preserved": {
+      "any_fixture_ratified": false,
+      "any_fixture_captured_from_provider": false
+    }
+  },
+  "wave1_r2_audit_package": {
+    "package_dir": "evidence/bloc_05/b5_wave1_acceptance_r2",
+    "carrier_branch": "agent/crypto-sensor-fabric-b5-wave1-audit-r2",
+    "carrier_commit": "1b8177c00c14525dd3ad749c2d4a1434d312312e",
+    "file_count": 18,
+    "artifacts": {
+      "EVIDENCE_DIR.sha256": "4271e72340661ba49f17272abdb6cbba1ec77ed5a9e53c5d6209d7acf894a2fa",
+      "README.md": "2233dbd0b8c1531177c691b27153fbd6ef581e15ddeec8ecdcb587accbb47935",
+      "60_FINDINGS.json": "bb4638f7a956f4251f6f00476dd07401bc9296f398bab10ff5d726b787ec0526"
+    },
+    "findings_carried_forward_unchanged": [
+      "F1-F14 and C1-C5 stand as published; this run neither re-runs nor revises them",
+      "the I14 sequence classification gap (SEQ-9) stands",
+      "the admission challenge (20/20) stands",
+      "the I20 captured-evidence inventory stands and remains unratified"
+    ]
+  },
+  "wave1_gaps_closed_by_wave2": {
+    "package_dir": "evidence/bloc_05/b5_wave2_audit_r2",
+    "controls": ["I16-02", "I16-14", "I16-15", "I16-16", "I16-03", "I16-04", "I16-12"],
+    "summary": "the Wave 1 fabricated-reference acceptance is closed: reference identity is now resolved against storage, every cited digest is recomputed, and a record id is minted only over a VERIFIED chain"
+  },
+  "no_fixture_was_promoted": "all 58 fixtures remain NOT_REVIEWED and ratified_golden=false; no captured payload exists in this run to promote anything with"
+}

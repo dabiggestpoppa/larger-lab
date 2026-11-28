@@ -1,0 +1,6 @@
+{
+  "seed=0,TZ=UTC": "c71894b9b70ea4857225faa8b8f9c6df2e6a1a745cf17e7087381ec53c114580",
+  "seed=1,TZ=Asia/Tokyo": "c71894b9b70ea4857225faa8b8f9c6df2e6a1a745cf17e7087381ec53c114580",
+  "seed=12345,TZ=Europe/Berlin": "c71894b9b70ea4857225faa8b8f9c6df2e6a1a745cf17e7087381ec53c114580",
+  "seed=999,TZ=America/Sao_Paulo": "c71894b9b70ea4857225faa8b8f9c6df2e6a1a745cf17e7087381ec53c114580"
+}

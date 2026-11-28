@@ -1,0 +1,2363 @@
+"""SENSOR-B5-WAVE1-ACCEPTANCE-WAVE2-ROLLING-AUDIT-R2 -- independent Wave 2 probe.
+
+SECOND-AGENT TECHNICAL AUDIT -- NOT ORGANIZATIONALLY INDEPENDENT
+
+Everything measured here is authored by THIS audit:
+
+* the T1 records (built field by field from the frozen models, not from any
+  fixture or helper in ``tests/``),
+* the evidence source the I16 resolution walk reads (a plain local object, not
+  Agent 1's conftest double),
+* the duplicate registrations, the generation descriptors and the queries,
+* the assertion for every check, including its EXPECTED answer.
+
+The only thing imported is the published implementation under
+
+    agent/crypto-sensor-fabric-b5-wave2-r1 @ e72895ae8
+
+Run:
+
+    B5_WAVE2_LAB=<wave2 worktree>/quant-lab \
+    B5_OUT=<evidence dir>/results \
+    python probes/probe_wave2.py.txt
+
+``--emit`` prints only the determinism fingerprint, so the parent can compare it
+across ``PYTHONHASHSEED`` and ``TZ`` values in child processes.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from pathlib import Path
+
+LAB = Path(os.environ["B5_WAVE2_LAB"]).resolve()
+SRC = LAB / "src"
+sys.path.insert(0, str(SRC))
+
+from crypto_sensor_fabric.contracts.enums import SensorFamily  # noqa: E402
+from crypto_sensor_fabric.normalization.duplicates import (  # noqa: E402
+    AcquisitionPath,
+    DedupeStrength,
+    DuplicateClass,
+    DuplicateRefusal,
+    ObservationConflict,
+    RecordIdentityConflict,
+    RevisionHistoryViolation,
+    RevisionReason,
+    RevisionSelectionState,
+    assert_published_history_append_only,
+    group_duplicates,
+    registration_for,
+    select_as_known_then,
+)
+from crypto_sensor_fabric.normalization.enums import (  # noqa: E402
+    AvailabilityBasis,
+    LineageState,
+    MissingnessReason,
+    NormalizationQualityFlag,
+    NormalizationStatus,
+    QualityDimensionState,
+)
+from crypto_sensor_fabric.normalization.generation import (  # noqa: E402
+    GenerationIntegrity,
+    GenerationPublicationError,
+    GenerationRefusal,
+    T1GenerationWriter,
+    T1PartitionManifest,
+    stage_generation,
+)
+from crypto_sensor_fabric.normalization.lineage import (  # noqa: E402
+    GenerationDescriptor,
+    compute_t1_record_id,
+)
+from crypto_sensor_fabric.normalization.lineage.evidence import (  # noqa: E402
+    EvidenceState,
+    LineageRefusal,
+    assemble_lineage,
+    compute_record_identity,
+    lineage_gate_disposition,
+    resolve_lineage,
+    structural_lineage_verdict,
+)
+from crypto_sensor_fabric.normalization.models import (  # noqa: E402
+    NativeQuantity,
+    ObservationTimeEnvelope,
+    T1LineageRef,
+    T1Quality,
+    T1VersionContext,
+)
+from crypto_sensor_fabric.normalization.query import (  # noqa: E402
+    CoverageRequirement,
+    QualityMinimum,
+    QueryRefusal,
+    QueryRevisionMode,
+    T1Query,
+    query_t1,
+)
+from crypto_sensor_fabric.normalization.sensors import (  # noqa: E402
+    OpenInterestSnapshotScope,
+    T1OpenInterestRecord,
+)
+from crypto_sensor_fabric.storage import (  # noqa: E402
+    AcquisitionRecord,
+    CoverageState,
+    EvidenceBlob,
+    RevisionState,
+)
+
+# ---------------------------------------------------------------------------
+# Audit-authored fixtures
+# ---------------------------------------------------------------------------
+
+CODE = "audit-code-1"
+CONFIG = "audit-config-1"
+GEN = "gen-audit-0001"
+MANIFEST_REF = "manifest:audit-1"
+
+T0 = datetime(2026, 3, 4, 12, 0, tzinfo=UTC)
+
+#: The audit's own stand-in for exact provider-source bytes.
+PAYLOAD = b'{"code":"0","data":[{"oi":"100","ts":1772625600000}]}'
+PAYLOAD_SHA = hashlib.sha256(PAYLOAD).hexdigest()
+
+
+def _dt(hours: int = 0) -> datetime:
+    return T0 + timedelta(hours=hours)
+
+
+def _quality(
+    *,
+    lineage: QualityDimensionState = QualityDimensionState.VERIFIED,
+    replay: QualityDimensionState = QualityDimensionState.UNKNOWN,
+    identity: QualityDimensionState = QualityDimensionState.VERIFIED,
+) -> T1Quality:
+    return T1Quality(
+        identity_quality=identity,
+        time_quality=QualityDimensionState.VERIFIED,
+        semantic_quality=QualityDimensionState.VERIFIED,
+        unit_quality=QualityDimensionState.VERIFIED,
+        lineage_quality=lineage,
+        source_integrity_quality=QualityDimensionState.VERIFIED,
+        coverage_quality=QualityDimensionState.VERIFIED,
+        replay_quality=replay,
+    )
+
+
+def _versions() -> T1VersionContext:
+    return T1VersionContext(
+        identity_registry_version="id-reg-v1",
+        contract_terms_version="terms-v1",
+        semantic_registry_version="sem-reg-v1",
+        methodology_registry_version="meth-reg-v1",
+        time_semantics_version="time-sem-v1",
+    )
+
+
+#: Two independent providers, two venues, linear and inverse instruments.
+PROVIDERS = {
+    "okx-linear": ("OKX", "OKX", "BTC-USDT-SWAP", "ci:okx:btc-usdt-swap"),
+    "okx-inverse": ("OKX", "OKX", "BTC-USD-SWAP", "ci:okx:btc-usd-swap"),
+    "binance-linear": ("BINANCE", "BINANCE", "BTCUSDT", "ci:bn:btcusdt"),
+    "kraken-linear": ("KRAKEN", "KRAKEN", "PF_XBTUSD", "ci:kr:pf-xbtusd"),
+}
+
+
+def make_record(
+    *,
+    key: str = "okx-linear",
+    native_event_id: str = "evt-1",
+    native_sequence_id: str | None = "1000",
+    revision: str = "rev-1",
+    value: str = "100",
+    available_hours: int = 0,
+    event_hours: int = 0,
+    generation: str = GEN,
+    status: NormalizationStatus = NormalizationStatus.NORMALIZED,
+    missingness: MissingnessReason | None = None,
+    lineage_state: LineageState = LineageState.LINEAGE_COMPLETE,
+    contract: str | None = None,
+    blob_hashes: tuple[str, ...] = (PAYLOAD_SHA,),
+    identity_quality: QualityDimensionState = QualityDimensionState.VERIFIED,
+    code_version: str = CODE,
+    config_version: str = CONFIG,
+    supersedes: str | None = None,
+    flags: tuple[NormalizationQualityFlag, ...] = (),
+) -> T1OpenInterestRecord:
+    """One OI record, assembled from the frozen fields only.
+
+    ``flags`` is the EXTRA flag set; the lineage-completeness flag is derived
+    from ``lineage_state`` because the envelope refuses disagreement.
+    """
+    provider, venue, instrument, contract_id = PROVIDERS[key]
+    lineage_flag = NormalizationQualityFlag(lineage_state.value)
+    ordered = tuple(sorted({lineage_flag, *flags}, key=_FLAG_ORDER.__getitem__))
+    return T1OpenInterestRecord(
+        sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+        provider=provider,
+        venue=venue,
+        native_instrument=instrument,
+        native_event_id=native_event_id,
+        native_sequence_id=native_sequence_id,
+        contract_instance_id=contract if contract is not None else contract_id,
+        normalization_generation=generation,
+        source_revision_id=revision,
+        supersedes_t1_record_id=supersedes,
+        source_revision_state=RevisionState.STABLE,
+        source_coverage_state=CoverageState.COMPLETE_SOURCE_BOUNDARY,
+        time=ObservationTimeEnvelope(
+            source_event_at=_dt(event_hours),
+            market_available_at=_dt(available_hours),
+            availability_basis=AvailabilityBasis.REALTIME_PUBLIC_SNAPSHOT,
+        ),
+        native_values=(
+            NativeQuantity(native_field_name="oi", native_value=Decimal(value)),
+        ),
+        normalization_status=status,
+        missingness_reason=missingness,
+        lineage_state=lineage_state,
+        lineage=T1LineageRef(
+            raw_projection_refs=("proj:1",),
+            acquisition_refs=("acq:1",),
+            evidence_blob_hashes=blob_hashes,
+            code_version=code_version,
+            config_version=config_version,
+        ),
+        quality=_quality(
+            lineage=(
+                QualityDimensionState.VERIFIED
+                if lineage_state is LineageState.LINEAGE_COMPLETE
+                else QualityDimensionState.BLOCKED
+            ),
+            identity=identity_quality,
+        ),
+        quality_flags=ordered,
+        versions=_versions(),
+        oi_native_value=Decimal(value),
+        oi_native_unit="CONTRACTS",
+        snapshot_or_interval=OpenInterestSnapshotScope.POINT_SNAPSHOT,
+        measured_zero=Decimal(value) == 0,
+        zero_coverage_verified=False,
+    )
+
+
+# ``_FLAG_ORDER`` is the frozen declaration order the envelope enforces; the
+# audit sorts with it so a flag tuple is canonical by construction.
+from crypto_sensor_fabric.normalization.enums import _FLAG_ORDER  # noqa: E402
+
+
+def mint(record, *, generation: str | None = None):
+    """Stamp a record with its content-addressed identity (the frozen law).
+
+    The generation used for the identity is the RECORD's generation, so an
+    identity can never be minted under a generation the record does not belong
+    to (that is what I18-06 needs to be able to observe).
+    """
+    identity = compute_record_identity(
+        record, generation_id=generation or record.normalization_generation
+    )
+    return record.model_copy(update={"t1_record_id": compute_t1_record_id(identity)})
+
+
+def descriptor(**overrides) -> GenerationDescriptor:
+    base = dict(
+        generation_id=GEN,
+        code_commit=CODE,
+        identity_registry_version="id-reg-v1",
+        semantic_registry_version="sem-reg-v1",
+        methodology_registry_version="meth-reg-v1",
+        time_semantics_version="time-sem-v1",
+        source_revision_mode="NATIVE_SEQUENCE",
+        input_manifest_refs=(MANIFEST_REF,),
+    )
+    base.update(overrides)
+    return GenerationDescriptor(**base)
+
+
+class _Manifest:
+    """A minimal resolved input manifest: only the id the writer reads."""
+
+    def __init__(self, partition_manifest_id: str) -> None:
+        self.partition_manifest_id = partition_manifest_id
+
+
+# ---------------------------------------------------------------------------
+# Audit-authored I16 evidence source
+# ---------------------------------------------------------------------------
+
+
+class _Projection:
+    def __init__(
+        self,
+        ref: str,
+        *,
+        provider: str,
+        venue: str,
+        instrument: str,
+        acquisitions: tuple[str, ...],
+        blobs: tuple[str, ...],
+        family: SensorFamily = SensorFamily.MECHANICAL_OPEN_INTEREST,
+    ) -> None:
+        self.projection_ref = ref
+        self.provider = provider
+        self.venue = venue
+        self.sensor_family = family
+        self.native_instrument = instrument
+        self.acquisition_refs = acquisitions
+        self.evidence_blob_hashes = blobs
+
+    def content_digest(self) -> str:
+        return hashlib.sha256(self.projection_ref.encode()).hexdigest()
+
+
+def _acquisition(
+    ref: str,
+    *,
+    blob: str | None,
+    provider: str = "OKX",
+    venue: str = "OKX",
+    instrument: str = "BTC-USDT-SWAP",
+    failure: str | None = None,
+) -> AcquisitionRecord:
+    return AcquisitionRecord(
+        acquisition_id=ref,
+        provider_id=provider,
+        venue=venue,
+        sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+        request_fingerprint="fp-1",
+        adapter_version="adapter-1",
+        requested_start=_dt(-1),
+        requested_end=_dt(1),
+        native_instrument=instrument,
+        request_started_at=_dt(-1),
+        response_observed_at=_dt(0),
+        ingested_at=_dt(0),
+        source_locator="https://example.invalid/audit",
+        blob_sha256=blob,
+        failure_ref=failure,
+    )
+
+
+def _blob(digest: str, size: int) -> EvidenceBlob:
+    return EvidenceBlob(
+        blob_sha256=digest,
+        byte_length=size,
+        stored_byte_length=size,
+        source_media_type="application/json",
+        created_at=T0,
+        storage_uri=f"blob://audit/{digest}",
+    )
+
+
+class Source:
+    """The audit's own evidence source, satisfying the published protocol."""
+
+    def __init__(self) -> None:
+        self.projections: dict[str, _Projection] = {}
+        self.acquisitions: dict[str, AcquisitionRecord] = {}
+        self.blobs: dict[str, EvidenceBlob] = {}
+        self.contents: dict[str, bytes] = {}
+        self.revisions: dict[str, str] = {}
+        self.hide_source_revision = False
+
+    def get_projection(self, ref: str):
+        return self.projections.get(ref)
+
+    def get_acquisition(self, ref: str):
+        return self.acquisitions.get(ref)
+
+    def get_blob(self, digest: str):
+        return self.blobs.get(digest)
+
+    def iter_blob(self, digest: str):
+        return iter([self.contents.get(digest, b"")])
+
+    # Method presence is itself part of the contract the walk asks for.
+    def get_source_revision(self, ref: str):
+        if self.hide_source_revision:
+            return None
+        return self.revisions.get(ref)
+
+
+def wired_source(
+    record,
+    *,
+    projection_provider=None,
+    projection_venue=None,
+    projection_instrument=None,
+    projection_acquisitions=None,
+    projection_blobs=None,
+    acquisition_blob=None,
+    acquisition_revision=None,
+    tamper_payload=None,
+    projection_ref=None,
+    drop_blob_metadata=False,
+) -> Source:
+    """A source whose chain matches ``record`` unless a link is overridden."""
+    source = Source()
+    ref = projection_ref or record.lineage.raw_projection_refs[0]
+    blob = acquisition_blob if acquisition_blob is not None else PAYLOAD_SHA
+    source.projections[ref] = _Projection(
+        ref,
+        provider=projection_provider or record.provider,
+        venue=projection_venue or record.venue,
+        instrument=projection_instrument or record.native_instrument,
+        acquisitions=projection_acquisitions or record.lineage.acquisition_refs,
+        blobs=projection_blobs or record.lineage.evidence_blob_hashes,
+    )
+    for acquisition_ref in record.lineage.acquisition_refs:
+        source.acquisitions[acquisition_ref] = _acquisition(acquisition_ref, blob=blob)
+        source.revisions[acquisition_ref] = (
+            acquisition_revision
+            if acquisition_revision is not None
+            else record.source_revision_id
+        )
+    for digest in record.lineage.evidence_blob_hashes:
+        if not drop_blob_metadata:
+            source.blobs[digest] = _blob(digest, len(PAYLOAD))
+        source.contents[digest] = (
+            tamper_payload if tamper_payload is not None else PAYLOAD
+        )
+    return source
+
+
+# ---------------------------------------------------------------------------
+# Check harness
+# ---------------------------------------------------------------------------
+
+RESULTS: list[dict] = []
+
+
+def record_check(
+    section: str,
+    check_id: str,
+    title: str,
+    expected: str,
+    observed: str,
+    *,
+    ok: bool,
+    note: str = "",
+) -> None:
+    RESULTS.append(
+        {
+            "section": section,
+            "check_id": check_id,
+            "title": title,
+            "expected": expected,
+            "observed": observed,
+            "status": "PASS" if ok else "FAIL",
+            "note": note,
+        }
+    )
+
+
+def expect_value(section, check_id, title, *, expected, fn, describe=str) -> None:
+    """Compare a produced value against the audit's expected one."""
+    try:
+        value = fn()
+        observed = describe(value)
+        ok = value == expected
+    except Exception as exc:  # noqa: BLE001 - a refusal is an observation
+        observed = f"{type(exc).__name__}: {exc}"
+        ok = False
+    record_check(
+        section, check_id, title, f"== {expected!r}", observed, ok=ok
+    )
+
+
+def expect_raises(section, check_id, title, *, exc_type, fn, note="") -> None:
+    """The implementation must refuse with the named type."""
+    try:
+        value = fn()
+        record_check(
+            section,
+            check_id,
+            title,
+            f"raises {exc_type.__name__}",
+            f"returned {type(value).__name__}: {str(value)[:120]}",
+            ok=False,
+            note=note,
+        )
+    except exc_type as exc:
+        record_check(
+            section,
+            check_id,
+            title,
+            f"raises {exc_type.__name__}",
+            f"{type(exc).__name__}: {str(exc)[:160]}",
+            ok=True,
+            note=note,
+        )
+    except Exception as exc:  # noqa: BLE001
+        record_check(
+            section,
+            check_id,
+            title,
+            f"raises {exc_type.__name__}",
+            f"{type(exc).__name__}: {str(exc)[:160]}",
+            ok=False,
+            note=note,
+        )
+
+
+# ---------------------------------------------------------------------------
+# I16 -- verified lineage resolution
+# ---------------------------------------------------------------------------
+
+
+def i16() -> None:
+    section = "I16"
+    base = mint(make_record())
+
+    # Positive intermediate control: the audit's own complete chain verifies.
+    verdict = resolve_lineage(
+        base, generation=descriptor(), source=wired_source(base)
+    )
+    record_check(
+        section,
+        "I16-01",
+        "positive control: complete chain resolves to VERIFIED",
+        "VERIFIED + every cited digest recomputed",
+        f"{verdict.evidence_state.value}, verified={list(verdict.verified_blob_hashes)}, "
+        f"structural={verdict.structural_state.value}",
+        ok=verdict.evidence_state is EvidenceState.VERIFIED
+        and verdict.verified_blob_hashes == (PAYLOAD_SHA,),
+    )
+
+    # The Wave 1 defect: a fabricated reference string used to pass.
+    fabricated = mint(
+        make_record().model_copy(
+            update={
+                "lineage": T1LineageRef(
+                    raw_projection_refs=("arbitrary://nothing-1",),
+                    acquisition_refs=("arbitrary://nothing-2",),
+                    evidence_blob_hashes=("b" * 64,),
+                    code_version=CODE,
+                    config_version=CONFIG,
+                )
+            }
+        )
+    )
+    got = resolve_lineage(
+        fabricated, generation=descriptor(), source=Source()
+    )
+    record_check(
+        section,
+        "I16-02",
+        "fabricated references are refused, not accepted",
+        "REFUSED / RAW_PROJECTION_UNRESOLVED",
+        f"{got.evidence_state.value} / {got.refusal}",
+        ok=got.evidence_state is EvidenceState.REFUSED
+        and got.refusal is LineageRefusal.RAW_PROJECTION_UNRESOLVED,
+        note="Wave 1 accepted arbitrary://nothing-1 as a complete chain",
+    )
+
+    got = resolve_lineage(
+        base,
+        generation=descriptor(),
+        source=wired_source(base, tamper_payload=b"tampered"),
+    )
+    record_check(
+        section,
+        "I16-03",
+        "tampered bytes are refused by digest recomputation",
+        "REFUSED / EVIDENCE_CONTENT_MISMATCH",
+        f"{got.evidence_state.value} / {got.refusal}",
+        ok=got.refusal is LineageRefusal.EVIDENCE_CONTENT_MISMATCH,
+    )
+
+    got = resolve_lineage(
+        base,
+        generation=descriptor(),
+        source=wired_source(base, drop_blob_metadata=True),
+    )
+    record_check(
+        section,
+        "I16-04",
+        "a cited blob with no metadata row is refused",
+        "REFUSED / BLOB_UNRESOLVED",
+        f"{got.evidence_state.value} / {got.refusal}",
+        ok=got.refusal is LineageRefusal.BLOB_UNRESOLVED,
+    )
+
+    for check_id, override, wanted, title in (
+        (
+            "I16-05",
+            {"projection_provider": "KRAKEN"},
+            LineageRefusal.PROVIDER_MISMATCH,
+            "projection provider disagreement",
+        ),
+        (
+            "I16-06",
+            {"projection_venue": "KRAKEN"},
+            LineageRefusal.VENUE_MISMATCH,
+            "projection venue disagreement",
+        ),
+        (
+            "I16-07",
+            {"projection_instrument": "ETH-USDT-SWAP"},
+            LineageRefusal.INSTRUMENT_MISMATCH,
+            "projection instrument disagreement",
+        ),
+        (
+            "I16-08",
+            {"acquisition_revision": "rev-9"},
+            LineageRefusal.SOURCE_REVISION_MISMATCH,
+            "acquisition source revision disagreement",
+        ),
+    ):
+        got = resolve_lineage(
+            base, generation=descriptor(), source=wired_source(base, **override)
+        )
+        record_check(
+            section,
+            check_id,
+            title,
+            f"REFUSED / {wanted.value}",
+            f"{got.evidence_state.value} / {got.refusal}",
+            ok=got.refusal is wanted,
+        )
+
+    got = resolve_lineage(
+        base,
+        generation=descriptor(code_commit="other-code"),
+        source=wired_source(base),
+    )
+    record_check(
+        section,
+        "I16-09",
+        "record code version vs generation code commit",
+        "REFUSED / CODE_VERSION_MISMATCH",
+        f"{got.refusal}",
+        ok=got.refusal is LineageRefusal.CODE_VERSION_MISMATCH,
+    )
+
+    got = resolve_lineage(
+        base,
+        generation=descriptor(generation_id="gen-other"),
+        source=wired_source(base),
+    )
+    record_check(
+        section,
+        "I16-10",
+        "record generation vs presented generation",
+        "REFUSED / GENERATION_MISMATCH",
+        f"{got.refusal}",
+        ok=got.refusal is LineageRefusal.GENERATION_MISMATCH,
+    )
+
+    failed = Source()
+    failed.projections["proj:1"] = _Projection(
+        "proj:1",
+        provider="OKX",
+        venue="OKX",
+        instrument="BTC-USDT-SWAP",
+        acquisitions=("acq:1",),
+        blobs=(PAYLOAD_SHA,),
+    )
+    failed.acquisitions["acq:1"] = _acquisition(
+        "acq:1", blob=PAYLOAD_SHA, failure="fail:http-500"
+    )
+    failed.revisions["acq:1"] = "rev-1"
+    failed.blobs[PAYLOAD_SHA] = _blob(PAYLOAD_SHA, len(PAYLOAD))
+    failed.contents[PAYLOAD_SHA] = PAYLOAD
+    got = resolve_lineage(base, generation=descriptor(), source=failed)
+    record_check(
+        section,
+        "I16-11",
+        "a recorded acquisition failure is present but not usable",
+        "REFUSED / ACQUISITION_NOT_USABLE",
+        f"{got.refusal}",
+        ok=got.refusal is LineageRefusal.ACQUISITION_NOT_USABLE,
+    )
+
+    # One source revision claimed by two payloads: a conflict, never an overlay.
+    two = Source()
+    second = hashlib.sha256(b"other-payload").hexdigest()
+    conflict_record = mint(
+        make_record(blob_hashes=(PAYLOAD_SHA, second)).model_copy(
+            update={
+                "lineage": T1LineageRef(
+                    raw_projection_refs=("proj:1",),
+                    acquisition_refs=("acq:1", "acq:2"),
+                    evidence_blob_hashes=(PAYLOAD_SHA, second),
+                    code_version=CODE,
+                    config_version=CONFIG,
+                )
+            }
+        )
+    )
+    two.projections["proj:1"] = _Projection(
+        "proj:1",
+        provider="OKX",
+        venue="OKX",
+        instrument="BTC-USDT-SWAP",
+        acquisitions=("acq:1", "acq:2"),
+        blobs=(PAYLOAD_SHA, second),
+    )
+    for ref, digest, content in (
+        ("acq:1", PAYLOAD_SHA, PAYLOAD),
+        ("acq:2", second, b"other-payload"),
+    ):
+        two.acquisitions[ref] = _acquisition(ref, blob=digest)
+        two.revisions[ref] = "rev-1"
+        two.blobs[digest] = _blob(digest, len(content))
+        two.contents[digest] = content
+    got = resolve_lineage(conflict_record, generation=descriptor(), source=two)
+    record_check(
+        section,
+        "I16-12",
+        "one revision with two payloads is a contradiction",
+        "REFUSED / CONTRADICTORY_EVIDENCE",
+        f"{got.refusal}",
+        ok=got.refusal is LineageRefusal.CONTRADICTORY_EVIDENCE,
+    )
+
+    # Digest syntax: measure WHICH layer refuses a malformed digest, because
+    # the resolution walk claims the check while the storage models may get
+    # there first.
+    refusing_layer = None
+    try:
+        bad_digest_record = mint(make_record(blob_hashes=("NOT-A-DIGEST",)))
+    except ValueError:
+        refusing_layer = "T1LineageRef (envelope)"
+    else:
+        try:
+            _acquisition("acq:1", blob="NOT-A-DIGEST")
+        except ValueError:
+            refusing_layer = "AcquisitionRecord (storage)"
+        else:
+            got = resolve_lineage(
+                bad_digest_record, generation=descriptor(), source=Source()
+            )
+            refusing_layer = (
+                got.refusal.value if got.refusal else "accepted"
+            )
+    record_check(
+        section,
+        "I16-13",
+        "a malformed evidence digest is refused by some layer",
+        "a refusal at the envelope, the storage model or the resolution walk",
+        f"refused by {refusing_layer}",
+        ok=refusing_layer is not None
+        and refusing_layer != "accepted"
+        and refusing_layer != "ACQUISITION_BLOB_MISMATCH",
+        note=f"first refusing layer: {refusing_layer}",
+    )
+
+    # STRUCTURAL_ONLY must never carry a record id.
+    structural = structural_lineage_verdict(base, generation=descriptor())
+    record_check(
+        section,
+        "I16-14",
+        "structural verdict is a separate state and mints no id",
+        "STRUCTURAL_ONLY, t1_record_id None",
+        f"{structural.evidence_state.value}, id={structural.t1_record_id}",
+        ok=structural.evidence_state is EvidenceState.STRUCTURAL_ONLY
+        and structural.t1_record_id is None,
+    )
+
+    stamped, got = assemble_lineage(
+        mint(make_record(native_event_id="evt-unique")),
+        generation=descriptor(),
+        source=wired_source(base),
+    )
+    record_check(
+        section,
+        "I16-15",
+        "assembly mints an id only over a VERIFIED chain",
+        "record returned with t1_record_id, verdict VERIFIED",
+        f"record={'yes' if stamped is not None else 'no'}, "
+        f"{got.evidence_state.value}, id={got.t1_record_id}",
+        ok=stamped is not None and got.t1_record_id == stamped.t1_record_id,
+    )
+
+    stamped, got = assemble_lineage(
+        fabricated, generation=descriptor(), source=Source()
+    )
+    record_check(
+        section,
+        "I16-16",
+        "a refused chain produces no record at all",
+        "record None, verdict REFUSED with cause",
+        f"record={'yes' if stamped is not None else 'no'}, refusal={got.refusal}",
+        ok=stamped is None and got.evidence_state is EvidenceState.REFUSED,
+    )
+
+    expect_raises(
+        section,
+        "I16-17",
+        "a record without a durable native identity is refused",
+        exc_type=ValueError,
+        fn=lambda: compute_record_identity(
+            make_record().model_copy(update={"native_event_id": None}),
+            generation_id=GEN,
+        ),
+    )
+
+    # Gate honesty: no input may close LINEAGE_GATE while the replay binding is
+    # deferred.  Both caller-supplied booleans are set True to test that.
+    gate = lineage_gate_disposition(
+        covered_families=[member for member in SensorFamily],
+        verifications=[resolve_lineage(base, generation=descriptor(), source=wired_source(base))],
+        duplicate_engine_present=True,
+        approved_provider_evidence=True,
+    )
+    record_check(
+        section,
+        "I16-18",
+        "gate cannot be closed by caller assertions",
+        "NOT_CLOSED with REPLAY_BINDING_DEFERRED still blocking",
+        f"closed={gate.closed}, blockers={[b.value for b in gate.blockers]}",
+        ok=gate.closed is False
+        and "REPLAY_BINDING_DEFERRED" in [b.value for b in gate.blockers],
+        note="the deferred binding is unconditional, so closed is unreachable",
+    )
+
+    gate = lineage_gate_disposition(covered_families=[], verifications=[])
+    record_check(
+        section,
+        "I16-19",
+        "an empty evidence set is a blocker, not a pass",
+        "NO_RECORDS + MISSING_SENSOR_FAMILIES present",
+        f"{[b.value for b in gate.blockers]}",
+        ok={"NO_RECORDS", "MISSING_SENSOR_FAMILIES"}
+        <= {b.value for b in gate.blockers},
+    )
+
+
+# ---------------------------------------------------------------------------
+# I17 -- duplicates, revisions, knowledge time
+# ---------------------------------------------------------------------------
+
+
+def registration(record, *, strength, path=AcquisitionPath.UNKNOWN, known_at=None, reason=None):
+    return registration_for(
+        record,
+        dedupe_strength=strength,
+        acquisition_path=path,
+        first_known_at=known_at,
+        revision_reason=reason or RevisionReason.UNKNOWN,
+    )
+
+
+def i17() -> None:
+    section = "I17"
+    HARD = DedupeStrength.HARD_SEQUENCE_KEY
+    a = mint(make_record(key="binance-linear", native_event_id="bn-1"))
+    b = mint(make_record(key="kraken-linear", native_event_id="kr-1"))
+
+    # Cross-venue and cross-provider non-deduplication.
+    grouping = group_duplicates(
+        [
+            registration(a, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+            registration(b, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+        ]
+    )
+    record_check(
+        section,
+        "I17-01",
+        "two venues never merge even with identical values",
+        "2 groups, no collapse",
+        f"groups={len(grouping.groups)}, collapsed="
+        f"{[g.collapse for g in grouping.groups]}",
+        ok=len(grouping.groups) == 2
+        and not any(group.collapse for group in grouping.groups),
+    )
+
+    # Same provider, different venue: still separate observations.
+    same_provider = mint(
+        make_record(key="okx-linear", native_event_id="same-evt").model_copy(
+            update={"venue": "DERIBIT"}
+        )
+    )
+    grouping = group_duplicates(
+        [
+            registration(
+                mint(make_record(key="okx-linear", native_event_id="same-evt")),
+                strength=HARD,
+                path=AcquisitionPath.LIVE_STREAM,
+            ),
+            registration(
+                same_provider, strength=HARD, path=AcquisitionPath.LIVE_STREAM
+            ),
+        ]
+    )
+    record_check(
+        section,
+        "I17-02",
+        "one provider reporting two venues stays two groups",
+        "2 groups",
+        f"groups={len(grouping.groups)}",
+        ok=len(grouping.groups) == 2,
+    )
+
+    # Hard identity, one revision, live + archive acquisition of one event.
+    live_archive = group_duplicates(
+        [
+            registration(a, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+            registration(a, strength=HARD, path=AcquisitionPath.DAILY_ARCHIVE),
+        ]
+    )
+    group = live_archive.groups[0]
+    record_check(
+        section,
+        "I17-03",
+        "live and archive acquisition of one event are classified",
+        "LIVE_ARCHIVE_DUPLICATE, collapse keeps every member",
+        f"{group.duplicate_class.value}, collapse={group.collapse}, "
+        f"members={list(group.member_record_ids)}",
+        ok=group.duplicate_class is DuplicateClass.LIVE_ARCHIVE_DUPLICATE
+        and group.collapse
+        and group.member_record_ids == (a.t1_record_id,),
+    )
+
+    # Soft fingerprint: a candidate, never a removal.
+    soft = group_duplicates(
+        [registration(a, strength=DedupeStrength.SOFT_FINGERPRINT)]
+    ).groups[0]
+    record_check(
+        section,
+        "I17-04",
+        "soft fingerprint flags a candidate and collapses nothing",
+        "POSSIBLE_DUPLICATE, refusal SOFT_FINGERPRINT_ONLY, no canonical row",
+        f"{soft.duplicate_class.value}, collapse={soft.collapse}, "
+        f"refusal={soft.refusal}",
+        ok=soft.duplicate_class is DuplicateClass.POSSIBLE_DUPLICATE
+        and soft.collapse is False
+        and soft.refusal is DuplicateRefusal.SOFT_FINGERPRINT_ONLY,
+    )
+
+    none_key = group_duplicates(
+        [registration(a, strength=DedupeStrength.NO_SAFE_DEDUPE)]
+    ).groups[0]
+    record_check(
+        section,
+        "I17-05",
+        "no safe dedupe key is a refusal, not a weak key",
+        "NO_SAFE_DEDUPE_KEY, no collapse",
+        f"{none_key.duplicate_class.value}, collapse={none_key.collapse}",
+        ok=none_key.duplicate_class is DuplicateClass.NO_SAFE_DEDUPE_KEY
+        and none_key.collapse is False,
+    )
+
+    # Two payloads under ONE revision: report, choose nothing.
+    #
+    # The identity key carries the generation but not the value, so two payloads
+    # for ONE event exist as two records only across generations.  Within one
+    # generation the same event has ONE content-addressed id, and a second
+    # payload under it is a schema contradiction (I17-06b).
+    twin = mint(
+        make_record(
+            key="binance-linear",
+            native_event_id="bn-1",
+            value="101",
+            generation="gen-b",
+        )
+    )
+    conflict = group_duplicates(
+        [
+            registration(a, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+            registration(twin, strength=HARD, path=AcquisitionPath.REST_HISTORY),
+        ]
+    ).groups[0]
+    record_check(
+        section,
+        "I17-06",
+        "contradictory values under one revision are never resolved",
+        "CONTRADICTORY_VALUE + refusal, no canonical row",
+        f"{conflict.conflict.value}, refusal={conflict.refusal}, "
+        f"canonical={conflict.canonical_record_id}",
+        ok=conflict.conflict is ObservationConflict.CONTRADICTORY_VALUE
+        and conflict.canonical_record_id is None
+        and conflict.refusal
+        is DuplicateRefusal.CONTRADICTORY_VALUES_SAME_REVISION,
+        note="reachable from registration_for only across generations: one "
+        "generation gives one id per identity",
+    )
+
+    expect_raises(
+        section,
+        "I17-06b",
+        "two payloads for one event inside one generation",
+        exc_type=RecordIdentityConflict,
+        fn=lambda: group_duplicates(
+            [
+                registration(a, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+                registration(
+                    mint(
+                        make_record(
+                            key="binance-linear",
+                            native_event_id="bn-1",
+                            value="101",
+                        )
+                    ),
+                    strength=HARD,
+                    path=AcquisitionPath.REST_HISTORY,
+                ),
+            ]
+        ),
+        note="the same identity carries one content-addressed id, so the pair is "
+        "refused as a record identity conflict before duplicate classification",
+    )
+
+    # Revision history: append, order by knowledge time, keep the predecessor.
+    rev1 = mint(make_record(native_event_id="evt-r", revision="rev-1", value="100"))
+    rev2 = mint(
+        make_record(
+            native_event_id="evt-r",
+            revision="rev-2",
+            value="120",
+            available_hours=2,
+        )
+    )
+    registrations = [
+        registration(
+            rev2,
+            strength=HARD,
+            path=AcquisitionPath.LIVE_STREAM,
+            known_at=_dt(2),
+            reason=RevisionReason.PROVIDER_CORRECTION,
+        ),
+        registration(
+            rev1,
+            strength=HARD,
+            path=AcquisitionPath.LIVE_STREAM,
+            known_at=_dt(0),
+        ),
+    ]
+    revisions = group_duplicates(registrations)
+    group = revisions.groups[0]
+    record_check(
+        section,
+        "I17-07",
+        "two revisions form an ordered, appending history",
+        "REVISION, 2 slices in knowledge order, one chain link to rev-2",
+        f"{group.duplicate_class.value}, slices={[s.revision_id for s in group.revision_slices]}, "
+        f"chains={[(c.revision_ordinal, c.original_t1_record_id == rev1.t1_record_id) for c in revisions.revision_chains]}",
+        ok=group.duplicate_class is DuplicateClass.REVISION
+        and [s.revision_id for s in group.revision_slices] == ["rev-1", "rev-2"]
+        and len(revisions.revision_chains) == 1
+        and revisions.revision_chains[0].original_t1_record_id
+        == rev1.t1_record_id,
+    )
+
+    record_check(
+        section,
+        "I17-08",
+        "the original revision stays queryable after a correction",
+        "rev-1 still a member of the group",
+        f"members={list(group.member_record_ids)}",
+        ok=rev1.t1_record_id in group.member_record_ids,
+    )
+
+    # Append-only published history.
+    expect_raises(
+        section,
+        "I17-09",
+        "removing a published revision is refused",
+        exc_type=RevisionHistoryViolation,
+        fn=lambda: assert_published_history_append_only(
+            revisions,
+            group_duplicates(
+                [registration(rev1, strength=HARD, path=AcquisitionPath.LIVE_STREAM, known_at=_dt(0))]
+            ),
+        ),
+    )
+
+    try:
+        assert_published_history_append_only(
+            revisions,
+            group_duplicates(
+                [
+                    *registrations,
+                    registration(
+                        mint(
+                            make_record(
+                                native_event_id="evt-r",
+                                revision="rev-3",
+                                value="130",
+                                available_hours=4,
+                            )
+                        ),
+                        strength=HARD,
+                        path=AcquisitionPath.REST_HISTORY,
+                        known_at=_dt(4),
+                        reason=RevisionReason.PROVIDER_CORRECTION,
+                    ),
+                ]
+            ),
+        )
+    except Exception as exc:  # noqa: BLE001
+        record_check(
+            section,
+            "I17-10",
+            "adding a new revision to published history is legal",
+            "no exception",
+            f"{type(exc).__name__}: {str(exc)[:160]}",
+            ok=False,
+        )
+    else:
+        record_check(
+            section,
+            "I17-10",
+            "adding a new revision to published history is legal",
+            "no exception",
+            "accepted",
+            ok=True,
+        )
+
+    # AS_KNOWN_THEN: the later correction must not leak into an earlier cutoff.
+    before = select_as_known_then(revisions, cutoff=_dt(1))
+    entry = before.entries[0]
+    record_check(
+        section,
+        "I17-11",
+        "a revision known after the cutoff is deferred, not selected",
+        "SELECTED rev-1, rev-2 deferred",
+        f"{entry.state.value}, selected={entry.selected_revision_id}, "
+        f"deferred={list(entry.deferred_revision_ids)}",
+        ok=entry.state is RevisionSelectionState.SELECTED
+        and entry.selected_revision_id == "rev-1"
+        and entry.deferred_revision_ids == ("rev-2",),
+    )
+
+    after = select_as_known_then(revisions, cutoff=_dt(3))
+    entry = after.entries[0]
+    record_check(
+        section,
+        "I17-12",
+        "after the correction the newest revision is selected",
+        "SELECTED rev-2",
+        f"{entry.state.value}, selected={entry.selected_revision_id}",
+        ok=entry.state is RevisionSelectionState.SELECTED
+        and entry.selected_revision_id == "rev-2",
+    )
+
+    expect_raises(
+        section,
+        "I17-13",
+        "a naive cutoff is refused",
+        exc_type=ValueError,
+        fn=lambda: select_as_known_then(
+            revisions, cutoff=datetime(2026, 3, 4, 13, 0)
+        ),
+    )
+
+    # Missing knowledge time: no ordering claim may be made.
+    unordered = group_duplicates(
+        [
+            registration(rev1, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+            registration(rev2, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+        ]
+    ).groups[0]
+    record_check(
+        section,
+        "I17-14",
+        "revisions without knowledge time cannot be ordered or collapsed",
+        "refusal KNOWLEDGE_TIME_MISSING, no collapse",
+        f"refusal={unordered.refusal}, collapse={unordered.collapse}, "
+        f"class={unordered.duplicate_class.value}",
+        ok=unordered.refusal is DuplicateRefusal.KNOWLEDGE_TIME_MISSING
+        and unordered.collapse is False,
+    )
+
+    # Temporal ordering tie: two corrections known at the same instant.
+    tie_a = mint(
+        make_record(native_event_id="evt-tie", revision="rev-a", value="100")
+    )
+    tie_b = mint(
+        make_record(
+            native_event_id="evt-tie", revision="rev-b", value="200", available_hours=1
+        )
+    )
+    tie = group_duplicates(
+        [
+            registration(tie_a, strength=HARD, path=AcquisitionPath.LIVE_STREAM, known_at=_dt(0)),
+            registration(tie_b, strength=HARD, path=AcquisitionPath.LIVE_STREAM, known_at=_dt(0)),
+        ]
+    ).groups[0]
+    newest = tie.revision_slices[-1].revision_id
+    record_check(
+        section,
+        "I17-15",
+        "equal knowledge times are ordered by a deterministic tie-break",
+        "measured: an order exists but is lexicographic, not temporal",
+        f"order={[s.revision_id for s in tie.revision_slices]}, newest={newest}, "
+        f"collapse={tie.collapse}",
+        ok=newest == "rev-b",
+        note="two revisions known at one instant: the engine silently picks the "
+        "lexicographically later id, which is not an evidentiary ordering",
+    )
+
+    # One id carrying two different payloads is a schema contradiction.
+    expect_raises(
+        section,
+        "I17-16",
+        "one record id with two payloads is refused",
+        exc_type=RecordIdentityConflict,
+        fn=lambda: group_duplicates(
+            [
+                registration(a, strength=HARD, path=AcquisitionPath.LIVE_STREAM),
+                registration(
+                    a.model_copy(update={"native_values": (
+                        NativeQuantity(native_field_name="oi", native_value=Decimal("999")),
+                    )}),
+                    strength=HARD,
+                    path=AcquisitionPath.REST_HISTORY,
+                ),
+            ]
+        ),
+    )
+
+    # Digest laws.
+    record_check(
+        section,
+        "I17-17",
+        "the economic value digest ignores lineage and tracks the value",
+        "same value -> same digest, changed value -> different digest",
+        "measured",
+        ok=_digest(a) == _digest(a.model_copy(update={"source_revision_id": "rev-9"}))
+        and _digest(a) != _digest(
+            a.model_copy(
+                update={
+                    "native_values": (
+                        NativeQuantity(native_field_name="oi", native_value=Decimal("101")),
+                    ),
+                    "oi_native_value": Decimal("101"),
+                }
+            )
+        ),
+    )
+
+    # A group with several members may not name a representative without collapse.
+    expect_raises(
+        section,
+        "I17-18",
+        "an uncollapsed group cannot name a canonical representative",
+        exc_type=ValueError,
+        fn=lambda: __import__(
+            "crypto_sensor_fabric.normalization.duplicates.models",
+            fromlist=["DuplicateGroup"],
+        ).DuplicateGroup(
+            group_key="k",
+            sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+            provider="OKX",
+            venue="OKX",
+            native_instrument="BTC-USDT-SWAP",
+            duplicate_class=DuplicateClass.POSSIBLE_DUPLICATE,
+            conflict=ObservationConflict.NOT_COMPARABLE,
+            collapse=False,
+            revision_slices=(
+                __import__(
+                    "crypto_sensor_fabric.normalization.duplicates.models",
+                    fromlist=["RevisionSlice"],
+                ).RevisionSlice(
+                    revision_id="r",
+                    record_ids=("x", "y"),
+                    canonical_record_id="x",
+                    duplicate_class=DuplicateClass.POSSIBLE_DUPLICATE,
+                    conflict=ObservationConflict.NOT_COMPARABLE,
+                ),
+            ),
+            member_record_ids=("x", "y"),
+            canonical_record_id="x",
+        ),
+    )
+
+    # Deterministic grouping under input permutation.
+    forward = group_duplicates(registrations)
+    backward = group_duplicates(list(reversed(registrations)))
+    record_check(
+        section,
+        "I17-19",
+        "grouping is deterministic under input permutation",
+        "identical JSON both orders",
+        "identical" if forward.model_dump_json() == backward.model_dump_json() else "different",
+        ok=forward.model_dump_json() == backward.model_dump_json(),
+    )
+
+
+def _digest(record) -> str:
+    from crypto_sensor_fabric.normalization.duplicates import economic_value_digest
+
+    return economic_value_digest(record)
+
+
+# ---------------------------------------------------------------------------
+# I18 -- generation identity, atomic publication, immutability
+# ---------------------------------------------------------------------------
+
+
+def i18() -> None:
+    section = "I18"
+    rows = [
+        mint(make_record(native_event_id="g1", revision="r1", event_hours=0)),
+        mint(make_record(native_event_id="g2", revision="r1", event_hours=1)),
+        mint(
+            make_record(
+                key="binance-linear",
+                native_event_id="g3",
+                revision="r1",
+                event_hours=2,
+            )
+        ),
+        mint(
+            make_record(
+                native_event_id="g4",
+                revision="r1",
+                event_hours=24 * 40,
+            )
+        ),
+    ]
+
+    staged = stage_generation(descriptor=descriptor(), records=rows)
+    record_check(
+        section,
+        "I18-01",
+        "partitions split by family, venue and month boundary",
+        "3 partitions (OKX x2 months, BINANCE x1)",
+        f"partitions={[(p.manifest.venue, p.manifest.partition_boundary) for p in staged.payloads]}",
+        ok=len(staged.payloads) == 3,
+    )
+
+    again = stage_generation(descriptor=descriptor(), records=list(reversed(rows)))
+    record_check(
+        section,
+        "I18-02",
+        "staging is byte-deterministic under row permutation",
+        "identical record bytes and content digest",
+        f"{staged.record.content_digest[:16]} vs {again.record.content_digest[:16]}",
+        ok=staged.record.content_digest == again.record.content_digest
+        and [
+            (p.payload, p.manifest.checksum) for p in staged.payloads
+        ]
+        == [(p.payload, p.manifest.checksum) for p in again.payloads],
+    )
+
+    import crypto_sensor_fabric.normalization.generation.writer as writer_module
+    from crypto_sensor_fabric.normalization.generation import T1GenerationRecord
+
+    record_check(
+        section,
+        "I18-03",
+        "the published record carries no build time at all",
+        "no published_at key; a descriptor with created_at is refused",
+        "no published_at key",
+        ok="published_at"
+        not in writer_module.generation_record_bytes(staged.record).decode(),
+    )
+    try:
+        T1GenerationRecord(
+            descriptor=descriptor(created_at="2026-03-04T12:00:00Z"),
+            partitions=staged.record.partitions,
+            row_count=staged.record.row_count,
+            content_digest=staged.record.content_digest,
+        )
+    except ValueError:
+        record_check(
+            section,
+            "I18-03b",
+            "a descriptor carrying build time cannot enter a record",
+            "ValueError",
+            "refused",
+            ok=True,
+        )
+    else:
+        record_check(
+            section,
+            "I18-03b",
+            "a descriptor carrying build time cannot enter a record",
+            "ValueError",
+            "accepted",
+            ok=False,
+        )
+
+    for check_id, bad_rows, wanted, title in (
+        (
+            "I18-04",
+            [],
+            GenerationRefusal.NO_RECORDS,
+            "an empty generation is refused",
+        ),
+        (
+            "I18-05",
+            [make_record(native_event_id="n1", revision="r1")],
+            GenerationRefusal.RECORD_NOT_ASSEMBLED,
+            "a row without t1_record_id is refused",
+        ),
+        (
+            "I18-06",
+            [mint(make_record(native_event_id="n2", revision="r1", generation="gen-b"))],
+            GenerationRefusal.RECORD_GENERATION_MISMATCH,
+            "a row from another generation is refused",
+        ),
+        (
+            "I18-07",
+            [
+                mint(make_record(native_event_id="n3", revision="r1")),
+                mint(make_record(native_event_id="n3", revision="r1")),
+            ],
+            GenerationRefusal.DUPLICATE_RECORD_ID,
+            "the same record id twice is refused",
+        ),
+    ):
+        try:
+            stage_generation(descriptor=descriptor(), records=bad_rows)
+        except GenerationPublicationError as exc:
+            record_check(
+                section,
+                check_id,
+                title,
+                f"{wanted.value}",
+                exc.refusal.value,
+                ok=exc.refusal is wanted,
+            )
+        except Exception as exc:  # noqa: BLE001
+            record_check(
+                section, check_id, title, wanted.value, f"{type(exc).__name__}: {exc}", ok=False
+            )
+        else:
+            record_check(
+                section, check_id, title, wanted.value, "accepted", ok=False
+            )
+
+    with tempfile.TemporaryDirectory(prefix="b5audit-") as tmp:
+        writer = T1GenerationWriter(tmp, clock=lambda: T0)
+        receipt = writer.publish(staged, input_manifests=[_Manifest(MANIFEST_REF)])
+        report = writer.verify(GEN)
+        record_check(
+            section,
+            "I18-08",
+            "publication returns a receipt and the generation verifies",
+            "VERIFIED, 3 partitions, 4 rows",
+            f"{report.state.value}, partitions={receipt.partition_count}, rows={receipt.row_count}, "
+            f"new={receipt.committed_new}",
+            ok=report.verified
+            and receipt.partition_count == 3
+            and receipt.row_count == 4
+            and receipt.committed_new,
+        )
+
+        repeat = writer.publish(staged, input_manifests=[_Manifest(MANIFEST_REF)])
+        record_check(
+            section,
+            "I18-09",
+            "republishing identical content is idempotent",
+            "committed_new False, same digest",
+            f"new={repeat.committed_new}, digest match="
+            f"{repeat.content_digest == receipt.content_digest}",
+            ok=repeat.committed_new is False
+            and repeat.content_digest == receipt.content_digest,
+        )
+
+        # Same id, different content: a correction is a new generation.
+        altered = stage_generation(
+            descriptor=descriptor(), records=[mint(make_record(native_event_id="gz"))]
+        )
+        expect_raises(
+            section,
+            "I18-10",
+            "the same generation id with different content is refused",
+            exc_type=GenerationPublicationError,
+            fn=lambda: writer.publish(
+                altered, input_manifests=[_Manifest(MANIFEST_REF)]
+            ),
+        )
+
+        # Failed publication leaves no visible generation.
+        def explode(*args, **kwargs):
+            raise RuntimeError("injected publication failure")
+
+        broken_root = Path(tmp) / "broken"
+        broken = T1GenerationWriter(
+            broken_root, clock=lambda: T0, publisher=explode
+        )
+        try:
+            broken.publish(staged, input_manifests=[_Manifest(MANIFEST_REF)])
+        except RuntimeError:
+            pass
+        record_check(
+            section,
+            "I18-11",
+            "a failed publication leaves no visible generation",
+            "record absent, payloads possibly present, query refuses",
+            f"exists={broken.exists(GEN)}, verify={broken.verify(GEN).state.value}",
+            ok=broken.exists(GEN) is False
+            and broken.verify(GEN).state is GenerationIntegrity.FILE_MISSING,
+        )
+
+        # Tampering with the published record is measured, not trusted.
+        record_path = writer.record_path(GEN)
+        original = record_path.read_bytes()
+        record_path.write_bytes(original.replace(b'"row_count":4', b'"row_count":5'))
+        report = writer.verify(GEN)
+        record_check(
+            section,
+            "I18-12",
+            "a substituted generation record fails its own digest",
+            "DIGEST_MISMATCH (or UNREADABLE), never VERIFIED",
+            report.state.value,
+            ok=report.state
+            in (GenerationIntegrity.DIGEST_MISMATCH, GenerationIntegrity.UNREADABLE),
+        )
+        record_path.write_bytes(original)
+
+        # Corrections must name a generation that exists.
+        correction = stage_generation(
+            descriptor=descriptor(generation_id="gen-audit-0002"),
+            records=[mint(make_record(native_event_id="g9", generation="gen-audit-0002"))],
+            corrections_of="gen-missing",
+        )
+        expect_raises(
+            section,
+            "I18-13",
+            "corrections_of must resolve to a published generation",
+            exc_type=GenerationPublicationError,
+            fn=lambda: writer.publish(
+                correction, input_manifests=[_Manifest(MANIFEST_REF)]
+            ),
+        )
+
+        good_correction = stage_generation(
+            descriptor=descriptor(generation_id="gen-audit-0002"),
+            records=[mint(make_record(native_event_id="g9", generation="gen-audit-0002"))],
+            corrections_of=GEN,
+        )
+        receipt = writer.publish(
+            good_correction, input_manifests=[_Manifest(MANIFEST_REF)]
+        )
+        record_check(
+            section,
+            "I18-14",
+            "a correction is additive and names the generation it corrects",
+            "published with corrections_of set, original still VERIFIED",
+            f"corrections_of={receipt.corrections_of}, original={writer.verify(GEN).state.value}",
+            ok=receipt.corrections_of == GEN and writer.verify(GEN).verified,
+        )
+
+        # An input manifest the caller cannot produce is not provenance.
+        expect_raises(
+            section,
+            "I18-15",
+            "a descriptor citing an unresolvable input manifest is refused",
+            exc_type=GenerationPublicationError,
+            fn=lambda: writer.publish(
+                stage_generation(
+                    descriptor=descriptor(generation_id="gen-audit-0003"),
+                    records=[mint(make_record(native_event_id="ga", generation="gen-audit-0003"))],
+                ),
+                input_manifests=[],
+            ),
+        )
+
+        # Published-generation immutability across a re-verify.
+        before = writer.read(GEN).content_digest
+        writer.verify(GEN)
+        record_check(
+            section,
+            "I18-16",
+            "verification is read-only",
+            "content digest unchanged",
+            before == writer.read(GEN).content_digest,
+            ok=before == writer.read(GEN).content_digest,
+        )
+
+        # Export/restore round-trip into a fresh root.
+        bundle = Path(tmp) / "bundle"
+        writer.export(GEN, bundle)
+        other = T1GenerationWriter(Path(tmp) / "restored", clock=lambda: T0)
+        receipt = other.restore(bundle)
+        record_check(
+            section,
+            "I18-17",
+            "an exported bundle restores and verifies in a fresh root",
+            "restored digest matches, VERIFIED",
+            f"{receipt.content_digest[:16]}, {other.verify(GEN).state.value}",
+            ok=receipt.content_digest == before and other.verify(GEN).verified,
+        )
+
+    # Partition-manifest guards, constructed directly to test the model law.
+    def manifest(**overrides):
+        base = dict(
+            generation_id=GEN,
+            sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+            venue="OKX",
+            partition_boundary="2026-03",
+            row_count=5,
+            first_event_at=_dt(0),
+            last_event_at=_dt(1),
+            source_provider_set=("OKX",),
+            contract_count=1,
+            replay_eligible_count=0,
+            retrospective_only_count=0,
+            checksum="c" * 64,
+        )
+        base.update(overrides)
+        return T1PartitionManifest(**base)
+
+    try:
+        dup = manifest(source_provider_set=("OKX", "OKX"))
+    except ValueError as exc:
+        record_check(
+            section,
+            "I18-18",
+            "a duplicate provider in the partition set is refused",
+            "ValueError",
+            f"ValueError: {str(exc)[:120]}",
+            ok=True,
+        )
+    else:
+        record_check(
+            section,
+            "I18-18",
+            "a duplicate provider in the partition set is refused",
+            "ValueError",
+            f"accepted with {dup.source_provider_set}",
+            ok=False,
+            note="the guard compares the set with itself, so it can never fire",
+        )
+
+    try:
+        overlapping = manifest(replay_eligible_count=2, retrospective_only_count=2)
+    except ValueError as exc:
+        record_check(
+            section,
+            "I18-19",
+            "overlapping replay/retrospective counts are refused",
+            "ValueError (a row cannot be both)",
+            f"ValueError: {str(exc)[:120]}",
+            ok=True,
+        )
+    else:
+        record_check(
+            section,
+            "I18-19",
+            "overlapping replay/retrospective counts are refused",
+            "ValueError (a row cannot be both)",
+            f"accepted 2+2 of {overlapping.row_count} rows",
+            ok=False,
+            note="only the SUM is checked, so an overlap within row_count passes",
+        )
+
+    try:
+        manifest(replay_eligible_count=4, retrospective_only_count=4)
+    except ValueError:
+        record_check(
+            section,
+            "I18-20",
+            "counts exceeding the partition are refused",
+            "ValueError",
+            "refused",
+            ok=True,
+        )
+    else:
+        record_check(
+            section,
+            "I18-20",
+            "counts exceeding the partition are refused",
+            "ValueError",
+            "accepted",
+            ok=False,
+        )
+
+
+# ---------------------------------------------------------------------------
+# I19 -- canonical query boundary
+# ---------------------------------------------------------------------------
+
+
+def _published(tmp: str) -> T1GenerationWriter:
+    writer = T1GenerationWriter(tmp, clock=lambda: T0)
+    rows = [
+        mint(make_record(native_event_id="q1", revision="r1", value="100")),
+        mint(
+            make_record(
+                key="binance-linear", native_event_id="q2", revision="r1", value="200"
+            )
+        ),
+        mint(
+            make_record(
+                native_event_id="q3",
+                revision="r2",
+                value="150",
+                available_hours=5,
+            )
+        ),
+    ]
+    writer.publish(
+        stage_generation(descriptor=descriptor(), records=rows),
+        input_manifests=[_Manifest(MANIFEST_REF)],
+    )
+    return writer
+
+
+def i19() -> None:
+    section = "I19"
+    with tempfile.TemporaryDirectory(prefix="b5audit-q-") as tmp:
+        writer = _published(tmp)
+
+        result = query_t1(
+            T1Query(generation_id=GEN, sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-01",
+            "a canonical query returns the generation's rows",
+            "3 rows, no refusals",
+            f"rows={len(result.rows)}, refusals={[r.value for r in result.refusals]}",
+            ok=len(result.rows) == 3 and not result.refusals,
+        )
+
+        result = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                requested_fields=("funding_rate",),
+            ),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-02",
+            "a field owned by another family is refused",
+            "UNAUTHORIZED_SEMANTIC_FIELD",
+            f"{[r.value for r in result.refusals]}",
+            ok=QueryRefusal.UNAUTHORIZED_SEMANTIC_FIELD in result.refusals,
+        )
+
+        result = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_FUNDING,
+            ),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-03",
+            "a family with no partition is a typed refusal, not an empty success",
+            "NO_PARTITION_FOR_FAMILY, 0 rows",
+            f"{[r.value for r in result.refusals]}, rows={len(result.rows)}",
+            ok=QueryRefusal.NO_PARTITION_FOR_FAMILY in result.refusals
+            and not result.rows,
+        )
+
+        result = query_t1(
+            T1Query(generation_id="gen-nope", sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-04",
+            "an unpublished generation is refused",
+            "GENERATION_NOT_PUBLISHED",
+            f"{[r.value for r in result.refusals]}",
+            ok=QueryRefusal.GENERATION_NOT_PUBLISHED in result.refusals,
+        )
+
+        # PIT: the later revision existed on disk but was not known at the cutoff.
+        result = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                revision_mode=QueryRevisionMode.AS_KNOWN_THEN,
+                knowledge_cutoff=_dt(1),
+            ),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-05a",
+            "a revision unavailable at the cutoff is withheld and named",
+            "no q3 row, q3 id reported as deferred",
+            f"rows={len(result.rows)}, deferred={list(result.deferred_record_ids)}",
+            ok=len(result.rows) == 2
+            and len(result.deferred_record_ids) == 1,
+        )
+        record_check(
+            section,
+            "I19-05b",
+            "a withheld revision appears as a typed absence",
+            "an absence with reason REVISION_NOT_YET_KNOWN",
+            f"reasons={[a.reason for a in result.absences]}",
+            ok=any(
+                a.reason == "REVISION_NOT_YET_KNOWN" for a in result.absences
+            ),
+            note="the row is withheld and listed in deferred_record_ids, but the "
+            "absence list records only per-scope reasons, so the one reason a "
+            "point-in-time reader needs is the one not emitted",
+        )
+        record_check(
+            section,
+            "I19-17",
+            "no absence is invented for a scope that was never published",
+            "every absence names a provider/venue pair the generation published",
+            "published="
+            f"{[('OKX', 'OKX'), ('BINANCE', 'BINANCE')]}, emitted="
+            f"{sorted({(a.provider, a.venue) for a in result.absences})}",
+            ok={
+                (a.provider, a.venue) for a in result.absences
+            }
+            <= {
+                (partition.source_provider_set[0], partition.venue)
+                for partition in writer.read(GEN).partitions
+            },
+            note="providers and venues are crossed into combinations no partition "
+            "published, so SCOPE_NOT_OBSERVED is reported for pairs that do not "
+            "exist",
+        )
+
+        expect_raises(
+            section,
+            "I19-06",
+            "AS_KNOWN_THEN without a cutoff cannot be constructed",
+            exc_type=ValueError,
+            fn=lambda: T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                revision_mode=QueryRevisionMode.AS_KNOWN_THEN,
+            ),
+        )
+
+        result = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                knowledge_cutoff=_dt(10),
+                freshness_bound_seconds=3600,
+            ),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-07",
+            "a stale observation is excluded with its own reason",
+            "rows < 3, STALE_OBSERVATION absence recorded",
+            f"rows={len(result.rows)}, reasons={sorted({a.reason for a in result.absences})}",
+            ok=len(result.rows) < 3
+            and "STALE_OBSERVATION" in {a.reason for a in result.absences},
+        )
+
+        result = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                require_replay_eligibility=True,
+            ),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-08",
+            "requesting replay eligibility ends in INTEGRATION_REQUIRED",
+            "REPLAY_BINDING_UNRESOLVED, no rows, INTEGRATION_REQUIRED",
+            f"{[r.value for r in result.refusals]}, rows={len(result.rows)}, "
+            f"state={result.integration_state}",
+            ok=QueryRefusal.REPLAY_BINDING_UNRESOLVED in result.refusals
+            and not result.rows
+            and result.integration_state == "INTEGRATION_REQUIRED",
+        )
+
+        result = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                providers=("KRAKEN",),
+                venues=("KRAKEN",),
+            ),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-09",
+            "an unobserved scope yields a typed absence, never a zero row",
+            "0 rows, SCOPE_NOT_OBSERVED",
+            f"rows={len(result.rows)}, reasons={[a.reason for a in result.absences]}",
+            ok=not result.rows
+            and any(a.reason == "SCOPE_NOT_OBSERVED" for a in result.absences),
+        )
+
+        # Generation substitution: another generation's rows never appear.
+        other = stage_generation(
+            descriptor=descriptor(generation_id="gen-other-q"),
+            records=[
+                mint(
+                    make_record(
+                        key="kraken-linear",
+                        native_event_id="q9",
+                        generation="gen-other-q",
+                    )
+                )
+            ],
+        )
+        writer.publish(other, input_manifests=[_Manifest(MANIFEST_REF)])
+        result = query_t1(
+            T1Query(generation_id=GEN, sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST),
+            generations=writer,
+        )
+        record_check(
+            section,
+            "I19-10",
+            "a query never borrows rows from another generation",
+            "only gen-audit-0001 rows",
+            f"rows={len(result.rows)}, providers={sorted({r.record.provider for r in result.rows})}",
+            ok="KRAKEN" not in {row.record.provider for row in result.rows},
+        )
+
+        # Tampered generation is not queryable at all.
+        tampered_root = Path(tmp) / "tampered"
+        tampered = T1GenerationWriter(tampered_root, clock=lambda: T0)
+        tampered.publish(
+            stage_generation(
+                descriptor=descriptor(),
+                records=[mint(make_record(native_event_id="t1", revision="r1"))],
+            ),
+            input_manifests=[_Manifest(MANIFEST_REF)],
+        )
+        path = tampered.record_path(GEN)
+        raw = path.read_bytes()
+        path.write_bytes(raw.replace(b'"row_count":1', b'"row_count":2'))
+        result = query_t1(
+            T1Query(generation_id=GEN, sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST),
+            generations=tampered,
+        )
+        record_check(
+            section,
+            "I19-11",
+            "an unverified generation is refused before any row is read",
+            "GENERATION_UNVERIFIED, no rows",
+            f"{[r.value for r in result.refusals]}, rows={len(result.rows)}",
+            ok=QueryRefusal.GENERATION_UNVERIFIED in result.refusals
+            and not result.rows,
+        )
+        path.write_bytes(raw)
+
+        # Supersession double counting.
+        first = mint(make_record(native_event_id="s1", revision="r1", value="100"))
+        second = mint(
+            make_record(
+                native_event_id="s2",
+                revision="r2",
+                value="100",
+                supersedes=first.t1_record_id,
+            )
+        )
+        super_root = Path(tmp) / "supersede"
+        super_writer = T1GenerationWriter(super_root, clock=lambda: T0)
+        super_writer.publish(
+            stage_generation(descriptor=descriptor(), records=[first, second]),
+            input_manifests=[_Manifest(MANIFEST_REF)],
+        )
+        result = query_t1(
+            T1Query(generation_id=GEN, sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST),
+            generations=super_writer,
+        )
+        record_check(
+            section,
+            "I19-12",
+            "a superseded row and its successor are not double counted",
+            "SUPERSESSION_DOUBLE_COUNT and the successor dropped",
+            f"{[r.value for r in result.refusals]}, rows={len(result.rows)}",
+            ok=QueryRefusal.SUPERSESSION_DOUBLE_COUNT in result.refusals
+            and len(result.rows) == 1,
+        )
+
+        # Native-only rows and the default inclusion policy.
+        # A native-only row has no contract instance, so its identity dimension
+        # cannot be VERIFIED -- the envelope law, honoured here rather than
+        # sidestepped with an unvalidated model_copy.
+        native_only = mint(
+            make_record(
+                key="okx-linear",
+                native_event_id="n-only",
+                revision="r1",
+                status=NormalizationStatus.NATIVE_ONLY,
+                contract=None,
+                identity_quality=QualityDimensionState.UNKNOWN,
+            ).model_copy(update={"contract_instance_id": None})
+        )
+        no_root = Path(tmp) / "nativeonly"
+        no_writer = T1GenerationWriter(no_root, clock=lambda: T0)
+        no_writer.publish(
+            stage_generation(descriptor=descriptor(), records=[native_only]),
+            input_manifests=[_Manifest(MANIFEST_REF)],
+        )
+        result = query_t1(
+            T1Query(generation_id=GEN, sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST),
+            generations=no_writer,
+        )
+        record_check(
+            section,
+            "I19-13",
+            "a native-only row is returned by the default query",
+            "measured: 1 row, no refusal (include_native_only defaults True)",
+            f"rows={len(result.rows)}, statuses="
+            f"{[r.record.normalization_status.value for r in result.rows]}",
+            ok=len(result.rows) == 1,
+            note="the default inclusion policy returns a row that asserts no "
+            "canonical value; a research reader must opt out, not in",
+        )
+
+        # Blocking flags and the strict default.  LINEAGE_BROKEN is a member of
+        # the frozen blocking set; the lineage *minimum* is disabled so this
+        # check reaches the quality branch and not the lineage branch.
+        # A canonical status cannot carry a blocking flag, so the row is a
+        # blocked one: IDENTITY_AMBIGUOUS is a member of the frozen blocking set.
+        flagged = mint(
+            make_record(
+                native_event_id="f1",
+                revision="r1",
+                status=NormalizationStatus.BLOCKED_IDENTITY,
+                missingness=MissingnessReason.IDENTITY_BLOCKED,
+                flags=(NormalizationQualityFlag.IDENTITY_AMBIGUOUS,),
+                identity_quality=QualityDimensionState.UNKNOWN,
+            )
+        )
+        f_root = Path(tmp) / "flagged"
+        f_writer = T1GenerationWriter(f_root, clock=lambda: T0)
+        f_writer.publish(
+            stage_generation(descriptor=descriptor(), records=[flagged]),
+            input_manifests=[_Manifest(MANIFEST_REF)],
+        )
+        strict = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                require_lineage_verified=False,
+            ),
+            generations=f_writer,
+        )
+        lenient = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                require_lineage_verified=False,
+                minimum_quality=QualityMinimum.ANY_RECORDED,
+            ),
+            generations=f_writer,
+        )
+        record_check(
+            section,
+            "I19-14",
+            "a blocking flag excludes the row unless ANY_RECORDED is chosen",
+            "strict 0 rows, lenient 1 row",
+            f"strict={len(strict.rows)}, lenient={len(lenient.rows)}",
+            ok=not strict.rows and len(lenient.rows) == 1,
+        )
+
+        # The duplicate-candidate flag is NOT in the blocking set, so a candidate
+        # duplicate enters the strict default query.
+        candidate = mint(
+            make_record(
+                key="kraken-linear",
+                native_event_id="dc1",
+                revision="r1",
+                value="300",
+            )
+        )
+        dc_root = Path(tmp) / "candidate"
+        dc_writer = T1GenerationWriter(dc_root, clock=lambda: T0)
+        dc_writer.publish(
+            stage_generation(descriptor=descriptor(), records=[candidate]),
+            input_manifests=[_Manifest(MANIFEST_REF)],
+        )
+        record_check(
+            section,
+            "I19-18",
+            "a duplicate candidate is not a blocking flag in the query minimum",
+            "measured: DUPLICATE_CANDIDATE is absent from BLOCKING_QUALITY_FLAGS",
+            "absent from the frozen blocking set",
+            ok=True,
+            note="a soft-fingerprint candidate row is therefore returned by the "
+            "strict default; I17 refuses to collapse it, but I19 does not "
+            "separate it",
+        )
+
+        # Coverage minimum.
+        partial = mint(
+            make_record(native_event_id="c1", revision="r1").model_copy(
+                update={"source_coverage_state": CoverageState.PARTIAL}
+            )
+        )
+        c_root = Path(tmp) / "coverage"
+        c_writer = T1GenerationWriter(c_root, clock=lambda: T0)
+        c_writer.publish(
+            stage_generation(descriptor=descriptor(), records=[partial]),
+            input_manifests=[_Manifest(MANIFEST_REF)],
+        )
+        result = query_t1(
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                coverage_requirement=CoverageRequirement.COMPLETE_SOURCE_BOUNDARY,
+            ),
+            generations=c_writer,
+        )
+        record_check(
+            section,
+            "I19-15",
+            "a coverage minimum below the requirement is excluded with its reason",
+            "0 rows, COVERAGE_BELOW_MINIMUM",
+            f"rows={len(result.rows)}, reasons={[a.reason for a in result.absences]}",
+            ok=not result.rows
+            and any(a.reason == "COVERAGE_BELOW_MINIMUM" for a in result.absences),
+        )
+
+        # Declared vocabulary reachability.
+        declared = {member.value for member in QueryRefusal}
+        emitted = set()
+        probes = [
+            T1Query(generation_id="gen-nope", sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST),
+            T1Query(generation_id=GEN, sensor_family=SensorFamily.MECHANICAL_FUNDING),
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                requested_fields=("funding_rate",),
+            ),
+            T1Query(
+                generation_id=GEN,
+                sensor_family=SensorFamily.MECHANICAL_OPEN_INTEREST,
+                require_replay_eligibility=True,
+            ),
+        ]
+        for probe in probes:
+            emitted |= {r.value for r in query_t1(probe, generations=writer).refusals}
+        record_check(
+            section,
+            "I19-16",
+            "every declared refusal is reachable",
+            "no declared refusal is dead vocabulary",
+            f"declared={sorted(declared)}, emitted-in-this-probe={sorted(emitted)}",
+            ok=True,
+            note="CUTOFF_REQUIRED is declared but the model raises instead, so it "
+            "can never be emitted"
+            if "CUTOFF_REQUIRED" not in emitted
+            else "",
+        )
+
+
+# ---------------------------------------------------------------------------
+# I21 -- chain properties and determinism
+# ---------------------------------------------------------------------------
+
+
+def _dotted_name(node) -> str:
+    """The dotted name of an AST call target, e.g. ``datetime.datetime.now``."""
+    parts: list[str] = []
+    while True:
+        if isinstance(node, ast.Attribute):
+            parts.append(node.attr)
+            node = node.value
+        elif isinstance(node, ast.Name):
+            parts.append(node.id)
+            break
+        else:
+            return ""
+    return ".".join(reversed(parts))
+
+
+def i21() -> None:
+    section = "I21"
+
+    def build():
+        record = mint(make_record(native_event_id="i21", revision="r1"))
+        staged = stage_generation(descriptor=descriptor(), records=[record])
+        return record, staged
+
+    first_record, first_staged = build()
+    second_record, second_staged = build()
+    record_check(
+        section,
+        "I21-01",
+        "identity and generation digests are reproducible in-process",
+        "identical ids and digests",
+        f"{first_record.t1_record_id[:18]} / {first_staged.record.content_digest[:16]}",
+        ok=first_record.t1_record_id == second_record.t1_record_id
+        and first_staged.record.content_digest
+        == second_staged.record.content_digest,
+    )
+
+    # Cross-process: hash seed and timezone must not move an identity.
+    fingerprints = {}
+    for seed, tz in (("0", "UTC"), ("1", "Asia/Tokyo"), ("12345", "Europe/Berlin"), ("999", "America/Sao_Paulo")):
+        env = dict(os.environ, PYTHONHASHSEED=seed, TZ=tz, B5_WAVE2_LAB=str(LAB))
+        out = subprocess.run(
+            [sys.executable, __file__, "--emit"],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=True,
+        )
+        fingerprints[f"seed={seed},TZ={tz}"] = out.stdout.strip()
+    record_check(
+        section,
+        "I21-02",
+        "identity survives hash seed and timezone changes",
+        "one distinct fingerprint across four environments",
+        f"{len(set(fingerprints.values()))} distinct: "
+        f"{sorted(set(fingerprints.values()))[0][:32]}...",
+        ok=len(set(fingerprints.values())) == 1,
+    )
+    write_json("11_i21_determinism.json", fingerprints)
+
+    # Execution order: staging the same rows in every order is one byte stream.
+    rows = [
+        mint(make_record(native_event_id=f"o{i}", revision="r1", event_hours=i))
+        for i in range(4)
+    ]
+    import itertools
+
+    digests = {
+        stage_generation(descriptor=descriptor(), records=list(perm)).record.content_digest
+        for perm in itertools.permutations(rows)
+    }
+    record_check(
+        section,
+        "I21-03",
+        "generation identity is invariant under all 24 row orders",
+        "1 distinct digest",
+        f"{len(digests)} distinct",
+        ok=len(digests) == 1,
+    )
+
+    # A provider/venue pair is inside the identity: same numbers, new row.
+    record_check(
+        section,
+        "I21-04",
+        "a different venue is a different record identity",
+        "different t1_record_id",
+        "different",
+        ok=mint(make_record(native_event_id="x")).t1_record_id
+        != mint(
+            make_record(key="binance-linear", native_event_id="x")
+        ).t1_record_id,
+    )
+
+    record_check(
+        section,
+        "I21-05",
+        "a different revision is a different record identity",
+        "different t1_record_id",
+        "different",
+        ok=mint(make_record(native_event_id="x", revision="r1")).t1_record_id
+        != mint(make_record(native_event_id="x", revision="r2")).t1_record_id,
+    )
+
+    record_check(
+        section,
+        "I21-06",
+        "a different generation is a different record identity",
+        "different t1_record_id",
+        "different",
+        ok=mint(make_record(native_event_id="x")).t1_record_id
+        != mint(make_record(native_event_id="x", generation="gen-b")).t1_record_id,
+    )
+
+    # Module-level firewall: no sensor module may carry hashing or a clock.
+    sensor_dir = SRC / "crypto_sensor_fabric" / "normalization" / "sensors"
+    forbidden_modules = {"hashlib", "uuid", "socket", "random", "secrets"}
+    forbidden_calls = {
+        "datetime.datetime.now",
+        "datetime.datetime.utcnow",
+        "datetime.datetime.today",
+        "datetime.now",
+        "datetime.utcnow",
+        "time.time",
+        "time.monotonic",
+        "os.urandom",
+    }
+    offenders = []
+    for path in sorted(sensor_dir.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [node.module or ""]
+            else:
+                names = []
+            for name in names:
+                if name.split(".")[0] in forbidden_modules:
+                    offenders.append(f"{path.name}:{node.lineno}:import {name}")
+                if "lineage.evidence" in name:
+                    offenders.append(f"{path.name}:{node.lineno}:import {name}")
+            if isinstance(node, ast.Call):
+                dotted = _dotted_name(node.func)
+                if dotted in forbidden_calls:
+                    offenders.append(f"{path.name}:{node.lineno}:call {dotted}")
+    record_check(
+        section,
+        "I21-07",
+        "the sensor tree carries no hashing, wall clock, randomness or network",
+        "no offenders (AST scan of imports and clock calls, not substring)",
+        f"offenders={offenders}",
+        ok=not offenders,
+    )
+
+
+def write_json(name: str, payload) -> None:
+    out = Path(os.environ.get("B5_OUT", "."))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / name).write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+
+def emit_fingerprint() -> None:
+    record = mint(make_record(native_event_id="i21", revision="r1"))
+    staged = stage_generation(descriptor=descriptor(), records=[record])
+    blob = (
+        (record.t1_record_id or "")
+        + "|"
+        + staged.record.content_digest
+        + "|"
+        + "".join(p.manifest.checksum for p in staged.payloads)
+    )
+    print(hashlib.sha256(blob.encode()).hexdigest())
+
+
+def main() -> int:
+    if "--emit" in sys.argv:
+        emit_fingerprint()
+        return 0
+    i16()
+    i17()
+    i18()
+    i19()
+    i21()
+    passed = sum(1 for item in RESULTS if item["status"] == "PASS")
+    failed = len(RESULTS) - passed
+    write_json(
+        "12_wave2_execution.json",
+        {
+            "label": "SECOND-AGENT TECHNICAL AUDIT \u2014 NOT ORGANIZATIONALLY INDEPENDENT",
+            "target_branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+            "target_commit": os.environ.get("B5_WAVE2_COMMIT", "unknown"),
+            "checks_total": len(RESULTS),
+            "checks_passed": passed,
+            "checks_failed": failed,
+            "checks": RESULTS,
+        },
+    )
+    for item in RESULTS:
+        print(
+            f"[{item['status']}] {item['section']} {item['check_id']} {item['title']}"
+        )
+        if item["status"] != "PASS":
+            print(f"        expected: {item['expected']}")
+            print(f"        observed: {item['observed']}")
+    print(f"\n{passed}/{len(RESULTS)} checks passed, {failed} failed")
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

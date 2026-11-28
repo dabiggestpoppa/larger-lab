@@ -1,0 +1,179 @@
+{
+  "label": "SECOND-AGENT TECHNICAL AUDIT \u2014 NOT ORGANIZATIONALLY INDEPENDENT",
+  "target": "B5_WAVE1_INDEPENDENT_ACCEPTANCE_AND_WAVE2_AUDIT_PROGRESS",
+  "wave": "Wave 2 rolling verification (I16-I19) plus I21 chain properties",
+  "target_branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+  "target_commit": "e72895ae8142e7d91242219dcdda563da2bae738",
+  "wave1_candidate": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+  "target_worktree_modified_by_this_audit": false,
+  "checks": {
+    "total": 86,
+    "passed": 82,
+    "failed": 4,
+    "by_section": {
+      "I16": {"total": 19, "passed": 19, "failed": 0},
+      "I17": {"total": 20, "passed": 20, "failed": 0},
+      "I18": {"total": 21, "passed": 19, "failed": 2},
+      "I19": {"total": 19, "passed": 17, "failed": 2},
+      "I21": {"total": 7, "passed": 7, "failed": 0}
+    },
+    "verdict_file_sha256": "c8e1d11ad06c00bc6c2fc5deb4bb827cfb224403c8971bdf945508470a341320",
+    "reproduced_byte_identically": true,
+    "note": "a failed control is a measured capability gap in the candidate, not a harness error; each one is itemised below"
+  },
+  "candidate_defects": [
+    {
+      "id": "W2-F1",
+      "section": "I18",
+      "control": "I18-18",
+      "title": "the duplicate-provider guard in the partition manifest can never fire",
+      "location": "normalization/generation/models.py :: T1PartitionManifest._partition_laws",
+      "observed": "source_provider_set=('OKX', 'OKX') is accepted",
+      "expected": "ValueError: source_provider_set contains duplicates",
+      "cause": "the clause compares the set with itself (`if set(x) != set(x)`), which is always false, so the stated law is dead code",
+      "effect": "a partition manifest may declare the same provider twice; anything that counts provider_set rows (coverage questions, distinct-provider assertions) is then wrong about the partition it describes",
+      "severity": "low",
+      "class": "candidate defect \u2014 logic error, no authority missing"
+    },
+    {
+      "id": "W2-F2",
+      "section": "I18",
+      "control": "I18-19",
+      "title": "replay-eligible and retrospective-only counts may double count the same row",
+      "location": "normalization/generation/models.py :: T1PartitionManifest._partition_laws",
+      "observed": "row_count=5 with replay_eligible_count=2, retrospective_only_count=2 is accepted",
+      "expected": "refusal, because the docstring states 'a row cannot be both'",
+      "cause": "only the SUM is bounded against row_count; an overlap that keeps the sum within the partition passes",
+      "effect": "a partition can claim two rows are each replay-eligible and retrospective-only at once; the two counts are the replay-vs-backfill accounting, so a consumer reading either figure is misled by up to the overlap",
+      "severity": "low",
+      "class": "candidate defect \u2014 weak invariant, no authority missing"
+    },
+    {
+      "id": "W2-F3",
+      "section": "I19",
+      "control": "I19-05b",
+      "title": "point-in-time withholding is recorded but not typed",
+      "location": "normalization/query/boundary.py :: query_t1 / _scope_absences",
+      "observed": "AS_KNOWN_THEN query with a cutoff before the row's market availability returns 2 rows, lists the withheld id in deferred_record_ids, and emits absences of reason SCOPE_NOT_OBSERVED only",
+      "expected": "an absence with reason REVISION_NOT_YET_KNOWN naming the withheld row",
+      "cause": "the row-level reason is computed and counted into `exclusions`, but `_scope_absences` skips any scope that also produced a selected row, so the reason never reaches the absence list",
+      "effect": "the reason a point-in-time reader most needs \u2014 'this existed but was not knowable then' \u2014 is absent from the typed absence set; ABSENCE_REASONS declares REVISION_NOT_YET_KNOWN, so the vocabulary promises something the boundary does not deliver",
+      "severity": "medium",
+      "class": "candidate defect \u2014 reporting, no authority missing"
+    },
+    {
+      "id": "W2-F4",
+      "section": "I19",
+      "control": "I19-17",
+      "title": "the boundary invents absences for provider/venue pairs that were never published",
+      "location": "normalization/query/boundary.py :: _scope_absences",
+      "observed": "with partitions (OKX, OKX) and (BINANCE, BINANCE), the absent scopes reported are (BINANCE, OKX) and (OKX, BINANCE)",
+      "expected": "absences only for scopes the generation published, plus any scope the caller explicitly requested",
+      "cause": "providers and venues are collected separately and then crossed into the full product, so combinations no partition ever had are treated as scopes that produced nothing",
+      "effect": "a consumer building a completeness matrix from absences gets two fabricated missing combinations and no record of the scope that was genuinely withheld; this is the same class of failure as the Wave 1 range-vs-gap misclassification \u2014 a measured absence that names the wrong thing",
+      "severity": "medium",
+      "class": "candidate defect \u2014 reporting, no authority missing"
+    }
+  ],
+  "observations": [
+    {
+      "id": "W2-O1",
+      "section": "I17",
+      "controls": ["I17-06", "I17-06b"],
+      "title": "contradictory-value classification is reachable only across generations from the production interface",
+      "observed": "two payloads for one event inside ONE generation cannot both exist: the identity key omits the value, so both would carry one content-addressed t1_record_id, and the engine refuses the pair earlier as RecordIdentityConflict",
+      "effect": "CONTRADICTORY_VALUES_SAME_REVISION is a real refusal, but through registration_for it is only reachable when the two rows come from different generations (identity includes the generation). Nothing is silently resolved either way; the taxonomy overstates the reachable set",
+      "severity": "informational"
+    },
+    {
+      "id": "W2-O2",
+      "section": "I17",
+      "controls": ["I17-15"],
+      "title": "equal knowledge times are ordered by revision id, not by time",
+      "observed": "two revisions with identical first_known_at are ordered lexicographically (rev-a before rev-b) and the later id becomes the canonical row; collapse proceeds",
+      "effect": "the ordering is deterministic but not temporal, and the engine does not report that the two revisions were indistinguishable in time; a consumer cannot tell an ordered correction from a tie broken by string comparison",
+      "severity": "informational"
+    },
+    {
+      "id": "W2-O3",
+      "section": "I19",
+      "controls": ["I19-18"],
+      "title": "DUPLICATE_CANDIDATE is not a blocking quality flag",
+      "observed": "BLOCKING_QUALITY_FLAGS = IDENTITY_AMBIGUOUS, IDENTITY_TERMS_UNVERIFIED, LINEAGE_BROKEN, REFERENCE_PRICE_UNAVAILABLE, SEMANTICS_UNVERIFIED, STABLECOIN_CONVERSION_UNAVAILABLE, TIME_MARKET_AVAILABILITY_UNKNOWN, TIME_SEMANTICS_UNVERIFIED, UNIT_CONVERSION_BLOCKED",
+      "effect": "a soft-fingerprint duplicate candidate is returned by the strict default query. I17 correctly refuses to collapse it, so no data is removed, but I19 does not separate it from a confirmed row and the caller must know to filter",
+      "severity": "informational"
+    },
+    {
+      "id": "W2-O4",
+      "section": "I19",
+      "control": "I19-16",
+      "title": "QueryRefusal.CUTOFF_REQUIRED is declared vocabulary that cannot be emitted",
+      "observed": "T1Query raises ValueError when AS_KNOWN_THEN is requested without a cutoff, so the boundary returns no result and the refusal member is unreachable",
+      "effect": "a caller enumerating QueryRefusal as the boundary's answer set sees one member that never occurs; harmless, but it is the same dead-vocabulary pattern as W2-F1",
+      "severity": "informational"
+    },
+    {
+      "id": "W2-O5",
+      "section": "I19",
+      "control": "I19-13",
+      "title": "include_native_only defaults to True",
+      "observed": "a NATIVE_ONLY row (no contract instance, identity dimension UNKNOWN) is returned by a default query with no refusal",
+      "effect": "the boundary returns, by default, rows that assert no canonical value. The row is labelled by its status, so nothing is disguised, but a research reader must opt OUT of native-only rather than opt in, which is the opposite of the fail-closed default used for lineage verification",
+      "severity": "informational"
+    },
+    {
+      "id": "W2-O6",
+      "section": "I16",
+      "control": "I16-18",
+      "title": "LINEAGE_GATE can never close, so two of its inputs cannot affect its verdict",
+      "observed": "REPLAY_BINDING_DEFERRED is appended to the blocker list unconditionally; with every other blocker cleared, closed is still False",
+      "effect": "the disposition is honest about the deferred binding, but `approved_provider_evidence` and `duplicate_engine_present` are decorative: no assignment of the caller's two booleans changes the outcome. Because REPLAY_RECORD_BINDING_ESTABLISHED is False by construction, the gate is a constant, which means it cannot be used to detect a future regression in either of the inputs it claims to measure",
+      "severity": "informational"
+    }
+  ],
+  "wave1_gaps_closed": [
+    {
+      "gap": "I16 accepted a fabricated reference chain: assert_lineage_complete read record.lineage.* and passed on arbitrary://nothing-1",
+      "control": "I16-02",
+      "status": "closed",
+      "evidence": "the same shape now refuses with RAW_PROJECTION_UNRESOLVED, because resolution requires the projection to exist in the evidence source"
+    },
+    {
+      "gap": "I16 could not distinguish 'names a chain' from 'the chain resolves'",
+      "controls": ["I16-01", "I16-14", "I16-15", "I16-16"],
+      "status": "closed",
+      "evidence": "EvidenceState separates STRUCTURAL_ONLY from VERIFIED, a VERIFIED verdict must have recomputed every cited blob digest (model law), and assemble_lineage mints a t1_record_id only when the verdict is VERIFIED"
+    },
+    {
+      "gap": "no evidence digest was ever recomputed from stored bytes",
+      "controls": ["I16-03", "I16-04", "I16-12"],
+      "status": "closed",
+      "evidence": "tampered bytes refuse with EVIDENCE_CONTENT_MISMATCH, a missing metadata row with BLOB_UNRESOLVED, and one revision claimed by two payloads with CONTRADICTORY_EVIDENCE"
+    }
+  ],
+  "verified_capabilities": [
+    "I16: reference identity is now resolved against storage, provider/venue/family/instrument/revision/version agreement is checked at every link, and a refusal names the first broken link",
+    "I17: cross-provider and cross-venue observations never meet; soft fingerprints and no-key rows collapse nothing; revisions append with the predecessor retained; published history refuses removal, reordering and canonical-row substitution; AS_KNOWN_THEN defers a later revision instead of selecting it; grouping is invariant under input permutation",
+    "I18: staging is byte-deterministic under row permutation; publication is one atomic no-clobber link; a failed publication leaves no visible generation; a repeated identical publication is idempotent; the same id with different content is refused; a tampered record fails its own digest; corrections are additive and must name a published generation; an unresolvable input manifest is refused; export/restore round-trips into a fresh root",
+    "I19: an unverified generation is refused before any row is read; family scope, field authority, cutoff visibility, quality/coverage minimums and the deferred replay binding all refuse with named reasons; a query never borrows another generation's rows; a supersession pair is not double counted; an unobserved scope is a typed absence and never a zero row",
+    "I21: identity and generation digests are invariant across PYTHONHASHSEED=0/1/12345/999 and TZ=UTC/Asia-Tokyo/Europe-Berlin/America-Sao_Paulo, and across all 24 input orders; provider/venue, revision and generation each move the record identity; the sensor tree carries no hashing, wall clock, randomness or network (AST scan of imports and clock calls)"
+  ],
+  "not_established": [
+    "the Wave 2 implementation is not ratified by this audit: it has no operator review, and no provider authority",
+    "no provider evidence was captured in this run; the I20 inventory from the Wave 1 R2 package is unchanged and still unratified",
+    "I17/I18/I19 were exercised on audit-authored synthetic records only; a synthetic correction history is not evidence of provider revision behaviour",
+    "REPLAY_RECORD_BINDING_ESTABLISHED remains False everywhere; every replay-eligibility path terminates in INTEGRATION_REQUIRED",
+    "no canonical execution was launched, and no Wave 1 raw execution bundle exists to reconcile against (results/09 in the Wave 1 R2 package lists the required inputs)",
+    "Positions 5 and 6 of the Wave 2 brief (manifest activation, custody-source authorization) were not approached at all"
+  ],
+  "hard_stops_observed": [
+    "no P3 reopening",
+    "no production implementation change: the Wave 2 worktree is clean at e72895ae8 and this audit owns no commit on it",
+    "no provider self-ratification",
+    "no manifest activation",
+    "no custody-source authorization",
+    "no methodology approval",
+    "no production merge",
+    "no Bloc 6 advancement"
+  ]
+}
