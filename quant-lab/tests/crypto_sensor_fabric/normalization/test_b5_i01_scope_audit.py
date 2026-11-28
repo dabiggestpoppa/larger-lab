@@ -98,6 +98,13 @@ def test_only_authorized_subpackages_exist() -> None:
     # I16 preliminary home of deterministic T1 identity, admitted by exactly one
     # named package on the same precedent.  The set stays enumerated, so a second
     # new subpackage is still refused.
+    # DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1 (operator directive
+    # AUTHORIZE_B5_WAVE2_BOUNDED_IMPLEMENTATION, section 3): Wave 2 admits exactly
+    # three named packages -- ``duplicates`` (I17), ``generation`` (I18) and
+    # ``query`` (I19) -- on the same enumerated precedent.  Each package's exact
+    # file set is constrained where it is admitted (I05/I10 ``WAVE2_EXACT_PATHS``
+    # and the Wave 2 scope audit), so this allowance is a named set, not a
+    # directory-wide permission slip, and a fourth new subpackage is still refused.
     allowed = {
         "identity",
         "terms",
@@ -107,6 +114,9 @@ def test_only_authorized_subpackages_exist() -> None:
         "authority",
         "consumer",
         "lineage",
+        "duplicates",
+        "generation",
+        "query",
     }
     present = {
         entry.name

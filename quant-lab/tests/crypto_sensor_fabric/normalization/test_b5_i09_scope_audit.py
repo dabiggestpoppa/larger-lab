@@ -72,13 +72,16 @@ def test_sem_a02_only_deliberately_absent_modules_remain_absent() -> None:
     a reuse, not a fork; the sensor normalizers stay I10+."""
     # DISCLOSED SENSOR-B5-P3-RATIFICATION-AND-SENSOR-WAVE1-R1: ``lineage`` is the
     # authorized I16 preliminary surface now, so it leaves this deferred tuple.
+    # DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1: ``duplicates``
+    # (I17) and ``query`` (I19) -- with ``generation`` (I18), which this tuple
+    # never needed to name because no bare module was ever planned -- are
+    # authorized Wave 2 surfaces now, so they leave this deferred tuple on the
+    # same precedent.  ``quality``/``storage`` stay deliberately absent.
     for forbidden in (
         "envelope.py",
         "missingness.py",
-        "duplicates",
         "quality",
         "storage",
-        "query",
     ):
         assert not (_PACKAGE / forbidden).exists(), forbidden
         assert not (_COMMON / forbidden).exists(), forbidden

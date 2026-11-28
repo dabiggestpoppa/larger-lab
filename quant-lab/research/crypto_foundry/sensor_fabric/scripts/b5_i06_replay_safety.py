@@ -925,6 +925,15 @@ DISCLOSED_SRC_PREFIXES = (
     # deterministic-identity package.  Its EXACT-FILE closure is enforced by the
     # Wave 1 scope audit, which asserts the package holds exactly one module.
     "quant-lab/src/crypto_sensor_fabric/normalization/lineage",
+    # DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1 (operator directive
+    # AUTHORIZE_B5_WAVE2_BOUNDED_IMPLEMENTATION, sections 4-7): the three Wave 2
+    # packages -- ``duplicates`` (I17), ``generation`` (I18) and ``query`` (I19).
+    # Each package's EXACT-FILE closure is enforced by the Wave 2 scope audit
+    # (prospective exact-file admission), so these prefixes admit a named
+    # package tree, never an arbitrary module dropped under ``src``.
+    "quant-lab/src/crypto_sensor_fabric/normalization/duplicates",
+    "quant-lab/src/crypto_sensor_fabric/normalization/generation",
+    "quant-lab/src/crypto_sensor_fabric/normalization/query",
 )
 
 I08_DISCLOSED_SHA256 = {
@@ -1174,8 +1183,54 @@ WAVE1_DISCLOSED_EVIDENCE_SHA256 = {
     ),
 }
 
+# DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1
+# (operator directive: AUTHORIZE_B5_WAVE2_BOUNDED_IMPLEMENTATION)
+# ---------------------------------------------------------------------------
+#
+# Wave 2 adds the three named packages above and prospectively amends the six
+# scope audits that enumerate the authorized surface (I01, I05, I08, I09, I10 and
+# the Wave 1 audit).  The cascade is the same one every predecessor checkpoint
+# followed: the amended I05 audit re-enters the I05 producer's inventory, so
+# ``bloc_05_time_validation.json`` is regenerated; the amended I09 audit
+# re-enters the I09 producer's inventory, so ``bloc_05_semantic_validation.json``
+# is regenerated; and both artifacts plus the five sealed audits are re-pinned
+# below at their post-extension bytes.  Every predecessor pin above is preserved
+# unmodified and this merge is LAST, so Wave 2 is operative per path.  No row is
+# weakened: every path outside the disclosed delta keeps its absolute
+# measurement.
+WAVE2_DISCLOSED_SHA256 = {
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py": (
+        "9cf0f4ae303619518c72ad98e1aaccd3b88d930ea5b2f7303c8627c83d0fcb36"
+    ),
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": (
+        "b3c42e20ef9f89e38c20d966be7fc4b5e9b4aaad6c18611dfa52d1db503b9b8f"
+    ),
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py": (
+        "cb1ccced7f8159969ef2248b727b96f8498b95153e7c6605a92ce196615f77b0"
+    ),
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py": (
+        "181ddfc461f31a2cc1ea64f13420c4333d5c7d0a62270478dd073df9443ca629"
+    ),
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py": (
+        "1ba2ec93ed2a0481ee6a87dcbe1ee69bfc5a66f11bb42ed3dbeffb8527e8176a"
+    ),
+}
+
+WAVE2_DISCLOSED_EVIDENCE_SHA256 = {
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/"
+    "bloc_05_time_validation.json": (
+        "c9e310598d27850f75669684d6acedbc86d489874978f34691e2c91116a25086"
+    ),
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/"
+    "bloc_05_semantic_validation.json": (
+        "7c78438b2a867c4c5484c91a5967248ac6fd4f15ae592610d5e8deb12cd13636"
+    ),
+}
+
 CURRENT_DISCLOSED_SHA256.update(WAVE1_DISCLOSED_SHA256)
 CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE1_DISCLOSED_EVIDENCE_SHA256)
+CURRENT_DISCLOSED_SHA256.update(WAVE2_DISCLOSED_SHA256)
+CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE2_DISCLOSED_EVIDENCE_SHA256)
 
 #: The exact test paths row ``no_i05_test_diff_vs_base`` has always measured.
 I06_SEALED_TEST_PATHS = (
@@ -1319,9 +1374,11 @@ def build_scope_payload() -> dict:
             ),
             "detail": (
                 "git status + git diff 32a897436 -- quant-lab/src name only "
-                "normalization/common/, sensors/, authority/ and lineage/ paths "
-                "(bloc_05/03 s21 + s2 required surfaces, plus the Wave 1 I16 "
-                "identity package) plus the four exact normalization/consumer/ "
+                "normalization/common/, sensors/, authority/, lineage/, "
+                "duplicates/, generation/ and query/ paths "
+                "(bloc_05/03 s21 + s2 required surfaces, the Wave 1 I16 identity "
+                "package and the three Wave 2 packages the Wave 2 directive "
+                "admits by name) plus the four exact normalization/consumer/ "
                 "files the P3 master directive admits by name; every other "
                 "production path is byte-identical to base"
             ),

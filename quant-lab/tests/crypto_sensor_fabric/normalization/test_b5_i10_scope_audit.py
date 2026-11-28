@@ -541,6 +541,34 @@ WAVE1_EVIDENCE_PREFIX = (
 )
 
 
+#: DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1 (operator directive
+#: AUTHORIZE_B5_WAVE2_BOUNDED_IMPLEMENTATION, section 3: "apply prospective
+#: exact-file scope admission"): the three Wave 2 packages plus the I16-I19
+#: checkpoint suites, admitted as named prefixes here and pinned file-by-file by
+#: WAVE2_EXACT_PATHS.  Every historical prefix above stays unmodified.
+WAVE2_SRC_PREFIXES = (
+    "src/crypto_sensor_fabric/normalization/duplicates/",
+    "src/crypto_sensor_fabric/normalization/generation/",
+    "src/crypto_sensor_fabric/normalization/query/",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i16_",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i17_",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i18_",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i19_",
+)
+
+#: The Wave 2 files that no prefix covers, admitted by EXACT FILE.
+WAVE2_EXACT_PATHS = frozenset(
+    {
+        "src/crypto_sensor_fabric/normalization/lineage/evidence.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_i21_wave1_controls.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_wave2_scope_audit.py",
+    }
+)
+WAVE2_EVIDENCE_PREFIX = (
+    "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave2_r1/"
+)
+
+
 def _authorized(path: str) -> bool:
     """The admission predicate: historical prefixes, or an exact P3 file.
 
@@ -550,9 +578,12 @@ def _authorized(path: str) -> bool:
     """
     return (
         path.startswith(ALLOWED_PREFIXES)
+        or path.startswith(WAVE2_SRC_PREFIXES)
         or path in P3_MASTER_EXACT_PATHS
         or path in WAVE1_EXACT_PATHS
+        or path in WAVE2_EXACT_PATHS
         or path.startswith(WAVE1_EVIDENCE_PREFIX)
+        or path.startswith(WAVE2_EVIDENCE_PREFIX)
     )
 
 

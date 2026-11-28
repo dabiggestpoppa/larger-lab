@@ -131,11 +131,16 @@ def test_i09_and_deferred_modules_are_absent() -> None:
     authorized subpackage."""
     # DISCLOSED SENSOR-B5-P3-RATIFICATION-AND-SENSOR-WAVE1-R1: ``lineage`` is now
     # the authorized I16 preliminary surface, so it leaves this deferred tuple.
+    # DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1: ``duplicates``
+    # (I17), ``generation`` (I18) and ``query`` (I19) are authorized Wave 2
+    # surfaces and leave this deferred tuple on the same precedent.  Their exact
+    # file sets are constrained by I05/I10 ``WAVE2_EXACT_PATHS`` and the Wave 2
+    # scope audit; ``quality``/``storage`` stay deliberately absent, and the
+    # frozen composite envelope and the missingness fork stay absent by name.
+    # ``i19-deliberately-absent``: nothing else leaves this list at Wave 2.
     for forbidden in STILL_DEFERRED + (
-        "duplicates",
         "quality",
         "storage",
-        "query",
     ):
         assert not (_PACKAGE / forbidden).exists(), forbidden
         assert not (_COMMON / forbidden).exists(), forbidden
@@ -196,6 +201,16 @@ def test_terms_time_identity_packages_are_untouched_by_i08() -> None:
             or "/authority/" in line
             or "/consumer/" in line
             or "/lineage/" in line
+            # DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1: the three
+            # Wave 2 packages join the disclosed delta.  As with every
+            # disclosure above this amends a live scope-admission rule, not the
+            # seal it was written under: every path admitted before is still
+            # admitted, identity/, terms/, time/ and the top-level modules are
+            # still refused by name, and each new package's exact file set is
+            # constrained elsewhere (I05/I10 ``WAVE2_EXACT_PATHS``).
+            or "/duplicates/" in line
+            or "/generation/" in line
+            or "/query/" in line
         ), f"non-disclosed source change: {line}"
 
 

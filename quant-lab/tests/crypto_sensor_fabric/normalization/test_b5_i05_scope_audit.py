@@ -126,11 +126,12 @@ def test_time_package_is_exactly_the_frozen_seven_modules() -> None:
         # same disclosed removal on the same precedent.  ``lineage`` was
         # operator-authorized at Wave 1 (SENSOR-B5-P3-RATIFICATION-AND-SENSOR-
         # WAVE1-R1, I16 preliminary) on that same precedent.  Every other
-        # subpackage stays forbidden.
-        "duplicates",
+        # subpackage stays forbidden.  ``duplicates`` and ``query`` were
+        # operator-authorized at Wave 2 (SENSOR-B5-WAVE2-LINEAGE-GENERATION-
+        # QUERY-R1, I17 and I19) and leave this tuple on the same precedent; a
+        # bare module of either name beside the package stays forbidden below.
         "quality",
         "storage",
-        "query",
         "registry",
         "provider_semantics",
     ],
@@ -323,6 +324,19 @@ ALLOWED_PREFIXES = (
     "research/crypto_foundry/sensor_fabric/evidence/bloc_05/",
     "research/crypto_foundry/sensor_fabric/SENSOR_FABRIC_"
     "IMPLEMENTATION_PROGRESS.md",
+    # DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1 (operator directive
+    # AUTHORIZE_B5_WAVE2_BOUNDED_IMPLEMENTATION, section 3: "apply prospective
+    # exact-file scope admission"): Wave 2 admits its three named packages and
+    # the I16/I17/I18/I19 checkpoints' suites.  Every historical prefix above is
+    # preserved unmodified, and each package's file set is additionally pinned
+    # by WAVE2_EXACT_PATHS below, so the prefixes cannot admit a later module.
+    "src/crypto_sensor_fabric/normalization/duplicates/",
+    "src/crypto_sensor_fabric/normalization/generation/",
+    "src/crypto_sensor_fabric/normalization/query/",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i16_",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i17_",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i18_",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i19_",
 )
 
 def _authorized(path: str) -> bool:
@@ -401,9 +415,33 @@ WAVE1_EXACT_PATHS = frozenset(
     }
 )
 
+#: DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1: the Wave 2 files that
+#: no historical prefix covers, admitted by EXACT FILE for the reason the P3 and
+#: Wave 1 grants give -- a prefix would authorize any module dropped in under
+#: this grant (I16 completes ``lineage/`` with a second module; I17/I18/I19 own
+#: the three packages above; I21 extends the Wave 1 end-to-end suite).
+WAVE2_EXACT_PATHS = frozenset(
+    {
+        "src/crypto_sensor_fabric/normalization/lineage/evidence.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_i21_wave1_controls.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_wave2_scope_audit.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py",
+        "tests/crypto_sensor_fabric/normalization/test_b5_wave1_scope_audit.py",
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_i05_i06_replay_safety/test_b5_i06_replay_safety.py",
+    }
+)
+
 #: Generated evidence this wave republishes mechanically.
 WAVE1_EVIDENCE_PREFIX = (
     "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave1_r1/"
+)
+WAVE2_EVIDENCE_PREFIX = (
+    "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave2_r1/"
 )
 
 #: Historical admission samples: paths the pre-existing prefixes already admit.
@@ -429,6 +467,8 @@ def _authorized(path: str) -> bool:
         or path in P3_MASTER_EXACT_PATHS
         or path in WAVE1_EXACT_PATHS
         or path.startswith(WAVE1_EVIDENCE_PREFIX)
+        or path in WAVE2_EXACT_PATHS
+        or path.startswith(WAVE2_EVIDENCE_PREFIX)
     )
 
 
