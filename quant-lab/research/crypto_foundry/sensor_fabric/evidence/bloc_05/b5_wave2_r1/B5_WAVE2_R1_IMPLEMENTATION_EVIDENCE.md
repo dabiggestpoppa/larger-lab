@@ -17,11 +17,12 @@ gate.
 
 | Checkpoint | Surface | Modules (exact file) | Commit |
 |---|---|---|---|
-| I16 | lineage resolution + deterministic identity | `lineage/__init__.py`, `lineage/evidence.py` | `SENSOR-B5-I16` |
-| I17 | duplicate / revision engine | `duplicates/{__init__,enums,models,engine}.py` | `SENSOR-B5-I17` |
-| I18 | generation writer + atomic publication | `generation/{__init__,models,writer}.py` | `SENSOR-B5-I18` |
-| I19 | canonical T1 query boundary | `query/{__init__,models,boundary}.py` | `SENSOR-B5-I19` |
-| I21 | end-to-end controls across I16–I19 | `test_b5_i21_wave1_controls.py` (extended) | `SENSOR-B5-I21` |
+| base | Wave 1 published lineage | — | `bc53ada805b8309e6aaf4d31684afb27a2b0e370` |
+| I16 | lineage resolution + deterministic identity | `lineage/__init__.py`, `lineage/evidence.py` | `ca29ba193` |
+| I17 | duplicate / revision engine | `duplicates/{__init__,enums,models,engine}.py` | `efc3b9fc4` |
+| I18 | generation writer + atomic publication | `generation/{__init__,models,writer}.py` | `e0cc833a0` |
+| I19 | canonical T1 query boundary | `query/{__init__,models,boundary}.py` | `376e7528e` |
+| I21 | end-to-end controls across I16–I19 | `test_b5_i21_wave1_controls.py` (extended) | `78279d7e6` |
 
 Each checkpoint is a separate commit so it stays reviewable on its own, and the
 governance amendments travel with the checkpoints they authorize.
@@ -107,6 +108,11 @@ own producer): `bloc_05_time_validation.json`, `bloc_05_semantic_validation.json
 `bloc_05_replay_safety_validation.json`, `BLOC_05_I06_SCOPE_AUDIT.json`. No
 historical byte was rewritten by hand; each republish is a producer run whose
 diff is exactly the disclosed inventory line(s).
+
+`BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json` is republished the same way its own
+established mechanism prescribes: `python_files_scanned` moves 1125 → 1142 for the
+seventeen tracked Python files this wave adds, and the file differs from the I05
+base in exactly that one line pair (the I05 scope audit measures it).
 
 ## 5. Gate dispositions (nothing is claimed)
 
