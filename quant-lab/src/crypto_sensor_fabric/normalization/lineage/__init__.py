@@ -1,8 +1,19 @@
-"""SENSOR-B5-I16 (preliminary) - deterministic T1 identity and lineage laws.
+"""SENSOR-B5-I16 - deterministic T1 identity and lineage laws.
 
 The I16 realization of ``bloc_05/05`` sections 2, 3 and 4: a complete lineage
 chain, a deterministic content-addressed record identity, and immutable
 normalization generations.
+
+**Wave 2 completed the checkpoint.**  Wave 1 could prove that a record NAMES its
+chain; it could not prove that the named references RESOLVE.  That second half
+lives in :mod:`~crypto_sensor_fabric.normalization.lineage.evidence`, which walks
+the chain against the accepted Bloc 4 interfaces, recomputes every evidence
+digest from the decoded source bytes, and refuses at the first broken link with a
+specific :class:`~crypto_sensor_fabric.normalization.lineage.LineageRefusal`.
+The two halves stay separate on purpose: structural presence and verified
+resolution are different claims, and :class:`EvidenceState` names which one a
+verdict actually makes.  Everything this module defined at Wave 1 is unchanged
+and still exported from here.
 
 **Deterministic identity.**  ``t1_record_id`` is derived from an identity KEY, not
 from the record's values:
@@ -33,10 +44,12 @@ fingerprint: 05 permits nondeterministic build timestamps only when they are
 documented, and documenting it in one constant is how that stays true.
 
 **What is deliberately NOT here.**  No duplicate/revision engine (I17), no
-generation writer or atomic publish (I18), no query or replay filter (I19).  This
+generation writer or atomic publish (I18), no query or replay filter (I19).
+Evidence resolution proves the evidence is the evidence; it authenticates no
+provider, opens no approval manifest and establishes no replay binding.  This
 module also does not close the LINEAGE gate: ``LINEAGE_GATE_STATE`` stays
-``NOT_CLOSED`` because the complete required sensor-family set is not yet covered
-(see ``missing_sensor_families``).  Preliminary means preliminary.
+``NOT_CLOSED`` and :func:`lineage_gate_disposition` enumerates the remaining
+obligations, so passing this checkpoint's own tests cannot close the gate.
 
 Hashing lives here, in ``normalization/lineage/``, and not in
 ``normalization/sensors/``: the sensor tree is contractually hash-free (no
@@ -67,17 +80,34 @@ __all__ = [
     "LINEAGE_GATE_STATE",
     "LINEAGE_GATE_CLOSED",
     "REQUIRED_SENSOR_FAMILIES",
+    "EvidenceState",
     "GenerationDescriptor",
     "GenerationImmutableViolation",
     "IncompleteLineageError",
+    "LineageEvidenceSource",
+    "LineageGateBlocker",
+    "LineageGateDisposition",
+    "LineageRefusal",
+    "LineageResolutionRefused",
+    "ProjectionEvidence",
+    "RESOLUTION_SCHEMA_VERSION",
     "T1IdentityKey",
+    "VerifiedLineage",
+    "assemble_lineage",
     "assert_generation_immutable",
     "assert_lineage_complete",
     "canonical_identity_bytes",
+    "compute_record_identity",
     "compute_t1_record_id",
     "generation_fingerprint",
     "lineage_completeness",
+    "lineage_gate_disposition",
     "missing_sensor_families",
+    "require_assembled_record",
+    "require_verified_lineage",
+    "resolve_lineage",
+    "structural_lineage_verdict",
+    "validate_evidence_digest",
 ]
 
 #: Version of the identity key schema.  Changing the key is a new schema, never a
@@ -269,3 +299,27 @@ def missing_sensor_families(covered: Iterable[SensorFamily | str]) -> tuple[str,
     return tuple(
         family for family in REQUIRED_SENSOR_FAMILIES if family not in present
     )
+
+
+# The verified-resolution half of I16.  Imported last because it consumes the
+# primitives above; keeping one public definition of every symbol means a caller
+# never has to choose between two identity laws.
+from .evidence import (  # noqa: E402  (deliberate, documented above)
+    RESOLUTION_SCHEMA_VERSION,
+    EvidenceState,
+    LineageEvidenceSource,
+    LineageGateBlocker,
+    LineageGateDisposition,
+    LineageRefusal,
+    LineageResolutionRefused,
+    ProjectionEvidence,
+    VerifiedLineage,
+    assemble_lineage,
+    compute_record_identity,
+    lineage_gate_disposition,
+    require_assembled_record,
+    require_verified_lineage,
+    resolve_lineage,
+    structural_lineage_verdict,
+    validate_evidence_digest,
+)

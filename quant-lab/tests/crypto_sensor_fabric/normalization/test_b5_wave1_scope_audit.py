@@ -70,7 +70,12 @@ FROZEN_SENSOR_FAMILIES = [
 ]
 
 #: Directories/modules that belong to LATER checkpoints and must not exist.
-FORBIDDEN_LATER_PATHS = ("duplicates", "query", "generation", "writer")
+#: DISCLOSED SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1: ``duplicates`` (I17),
+#: ``generation`` (I18) and ``query`` (I19) are authorized Wave 2 surfaces now,
+#: so they leave this tuple on the same enumerated precedent; the bare
+#: ``writer`` module stays forbidden, and I20/I22/I23 remain absent (their
+#: absence is asserted by the Wave 2 scope audit).
+FORBIDDEN_LATER_PATHS = ("writer",)
 
 #: The reviewed production approval root and its pinned digest (I09P2A).
 MANIFEST = (
@@ -100,9 +105,14 @@ def test_the_sensor_package_is_exactly_the_eleven_admitted_modules() -> None:
     assert files == FROZEN_MODULES
 
 
-def test_the_lineage_package_is_one_module() -> None:
+def test_the_lineage_package_is_exactly_the_admitted_modules() -> None:
+    """Wave 1 froze ``__init__.py`` alone.  DISCLOSED
+    SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1 section 4 completes I16 by
+    extending the package with the verified-resolution engine, so the set grows
+    by exactly one NAMED module -- enumerated, never a wildcard, and the Wave 2
+    scope audit pins the same two names."""
     files = sorted(entry.name for entry in _LINEAGE.iterdir() if entry.suffix == ".py")
-    assert files == ["__init__.py"]
+    assert files == ["__init__.py", "evidence.py"]
 
 
 def test_no_later_checkpoint_surface_exists() -> None:
