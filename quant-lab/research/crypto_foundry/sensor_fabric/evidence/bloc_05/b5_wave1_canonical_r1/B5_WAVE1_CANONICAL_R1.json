@@ -1,0 +1,290 @@
+{
+  "record": "B5_WAVE1_CANONICAL_VERIFICATION_R1",
+  "mission": "SENSOR-B5-WAVE2-LINEAGE-GENERATION-QUERY-R1",
+  "directive": "AUTHORIZE_B5_WAVE2_BOUNDED_IMPLEMENTATION",
+  "directive_section": "2. Wave 1 verification",
+  "run_date": "2026-11-28",
+  "run_id": "b5-wave1-r1",
+  "tested_tree": {
+    "commit": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+    "branch": "agent/crypto-sensor-fabric-b5-wave1-r1",
+    "worktree": "C:/Users/wifik/Desktop/larger-lab/.worktrees/b5-wave1-r1",
+    "content": "the frozen Wave 1 acceptance package (B5_WAVE1_SENSOR_IMPLEMENTATION_DELIVERED)",
+    "clean_before": true,
+    "clean_after": true,
+    "untracked_added": false
+  },
+  "configuration": {
+    "runner": "quant-lab/research/crypto_foundry/sensor_fabric/scripts/canonical_runner.py",
+    "subcommand": "run",
+    "workers": 1,
+    "partitions": 1,
+    "partition_timeout_seconds": 5400,
+    "timed_out": false,
+    "min_free_bytes": 2147483648,
+    "max_artifact_bytes": 67108864,
+    "guard_prefixes": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence"
+    ],
+    "thread_caps": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "deterministic_python": "PYTHONDONTWRITEBYTECODE=1",
+    "external_artifact_directory": "C:/tmp/b5-wave1-canonical-r1",
+    "external_artifact_directory_role": "collection anchor, run log and the JUnit bundle were produced outside the tested tree; this package carries the retained copies and their hashes",
+    "environment": {
+      "python": "3.11.9",
+      "pytest": "9.0.3",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "cpu_count": 8,
+      "free_bytes_before": 26944393216,
+      "free_bytes_after": 32428625920
+    }
+  },
+  "collection": {
+    "measured": true,
+    "inherited_from_prior_accounting": false,
+    "count": 5096,
+    "digest": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c",
+    "duplicates": 0,
+    "malformed_count": 0,
+    "collection_errors": [],
+    "groups": 13,
+    "group_sizes": {
+      "quant-lab/tests/crypto_sensor_fabric/contracts": 68,
+      "quant-lab/tests/crypto_sensor_fabric/normalization": 1663,
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_i06_replay_safety": 24,
+      "quant-lab/tests/crypto_sensor_fabric/probes": 159,
+      "quant-lab/tests/crypto_sensor_fabric/providers": 308,
+      "quant-lab/tests/crypto_sensor_fabric/providers/base": 170,
+      "quant-lab/tests/crypto_sensor_fabric/providers/deribit": 178,
+      "quant-lab/tests/crypto_sensor_fabric/providers/gate": 109,
+      "quant-lab/tests/crypto_sensor_fabric/providers/kraken": 137,
+      "quant-lab/tests/crypto_sensor_fabric/providers/okx": 142,
+      "quant-lab/tests/crypto_sensor_fabric/registry": 61,
+      "quant-lab/tests/crypto_sensor_fabric/schemas": 48,
+      "quant-lab/tests/crypto_sensor_fabric/storage": 2029
+    },
+    "collection_exit_code": 0
+  },
+  "external_collection_anchor": {
+    "produced_by": "canonical_runner.py collect --workers 4 --out <external artifact dir>/collection_workers4.json, executed before the run against the same commit",
+    "count": 5096,
+    "digest": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c",
+    "fed_to_run_as": "--expect-count 5096 --expect-digest 33c37400...",
+    "rechecked_by_verify": true,
+    "note": "the anchor file records a four-way partition preview because collection is partitioned for reporting; the execution used one partition and one worker, and the anchor itself is a count plus a node-ID digest, which are partition-independent"
+  },
+  "execution": {
+    "started_at": "2026-11-28T23:32:30+00:00",
+    "finished_at": "2026-11-28T23:53:33+00:00",
+    "wall_clock_seconds": 1263,
+    "duration_seconds": 1259.5,
+    "intended_nodes": 5096,
+    "executed_unique_nodes": 5096,
+    "duplicate_executions": [],
+    "counts": {
+      "passed": 5085,
+      "failed": 0,
+      "errored": 0,
+      "skipped": 11
+    },
+    "missing_nodes": [],
+    "extra_nodes": [],
+    "partition_status": "ok",
+    "partition_exit_code": 0,
+    "accounting_errors": [],
+    "record_stream": {
+      "records": 15286,
+      "sentinel_present": true,
+      "sentinel_reports": 15286,
+      "sentinel_nodes": 5096
+    }
+  },
+  "verdict": {
+    "disposition": "COMPLETE",
+    "assurance": "ANCHORED_COMPLETE",
+    "test_outcome": "GREEN",
+    "reasons": []
+  },
+  "restoration": {
+    "attempted": true,
+    "verified": true,
+    "paths": 11,
+    "failed": [],
+    "meaning": "tracked evidence under the guard prefix was snapshotted before the run, hashed after each partition, restored, and re-hashed; the eleven modified paths are all bloc_04 evidence artefacts rewritten by their own suites"
+  },
+  "skips": [
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/providers/test_network_smoke_live.py::test_live_production_network_smoke",
+      "reason": "SENSOR_NETWORK_SMOKE not set; live network smoke disabled"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_blob_store.py::TestPermissions::test_final_not_world_writable",
+      "reason": "POSIX mode bits do not apply on Windows"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_blob_store_namespace.py::TestNameMaxProbe::test_posix_probe_failure_fails_closed",
+      "reason": "platform has no os.pathconf"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i11_postgres_metadata.py::test_real_postgres_integration_is_explicitly_opt_in",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i11_postgres_metadata.py::test_real_postgres_failed_refresh_rolls_back_previous_snapshot",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i13_export_restore.py::TestSecurityAndResources::test_restore_symlinked_destination_component_refused",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i13_export_restore.py::TestSecurityAndResources::test_verify_symlinked_pack_object_refused",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i15r2_concurrent_publication.py::TestDirectoryCreateRace::test_race_onto_a_symlink_fails_closed",
+      "reason": "Windows cannot create symlinks without privilege (1314)"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i15r2_path_canonicalization.py::TestCaseLaw::test_distinct_posix_directories_are_not_merged",
+      "reason": "Windows filesystem is case-insensitive here"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_json_catalog.py::TestCorruptionFailClosed::test_unreadable_fragment_fails_closed",
+      "reason": "POSIX permission semantics"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_recovery.py::test_symlink_escape_rejected",
+      "reason": "POSIX symlink semantics required"
+    }
+  ],
+  "skip_accounting": {
+    "platform_or_privilege": 9,
+    "optional_runtime_not_provisioned": 2,
+    "wave1_behaviour_suppressed": 0,
+    "note": "no skip suppresses a Wave 1 sensor, lineage, identity or revision assertion; the nine platform skips are POSIX-only filesystem and symlink controls, and the two opt-in skips require an external PostgreSQL DSN and an enabled live network smoke"
+  },
+  "artifacts": [
+    {
+      "path": "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave1_canonical_r1/B5_WAVE1_CANONICAL_R1_EVIDENCE.json",
+      "bytes": 3033050,
+      "sha256": "3947a28e7b49c5a38d359b835143abd9628bb41fb9954b443539023717dc7ba4",
+      "role": "the runner's complete evidence bundle: collection, partition, per-node outcome map, counts, hashes and verdict",
+      "verifiable_with": "canonical_runner.py verify <file> --expect-count 5096 --expect-digest 33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c --require-anchor"
+    },
+    {
+      "path": "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave1_canonical_r1/B5_WAVE1_CANONICAL_R1_RECORDS.jsonl",
+      "bytes": 3186855,
+      "sha256": "fd6e9ad59a50b3c8260d8e24f02236e25458c8af855f3207a451fd69a4ff1cfb",
+      "role": "the raw pytest record stream (setup/call/teardown reports plus the session_end sentinel) the accounting was computed from"
+    },
+    {
+      "path": "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave1_canonical_r1/B5_WAVE1_CANONICAL_R1_COLLECTION_ANCHOR.json",
+      "bytes": 1488329,
+      "sha256": "c1bc26f2a962c8077a7e881f13aa6210a8ba22ae90d26349a196f3639c09c5af",
+      "role": "the independent collection anchor taken before the run, retained so the 5096/33c37400... universe is externally evidenced and not a self-consistent bundle claim"
+    },
+    {
+      "path": "external artifact directory junit_0.xml",
+      "bytes": 882072,
+      "sha256": "e7a7d51668c8ae35019768eabb2d39315cbe5247a5e162bcefaf2e2891abb99a",
+      "cases": 5096,
+      "role": "per-case JUnit XML; retained outside the tree and hashed here because it restates the bundle's per-node outcomes"
+    },
+    {
+      "path": "external artifact directory partition_0.json",
+      "bytes": 736986,
+      "sha256": "762104074b1e39c0ed8b69e2a328276d9496ae47257a0938b07e1d0890fdbbd0",
+      "role": "the executed partition manifest (files, intended count, status, hashes); its content is embedded in the bundle"
+    },
+    {
+      "path": "external artifact directory guard_baseline.json",
+      "bytes": 88910,
+      "sha256": "e2cb40b5c4d3b73022408a7070c9bbbc45eee95ba9db8244d2d145dcfff1bcff",
+      "role": "the pre-run guarded-evidence hash baseline that restoration is verified against"
+    }
+  ],
+  "reconciliation": {
+    "frozen_ratified_p3_anchor": {
+      "count": 4968,
+      "digest": "45c206d6771cf9fbb8f49525fa9dafa263a18a432c981f1d8dbfb8febd6b00c9",
+      "commit": "66200f3cb",
+      "inherited_here": false
+    },
+    "wave1_new_file_nodes": 129,
+    "wave1_new_file_counts": {
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i12_oi_semantics.py": 25,
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i13_funding_semantics.py": 12,
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i14_book_semantics.py": 20,
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i15_positioning_basis_semantics.py": 20,
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i16_lineage_identity.py": 19,
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i21_wave1_controls.py": 17,
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave1_scope_audit.py": 16
+    },
+    "base_universe_measured_here": 4967,
+    "delta_vs_frozen_anchor": 128,
+    "explanation": "the measured universe is 5096 = 4967 base nodes + 129 Wave 1 nodes. The 129 matches the Wave 1 package exactly. The base universe re-measured on this host is one node short of the frozen 4968 anchor recorded at 66200f3cb; no test definition was removed between 66200f3cb and the Wave 1 branch point (72173dfc2) or between that point and Wave 1, so the single-node difference is a collection-environment difference on this host, disclosed rather than absorbed. It is exactly the kind of inheritance the directive forbids: the directive's 4968 was therefore not used, and the run was anchored on the measurement taken at the tested commit.",
+    "removed_test_definitions_between_anchor_commit_and_tested_commit": 0
+  },
+  "independent_reverification": {
+    "performed_from": "a different worktree (.worktrees/b5-wave2-r1) with that tree's own source on PYTHONPATH",
+    "command": "canonical_runner.py verify <bundle> --expect-count 5096 --expect-digest 33c37400... --require-anchor",
+    "exit_code": 0,
+    "result": {
+      "disposition": "COMPLETE",
+      "assurance": "ANCHORED_COMPLETE",
+      "test_outcome": "GREEN",
+      "external_anchor_count": 5096,
+      "external_anchor_digest_checked": true,
+      "recorded_anchor_checked": true,
+      "anchored": true,
+      "missing_count": 0,
+      "extra_count": 0
+    }
+  },
+  "checkpoint_coverage": {
+    "consolidated_run_permitted": true,
+    "tested_tree_identified": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+    "covers": [
+      "I12 open-interest sensor family",
+      "I13 funding sensor family",
+      "I14 book sensor family",
+      "I15a positioning sensor family",
+      "I15b basis sensor family",
+      "I16 preliminary lineage laws on the Wave 1 tree",
+      "I21 Wave 1 end-to-end controls"
+    ],
+    "does_not_cover": [
+      "I16 verified-evidence resolution (Wave 2, separate ladder)",
+      "I17 duplicate and revision engine (Wave 2)",
+      "I18 generation writer (Wave 2)",
+      "I19 canonical query boundary (Wave 2)",
+      "I20 golden corpus (Agent 2)",
+      "I22, I23 (not authorized)"
+    ]
+  },
+  "gates": {
+    "LINEAGE_GATE": "NOT_CLOSED",
+    "LINEAGE_GATE_CLOSED": false,
+    "REPLAY_RECORD_BINDING_ESTABLISHED": false,
+    "IDENTITY_GATE": "OPEN",
+    "TIME_GATE": "OPEN",
+    "SEMANTIC_GATE": "OPEN",
+    "UNIT_GATE": "OPEN",
+    "DUPLICATE_REVISION_GATE": "NOT_EARNED",
+    "REPLAY_SAFETY_GATE": "NOT_EARNED",
+    "GOLDEN_T0_T1_GATE": "NOT_EARNED",
+    "note": "a green canonical run over synthetic and provider-fixture evidence is a regression result, not gate evidence; no gate is closed by this record"
+  },
+  "what_this_does_not_prove": [
+    "that any gate may close: the universe contains no approved provider evidence corpus, and the lineage gate is computed from facts this run does not change",
+    "that Wave 1 is independently verified: that remains Agent 2's work",
+    "that the Wave 2 checkpoint ladder is canonical: the Wave 2 suites ran in bounded focused runs, not as a separately anchored canonical run",
+    "that the skipped POSIX controls would fail or pass on this platform: they did not execute here"
+  ]
+}

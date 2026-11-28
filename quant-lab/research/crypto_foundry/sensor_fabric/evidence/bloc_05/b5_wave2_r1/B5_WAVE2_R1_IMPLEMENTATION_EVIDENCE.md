@@ -151,11 +151,15 @@ explicitly **not** closed over a partial or synthetic-only sensor set;
 - Executed in this session: the focused Wave 2 suites (191) and the whole
   normalization package (1850) on this working tree, plus the four artifact
   producers and the Wave 2 evidence producer (all exit 0).
-- **Not executed in this session:** the Wave 1 canonical verification run (serial,
-  one worker, numerical thread caps of one, 5,400 s partition timeout, external
-  artifact directory, guarded-evidence restoration, external collection anchor).
-  It is required and remains outstanding; no consolidated-run claim is made, and
-  the actual collection universe has not been re-measured here.
+- **Executed after this package was written:** the Wave 1 canonical verification run
+  (serial, one worker, numerical thread caps of one, 5,400 s partition timeout,
+  external artifact directory, guarded-evidence restoration, external collection
+  anchor) on the frozen tree `bc53ada805b8309e6aaf4d31684afb27a2b0e370`. It measured
+  the universe instead of inheriting it: **5,096 nodes**, digest `33c37400…`,
+  `COMPLETE` / `ANCHORED_COMPLETE` / `GREEN`, 5,085 passed, 11 explained skips, 0
+  missing or extra, restoration verified, and an independent `verify --require-anchor`
+  from a second worktree. The record is `evidence/bloc_05/b5_wave1_canonical_r1/`.
+  It closes no gate and is not an independent verification.
 - Independent verification of Wave 1 and the I20 fixture corpus belong to Agent 2;
   its fixture package (`02d172223`) was not overwritten, and no independent
   verification is claimed.
@@ -164,5 +168,4 @@ explicitly **not** closed over a partial or synthetic-only sensor set;
 
 - **I20** — independent golden T0→T1 corpus (Agent 2).
 - **I22**, **I23** — not implemented, not begun, not authorized here.
-- Wave 1 canonical verification run, as specified in §7.
 - Bloc 6, live trading and capital authority remain out of scope.
