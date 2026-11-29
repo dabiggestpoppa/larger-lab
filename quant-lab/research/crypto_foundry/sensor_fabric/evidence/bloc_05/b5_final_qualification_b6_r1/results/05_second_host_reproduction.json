@@ -1,0 +1,32 @@
+{
+  "assurance_classification": "SINGLE_HOST_MEASURED - reproducible on this host only; cross-host reproducibility is NOT claimed",
+  "canonical_suite_repeated": false,
+  "handoff_document": "docs/SECOND_HOST_HANDOFF.md",
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "portable_package": {
+    "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+    "checkpoint": "SENSOR-B5-I22",
+    "command": "B5_WAVE2_LAB=$LAB B5_PRIOR=$PRIOR B5_OUT=$OUT python probes/probe_i22_r5.py",
+    "environment": {
+      "B5_OUT": "<results dir outside the checkout>",
+      "B5_PRIOR": "<exported prior probe module: probe_wave2.py>",
+      "B5_WAVE2_LAB": "<worktree at 12298a610 or later>/quant-lab"
+    },
+    "expected_controls": "18 PASS, I22-16 NOT_MEASURED (that control IS the second host)",
+    "expected_generation_digest": "69dc824f1b3897a39b49048151515e50f3e05b24b8a76bfcf2e9ba038f2f6de6",
+    "expected_ids": [
+      "t1:7051adadb865af5c65ed92135463494b2fc9b08a55789bea247fbb0ce163b160",
+      "t1:d80128ebee35b4af091b4ba96884cbfdcf5b44ce3ad443f8e8bfd37c9a5c7ec1"
+    ],
+    "expected_replay_digest": "0bf26d3426763c8cca317ff99fc13ded75c09a0091b08f85391ac7b7be5846fd",
+    "expected_replay_digest_16": "0bf26d3426763c8c",
+    "not_repeated": "the 5,395-node canonical suite is not re-run by this lane",
+    "probe": "probes/probe_i22_r5.py",
+    "probe_home": "evidence/bloc_05/b5_final_closure_r5/probes/probe_i22_r5.py",
+    "surface_version": "b5-i22-golden-replay-3"
+  },
+  "reason": "one physical host is available to this lane; two worktrees, two temporary roots or two virtual environments on one machine are not a second host",
+  "section": "5 second-host reproduction",
+  "state": "NOT_MEASURED",
+  "two_worktrees_are_a_second_host": false
+}

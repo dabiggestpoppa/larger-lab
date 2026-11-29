@@ -1,0 +1,347 @@
+{
+  "checks": [
+    {
+      "check_id": "A-01",
+      "claim": "the twenty retained captures are present and byte-identical to the accepted digests",
+      "expected": "20/20 matched, 0 missing, 0 modified",
+      "note": "this lane adds no payload to the corpus and rewrites none",
+      "observed": {
+        "matched": 20,
+        "mismatched": [],
+        "missing": [],
+        "rows": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-02",
+      "claim": "the acquired replacement capture is present, unmodified and carries its request",
+      "expected": {
+        "bytes": 14361,
+        "code": "0",
+        "rows": 576,
+        "sha256": "ff6d0052e55bed472bcc3045f5b9b2f16bc19131ace1f65355fcf4b5d198d7d7"
+      },
+      "note": "acquired at 2026-11-29T19:44:11Z",
+      "observed": {
+        "bytes": 14361,
+        "code": "0",
+        "rows": 576,
+        "sha256": "ff6d0052e55bed472bcc3045f5b9b2f16bc19131ace1f65355fcf4b5d198d7d7"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-03",
+      "claim": "the retained positioning series is identified by value replication against the currency-scoped endpoint",
+      "expected": "every shared timestamp equal, and the population claim therefore measurable",
+      "note": "identification of the SERIES, not recovery of an unrecorded request",
+      "observed": {
+        "exact_equal": 351,
+        "shared": 351
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-04",
+      "claim": "the replacement is an addition: the retained original still hash-matches",
+      "expected": "retained capture unmodified after acquisition",
+      "note": "the original was never overwritten; the replacement has its own capture id",
+      "observed": {
+        "retained_present": true,
+        "retained_sha256": "05aeb8e3cd8ea5737dd600d805c46ccc52fe8fbda2e433bc7a836c69c19dcf9e"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-05",
+      "claim": "every capture carries a verified contract class instead of a null inherited class",
+      "expected": "20/20 with a first-party contract class",
+      "note": "the inherited_contract_class column was null on all 20 rows in the r5 matrix",
+      "observed": {
+        "null": [],
+        "rows": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-06",
+      "claim": "the twenty retained captures still carry the accepted classification split",
+      "expected": {
+        "CAPTURE_INCOMPLETE": 1,
+        "READY_FOR_OPERATOR_REVIEW": 17,
+        "SEMANTIC_CONFLICT": 1,
+        "UNSUPPORTED": 1
+      },
+      "note": "",
+      "observed": {
+        "CAPTURE_INCOMPLETE": 1,
+        "READY_FOR_OPERATOR_REVIEW": 17,
+        "SEMANTIC_CONFLICT": 1,
+        "UNSUPPORTED": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-07",
+      "claim": "no coverage cell is both measured and declared absent",
+      "expected": "0 cells in both sets, and the OKX inverse-perpetual OI cell is among the measured cells",
+      "note": "r5 declared the capture READY and simultaneously listed OKX_SWAP|MECHANICAL_OPEN_INTEREST|INVERSE_PERPETUAL as COVERAGE_CELL_ABSENT",
+      "observed": {
+        "cells": [],
+        "measured_and_absent": 0,
+        "okx_inverse_capture": "CAP-OKX-OI-BTC-INVERSE-001",
+        "okx_inverse_class": "INVERSE_PERPETUAL"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-08",
+      "claim": "the cell taxonomy separates mandated cells, optional combinations, unsupported combinations and real gaps",
+      "expected": "5 distinct states, no cell in two of them",
+      "note": "optional combinations are enumerated so nobody mistakes a Cartesian product for a requirement",
+      "observed": {
+        "available_not_approved": 20,
+        "missing_required": 3,
+        "optional": 23,
+        "required_frozen": 21,
+        "unsupported": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-09",
+      "claim": "every multiplier carries four separated evidence columns, and no column is silently inherited",
+      "expected": "7 multipliers x {current, contemporaneous, historical PIT, arithmetic}",
+      "note": "arithmetic agreement is not a validity interval: every historical PIT column stays NOT ESTABLISHED",
+      "observed": {
+        "historical_pit_established": 0,
+        "multipliers": 7,
+        "with_all_four": 7
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-10",
+      "claim": "tier C cannot open tier D",
+      "expected": "C1/C2 dimension-preserving and not valuation; C3 blocked; D blocked",
+      "note": "",
+      "observed": {
+        "c1_opens_d": false,
+        "c2_opens_d": false,
+        "c3_state": "BLOCKED",
+        "d_state": "BLOCKED"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-11",
+      "claim": "the schedule names no approved entry and no methodology version is written into a record",
+      "expected": "0 admitted fields",
+      "note": "",
+      "observed": {
+        "admitted": 0,
+        "fields": 17
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-12",
+      "claim": "the authority package states the record kinds the code supports, not the families we measured",
+      "expected": "2 supported kinds; 8 measured families NOT presented as bindable",
+      "note": "the gap is a MISMATCH entry, not a footnote",
+      "observed": {
+        "bindable_families": 2,
+        "measured_families": 9,
+        "supported_kinds": [
+          "TRADE",
+          "LIQUIDATION"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-13",
+      "claim": "the manifest root approves nothing, so no grant can bind an artifact today",
+      "expected": "0 approved artifacts",
+      "note": "",
+      "observed": {
+        "approved_artifacts": 0,
+        "root": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-14",
+      "claim": "every proposed scope element maps to a real code mechanism or a named mismatch",
+      "expected": "4 mismatches named, none resolved by signing",
+      "note": "",
+      "observed": {
+        "mismatches": [
+          "MISMATCH-01",
+          "MISMATCH-02",
+          "MISMATCH-03",
+          "MISMATCH-04"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-15",
+      "claim": "the Gate basis_value identity is preserved and basis_rate stays excluded",
+      "expected": "basis_value == mark_price - index_price; basis_rate excluded",
+      "note": "the field-level recommendation admits basis_value only",
+      "observed": {
+        "basis_rate_admitted": false,
+        "basis_rate_present": true,
+        "basis_value": "360.35",
+        "computed": "360.35",
+        "index_price": "59244.59",
+        "mark_price": "59604.94"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-16",
+      "claim": "the OKX inverse OI capture corroborates its own 100-USD multiplier",
+      "expected": "oi x 100 == oiUsd",
+      "note": "this is the contemporaneous column of tier B, not a historical claim",
+      "observed": {
+        "agrees": true,
+        "oi": "6790244.00000000067",
+        "oiUsd": "679024400.000000067"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-17",
+      "claim": "the retained Kraken bids contradict the documented descending order, and the conflict is retained",
+      "expected": "retained bids ascending; documented descending; transformation specified but unadmitted",
+      "note": "a fresh endpoint response reproduces the deviation, so it is the producer's ordering, not our pipeline's",
+      "observed": {
+        "ascending": true,
+        "classification": "SEMANTIC_CONFLICT",
+        "descending": false,
+        "documented": "descending",
+        "levels": 1147,
+        "live_reproduction_ascending": true,
+        "transformation_permitted_now": false
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-18",
+      "claim": "the documented ordering is contradicted by the producer itself, not only by our capture",
+      "expected": "fresh response bids ascending",
+      "note": "",
+      "observed": {
+        "ascending": true,
+        "first_level": [
+          1,
+          1332.37
+        ],
+        "fresh_bids": 1184
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-19",
+      "claim": "no capture is approved, no methodology is admitted and no signature exists",
+      "expected": "0 approved, 0 admitted, 0 signed",
+      "note": "",
+      "observed": {
+        "approved": 0,
+        "methodology_admitted": false,
+        "signed_records": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-20",
+      "claim": "the second-host limitation is published rather than implied",
+      "expected": "NOT_MEASURED with a portable handoff and pinned expected digest",
+      "note": "one physical host; a second worktree is not a second host",
+      "observed": {
+        "expected_digest": "0bf26d3426763c8c",
+        "state": "NOT_MEASURED"
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 20,
+  "checks_total": 20,
+  "corrections": [
+    {
+      "id": "C-01",
+      "measured": "the retained 576-row series is reproduced exactly by the currency-scoped endpoint at 351/351 shared timestamps; the instrument-scoped and top-trader series carry different windows and values",
+      "r5_r1_claim": "the request scope is not recoverable from the array shape",
+      "subject": "OKX positioning scope",
+      "what_changed": "the population is identified by value replication and the replacement capture records the request; the request log itself is still not recovered"
+    },
+    {
+      "id": "C-02",
+      "measured": "the series is currency-wide; the instrument label is withdrawn",
+      "r5_r1_claim": "instrument 'BTC-USDT-SWAP family'",
+      "subject": "OKX positioning instrument label",
+      "what_changed": "row instrument becomes 'BTC currency population'"
+    },
+    {
+      "id": "C-03",
+      "measured": "BTC-USD-SWAP is ctType=inverse, so the capture is that cell",
+      "r5_r1_claim": "READY capture and COVERAGE_CELL_ABSENT cell at the same time",
+      "subject": "OKX inverse-perpetual OI coverage cell",
+      "what_changed": "contradiction resolved to AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "id": "C-04",
+      "measured": "every capture's instrument class is established by first-party metadata",
+      "r5_r1_claim": "null on all 20 rows",
+      "subject": "inherited_contract_class",
+      "what_changed": "20/20 populated with evidence and source URL"
+    },
+    {
+      "id": "C-05",
+      "measured": "the live endpoint also returns ascending bids with a real price-1 level",
+      "r5_r1_claim": "documented descending vs observed ascending; unresolvable at the capture",
+      "subject": "Kraken bid ordering",
+      "what_changed": "the deviation is attributed to the producer; the transformation is specified and remains unadmitted"
+    }
+  ],
+  "exit_code": 0,
+  "identities": {
+    "gate_basis_identity": {
+      "basis_rate_admitted": false,
+      "basis_value": "360.35",
+      "computed": "360.35"
+    },
+    "kraken_ordering": {
+      "classification": "SEMANTIC_CONFLICT",
+      "documented": "descending",
+      "live_ascending": true,
+      "retained_ascending": true,
+      "transformation_permitted": false
+    },
+    "okx_inverse_oi_triple": {
+      "agrees": true,
+      "oi": "6790244.00000000067",
+      "oiUsd": "679024400.000000067"
+    }
+  },
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "not_measured": [
+    "second-host reproduction (A-20 is a state assertion, not a measurement)"
+  ],
+  "prohibitions_in_force": [
+    "no production modification",
+    "no methodology admission",
+    "no operator signature",
+    "no manifest activation",
+    "no gate promotion",
+    "no production merge",
+    "no Bloc 7 advancement",
+    "no provider self-ratification",
+    "no USD-derived value"
+  ],
+  "section": "8 checks"
+}

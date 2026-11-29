@@ -1,0 +1,118 @@
+{
+  "can_signature_create_implementation_support": false,
+  "evidence_stores": [
+    {
+      "path": "C:\\tmp\\b5r2\\raw",
+      "payloads": 13,
+      "store": "b5r2_raw"
+    },
+    {
+      "path": "C:\\tmp\\b5-wave3-i20\\raw",
+      "payloads": 6,
+      "store": "b5wave3_i20_raw"
+    },
+    {
+      "path": "bloc_05/b5_final_acceptance_r1/fixtures",
+      "payloads": 1,
+      "store": "in_repo_fixture"
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "manifest_root": {
+    "approved_artifacts": 0,
+    "note": "the shipping manifest approves nothing; a grant issued under it can bind no artifact",
+    "relpath": "config/crypto_sensor_fabric/provider_semantics/approval_manifest.json",
+    "sha256": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654"
+  },
+  "mismatches": [
+    {
+      "effect": "six families (OPEN_INTEREST, FUNDING, BOOK_SNAPSHOT, BOOK_METRIC, BASIS, POSITIONING) have no record kind; a signature naming them cannot bind them",
+      "id": "MISMATCH-01",
+      "implementation_support": "two record kinds: TRADE, LIQUIDATION",
+      "resolution_required": "a code change to _RECORD_KINDS and SUPPORTED_RECORD_KINDS, separately authorized",
+      "scope_proposed": "all eight measured sensor families replay-bindable"
+    },
+    {
+      "effect": "the corpus spans three stores, so one grant cannot cover it",
+      "id": "MISMATCH-02",
+      "implementation_support": "a grant names exactly one store_id and one operating_entity; a different store refuses STORE_MISMATCH",
+      "resolution_required": "three separate source records, or a consolidated store",
+      "scope_proposed": "one custody source covering the corpus"
+    },
+    {
+      "effect": "raw T0 bytes carry no T1 record identity or producer chain, so they are not bindable at all",
+      "id": "MISMATCH-03",
+      "implementation_support": "a binding names record_id, provider, record_kind, artifact, source_revision_id, knowledge_cutoff, producer provenance",
+      "resolution_required": "bind T1 rows reproduced from the captures, not the captures",
+      "scope_proposed": "the 20 raw captures are the bound records"
+    },
+    {
+      "effect": "a signed record still reports INTEGRATION_REQUIRED until an admitted digest exists in code",
+      "id": "MISMATCH-04",
+      "implementation_support": "both admission sets are code constants, empty in the build",
+      "resolution_required": "an operator-approved code change adding the digest; the signature alone does not admit",
+      "scope_proposed": "a signature is enough to activate admission"
+    }
+  ],
+  "operating_entity": null,
+  "operator_action": [
+    "name the record kinds the code actually supports, or authorize the code change first",
+    "issue one custody source record per store, or consolidate the stores",
+    "bind T1 rows, not raw T0 captures",
+    "publish a manifest whose root approves the artifacts the grants name",
+    "state operating entity, validity window and revocation channel"
+  ],
+  "producer_identity": null,
+  "record_kinds_evidence": "replay_binding._RECORD_KINDS maps MECHANICAL_TRADE->TRADE and MECHANICAL_LIQUIDATION->LIQUIDATION; custody_authority.SUPPORTED_RECORD_KINDS == ('TRADE', 'LIQUIDATION'); every other kind is refused by CustodySourceAuthorityRecord._grant_laws",
+  "record_kinds_proposed_future": [
+    "OPEN_INTEREST",
+    "FUNDING",
+    "BOOK_SNAPSHOT",
+    "BOOK_METRIC",
+    "BASIS",
+    "POSITIONING",
+    "REVISION",
+    "SUMMARY_METADATA"
+  ],
+  "record_kinds_supported_by_implementation": [
+    "TRADE",
+    "LIQUIDATION"
+  ],
+  "schema_identifiers_established_by_code": [
+    {
+      "admission_set": "OPERATOR_ADMITTED_BINDING_VERSIONS",
+      "admission_set_state": "EMPTY",
+      "constant": "REPLAY_BINDING_SCHEMA_VERSION",
+      "meaning": "the version string a replay consumer may bind; an unadmitted version reports CANDIDATE_IMPLEMENTED_NOT_ADMITTED",
+      "module": "normalization/consumer/replay_binding.py",
+      "schema_id": "b5-replay-evidence-record-binding-2"
+    },
+    {
+      "admission_set": "ADMITTED_CUSTODY_SOURCE_RECORD_DIGESTS",
+      "admission_set_state": "EMPTY",
+      "constant": "OPERATOR_CUSTODY_SOURCE_AUTHORITY_VERSION",
+      "meaning": "one operator-signed custody-source grant, bound to one manifest root",
+      "module": "normalization/consumer/custody_source_authority.py",
+      "schema_id": "b5-operator-custody-source-authority-1"
+    },
+    {
+      "constant": "TRUSTED_MANIFEST_SCHEMA_VERSION",
+      "meaning": "the provider-semantic approval manifest; ships with artifacts == {}",
+      "module": "normalization/authority/__init__.py",
+      "schema_id": "b5-i09p2a-1"
+    }
+  ],
+  "section": "4 operator authority package",
+  "signed_records_granted": 0,
+  "validity_and_revocation": {
+    "approval_shape": "approved_at, available_at, available_at_instant, valid_until, revoked_approval_ids",
+    "grant_shape": "valid_from, valid_until (nullable), revoked flag",
+    "refusals": [
+      "NOT_YET_VALID",
+      "EXPIRED",
+      "REVOKED",
+      "MANIFEST_ROOT_MISMATCH",
+      "AMBIGUOUS_SOURCE_RECORD"
+    ]
+  }
+}

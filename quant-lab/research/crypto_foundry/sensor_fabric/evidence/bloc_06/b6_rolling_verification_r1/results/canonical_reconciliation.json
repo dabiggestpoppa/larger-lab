@@ -1,0 +1,219 @@
+{
+  "bundle": "<repo>\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\b5_final_canonical_r1",
+  "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "canonical_run_repeated": false,
+  "checks": [
+    {
+      "check_id": "B6-CAN-01",
+      "claim": "every artifact in PACKAGE.sha256 hashes to its listed digest",
+      "expected": "7 files match",
+      "note": "",
+      "observed": {
+        "files": 7,
+        "mismatched": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-02",
+      "claim": "the canonical record's own artifact_hashes table agrees with the bytes",
+      "expected": "6 artifacts agree",
+      "note": "",
+      "observed": {
+        "artifacts": 6,
+        "mismatched": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-03",
+      "claim": "the measured tree is the accepted candidate and was clean before and after",
+      "expected": {
+        "clean_after": true,
+        "clean_before": true,
+        "commit": "12298a610d8490f1f5272c8806015faec37c3af2",
+        "untracked_added": []
+      },
+      "note": "",
+      "observed": {
+        "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+        "clean_after": true,
+        "clean_before": true,
+        "commit": "12298a610d8490f1f5272c8806015faec37c3af2",
+        "untracked_added": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-04",
+      "claim": "the recorded exit accounting is 5,384 passed / 0 failed / 0 errored / 11 skipped with no missing or extra node",
+      "expected": {
+        "errored": 0,
+        "extra": 0,
+        "failed": 0,
+        "missing": 0,
+        "passed": 5384,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "extra_count": 0,
+        "failed": 0,
+        "missing_count": 0,
+        "passed": 5384,
+        "skipped": 11,
+        "wall_clock_seconds": 1101
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-05",
+      "claim": "the collection universe is 5,395 nodes with the published digest",
+      "expected": {
+        "count": 5395,
+        "digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+        "errors": [],
+        "malformed": 0
+      },
+      "note": "",
+      "observed": {
+        "anchor_count": 5395,
+        "anchor_digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+        "anchor_duplicates": [],
+        "anchor_exit_code": 0,
+        "collection_errors": [],
+        "count": 5395,
+        "digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+        "malformed_count": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-06",
+      "claim": "the JUnit report states 5,395 tests with 11 skips and no failure or error",
+      "expected": {
+        "cases": 5395,
+        "errors": "0",
+        "failures": "0",
+        "skipped": "11",
+        "tests": "5395"
+      },
+      "note": "the JUnit file is parsed, not re-executed",
+      "observed": {
+        "cases": 5395,
+        "errors": "0",
+        "failures": "0",
+        "skipped": "11",
+        "tests": "5395"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-07",
+      "claim": "the JUnit node identities are a bijection onto the collected universe",
+      "expected": {
+        "anchor": 5395,
+        "junit": 5395,
+        "only_in_anchor": [],
+        "only_in_junit": []
+      },
+      "note": "a node set that matches only in size is not a bijection",
+      "observed": {
+        "anchor": 5395,
+        "anchor_spellings": 5395,
+        "duplicate_junit_ids": 0,
+        "junit": 5395,
+        "junit_spellings": 5395,
+        "only_in_anchor": [],
+        "only_in_junit": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-08",
+      "claim": "the partition manifest covers exactly the collected universe",
+      "expected": {
+        "covered": 5395,
+        "files": 246,
+        "intended_count": 5395
+      },
+      "note": "",
+      "observed": {
+        "coverage_equals_anchor": true,
+        "intended_count": 5395,
+        "intended_nodes": 5395,
+        "partition_files": 246
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-09",
+      "claim": "every restoration path was verified after the run",
+      "expected": {
+        "paths": 11,
+        "verified": true
+      },
+      "note": "",
+      "observed": {
+        "paths": 11,
+        "verified": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-10",
+      "claim": "the bundle admits nothing and its gates stay as the audit left them",
+      "expected": {
+        "ADMITTED_CUSTODY_SOURCE_RECORD_DIGESTS": [],
+        "OPERATOR_ADMITTED_BINDING_VERSIONS": [],
+        "REPLAY_RECORD_BINDING_ESTABLISHED": false,
+        "UNIT_GATE": "OPEN"
+      },
+      "note": "",
+      "observed": {
+        "ADMITTED_CUSTODY_SOURCE_RECORD_DIGESTS": [],
+        "OPERATOR_ADMITTED_BINDING_VERSIONS": [],
+        "REPLAY_RECORD_BINDING_ESTABLISHED": false,
+        "UNIT_GATE": "OPEN",
+        "assurance": "ANCHORED_COMPLETE",
+        "test_outcome": "GREEN"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "B6-CAN-11",
+      "claim": "the bundle records the I22 canonicalisation law that makes the replay digest permutation-invariant",
+      "expected": {
+        "canonicalised_contains": [
+          "assembled_record_ids",
+          "native_projection_digest"
+        ],
+        "projection_association_names_no_independent_sort": true,
+        "version": "b5-i22-golden-replay-3"
+      },
+      "note": "the two measured digests themselves live in the acceptance record (04_i22.json: ordered == permuted == 0bf26d34...), which the second-host handoff pins",
+      "observed": {
+        "canonicalised": [
+          "assembled_record_ids",
+          "native_projection_digest",
+          "identity_digests",
+          "duplicate_candidate_ids",
+          "query_row_ids",
+          "input_evidence_digest"
+        ],
+        "invariance_measured": "whole replay payload rebuilt from a permuted replication",
+        "projection_association": "projection travels with its record id; never sorted independently",
+        "version": "b5-i22-golden-replay-3"
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 11,
+  "checks_total": 11,
+  "exit_code": 0,
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "pytest_executed": false,
+  "section": "8 canonical reconciliation (read only, no duplicate run)"
+}

@@ -1,0 +1,264 @@
+{
+  "corpus": {
+    "added_payloads": 1,
+    "modified_payloads": 0,
+    "replacement": {
+      "acquisition": {
+        "bytes": 14361,
+        "headers_path": "C:\\tmp\\b5-wave3-i20\\replacements\\CAP-OKX-POSITIONING-BTC-CCY-REPLACEMENT-001.headers",
+        "headers_sha256": "d8805f1527c659f81fd49587f62cb8bdc27e8f02c206b78f7bca8bad2d760339",
+        "http_status": 200,
+        "instant_utc": "2026-11-29T19:44:11Z",
+        "response_date_header": "Sun, 29 Nov 2026 19:44:07 GMT",
+        "server_cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+        "sha256": "ff6d0052e55bed472bcc3045f5b9b2f16bc19131ace1f65355fcf4b5d198d7d7",
+        "storage_path": "C:\\tmp\\b5-wave3-i20\\replacements\\CAP-OKX-POSITIONING-BTC-CCY-REPLACEMENT-001.json"
+      },
+      "authenticated": false,
+      "capture_id": "CAP-OKX-POSITIONING-BTC-CCY-REPLACEMENT-001",
+      "currency_scope": "BTC",
+      "endpoint": "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio",
+      "field_readiness": "PARTIAL",
+      "first_party_definition": {
+        "definition_does_not_establish": [
+          "whether the ratio counts ACCOUNTS or POSITIONS as its denominator unit",
+          "whether an account with both long and short positions is counted once or twice",
+          "whether sub-accounts are folded into the master account"
+        ],
+        "definition_establishes": [
+          "the field is a ratio (dimensionless), not a quantity",
+          "the series is scoped by currency, and the request states which currency",
+          "the requested period is 5m and the venue caps 5m history at two days"
+        ],
+        "doc_section": "Trading Statistics - REST API - Get long/short ratio: request parameters (ccy, begin, end, period) and response parameters (ts, ratio)",
+        "payload_applies": true,
+        "quoted_parameters": "ccy | String | Yes | Currency ; period | String | No | Period, the default is 5m, e.g. [5m/1H/1D] ; 5m granularity can only query data within two days at most",
+        "quoted_response": "ts | String | Timestamp ; ratio | String | Long/Short ratio ; The return value array order is: [ts,ratio]",
+        "retrieved_at": "2026-11-29T19:44:11Z",
+        "source_url": "https://www.okx.com/docs-v5/en/"
+      },
+      "instrument_scope": null,
+      "method": "GET",
+      "observation_window": {
+        "direction": "descending by timestamp (newest first), as returned",
+        "first_ts_ms": "1795981200000",
+        "interval_seconds": 300,
+        "last_ts_ms": "1795808700000",
+        "rows": 576
+      },
+      "original_preserved": true,
+      "parameters_defaulted_by_the_server": [
+        "begin (omitted: server returns its default window)",
+        "end (omitted: server returns its default window)"
+      ],
+      "population_scope": "currency-population: OKX accounts trading BTC instruments, aggregated by the venue; NOT one instrument and NOT the top-trader subset",
+      "provider": "OKX_SWAP",
+      "replacement_is_addition": true,
+      "replaces": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "request_parameters": {
+        "begin": null,
+        "ccy": "BTC",
+        "end": null,
+        "period": "5m"
+      },
+      "request_url": "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=BTC&period=5m",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "status": "ACQUIRED",
+      "unresolved_fields": [
+        "ratio.denominator_population_unit"
+      ],
+      "user_agent": "senate-research/1.0 (+qualification lane; contact: operator)",
+      "why_partial": "the request scope is now recorded and the population is measured, but the first-party document still does not state whether 'Long/Short ratio' counts accounts or positions; partial field readiness is not complete semantic approval"
+    },
+    "retained_captures": 20,
+    "stores": {
+      "b5r2_raw": "C:\\tmp\\b5r2\\raw",
+      "b5wave3_i20_raw": "C:\\tmp\\b5-wave3-i20\\raw",
+      "in_repo_fixture": "bloc_05/b5_final_acceptance_r1/fixtures"
+    }
+  },
+  "gate_basis": {
+    "basis_rate": {
+      "admission": "BLOCKED",
+      "reason": "identical 0.082225 across two retrievals while basis_value moved 360.35 -> 355.11; no formula, denominator or period stated"
+    },
+    "basis_value": {
+      "admission": "PROPOSED_FIELD_LEVEL",
+      "identity": "mark_price - index_price",
+      "unit": "ABSOLUTE_PRICE"
+    }
+  },
+  "kraken_analytics": {
+    "liquidity_unit": "UNKNOWN",
+    "native_preservation": true,
+    "numerically_poolable": false,
+    "reason": "the first-party schema states no unit, currency or denominator for either series",
+    "slippage_unit": "UNKNOWN"
+  },
+  "kraken_orderbook": {
+    "documented_contract": {
+      "asks": "The first value of the inner list is the ask price, the second is the ask size. The outer list is sorted ascending by ask price.",
+      "bids": "The first value of the inner list is the bid price, the second is the bid size. The outer list is sorted descending by bid price."
+    },
+    "endpoint": "https://futures.kraken.com/derivatives/api/v3/orderbook",
+    "live_reproduction": {
+      "asks": 1533,
+      "asks_ascending": true,
+      "bids": 1184,
+      "bids_ascending": true,
+      "bids_descending": false,
+      "bytes": 44931,
+      "conclusion": "a fresh unauthenticated response from the documented endpoint reproduces the ascending bid order, including a real resting level at price 1; the deviation is the PRODUCER's, not an artefact of the retained capture pipeline",
+      "first_ask_level": [
+        60352,
+        0.597
+      ],
+      "first_bid_level": [
+        1,
+        1332.37
+      ],
+      "http_status": 200,
+      "measured_at_utc": "2026-11-29T19:45:01Z"
+    },
+    "resolution": "the ordering conflict is a reproducible producer deviation, not a capture defect; a deterministic position-independent transformation exists and is specified, but permission to apply it is an operator decision, so SEMANTIC_CONFLICT is retained",
+    "retained_payload": {
+      "asks": "ascending",
+      "bids": "ascending from price 1 to 59,900",
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "deviation": "bids contradict the documented descending order; asks obey the document"
+    },
+    "retrieved_at": "2026-11-29T19:45:01Z",
+    "size_unit": "UNKNOWN - the order-book document states no size unit or currency",
+    "source_url": "https://docs.kraken.com/api-reference/market-data/get-orderbook",
+    "transformations": {
+      "T_book_sort_by_price": {
+        "changes_bytes": false,
+        "changes_derived_reading": true,
+        "corroboration": "the retained ticker's bid 59,900 / 0.1867 equals the maximum-price bid level and its ask 59,901 / 0.308 equals the minimum-price ask level, so the sorted reading reproduces the venue's own best bid and offer",
+        "permitted_now": false,
+        "position_independent": true,
+        "rule": "stable sort each side by price (bids descending, asks ascending) and read index 0 as the best level; the operation is a function of the level set only, so it does not depend on the producer's ordering at all",
+        "why_not_permitted": "the documented contract says the producer sorts; the producer does not. A consumer that silently re-sorts is choosing a convention on the operator's behalf. The transformation is specified and corroborated here, and stays unadmitted until an operator reviews it."
+      }
+    }
+  },
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "positioning_label_correction": {
+    "basis": "351/351 shared timestamps match the currency-scoped series exactly; the instrument-scoped and top-trader series do not overlap the retained window at all (100 rows each, newer window), so they cannot be the population support",
+    "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+    "corrected_instrument_label": "BTC currency population",
+    "does_not_support": "an instrument-level claim: the previous label 'BTC-USDT-SWAP family' is withdrawn because the retained series is currency-wide",
+    "previous_instrument_label": "BTC-USDT-SWAP family"
+  },
+  "reference_locks": {
+    "accepted_implementation": "8a1bc2d1072d5bb599ec6abce2fe85b0cf37fcb0",
+    "b5_bounded_ratification_b6_plan": "d614c8960d7aa9ec5f5f4299dab1c20ff689f54a",
+    "canonical_publication": "15dbd38a00020ccfa0423bfe515650b42d350860",
+    "final_accepted_candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+    "qualification_publication": "25020de07781ef8dba95836ebcf64d91d07a5886"
+  },
+  "scope_discrimination": {
+    "conclusion": "the retained 576-row series is reproduced exactly by the currency-scoped endpoint at every shared timestamp and matches no instrument-scoped series; its population is currency-wide. The request itself is still unrecorded in the retained capture, so this is a value-replication identification, not a recovered request log.",
+    "measured_at_utc": "2026-11-29T19:44:11Z",
+    "note": "probes, not captures; no probe is added to the corpus",
+    "series": [
+      {
+        "endpoint": "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio",
+        "exact_equal_at_overlap": 351,
+        "first": [
+          "1795981200000",
+          "3.06"
+        ],
+        "http_status": 200,
+        "name": "currency_scoped",
+        "overlap_with_retained": 351,
+        "params": {
+          "ccy": "BTC",
+          "period": "5m"
+        },
+        "rows": 576,
+        "value_precision": "2 decimals"
+      },
+      {
+        "definition": "Get contract long/short ratio - instId required; response longShortAcctRatio 'Long/short position num ratio of all traders'",
+        "endpoint": "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio-contract",
+        "exact_equal_at_overlap": 0,
+        "first": [
+          "1795981200000",
+          "2.9206641238501234"
+        ],
+        "http_status": 200,
+        "internal_doc_conflict": "the endpoint description says 'account long/short ratio' while the field description says 'position num ratio'; the first-party text does not settle which unit it publishes, so the instrument series is recorded as a distinct population and not admitted",
+        "name": "instrument_scoped",
+        "overlap_with_retained": 0,
+        "params": {
+          "instId": "BTC-USDT-SWAP",
+          "period": "5m"
+        },
+        "rows": 100,
+        "value_precision": "full float"
+      },
+      {
+        "definition": "Get top traders contract long/short ratio - longShortAcctRatio",
+        "endpoint": "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader",
+        "exact_equal_at_overlap": 0,
+        "first": [
+          "1795981200000",
+          "2.0253342716396904"
+        ],
+        "http_status": 200,
+        "name": "top_trader_instrument_scoped",
+        "overlap_with_retained": 0,
+        "params": {
+          "instId": "BTC-USDT-SWAP",
+          "period": "5m"
+        },
+        "rows": 100,
+        "value_precision": "full float"
+      },
+      {
+        "endpoint": "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader-by-position",
+        "http_status": 404,
+        "name": "top_trader_by_position",
+        "note": "the path does not exist at this server; recorded so no scope is invented",
+        "params": {
+          "instId": "BTC-USDT-SWAP",
+          "period": "5m"
+        }
+      }
+    ]
+  },
+  "section": "1 targeted provider evidence",
+  "unresolved_fields": [
+    {
+      "consequence": "the field is excluded from admission; basis_value alone is proposed",
+      "field": "GATE_DELIVERY.basis_rate",
+      "state": "UNRESOLVED_DOCUMENTATION",
+      "why": "the retained and a fresh payload both carry basis_rate 0.082225 while basis_value moved 360.35 -> 355.11, so basis_rate is not a function of that observation; the venue states 'fair basis rate' with no formula, no denominator and no annualisation period"
+    },
+    {
+      "consequence": "native preservation only; never numerical pooling",
+      "field": "KRAKEN_FUTURES.book_metric.liquidity_*",
+      "state": "UNRESOLVED_UNIT",
+      "why": "the schema publishes band labels in the field NAMES and states no unit, currency or denominator"
+    },
+    {
+      "consequence": "native preservation only; never numerical pooling",
+      "field": "KRAKEN_FUTURES.book_metric.slippage_*",
+      "state": "UNRESOLVED_UNIT",
+      "why": "the schema publishes size labels in the field NAMES and states no unit or price basis"
+    },
+    {
+      "consequence": "dimensionless ratio readable per record; not poolable across venues",
+      "field": "OKX_SWAP.positioning.ratio",
+      "state": "PARTIALLY_RESOLVED",
+      "why": "request scope and population are now recorded; the account-vs-position denominator remains unspecified"
+    },
+    {
+      "consequence": "rates stay per-native-interval",
+      "field": "any funding annualisation",
+      "state": "BLOCKED",
+      "why": "no first-party annualisation convention; intervals differ (1h, 8h, 4h) and are native"
+    }
+  ]
+}

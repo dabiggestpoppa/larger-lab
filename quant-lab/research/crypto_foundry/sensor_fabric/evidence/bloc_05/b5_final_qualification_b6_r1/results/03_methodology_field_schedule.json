@@ -1,0 +1,341 @@
+{
+  "blocks": {
+    "D_usd_derived_values": {
+      "fields": [
+        "oi_usd",
+        "book_notional",
+        "liquidation_notional",
+        "funding_payment"
+      ],
+      "rule": "a field whose id is on this list refuses even when a tier C conversion could compute it",
+      "state": "BLOCKED"
+    },
+    "E_stablecoin_conversion": {
+      "rule": "USDT is not USD; no FX basis is admitted",
+      "state": "BLOCKED"
+    },
+    "funding_annualisation": {
+      "rule": "rates stay per native interval (1h Kraken, 8h Deribit/Gate, OKX fundingTime-derived); no annualised field exists",
+      "state": "BLOCKED"
+    },
+    "gate_basis_rate": {
+      "rule": "excluded; basis_value alone is proposed",
+      "state": "BLOCKED"
+    },
+    "kraken_analytics_units": {
+      "rule": "liquidity_* and slippage_* keep UNKNOWN units; native preservation only",
+      "state": "BLOCKED"
+    },
+    "positioning_population": {
+      "rule": "the ratio is readable per record; the account-vs-position denominator is unresolved and the ratio is not poolable",
+      "state": "PARTIALLY_BLOCKED"
+    }
+  },
+  "controls_required_before_admission": [
+    "an unknown unit token refuses",
+    "a field id outside the enumerated table refuses",
+    "a dimension-changing conversion refuses",
+    "a D-listed field id refuses even when computable via C2",
+    "an operator signature on the version; no flag, env var or test seam substitutes"
+  ],
+  "fields": [
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-OI-01",
+      "field_id": "OKX_SWAP.BTC-USDT-SWAP.oi",
+      "instrument": "BTC-USDT-SWAP",
+      "native_field": "oi",
+      "native_unit": "CONTRACTS",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-OI-02",
+      "field_id": "OKX_SWAP.BTC-USDT-SWAP.oiCcy",
+      "instrument": "BTC-USDT-SWAP",
+      "native_field": "oiCcy",
+      "native_unit": "BASE_ASSET",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-OI-02",
+      "field_id": "OKX_SWAP.BTC-USDT-SWAP.oiUsd",
+      "instrument": "BTC-USDT-SWAP",
+      "native_field": "oiUsd",
+      "native_unit": "USD_NATIVE_FACE",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-OI-01",
+      "field_id": "OKX_SWAP.BTC-USD-SWAP.oi",
+      "instrument": "BTC-USD-SWAP",
+      "native_field": "oi",
+      "native_unit": "CONTRACTS",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-OI-02",
+      "field_id": "OKX_SWAP.BTC-USD-SWAP.oiUsd",
+      "instrument": "BTC-USD-SWAP",
+      "native_field": "oiUsd",
+      "native_unit": "USD_NATIVE_FACE",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-BOOK-01",
+      "field_id": "OKX_SWAP.BTC-USDT-SWAP.book.level[1].sz",
+      "instrument": "BTC-USDT-SWAP",
+      "native_field": "book.level[1].sz",
+      "native_unit": "CONTRACTS",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-TRADE-01",
+      "field_id": "OKX_SWAP.BTC-USDT-SWAP.trade.sz",
+      "instrument": "BTC-USDT-SWAP",
+      "native_field": "trade.sz",
+      "native_unit": "CONTRACTS",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-LIQ-01",
+      "field_id": "OKX_SWAP.BTC-USDT-SWAP.liquidation.sz",
+      "instrument": "BTC-USDT-SWAP",
+      "native_field": "liquidation.sz",
+      "native_unit": "CONTRACTS",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-FUND-01",
+      "field_id": "OKX_SWAP.BTC-USDT-SWAP.funding.fundingRate",
+      "instrument": "BTC-USDT-SWAP",
+      "native_field": "funding.fundingRate",
+      "native_unit": "RATE_FRACTION_PER_NATIVE_INTERVAL",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "DERI-BOOK-01",
+      "field_id": "DERIBIT.BTC-PERPETUAL.book.level[1]",
+      "instrument": "BTC-PERPETUAL",
+      "native_field": "book.level[1]",
+      "native_unit": "USD_NATIVE_FACE",
+      "poolable_across_venues": false,
+      "provider": "DERIBIT",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "DERI-TRADE-01",
+      "field_id": "DERIBIT.BTC-PERPETUAL.trade.amount",
+      "instrument": "BTC-PERPETUAL",
+      "native_field": "trade.amount",
+      "native_unit": "USD_NATIVE_FACE",
+      "poolable_across_venues": false,
+      "provider": "DERIBIT",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "DERI-OI-01",
+      "field_id": "DERIBIT.BTC-PERPETUAL.open_interest",
+      "instrument": "BTC-PERPETUAL",
+      "native_field": "open_interest",
+      "native_unit": "USD_NATIVE_FACE_LAGGED_8H",
+      "poolable_across_venues": false,
+      "provider": "DERIBIT",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "GATE-FUND-01",
+      "field_id": "GATE_FUTURES.BTC_USDT.funding.funding_rate",
+      "instrument": "BTC_USDT",
+      "native_field": "funding.funding_rate",
+      "native_unit": "RATE_FRACTION_PER_NATIVE_INTERVAL",
+      "poolable_across_venues": false,
+      "provider": "GATE_FUTURES",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "GATE-BASIS-01",
+      "field_id": "GATE_DELIVERY.BTC_USDT_20261225.basis_value",
+      "instrument": "BTC_USDT_20261225",
+      "native_field": "basis_value",
+      "native_unit": "ABSOLUTE_PRICE",
+      "poolable_across_venues": false,
+      "provider": "GATE_DELIVERY",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "KRKN-FUND-01",
+      "field_id": "KRAKEN_FUTURES.PF_XBTUSD.ticker.relativeFundingRate",
+      "instrument": "PF_XBTUSD",
+      "native_field": "ticker.relativeFundingRate",
+      "native_unit": "RATE_FRACTION_PER_HOUR",
+      "poolable_across_venues": false,
+      "provider": "KRAKEN_FUTURES",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "KRKN-BOOK-01",
+      "field_id": "KRAKEN_FUTURES.PF_XBTUSD.book.level[1].size",
+      "instrument": "PF_XBTUSD",
+      "native_field": "book.level[1].size",
+      "native_unit": "BASE_ASSET",
+      "poolable_across_venues": false,
+      "provider": "KRAKEN_FUTURES",
+      "tier": "A"
+    },
+    {
+      "admission": "PROPOSED_NOT_ADMITTED",
+      "conversion": null,
+      "evidence": "OKX-POS-REPLACEMENT-01",
+      "field_id": "OKX_SWAP.BTC currency population.positioning.ratio",
+      "instrument": "BTC currency population",
+      "native_field": "positioning.ratio",
+      "native_unit": "DIMENSIONLESS_RATIO",
+      "poolable_across_venues": false,
+      "provider": "OKX_SWAP",
+      "tier": "A"
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "methodology_version": "b5-i08-units-2",
+  "multipliers": {
+    "DERIBIT BTC-PERPETUAL": {
+      "arithmetic_corroboration": "agrees on 5/5 trades",
+      "contemporaneous_payload": "amount == contracts x 10 for all 5 retained trades",
+      "current_metadata": "get_instrument contract_size=10, instrument_type=reversed",
+      "historical_pit": "NOT ESTABLISHED",
+      "value": "10 USD"
+    },
+    "DERIBIT ETH-PERPETUAL": {
+      "arithmetic_corroboration": "NOT MEASURED - no retained arithmetic uses this multiplier",
+      "contemporaneous_payload": "no ETH trade payload retained; the book capture carries no contract count",
+      "current_metadata": "get_instrument contract_size=1, instrument_type=reversed",
+      "historical_pit": "NOT ESTABLISHED",
+      "value": "1 USD"
+    },
+    "GATE BTC_USDT": {
+      "arithmetic_corroboration": "NOT MEASURED - the retained OI payload publishes no base-quantity companion to check against",
+      "contemporaneous_payload": "the multiplier sits in the same retained object as total_size",
+      "current_metadata": "futures/usdt/contracts quanto_multiplier=0.0001, funding_interval=28800",
+      "historical_pit": "NOT ESTABLISHED",
+      "value": "0.0001 BTC"
+    },
+    "KRAKEN PF_XBTUSD": {
+      "arithmetic_corroboration": "agrees on the ticker/book identity",
+      "contemporaneous_payload": "book sizes read as base BTC; the ticker bidSize 0.1867 matches the level size",
+      "current_metadata": "instruments contractSize=1, type=flexible_futures, base BTC",
+      "historical_pit": "NOT ESTABLISHED",
+      "value": "1 (base units)"
+    },
+    "OKX BTC-USD-SWAP": {
+      "arithmetic_corroboration": "agrees exactly (679,024,400.000000067)",
+      "contemporaneous_payload": "oi x 100 == oiUsd exactly",
+      "current_metadata": "OKX public/instruments ctType=inverse, ctVal=100, ctValCcy=USD",
+      "historical_pit": "NOT ESTABLISHED",
+      "value": "100 USD"
+    },
+    "OKX BTC-USDT-SWAP": {
+      "arithmetic_corroboration": "agrees exactly (32,031.6505000001496)",
+      "contemporaneous_payload": "oi x 0.01 == oiCcy exactly in the retained bytes",
+      "current_metadata": "OKX public/instruments ctVal=0.01, ctValCcy=BTC (read 2026-11-29T19:40:00Z)",
+      "historical_pit": "NOT ESTABLISHED - the metadata was read in 2026-11; no contract-terms snapshot covers the 2026-11-27 observation",
+      "value": "0.01 BTC"
+    },
+    "OKX ETH-USDT-SWAP": {
+      "arithmetic_corroboration": "agrees exactly (673,063.5900000014)",
+      "contemporaneous_payload": "oi x 0.1 == oiCcy exactly",
+      "current_metadata": "OKX public/instruments ctVal=0.1, ctValCcy=ETH",
+      "historical_pit": "NOT ESTABLISHED",
+      "value": "0.1 ETH"
+    }
+  },
+  "narrowest_defensible_scope": "tier A native readings for the instruments listed, plus tier B multipliers used ONLY through C1/C2 inside the same instrument, with every D/E/annualisation/analytics/positioning/basis_rate field refused",
+  "section": "3 field-level native-unit methodology proposal",
+  "self_admission": false,
+  "status": "PROPOSED_NOT_ADMITTED",
+  "supersedes": "b5-i08-units-2 draft in b5_i20_qualification_r1 (narrowed here to fields and instruments)",
+  "tier_c_conversions": [
+    {
+      "dimension": "quantity of base asset; no price, no valuation",
+      "id": "C1",
+      "opens_tier_d": false,
+      "requires": [
+        "tier B multiplier for the same instrument",
+        "linear contract class"
+      ],
+      "rule": "CONTRACTS -> BASE_ASSET via ctVal on a LINEAR contract",
+      "why_not": "the result is a base quantity; any USD number built from it would need a price"
+    },
+    {
+      "dimension": "the contract's own quoted face value, which the venue publishes as oiUsd",
+      "id": "C2",
+      "opens_tier_d": false,
+      "requires": [
+        "tier B multiplier for the same instrument",
+        "inverse contract class"
+      ],
+      "rule": "CONTRACTS -> USD_NATIVE_FACE via ctVal on an INVERSE contract",
+      "why_not": "this reproduces a number the venue already publishes in native USD face terms; it is not a valuation of a base position. The output field id is distinct (USD_NATIVE_FACE, never oi_usd / notional_usd / funding_payment)"
+    },
+    {
+      "dimension": "valuation",
+      "id": "C3",
+      "opens_tier_d": true,
+      "requires": [
+        "an admitted price observation at the same instant and instrument"
+      ],
+      "rule": "BASE_ASSET -> QUOTE_ASSET",
+      "state": "BLOCKED",
+      "why_not": "no price observation is admitted, so C3 is blocked outright"
+    }
+  ],
+  "tier_c_to_tier_d_relationship": "C1 produces a base quantity and C2 reproduces the venue's own quoted USD face value; neither values a position, so neither opens D. D remains a separately-refused field class, and the refusal is by field id, not by arithmetic feasibility."
+}

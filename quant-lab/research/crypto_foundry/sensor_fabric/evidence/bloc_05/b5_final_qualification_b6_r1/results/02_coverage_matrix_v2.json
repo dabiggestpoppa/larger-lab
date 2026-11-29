@@ -1,0 +1,579 @@
+{
+  "approved": 0,
+  "classification_counts": {
+    "CAPTURE_INCOMPLETE": 1,
+    "READY_FOR_OPERATOR_REVIEW": 17,
+    "SEMANTIC_CONFLICT": 1,
+    "UNSUPPORTED": 1
+  },
+  "contract_classes_source": "first-party instrument metadata read in this lane; see contract_class_source_url per row",
+  "frozen_requirement": {
+    "checkpoint": "SENSOR-B5-I20",
+    "consequence": "no corpus expansion is performed to fill provider x family cells",
+    "mandates_cartesian_product": false,
+    "requirement_text": "provider golden semantic fixtures",
+    "source": "bloc_05/07_BLOC_05_FREEZE_MANIFEST.md; bloc_05/06_ACCEPTANCE_TESTS_AND_STAGED_IMPLEMENTATION_COMMITS.md"
+  },
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "missing_required_cells": [
+    {
+      "contract_class": "LINEAR_PERPETUAL",
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "MISSING_REQUIRED_IN_DECLARED_MATRIX",
+      "why": "the frozen matrix declared this contract-class cell; the corpus has no Deribit linear perpetual instrument at all"
+    },
+    {
+      "contract_class": "FLEXIBLE_FUTURES_MULTI_COLLATERAL",
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "MISSING_REQUIRED_IN_DECLARED_MATRIX",
+      "why": "declared by the frozen matrix and still absent; the funding cell exists, the OI cell does not"
+    },
+    {
+      "contract_class": "LINEAR_PERPETUAL",
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "MISSING_REQUIRED_IN_DECLARED_MATRIX",
+      "why": "the basis capture is a delivery contract; the perpetual basis cell the matrix declared is absent"
+    }
+  ],
+  "null_contract_class_rows": 0,
+  "optional_combinations": [
+    {
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_FUNDING",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_TRADE",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_FUNDING",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_TRADE",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_TRADE",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "OPTIONAL_PROVIDER_FAMILY_COMBINATION",
+      "why": "not mandated by SENSOR-B5-I20, which requires 'provider golden semantic fixtures', not a provider x family product"
+    }
+  ],
+  "required_frozen_cells": [
+    {
+      "capture_id": "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+      "cell": "DERIBIT|MECHANICAL_BOOK_SNAPSHOT|BTC-PERPETUAL",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+      "cell": "DERIBIT|MECHANICAL_BOOK_SNAPSHOT|ETH-PERPETUAL",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-DERIBIT-OI-BTC-INVERSE-001",
+      "cell": "DERIBIT|MECHANICAL_OPEN_INTEREST|BTC-PERPETUAL",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "cell": "DERIBIT|CONTRACT_SUMMARY_METADATA|BTC futures board",
+      "state": "UNSUPPORTED_COMBINATION"
+    },
+    {
+      "capture_id": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "cell": "DERIBIT|MECHANICAL_TRADE|BTC-PERPETUAL",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "cell": "GATE_DELIVERY|MECHANICAL_BASIS|BTC_USDT_20261225",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "cell": "GATE_FUTURES|MECHANICAL_FUNDING|BTC_USDT",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-GATE-OI-BTC-LINEAR-001",
+      "cell": "GATE_FUTURES|MECHANICAL_OPEN_INTEREST|BTC_USDT",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "cell": "KRAKEN_FUTURES|MECHANICAL_BOOK_SNAPSHOT|PF_XBTUSD",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+      "cell": "KRAKEN_FUTURES|MECHANICAL_BOOK_METRIC|pi_xbtusd",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "cell": "KRAKEN_FUTURES|MECHANICAL_FUNDING|PF_XBTUSD",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-BOOK-BTC-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_BOOK_SNAPSHOT|BTC-USDT-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-FUNDING-BTC-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_FUNDING|BTC-USDT-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-FUNDING-ETH-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_FUNDING|ETH-USDT-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_LIQUIDATION|BTC-USDT-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-OI-BTC-INVERSE-001",
+      "cell": "OKX_SWAP|MECHANICAL_OPEN_INTEREST|BTC-USD-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-OI-BTC-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_OPEN_INTEREST|BTC-USDT-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-OI-ETH-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_OPEN_INTEREST|ETH-USDT-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_POSITIONING|BTC currency population",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "cell": "OKX_SWAP|MECHANICAL_TRADE|BTC-USDT-SWAP",
+      "state": "AVAILABLE_NOT_APPROVED"
+    },
+    {
+      "capture_id": "CAP-OKX-POSITIONING-BTC-CCY-REPLACEMENT-001",
+      "cell": "OKX_SWAP|MECHANICAL_POSITIONING|BTC currency population",
+      "state": "AVAILABLE_NOT_APPROVED"
+    }
+  ],
+  "resolved_contradictions": [
+    {
+      "capture": "CAP-OKX-OI-BTC-INVERSE-001",
+      "cell": "OKX_SWAP|MECHANICAL_OPEN_INTEREST|INVERSE_PERPETUAL",
+      "corrected_state": "AVAILABLE_NOT_APPROVED",
+      "previous_state": "COVERAGE_CELL_ABSENT",
+      "why_corrected": "BTC-USD-SWAP is ctType=inverse, so the capture IS the inverse-perpetual OI cell; the matrix counted an instrument label and a contract class as two different things"
+    }
+  ],
+  "rows": [
+    {
+      "approved": false,
+      "capture_id": "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "INVERSE_PERPETUAL",
+      "contract_class_evidence": "deribit public/get_instrument: instrument_type=reversed, contract_size=10, quote_currency=USD, settlement_currency=BTC",
+      "contract_class_source_url": "https://www.deribit.com/api/v2/public/get_instrument?instrument_name=BTC-PERPETUAL",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-PERPETUAL",
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "INVERSE_PERPETUAL",
+      "contract_class_evidence": "deribit public/get_instrument: instrument_type=reversed, contract_size=1, settlement_currency=ETH",
+      "contract_class_source_url": "https://www.deribit.com/api/v2/public/get_instrument?instrument_name=ETH-PERPETUAL",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "ETH-PERPETUAL",
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-DERIBIT-OI-BTC-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "INVERSE_PERPETUAL",
+      "contract_class_evidence": "deribit public/get_instrument: instrument_type=reversed, contract_size=10, quote_currency=USD, settlement_currency=BTC",
+      "contract_class_source_url": "https://www.deribit.com/api/v2/public/get_instrument?instrument_name=BTC-PERPETUAL",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-PERPETUAL",
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "cell_state": "UNSUPPORTED_COMBINATION",
+      "classification": "UNSUPPORTED",
+      "contract_class": "MULTI_CONTRACT_BOARD",
+      "contract_class_evidence": "the payload is a board summary over many expiries, not one instrument contract",
+      "contract_class_source_url": "https://docs.deribit.com/",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC futures board",
+      "provider": "DERIBIT",
+      "sensor_family": "CONTRACT_SUMMARY_METADATA"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "INVERSE_PERPETUAL",
+      "contract_class_evidence": "deribit public/get_instrument: instrument_type=reversed, contract_size=10, quote_currency=USD, settlement_currency=BTC",
+      "contract_class_source_url": "https://www.deribit.com/api/v2/public/get_instrument?instrument_name=BTC-PERPETUAL",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-PERPETUAL",
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_TRADE"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_DELIVERY",
+      "contract_class_evidence": "delivery/usdt/contracts: quanto_multiplier=0.0001, settle=usdt, delivery date 20261225",
+      "contract_class_source_url": "https://api.gateio.ws/api/v4/delivery/usdt/contracts/BTC_USDT_20261225",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC_USDT_20261225",
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_BASIS"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "futures/usdt/contracts: quanto_multiplier=0.0001, funding_interval=28800",
+      "contract_class_source_url": "https://api.gateio.ws/api/v4/futures/usdt/contracts/BTC_USDT",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC_USDT",
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-GATE-OI-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "futures/usdt/contracts: quanto_multiplier=0.0001, funding_interval=28800",
+      "contract_class_source_url": "https://api.gateio.ws/api/v4/futures/usdt/contracts/BTC_USDT",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC_USDT",
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "SEMANTIC_CONFLICT",
+      "contract_class": "FLEXIBLE_FUTURES_MULTI_COLLATERAL",
+      "contract_class_evidence": "derivatives/api/v3/instruments: type=flexible_futures, contractSize=1, base BTC",
+      "contract_class_source_url": "https://futures.kraken.com/derivatives/api/v3/instruments",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "PF_XBTUSD",
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "FLEXIBLE_FUTURES_MULTI_COLLATERAL",
+      "contract_class_evidence": "pi_xbtusd is the Market Analytics symbol for the same PF_XBTUSD flexible future",
+      "contract_class_source_url": "https://futures.kraken.com/derivatives/api/v3/instruments",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "pi_xbtusd",
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_BOOK_METRIC"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "FLEXIBLE_FUTURES_MULTI_COLLATERAL",
+      "contract_class_evidence": "derivatives/api/v3/instruments: type=flexible_futures, contractSize=1, base BTC",
+      "contract_class_source_url": "https://futures.kraken.com/derivatives/api/v3/instruments",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "PF_XBTUSD",
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-BOOK-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=linear, ctVal=0.01, ctValCcy=BTC, settleCcy=USDT",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=BTC-USDT-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-USDT-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-FUNDING-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=linear, ctVal=0.01, ctValCcy=BTC, settleCcy=USDT",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=BTC-USDT-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-USDT-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-FUNDING-ETH-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=linear, ctVal=0.1, ctValCcy=ETH, settleCcy=USDT",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=ETH-USDT-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "ETH-USDT-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=linear, ctVal=0.01, ctValCcy=BTC, settleCcy=USDT",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=BTC-USDT-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-USDT-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_LIQUIDATION"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-OI-BTC-INVERSE-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "INVERSE_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=inverse, ctVal=100, ctValCcy=USD",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=BTC-USD-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-USD-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-OI-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=linear, ctVal=0.01, ctValCcy=BTC, settleCcy=USDT",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=BTC-USDT-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-USDT-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-OI-ETH-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=linear, ctVal=0.1, ctValCcy=ETH, settleCcy=USDT",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=ETH-USDT-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "ETH-USDT-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "CAPTURE_INCOMPLETE",
+      "contract_class": "CURRENCY_POPULATION_ACROSS_CONTRACTS",
+      "contract_class_evidence": "Rubik currency-scoped ratios aggregate the venue's BTC contracts; not one instrument",
+      "contract_class_source_url": "https://www.okx.com/docs-v5/en/",
+      "field_readiness": "PARTIAL",
+      "instrument": "BTC currency population",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_POSITIONING"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "LINEAR_PERPETUAL",
+      "contract_class_evidence": "OKX public/instruments: ctType=linear, ctVal=0.01, ctValCcy=BTC, settleCcy=USDT",
+      "contract_class_source_url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=BTC-USDT-SWAP",
+      "field_readiness": "READY_FOR_FIELD_LEVEL_REVIEW",
+      "instrument": "BTC-USDT-SWAP",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_TRADE"
+    },
+    {
+      "approved": false,
+      "capture_id": "CAP-OKX-POSITIONING-BTC-CCY-REPLACEMENT-001",
+      "cell_state": "AVAILABLE_NOT_APPROVED",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "contract_class": "CURRENCY_POPULATION_ACROSS_CONTRACTS",
+      "contract_class_evidence": "Rubik currency-scoped ratios aggregate the venue's BTC contracts; not one instrument",
+      "contract_class_source_url": "https://www.okx.com/docs-v5/en/",
+      "field_readiness": "PARTIAL",
+      "instrument": "BTC currency population",
+      "provider": "OKX_SWAP",
+      "replaces_unqualified_capture": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "sha256": "ff6d0052e55bed472bcc3045f5b9b2f16bc19131ace1f65355fcf4b5d198d7d7",
+      "unresolved_fields": [
+        "ratio.denominator_population_unit"
+      ]
+    }
+  ],
+  "section": "2 corrected coverage accounting"
+}
