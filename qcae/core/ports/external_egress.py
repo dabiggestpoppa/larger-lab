@@ -31,7 +31,7 @@ independently verified against its authoritative record.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Optional
 
@@ -50,6 +50,7 @@ from qcae.core.validation import (
 
 __all__ = [
     "EgressOutcome",
+    "EgressSearchSurface",
     "ExternalEgressAdmission",
     "ExternalEgressAuthority",
     "ExternalEgressDecision",
@@ -68,6 +69,21 @@ class EgressOutcome(StrEnum):
     GRANT = "GRANT"
     DENY = "DENY"
     REQUEST_MORE_EVIDENCE = "REQUEST_MORE_EVIDENCE"
+
+
+class EgressSearchSurface(StrEnum):
+    """The external surface an envelope authorizes (A-002 §6).
+
+    A *surface* is the provider operation that will be dispatched. It is a
+    distinct contract field from the *source class*, which names which
+    discovery source the results are attributed to. One source class can span
+    several surfaces (GitHub code search and repository search are different
+    surfaces with different endpoints, tiers and result semantics), so
+    authorization for one surface never authorizes another.
+    """
+
+    REPOSITORY_SEARCH = "REPOSITORY_SEARCH"
+    CODE_SEARCH = "CODE_SEARCH"
 
 
 @dataclass(frozen=True)
@@ -112,7 +128,8 @@ class ExternalEgressEnvelope(SerializableRecord):
     # -- destination ----------------------------------------------------
     provider_id: str
     endpoint: str
-    search_surface: SourceClass
+    search_surface: EgressSearchSurface
+    source_class: SourceClass
 
     # -- tier -----------------------------------------------------------
     requested_tier: CostTier
@@ -141,7 +158,10 @@ class ExternalEgressEnvelope(SerializableRecord):
     authority_policy_version: str
 
     _COERCIONS = {
-        "search_surface": lambda v: v if isinstance(v, SourceClass) else SourceClass(v),
+        "search_surface": lambda v: v
+        if isinstance(v, EgressSearchSurface)
+        else EgressSearchSurface(v),
+        "source_class": lambda v: v if isinstance(v, SourceClass) else SourceClass(v),
         "requested_tier": lambda v: v if isinstance(v, CostTier) else CostTier(v),
         "effective_tier": lambda v: v if isinstance(v, CostTier) else CostTier(v),
         "minimum_required_tier": lambda v: v if isinstance(v, CostTier) else CostTier(v),
@@ -171,7 +191,8 @@ class ExternalEgressEnvelope(SerializableRecord):
         require_hex_hash(self.query_digest, "query_digest", min_length=64)
         require_non_empty_str(self.provider_id, "provider_id")
         require_non_empty_str(self.endpoint, "endpoint")
-        require_enum(self.search_surface, SourceClass, "search_surface")
+        require_enum(self.search_surface, EgressSearchSurface, "search_surface")
+        require_enum(self.source_class, SourceClass, "source_class")
         require_enum(self.requested_tier, CostTier, "requested_tier")
         require_enum(self.effective_tier, CostTier, "effective_tier")
         require_enum(self.minimum_required_tier, CostTier, "minimum_required_tier")
@@ -299,10 +320,15 @@ class ExternalEgressAdmission(SerializableRecord):
     """One page/operation reservation and authorization check, consumed once
     at dispatch (A-002 §6).
 
-    Binds the parent envelope/decision digest, exact endpoint, query digest,
-    page/cursor, requested page size, reservation ID and unique attempt ID.
-    No redirects, endpoint substitutions, new query or cursor expansion are
-    silently accepted.
+    Binds the provider, exact endpoint, search surface, source class, query
+    digest, parent envelope/decision identity and digest, page/cursor,
+    requested page size, reservation ID and one unique attempt ID. No
+    redirects, endpoint substitutions, new query or cursor expansion are
+    silently accepted, and no admission for one surface can authorize
+    another.
+
+    An admission is *consumed* exactly once, at the guarded transport
+    boundary. It is never constructed only to be validated and discarded.
     """
 
     SCHEMA_VERSION = 1
@@ -313,8 +339,11 @@ class ExternalEgressAdmission(SerializableRecord):
     envelope_digest: str
     decision_digest: str
     attempt_id: str
+    provider_id: str
     endpoint: str
-    search_surface: SourceClass
+    search_surface: EgressSearchSurface
+    source_class: SourceClass
+    query_digest: str
     page_cursor: str
     page_size: int
     reservation_id: str
@@ -323,7 +352,10 @@ class ExternalEgressAdmission(SerializableRecord):
     consumed_at: Optional[str] = None
 
     _COERCIONS = {
-        "search_surface": lambda v: v if isinstance(v, SourceClass) else SourceClass(v),
+        "search_surface": lambda v: v
+        if isinstance(v, EgressSearchSurface)
+        else EgressSearchSurface(v),
+        "source_class": lambda v: v if isinstance(v, SourceClass) else SourceClass(v),
     }
 
     def validate(self) -> None:
@@ -333,8 +365,11 @@ class ExternalEgressAdmission(SerializableRecord):
         require_hex_hash(self.envelope_digest, "envelope_digest", min_length=64)
         require_hex_hash(self.decision_digest, "decision_digest", min_length=64)
         require_identifier(self.attempt_id, "attempt_id")
+        require_non_empty_str(self.provider_id, "provider_id")
         require_non_empty_str(self.endpoint, "endpoint")
-        require_enum(self.search_surface, SourceClass, "search_surface")
+        require_enum(self.search_surface, EgressSearchSurface, "search_surface")
+        require_enum(self.source_class, SourceClass, "source_class")
+        require_hex_hash(self.query_digest, "query_digest", min_length=64)
         if self.page_cursor and not self.page_cursor.isdigit():
             raise QcaeValidationError(
                 "page_cursor must be a positive integer string or empty, "
@@ -354,10 +389,60 @@ class ExternalEgressAdmission(SerializableRecord):
                 raise QcaeValidationError("consumed_at cannot precede created_at")
         if not isinstance(self.consumed, bool):
             raise QcaeValidationError("consumed must be a bool")
+        if self.consumed and self.consumed_at is None:
+            raise QcaeValidationError(
+                "a consumed admission must record consumed_at"
+            )
+        if self.consumed_at is not None and not self.consumed:
+            raise QcaeValidationError(
+                "consumed_at is only meaningful for a consumed admission"
+            )
 
     def digest(self) -> str:
         """Content digest over the canonical serialized payload."""
         return sha256_of(self.to_dict())
+
+    def consume(self, consumed_at: str) -> "ExternalEgressAdmission":
+        """Return the consumed form of this admission.
+
+        Consumption is exactly once: re-consuming an already consumed
+        admission raises, so a page admission can never authorize two
+        dispatches (A-002 §6/A06).
+        """
+        if self.consumed:
+            raise QcaeValidationError(
+                f"admission {self.admission_id} is already consumed"
+            )
+        require_rfc3339_utc(consumed_at, "consumed_at")
+        consumed = replace(self, consumed=True, consumed_at=consumed_at)
+        consumed.validate()
+        return consumed
+
+    def authorizes(
+        self,
+        *,
+        envelope: "ExternalEgressEnvelope",
+        decision: "ExternalEgressDecision",
+    ) -> bool:
+        """Return True only if this admission admits the exact operation.
+
+        Every identity the transport call depends on is compared: provider,
+        endpoint, search surface, source class, query digest, envelope
+        identity and digest, decision identity and digest. A repository
+        admission therefore cannot authorize code transport and a decision
+        with a changed digest admits nothing.
+        """
+        return (
+            self.provider_id == envelope.provider_id
+            and self.endpoint == envelope.endpoint
+            and self.search_surface is envelope.search_surface
+            and self.source_class is envelope.source_class
+            and self.query_digest == envelope.query_digest
+            and self.envelope_id == envelope.envelope_id
+            and self.envelope_digest == envelope.digest()
+            and self.decision_id == decision.decision_id
+            and self.decision_digest == decision.digest()
+        )
 
 
 class ExternalEgressAuthority(ABC):

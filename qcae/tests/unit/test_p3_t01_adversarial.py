@@ -387,7 +387,7 @@ class TestEgressDenialAttacks:
             digest = probe._build_envelope(
                 qobj, plan_b, alloc, plan_b.budget, surface="repository"
             ).digest()
-            store.save(make_grant(envelope_digest=digest, envelope_id="envelope-" + qobj.query_id, surface="repository", principal=ACTING_PRINCIPAL, grant_id="grant-" + qobj.query_id, valid_from=clock))
+            store.save(make_grant(envelope_digest=digest, envelope_id="envelope-" + qobj.query_id + "-repository", surface="repository", principal=ACTING_PRINCIPAL, grant_id="grant-" + qobj.query_id, valid_from=clock))
         auth = authority_with(store=store, trusted_issuer=TRUSTED_ISSUER, clock=clock)
         owner = InMemoryRunBudgetOwner(ceilings=STANDARD_CEILINGS, clock=lambda: clock)
         adapter = GitHubDiscoveryAdapter(

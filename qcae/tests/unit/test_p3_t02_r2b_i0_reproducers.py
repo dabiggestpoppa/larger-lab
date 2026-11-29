@@ -75,10 +75,8 @@ from qcae.core.discovery.plan import (
     DiscoveryBudget,
     SourceClass,
 )
-from qcae.core.external_egress.authority import InMemoryGrantStore
 from qcae.core.external_egress.budget import (
     BudgetDimension,
-    InMemoryRunBudgetOwner,
     ReserveError,
 )
 from qcae.core.ports.external_egress import RunBudgetOwner
@@ -97,13 +95,11 @@ from qcae.tests.unit.test_a002_adversarial import (
     CODE_ENDPOINT,
     RUN_ID,
     BUDGET_ID,
-    authority_with,
     baseline_partially,
     budget_owner,
     default_ceilings,
     github_allocation,
     item,
-    make_grant,
     plan,
     query,
     seeded_transport,
@@ -127,16 +123,31 @@ class AdmissionRecorder:
     """
 
     def __init__(self, monkeypatch) -> None:
-        self.created: list = []
-        real = adapter_module.ExternalEgressAdmission
+        self._by_id: dict = {}
         recorder = self
 
-        def factory(**kwargs):
-            admission = real(**kwargs)
-            recorder.created.append(admission)
-            return admission
+        def recording_subclass(real):
+            class _Recording(real):
+                def __post_init__(self) -> None:
+                    super().__post_init__()
+                    # Consumption re-creates the record via replace(); the
+                    # consumed form replaces the unconsumed one by identity.
+                    recorder._by_id[self.admission_id] = self
 
-        monkeypatch.setattr(adapter_module, "ExternalEgressAdmission", factory)
+            return _Recording
+
+        import qcae.core.external_egress.admission as admission_module
+
+        # R2B moved admission construction into the admission boundary itself,
+        # so that is where the recording subclass is installed. Both the
+        # adapter import and the boundary's own symbol are covered.
+        recorded = recording_subclass(admission_module.ExternalEgressAdmission)
+        monkeypatch.setattr(admission_module, "ExternalEgressAdmission", recorded)
+        monkeypatch.setattr(adapter_module, "ExternalEgressAdmission", recorded)
+
+    @property
+    def created(self) -> list:
+        return list(self._by_id.values())
 
 
 class SpyTransport(GitHubTransport):

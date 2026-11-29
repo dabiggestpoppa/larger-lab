@@ -91,7 +91,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
-from typing import Callable, Optional, Tuple
+from typing import Optional, Tuple
 
 from qcae.core.decisions.authority import (
     AuthorityOutcome,
@@ -120,11 +120,19 @@ from qcae.core.ports.discovery import (
 )
 from qcae.core.ports.external_egress import (
     EgressOutcome,
+    EgressSearchSurface,
     ExternalEgressAdmission,
     ExternalEgressAuthority,
-    ExternalEgressDecision,
     ExternalEgressEnvelope,
     RunBudgetOwner,
+)
+from qcae.core.external_egress.admission import (
+    SURFACE_ENDPOINTS,
+    EgressAdmissionError,
+    SurfaceEgressAuthorization,
+    assert_admission_authorizes,
+    build_page_admission,
+    consume_admission,
 )
 from qcae.core.external_egress.budget import (
     BudgetDimension,
@@ -270,6 +278,9 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         self._source_calls = 0
         self._results_inspected = 0
         self._queries_executed = 0
+        # Per-surface call quota for the surface currently executing; set by
+        # _run_search before any page can be admitted.
+        self._call_quota = 0
 
     # -- DiscoverySourceAdapter port ---------------------------------------
 
@@ -532,37 +543,23 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             )
 
         budget_plan = plan.budget
-        # C03: construct the immutable surface-specific envelope (repository).
-        envelope = self._build_envelope(query, plan, allocation, budget_plan, surface="repository")
-
-        # C02/C04 step 1: authorize the exact envelope (fail closed).
+        # C01: authorize the repository surface once, as one immutable
+        # authorization (envelope + the exact decision that granted it). The
+        # page loop may only admit against this authorization, so a code page
+        # can never be admitted under the repository envelope.
         try:
-            egress_decision = self._egress_authority.decide(envelope)
-        except Exception:
-            return self.not_configured(
+            repository_authorization = self._authorize_surface(
                 query,
-                "external egress authority raised while deciding; zero transport calls",
+                plan,
+                allocation,
+                budget_plan,
+                surface=EgressSearchSurface.REPOSITORY_SEARCH,
             )
-        if egress_decision.outcome is not EgressOutcome.GRANT:
+        except EgressAdmissionError as denial:
             return self.not_configured(
-                query,
-                "external egress not granted: "
-                + egress_decision.reason
-                + "; zero transport calls",
+                query, str(denial) + "; zero transport calls"
             )
-        # C02/C04 step 2: check current grant standing (fail closed on
-        # unavailable revocation source).
-        try:
-            standing = self._egress_authority.check_standing(
-                envelope.envelope_id, egress_decision.decision_id
-            )
-        except Exception:
-            standing = False
-        if not standing:
-            return self.not_configured(
-                query,
-                "external egress grant not standing; zero transport calls",
-            )
+        envelope = repository_authorization.envelope
 
         # C05: per-source quotas from the approved floor(share × ceiling).
         # Zero allocation means zero external capacity — no minimum of one.
@@ -620,8 +617,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 plan,
                 allocation,
                 budget_plan,
-                envelope,
-                egress_decision,
+                repository_authorization,
                 query_reservation_id,
                 call_quota,
                 result_quota,
@@ -687,11 +683,22 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             plan.cost_tier_ceiling,
             allocation.max_tier,
         )
-        if surface == "code":
-            endpoint = "https://api.github.com/search/code"
+        if isinstance(surface, EgressSearchSurface):
+            search_surface = surface
+        elif surface == "code":
+            search_surface = EgressSearchSurface.CODE_SEARCH
+        elif surface == "repository":
+            search_surface = EgressSearchSurface.REPOSITORY_SEARCH
+        else:
+            raise QcaeValidationError(
+                "unknown external egress surface " + repr(surface)
+            )
+        endpoint = SURFACE_ENDPOINTS[search_surface]
+        if search_surface is EgressSearchSurface.CODE_SEARCH:
+            surface_token = "code"
             minimum_required_tier = CostTier.TIER_2_DOCS_PACKAGE_METADATA
         else:
-            endpoint = "https://api.github.com/search/repositories"
+            surface_token = "repository"
             minimum_required_tier = CostTier.TIER_1_METADATA_SNIPPETS
         deadline_utc = _add_seconds(now, budget.max_wall_clock_seconds)
         max_cost_usd = budget.max_cost_usd
@@ -700,8 +707,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         )
         share = float(allocation.budget_share)
         return ExternalEgressEnvelope(
-            envelope_id="envelope-" + query.query_id,
-            execution_id="exec-" + query.query_id,
+            envelope_id="envelope-" + query.query_id + "-" + surface_token,
+            execution_id="exec-" + query.query_id + "-" + surface_token,
             run_id=self._run_id,
             budget_id=self._budget_id,
             authenticated_acting_principal=self._acting_principal,
@@ -720,7 +727,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             query_digest=query.digest(),
             provider_id="github",
             endpoint=endpoint,
-            search_surface=query.source_class,
+            search_surface=search_surface,
+            source_class=query.source_class,
             requested_tier=query.max_tier,
             effective_tier=effective_tier,
             minimum_required_tier=minimum_required_tier,
@@ -741,6 +749,150 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             authority_policy_version="external-egress-policy-1.0",
         )
 
+    # -- surface authorization and guarded dispatch ------------------------
+
+    def _verify_standing(self, authorization: SurfaceEgressAuthorization) -> bool:
+        """Re-check current standing of the exact authorization (fail closed)."""
+        try:
+            return self._egress_authority.check_standing(
+                authorization.envelope.envelope_id,
+                authorization.decision.decision_id,
+            )
+        except Exception:
+            return False
+
+    def _authorize_surface(
+        self,
+        query: DiscoveryQuery,
+        plan: DiscoveryPlan,
+        allocation,
+        budget,
+        *,
+        surface: EgressSearchSurface,
+    ) -> SurfaceEgressAuthorization:
+        """Authorize one external surface exactly.
+
+        Builds the immutable surface envelope, requires a GRANT, and requires
+        current standing on the exact decision. Raises
+        :class:`EgressAdmissionError` on any denial: a partially validated
+        authorization is never returned, so nothing downstream can admit a
+        page against a surface that was not fully authorized.
+        """
+        envelope = self._build_envelope(
+            query, plan, allocation, budget, surface=surface
+        )
+        if envelope.effective_tier < envelope.minimum_required_tier:
+            raise EgressAdmissionError(
+                "effective tier "
+                + envelope.effective_tier.name
+                + " is below the minimum required tier "
+                + envelope.minimum_required_tier.name
+                + " for "
+                + surface.value
+            )
+        try:
+            decision = self._egress_authority.decide(envelope)
+        except Exception:
+            raise EgressAdmissionError(
+                "external egress authority raised while deciding " + surface.value
+            )
+        if decision.outcome is not EgressOutcome.GRANT:
+            raise EgressAdmissionError(
+                "external egress not granted for "
+                + surface.value
+                + ": "
+                + decision.reason
+            )
+        try:
+            standing = self._egress_authority.check_standing(
+                envelope.envelope_id, decision.decision_id
+            )
+        except Exception:
+            standing = False
+        if not standing:
+            raise EgressAdmissionError(
+                "external egress grant not standing for " + surface.value
+            )
+        authorization = SurfaceEgressAuthorization(
+            envelope=envelope, decision=decision
+        )
+        authorization.validate()
+        return authorization
+
+    def _admit_page(
+        self,
+        authorization: SurfaceEgressAuthorization,
+        query: DiscoveryQuery,
+        page_size: int,
+        page: int,
+        monetary_quota: Optional[float] = None,
+    ) -> Tuple[Tuple[str, str], ExternalEgressAdmission]:
+        """Reserve one attempted call and consume the one-use page admission.
+
+        Returns ``((reservation_id, dispatch_id), consumed_admission)``. The
+        reservation is DISPATCHED and the admission is consumed before the
+        caller may enter the transport; both are bound to this exact surface,
+        page, cursor and size.
+        """
+        if self._source_calls >= self._call_quota:
+            raise ReserveError("per-source call quota exhausted")
+        quantities: dict = {
+            BudgetDimension.CALLS.value: 1.0,
+            BudgetDimension.RESULTS.value: float(page_size),
+            BudgetDimension.WALL_CLOCK_SECONDS.value: 1.0,
+        }
+        if monetary_quota is not None:
+            quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
+        reservation_id = self._budget_owner.reserve(
+            run_id=self._run_id,
+            budget_id=self._budget_id,
+            quantities=quantities,
+            plan_id=self._plan.discovery_plan_id,
+            source_class=query.source_class.value,
+            execution_id=authorization.envelope.execution_id,
+            attempt_id=None,
+        )
+        attempt_id = reservation_id
+        dispatch_id = self._budget_owner.dispatch(reservation_id, attempt_id)
+        if self._budget_owner.standing(reservation_id) is not RunBudgetOwner.State.DISPATCHED:  # type: ignore[attr-defined]
+            raise RuntimeError(
+                "page admission not DISPATCHED before transport: " + reservation_id
+            )
+        self._source_calls += 1
+        admission = build_page_admission(
+            authorization,
+            attempt_id=attempt_id,
+            reservation_id=reservation_id,
+            page_cursor=str(page),
+            page_size=page_size,
+            created_at=self._clock(),
+        )
+        consumed = consume_admission(admission, consumed_at=self._clock())
+        return (reservation_id, dispatch_id), consumed
+
+    def _settle_page(
+        self,
+        ticket: Tuple[str, str],
+        status: AdapterStatus,
+        actual_results: int,
+        monetary_quota: Optional[float],
+    ) -> None:
+        """Settle one page's dispatch and attribute the actual outcome."""
+        reservation_id, dispatch_id = ticket
+        actual_quantities: dict = {
+            BudgetDimension.CALLS.value: 1.0,
+            BudgetDimension.RESULTS.value: float(actual_results),
+            BudgetDimension.WALL_CLOCK_SECONDS.value: 0.0,
+        }
+        if monetary_quota is not None:
+            actual_quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
+        self._budget_owner.settle(
+            dispatch_id=dispatch_id,
+            outcome=status.value,
+            actual_quantities=actual_quantities,
+        )
+        self._results_inspected += actual_results
+
     # -- search execution --------------------------------------------------
 
     def _run_search(
@@ -749,8 +901,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         plan: DiscoveryPlan,
         allocation,
         budget,
-        envelope: ExternalEgressEnvelope,
-        egress_decision: ExternalEgressDecision,
+        repository_authorization: SurfaceEgressAuthorization,
         query_reservation_id: str,
         call_quota: int,
         result_quota: int,
@@ -761,8 +912,10 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         Every page independently traverses verify standing → reserve one
         attempted call → consume admission (dispatch → DISPATCHED) → transport
         → settle. `_page_request` is never called without a valid consumed
-        admission.
+        admission, and each surface is admitted only under its own
+        authorization.
         """
+        self._call_quota = call_quota
         # C06: refuse invalid pagination cursors instead of silently restarting
         # at page 1.
         start_page = self._parse_cursor(query.cursor)
@@ -792,87 +945,6 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         raw_refs: list = []
         provider_revision = ""
         completeness_note_parts: list = []
-        page_counter = [0]
-
-        def verify_standing() -> bool:
-            try:
-                return self._egress_authority.check_standing(
-                    envelope.envelope_id, egress_decision.decision_id
-                )
-            except Exception:
-                return False
-
-        def admit(page_size: int, page: int) -> Tuple[str, str]:
-            """Reserve one attempted call and consume dispatch admission.
-
-            Returns (reservation_id, dispatch_id). The reservation is already
-            DISPATCHED before any transport call is made.
-            """
-            # Per-source ceiling (independent of the owner's run ceiling).
-            if self._source_calls >= call_quota:
-                raise ReserveError("per-source call quota exhausted")
-            quantities: dict = {
-                BudgetDimension.CALLS.value: 1.0,
-                BudgetDimension.RESULTS.value: float(page_size),
-                BudgetDimension.WALL_CLOCK_SECONDS.value: 1.0,
-            }
-            if monetary_quota is not None:
-                quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
-            page_counter[0] += 1
-            attempt_id = "page-" + query.query_id + "-" + str(page_counter[0])
-            reservation_id = self._budget_owner.reserve(
-                run_id=self._run_id,
-                budget_id=self._budget_id,
-                quantities=quantities,
-                plan_id=plan.discovery_plan_id,
-                source_class=query.source_class.value,
-                execution_id=envelope.execution_id,
-                attempt_id=attempt_id,
-            )
-            dispatch_id = self._budget_owner.dispatch(reservation_id, attempt_id)
-            # Deterministic instrumentation: at the moment the transport is
-            # entered the reservation must already be DISPATCHED.
-            if self._budget_owner.standing(reservation_id) is not RunBudgetOwner.State.DISPATCHED:  # type: ignore[attr-defined]
-                raise RuntimeError(
-                    "page admission not DISPATCHED before transport: "
-                    + reservation_id
-                )
-            self._source_calls += 1
-            # C03: bind the one-use page admission to the exact decision,
-            # envelope and page bounds.
-            admission = ExternalEgressAdmission(
-                admission_id="admission-" + reservation_id,
-                envelope_id=envelope.envelope_id,
-                decision_id=egress_decision.decision_id,
-                envelope_digest=envelope.digest(),
-                decision_digest=egress_decision.digest(),
-                attempt_id=attempt_id,
-                endpoint=envelope.endpoint,
-                search_surface=envelope.search_surface,
-                page_cursor=str(page),
-                page_size=page_size,
-                reservation_id=reservation_id,
-                created_at=self._clock(),
-            )
-            admission.validate()
-            return reservation_id, dispatch_id
-
-        def settle(ticket: Tuple[str, str], status: AdapterStatus, actual_results: int) -> None:
-            """Settle one page's dispatch and attribute the actual outcome."""
-            reservation_id, dispatch_id = ticket
-            actual_quantities: dict = {
-                BudgetDimension.CALLS.value: 1.0,
-                BudgetDimension.RESULTS.value: float(actual_results),
-                BudgetDimension.WALL_CLOCK_SECONDS.value: 0.0,
-            }
-            if monetary_quota is not None:
-                actual_quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
-            self._budget_owner.settle(
-                dispatch_id=dispatch_id,
-                outcome=status.value,
-                actual_quantities=actual_quantities,
-            )
-            self._results_inspected += actual_results
 
         # C04: effective cost-tier ceiling — the most restrictive of query,
         # plan, and allocation.
@@ -903,16 +975,15 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             repo_refs,
             repo_note,
             repo_retry_after,
-        ) = self._search_pages(
+        ) = self._search_surface(
             kind="repository",
+            authorization=repository_authorization,
             query=query,
             per_page=per_page,
             start_page=start_page,
             max_results=max_results,
             items=leads,
-            verify_standing=verify_standing,
-            admit=admit,
-            settle=settle,
+            monetary_quota=monetary_quota,
         )
         pages_inspected += repo_pages
         results_inspected += repo_results
@@ -938,65 +1009,70 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         code_status = AdapterStatus.OK
         code_note = ""
         code_retry_after: Optional[int] = None
-        if (
+        code_eligible = (
             effective_tier >= CostTier.TIER_2_DOCS_PACKAGE_METADATA
             and results_inspected < max_results
-        ):
-            # Repository authorization never implies code authorization: code
-            # search is a distinct surface with its own envelope and decision.
-            code_envelope = self._build_envelope(
-                query, plan, allocation, budget, surface="code"
-            )
+        )
+        if code_eligible:
+            # Repository authorization never implies code authorization: the
+            # code surface has its own envelope, decision, standing check and
+            # per-page admission.
             try:
-                code_decision = self._egress_authority.decide(code_envelope)
-            except Exception:
-                code_decision = None
-            if code_decision is None or code_decision.outcome is not EgressOutcome.GRANT:
+                code_authorization = self._authorize_surface(
+                    query,
+                    plan,
+                    allocation,
+                    budget,
+                    surface=EgressSearchSurface.CODE_SEARCH,
+                )
+            except EgressAdmissionError as denial:
                 code_status = AdapterStatus.PARTIAL_RESULTS
-                code_note = "code search not authorized for this envelope; surface not attempted"
+                code_note = (
+                    "code search not authorized for this envelope ("
+                    + str(denial)
+                    + "); surface not attempted"
+                )
             else:
-                try:
-                    code_standing = self._egress_authority.check_standing(
-                        code_envelope.envelope_id, code_decision.decision_id
-                    )
-                except Exception:
-                    code_standing = False
-                if not code_standing:
-                    code_status = AdapterStatus.PARTIAL_RESULTS
-                    code_note = "code search grant not standing; surface not attempted"
-                else:
-
-                    def code_verify_standing() -> bool:
-                        try:
-                            return self._egress_authority.check_standing(
-                                code_envelope.envelope_id, code_decision.decision_id
-                            )
-                        except Exception:
-                            return False
-
-                    (
-                        code_status,
-                        code_pages,
-                        code_results,
-                        code_refs,
-                        code_note,
-                        code_retry_after,
-                    ) = self._search_pages(
-                        kind="code",
-                        query=query,
-                        per_page=min(max_results - results_inspected, 10),
-                        start_page=start_page,
-                        max_results=max_results - results_inspected,
-                        items=leads,
-                        verify_standing=code_verify_standing,
-                        admit=admit,
-                        settle=settle,
-                    )
-                    pages_inspected += code_pages
-                    results_inspected += code_results
-                    raw_refs.extend(code_refs)
-            if code_note:
-                completeness_note_parts.append("code: " + code_note)
+                (
+                    code_status,
+                    code_pages,
+                    code_results,
+                    code_refs,
+                    code_note,
+                    code_retry_after,
+                ) = self._search_surface(
+                    kind="code",
+                    authorization=code_authorization,
+                    query=query,
+                    per_page=min(max_results - results_inspected, 10),
+                    start_page=start_page,
+                    max_results=max_results - results_inspected,
+                    items=leads,
+                    monetary_quota=monetary_quota,
+                )
+                pages_inspected += code_pages
+                results_inspected += code_results
+                raw_refs.extend(code_refs)
+        elif effective_tier < CostTier.TIER_2_DOCS_PACKAGE_METADATA:
+            # The code surface was never within the authorized tier. This is
+            # complete coverage of the authorized surfaces, stated explicitly
+            # rather than silently omitted.
+            code_note = (
+                "code surface not authorized at effective tier "
+                + effective_tier.name
+                + "; surface not attempted (coverage complete for the "
+                "authorized surfaces only)"
+            )
+        else:
+            # The surface was authorized but not attempted: coverage of the
+            # code surface is incomplete, which is not the same as complete.
+            code_status = AdapterStatus.PARTIAL_RESULTS
+            code_note = (
+                "code surface skipped before dispatch: result capacity "
+                "exhausted; code coverage incomplete"
+            )
+        if code_note:
+            completeness_note_parts.append("code: " + code_note)
 
         # C05: explicit two-surface outcome aggregation.
         status = self._aggregate_surface_status(repo_status, code_status)
@@ -1132,29 +1208,56 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         except (ValueError, TypeError, OSError):
             return None
 
-    def _search_pages(
+    def _search_surface(
         self,
         *,
         kind: str,
+        authorization: SurfaceEgressAuthorization,
         query: DiscoveryQuery,
         per_page: int,
         start_page: int,
         max_results: int,
         items: list,
-        verify_standing: Callable[[], bool],
-        admit: Callable[[int, int], Tuple[str, str]],
-        settle: Callable[[Tuple[str, str], AdapterStatus, int], None],
+        monetary_quota: Optional[float] = None,
     ) -> Tuple[AdapterStatus, int, int, list, str, Optional[int]]:
-        """Fetch one surface page by page, bounded by result and call budgets.
+        """Fetch one authorized surface page by page.
 
-        Before every page: verify grant standing, then atomically reserve one
-        attempted call and consume dispatch admission. `_page_request` is only
-        invoked after a valid consumed admission. Appends normalized raw items
-        to ``items`` (the caller's lead collector).
+        The surface is an explicit input: this loop admits pages only under
+        the exact envelope and decision it was given, so a repository
+        authorization cannot drive code transport (or the reverse). Before
+        every page: verify grant standing, then atomically reserve one
+        attempted call, consume the one-use admission, and only then enter the
+        transport. Appends normalized raw items to ``items`` (the caller's
+        lead collector).
 
         Returns (status, pages_inspected, results_inspected, raw_refs, note,
         retry_after_seconds).
         """
+        expected_surface = (
+            EgressSearchSurface.CODE_SEARCH
+            if kind == "code"
+            else EgressSearchSurface.REPOSITORY_SEARCH
+        )
+        if authorization.surface is not expected_surface:
+            return (
+                AdapterStatus.NOT_CONFIGURED,
+                0,
+                0,
+                [],
+                "surface authorization for "
+                + authorization.surface.value
+                + " cannot execute "
+                + kind
+                + " transport; zero transport calls",
+                None,
+            )
+
+        def verify_standing() -> bool:
+            return self._verify_standing(authorization)
+
+        def settle(ticket: Tuple[str, str], status: AdapterStatus, actual_results: int) -> None:
+            self._settle_page(ticket, status, actual_results, monetary_quota)
+
         pages_inspected = 0
         results_inspected = 0
         raw_refs: list = []
@@ -1193,7 +1296,9 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
 
             # Reserve one attempted call and consume admission before transport.
             try:
-                ticket = admit(per_page, page)
+                ticket, admission = self._admit_page(
+                    authorization, query, per_page, page, monetary_quota
+                )
             except ReserveError:
                 note = "page admission refused by run budget; zero new calls"
                 return (
@@ -1206,7 +1311,27 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 )
 
             try:
-                response = self._page_request(kind, query=query, per_page=per_page, page=page)
+                response = self._page_request(
+                    kind,
+                    query=query,
+                    per_page=per_page,
+                    page=page,
+                    admission=admission,
+                    authorization=authorization,
+                )
+            except EgressAdmissionError as exc:
+                # The guarded boundary refused: no transport was entered. The
+                # call reservation is already spent and is settled as such.
+                settle(ticket, AdapterStatus.NOT_CONFIGURED, 0)
+                return (
+                    AdapterStatus.NOT_CONFIGURED,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    "page admission refused at the guarded transport boundary: "
+                    + str(exc),
+                    None,
+                )
             except Exception as exc:
                 # A transport exception after dispatch consumes a source call
                 # (counted at admit); settle the failure and stop the surface.
@@ -1400,12 +1525,31 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         query: DiscoveryQuery,
         per_page: int,
         page: int,
+        admission: ExternalEgressAdmission,
+        authorization: SurfaceEgressAuthorization,
     ) -> GitHubResponse:
-        """Issue one page request through the injected transport.
+        """Issue one page request through the guarded transport boundary.
 
-        Only called after a valid consumed admission (reserve → dispatch →
-        DISPATCHED) in the page loop above.
+        The consumed page admission is a required argument and is verified
+        against the exact surface, endpoint, provider, query digest, envelope
+        and decision before the transport is entered. There is no path to
+        ``repository_search``/``code_search`` that bypasses this check, so an
+        admission for one surface can never authorize transport on another.
         """
+        surface = (
+            EgressSearchSurface.CODE_SEARCH
+            if kind == "code"
+            else EgressSearchSurface.REPOSITORY_SEARCH
+        )
+        assert_admission_authorizes(
+            admission,
+            authorization,
+            surface=surface,
+            page_cursor=str(page),
+            page_size=per_page,
+            attempt_id=admission.attempt_id,
+            reservation_id=admission.reservation_id,
+        )
         if kind == "repository":
             return self._transport.repository_search(
                 q=query.concrete_query, per_page=per_page, page=page

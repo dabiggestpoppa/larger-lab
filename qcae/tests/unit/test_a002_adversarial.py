@@ -43,6 +43,7 @@ from qcae.core.discovery.plan import (
 from qcae.core.ports.discovery import AdapterStatus, DiscoveryQuery
 from qcae.core.ports.external_egress import (
     EgressOutcome,
+    EgressSearchSurface,
     ExternalEgressAdmission,
     ExternalEgressDecision,
     ExternalEgressEnvelope,
@@ -271,8 +272,15 @@ def make_grant(
     grant_id="grant-001",
 ):
     endpoint = CODE_ENDPOINT if surface == "code" else REPO_ENDPOINT
+    # A grant covers one *surface*, not a source class: repository search and
+    # code search are separately authorized surfaces of the same source.
+    surface_enum = (
+        EgressSearchSurface.CODE_SEARCH
+        if surface == "code"
+        else EgressSearchSurface.REPOSITORY_SEARCH
+    )
     if envelope_id is None:
-        envelope_id = "envelope-" + QUERY_ID
+        envelope_id = "envelope-" + QUERY_ID + "-" + surface
     return Grant(
         grant_id=grant_id,
         envelope_id=envelope_id,
@@ -282,7 +290,8 @@ def make_grant(
         authenticated_acting_principal=principal,
         provider_id=provider_id,
         endpoint=endpoint,
-        search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+        search_surface=surface_enum,
+        source_class=SourceClass.GITHUB_REPOSITORY_CODE,
         authority_policy_id=policy_id,
         authority_policy_version=policy_version,
         scope=scope,
@@ -1026,11 +1035,15 @@ class TestAuthorityA05ExpiredRevokedStale:
             probe._build_envelope(query(), plan(), alloc, plan().budget, surface="repository")
         )
         assert decision.outcome is EgressOutcome.GRANT
-        assert auth.check_standing("envelope-" + QUERY_ID, decision.decision_id) is True
+        assert auth.check_standing(
+            "envelope-" + QUERY_ID + "-repository", decision.decision_id
+        ) is True
 
         # Revoke the actual grant associated with the decision.
         auth.revoke(decision.decision_id)
-        assert auth.check_standing("envelope-" + QUERY_ID, decision.decision_id) is False
+        assert auth.check_standing(
+            "envelope-" + QUERY_ID + "-repository", decision.decision_id
+        ) is False
 
         # After revocation the same adapter configuration produces zero calls.
         adapter2 = GitHubDiscoveryAdapter(
@@ -1334,7 +1347,8 @@ class TestBudgetB02FiniteCostUnknownCost:
             query_digest=VALID_HEX,
             provider_id="github",
             endpoint=REPO_ENDPOINT,
-            search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+            search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+            source_class=SourceClass.GITHUB_REPOSITORY_CODE,
             requested_tier=CostTier.TIER_1_METADATA_SNIPPETS,
             effective_tier=CostTier.TIER_1_METADATA_SNIPPETS,
             minimum_required_tier=CostTier.TIER_1_METADATA_SNIPPETS,
@@ -1448,7 +1462,8 @@ class TestBudgetB03Deadline:
                 query_digest=VALID_HEX,
                 provider_id="github",
                 endpoint=REPO_ENDPOINT,
-                search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+                search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+                source_class=SourceClass.GITHUB_REPOSITORY_CODE,
                 requested_tier=CostTier.TIER_1_METADATA_SNIPPETS,
                 effective_tier=CostTier.TIER_1_METADATA_SNIPPETS,
                 minimum_required_tier=CostTier.TIER_1_METADATA_SNIPPETS,
@@ -1693,7 +1708,8 @@ class TestEnvelopeAndAdmission:
                 envelope_digest=VALID_HEX,
                 attempt_id="attempt-1",
                 endpoint=REPO_ENDPOINT,
-                search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+                search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+                source_class=SourceClass.GITHUB_REPOSITORY_CODE,
                 page_cursor="1",
                 page_size=10,
                 reservation_id="resv-1",
@@ -1711,8 +1727,11 @@ class TestEnvelopeAndAdmission:
             envelope_digest=VALID_HEX,
             decision_digest=VALID_HEX,
             attempt_id="attempt-1",
+            provider_id="github",
             endpoint=REPO_ENDPOINT,
-            search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+            search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+            source_class=SourceClass.GITHUB_REPOSITORY_CODE,
+            query_digest=VALID_HEX,
             page_cursor="1",
             page_size=10,
             reservation_id="resv-1",
@@ -1722,8 +1741,10 @@ class TestEnvelopeAndAdmission:
         e1 = ExternalEgressAdmission(
             admission_id="adm-1", envelope_id="e", decision_id="d",
             envelope_digest=VALID_HEX, decision_digest="b" * 64,
-            attempt_id="attempt-1", endpoint=REPO_ENDPOINT,
-            search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+            attempt_id="attempt-1", provider_id="github", endpoint=REPO_ENDPOINT,
+            search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+            source_class=SourceClass.GITHUB_REPOSITORY_CODE,
+            query_digest=VALID_HEX,
             page_cursor="1", page_size=10, reservation_id="resv-1",
             created_at=NOW,
         )
@@ -1740,7 +1761,8 @@ class TestEnvelopeAndAdmission:
                     plan_policy_version="v", query_id="q", family_id="f",
                     atom_id="a", semantic_concept="s", query_digest=VALID_HEX,
                     provider_id="github", endpoint=REPO_ENDPOINT,
-                    search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+                    search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+                    source_class=SourceClass.GITHUB_REPOSITORY_CODE,
                     requested_tier=CostTier.TIER_1_METADATA_SNIPPETS,
                     effective_tier=CostTier.TIER_1_METADATA_SNIPPETS,
                     minimum_required_tier=CostTier.TIER_1_METADATA_SNIPPETS,
@@ -1975,7 +1997,8 @@ class TestEnvelopeDigest:
             query_digest=VALID_HEX,
             provider_id="github",
             endpoint=REPO_ENDPOINT,
-            search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+            search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+            source_class=SourceClass.GITHUB_REPOSITORY_CODE,
             requested_tier=CostTier.TIER_1_METADATA_SNIPPETS,
             effective_tier=CostTier.TIER_1_METADATA_SNIPPETS,
             minimum_required_tier=CostTier.TIER_1_METADATA_SNIPPETS,
@@ -2021,7 +2044,8 @@ class TestEnvelopeDigest:
             query_digest=VALID_HEX,
             provider_id="github",
             endpoint=REPO_ENDPOINT,
-            search_surface=SourceClass.GITHUB_REPOSITORY_CODE,
+            search_surface=EgressSearchSurface.REPOSITORY_SEARCH,
+            source_class=SourceClass.GITHUB_REPOSITORY_CODE,
             requested_tier=CostTier.TIER_1_METADATA_SNIPPETS,
             effective_tier=CostTier.TIER_1_METADATA_SNIPPETS,
             minimum_required_tier=CostTier.TIER_1_METADATA_SNIPPETS,

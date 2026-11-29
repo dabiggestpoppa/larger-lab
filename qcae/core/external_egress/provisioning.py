@@ -20,6 +20,7 @@ from typing import Optional, Protocol, runtime_checkable
 
 from qcae.core.discovery.vocabulary import SourceClass
 from qcae.core.errors import QcaeValidationError
+from qcae.core.ports.external_egress import EgressSearchSurface
 from qcae.core.serialization import SerializableRecord, sha256_of
 from qcae.core.validation import (
     require_enum,
@@ -69,7 +70,8 @@ class Grant(SerializableRecord):
     authenticated_acting_principal: str
     provider_id: str
     endpoint: str
-    search_surface: SourceClass
+    search_surface: EgressSearchSurface
+    source_class: SourceClass
     authority_policy_id: str
     authority_policy_version: str
     scope: str
@@ -84,7 +86,10 @@ class Grant(SerializableRecord):
     notes: str = ""
 
     _COERCIONS = {
-        "search_surface": lambda v: v if isinstance(v, SourceClass) else SourceClass(v),
+        "search_surface": lambda v: v
+        if isinstance(v, EgressSearchSurface)
+        else EgressSearchSurface(v),
+        "source_class": lambda v: v if isinstance(v, SourceClass) else SourceClass(v),
         "state": lambda v: v if isinstance(v, GrantState) else GrantState(v),
     }
 
@@ -97,7 +102,8 @@ class Grant(SerializableRecord):
         require_non_empty_str(self.authenticated_acting_principal, "authenticated_acting_principal")
         require_non_empty_str(self.provider_id, "provider_id")
         require_non_empty_str(self.endpoint, "endpoint")
-        require_enum(self.search_surface, SourceClass, "search_surface")
+        require_enum(self.search_surface, EgressSearchSurface, "search_surface")
+        require_enum(self.source_class, SourceClass, "source_class")
         require_identifier(self.authority_policy_id, "authority_policy_id")
         require_non_empty_str(self.authority_policy_version, "authority_policy_version")
         require_non_empty_str(self.scope, "scope")

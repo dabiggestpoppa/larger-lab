@@ -152,6 +152,8 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
                 continue
             if grant.search_surface != envelope.search_surface:
                 continue
+            if grant.source_class != envelope.source_class:
+                continue
             if grant.scope != envelope.semantic_concept:
                 # Scope binds the semantic concept; a different concept is a
                 # different authorization.

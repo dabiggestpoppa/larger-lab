@@ -358,7 +358,7 @@ def make_adapter(
                     store.save(
                         make_grant(
                             envelope_digest=digest,
-                            envelope_id="envelope-" + pq.query_id,
+                            envelope_id="envelope-" + pq.query_id + "-" + surface,
                             surface=surface,
                             principal=acting_principal,
                             grant_id="grant-" + surface + "-" + pq.query_id + "-" + tier.name,
