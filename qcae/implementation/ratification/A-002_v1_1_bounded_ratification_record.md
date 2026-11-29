@@ -110,3 +110,91 @@ No fixture substitutes for a blocked production mechanism. Independent additive 
 - R2 HOLD — REGRESSION OR AUTHORITY FAILURE — if regression or authority failure occurs.
 
 STOP after R2. No live GitHub network operation. No P3-T03. No P3 freeze. No canonical merge without separate operator review.
+## 10. Review entry — R2B (2026-11-29), appended, supersedes §7 status claims only
+
+This entry is appended. Nothing above it was edited, and the historical R2A
+evidence stands as recorded. It corrects the §7 tranche status where the R2A
+record claimed completion that the operator's R2B inspection did not find.
+
+**Starting state.** Branch `agent/qcae-p3-t02-r2-external-egress`, HEAD
+`c2a7927cd6ad09626bcdf94ccf6ac96bbb3d0034`, canonical
+`34148131e99894c91847075b4a005c12ccb2a7cd`, amendment
+`ca2d1098f2cb07c3a0e6714748ba70c6e46f8db6` unchanged. Baseline `1622 passed`.
+
+**Correction to §7.** The R2A tranche table marked R2-C01…C05 "qualified
+offline". That claim is withdrawn. Red-first counterexamples written before any
+repair (commit `7106b0bd1`, 20 tests, all failing against `c2a7927cd`)
+reproduced six unenforced execution invariants:
+
+- **F13** — the code surface re-used a repository admission closure; the page
+  admission was built, validated and discarded, and both surfaces shared one
+  envelope identity.
+- **F14** — every envelope recomputed its deadline from `now`; pages reserved a
+  fixed one second and settled zero; the transport had no bounded-wait contract.
+- **F15** — source quotas were adapter-local counters, so a new adapter
+  replenished them; no run/plan/budget identity binding; duplicate attempts and
+  non-finite quantities accepted.
+- **F17** — only `outcome is GRANT` was checked; envelope digest, issuer,
+  authority domain, policy, the issuance window and exact-decision standing
+  were unenforced.
+- **F18** — the abstract `RunBudgetOwner.reserve` did not declare the identity
+  the adapter passed.
+- **C05 edges** — malformed entries vanished from inspection accounting, an
+  all-unusable page could report exhaustive `NO_RESULTS`, and entries beyond
+  the admitted page allowance were processed.
+
+**Repairs (narrow commits).** `4a1a09d17` (C01 exact surface/page admission),
+`f6316659b` (C02 one immutable run deadline, bounded transport), `354af995a`
+(C03 authoritative source expenditure in the shared owner), `0a546e599` (C04
+decision validation and decision-bound standing), `ff84cf42b` (C05 provider
+truth), `68285f36d` (C06 port alignment and independent conformance),
+`859b11661` (T01 shared execution witness).
+
+**Expectations corrected because the ratified rule supersedes R2A.** These are
+deliberate, documented changes, not test weakening:
+
+1. R1 `test_first_page_ok_later_page_fails_partial` asserted `PROVIDER_FAILURE`
+   with **no leads retained** after a later-page failure. C05 rule 5 requires
+   prior usable findings to be preserved, so it now asserts `PARTIAL_RESULTS`
+   with the lead retained and the failure recorded in the note.
+2. `test_unusable_repository_identity_skipped_not_fabricated` asserted
+   `NO_RESULTS` for a page whose only entry lacked a usable identity. C05 rule
+   2 requires that inspection is not reported as an exhaustive empty search, so
+   it now asserts `PARTIAL_RESULTS` with zero leads.
+3. Query capacity is allocated per source as `floor(share × ceiling)`. A plan
+   with one global query and a 0.5 share therefore admits **zero** queries.
+   Fixtures that asserted "one global query, one admitted query" were given two
+   globals so the surface is allocated exactly one; the arithmetic itself was
+   not altered.
+4. The positive-control event test compared indices across two separate
+   recorders, which proved nothing about cross-component order. It now asserts
+   only within-component order; T01 supplies the observed total order.
+
+**Additional design notes recorded here for review.**
+
+- The authority-issued decision's validity window is the grant's, clamped to
+  the envelope deadline (`valid_from` as `issued_at`, `expiry ≤
+  envelope.deadline_utc`). This is what makes the invariant enforceable while
+  an operator grant may legitimately be valid far beyond one run.
+- Search **surface** and **source class** are separate fields: repository and
+  code search are separately authorized surfaces of the same source class and
+  draw on the same source-class quota.
+- Wall clock is a measured meter, not consumable capacity: concurrent waits do
+  not each exhaust the remaining interval; the absolute run deadline is the
+  limit.
+- Page admission order is now reserve → consume → DISPATCHED → transport.
+
+**Evidence.** `A-002_R2B_evidence_matrix.md` (same directory) maps each finding
+and each §10 row to its test, positive control, mutation, observed outcome,
+transport calls, accounting evidence, verdict and qualification class.
+
+**Result.** Full suite `1734 passed, 0 failed`; ruff clean on every touched
+file; architecture guards 23 passed; acceptance 14 passed; P2 custody, frozen
+P2 interfaces and persistence untouched; amendment bytes unchanged.
+
+**Gates unchanged.** Durable grant store, durable budget settlement store and
+live provider egress remain BLOCKED and require a separate operator-reviewed
+migration decision. No persistence-dependent row is marked PASS on in-memory
+fixtures. No P3-T03, no P3 freeze, no canonical merge was attempted.
+
+**Disposition.** R2B OFFLINE QUALIFICATION READY FOR REVIEW.
