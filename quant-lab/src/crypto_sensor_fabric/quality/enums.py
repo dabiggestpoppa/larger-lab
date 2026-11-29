@@ -49,6 +49,7 @@ __all__ = [
     "F7_MISSINGNESS_DISTINCTIONS",
     "HARD_GATES",
     "MISSINGNESS_ABSENCE_STATES",
+    "MISSINGNESS_FROM_T1_CAUSE",
     "MISSINGNESS_UPSTREAM_CAUSES",
     "OPERATING_MODE_RANK",
     "PRESENCE_STATES",
@@ -225,6 +226,34 @@ MISSINGNESS_UPSTREAM_CAUSES: Mapping[MissingnessState, frozenset[MissingReason]]
             MissingnessState.UNKNOWN: frozenset(),
         }
     )
+)
+
+
+#: Composition in the other direction: the T1 missingness cause of a canonical
+#: row (``normalization.enums.MissingnessReason``) mapped onto Bloc 6's
+#: expected-window taxonomy.
+#:
+#: The three canonical-row blocking states are coarse by design.  Identity, time
+#: and conversion failures all invalidate the row AS EVIDENCE (integrity), while a
+#: denied semantic or a unit conversion block is a semantic failure.  Nothing is
+#: mapped to ``VALID_ZERO`` or ``NOT_EXPECTED``: a blocked T1 row is never a
+#: lifecycle statement and never a measured zero.
+MISSINGNESS_FROM_T1_CAUSE: Mapping[str, MissingnessState] = MappingProxyType(
+    {
+        "NOT_REPORTED": MissingnessState.UNKNOWN,
+        "NOT_SUPPORTED": MissingnessState.UNSUPPORTED,
+        "NOT_YET_LISTED": MissingnessState.NOT_EXPECTED,
+        "DELISTED": MissingnessState.NOT_EXPECTED,
+        "HISTORY_UNAVAILABLE": MissingnessState.HISTORY_UNAVAILABLE,
+        "PROVIDER_EMPTY": MissingnessState.PROVIDER_EMPTY_CONFIRMED,
+        "ACCESS_BLOCKED": MissingnessState.ACCESS_BLOCKED,
+        "SOURCE_GAP": MissingnessState.GAP_DETECTED,
+        "IDENTITY_BLOCKED": MissingnessState.INTEGRITY_BLOCKED,
+        "TIME_BLOCKED": MissingnessState.INTEGRITY_BLOCKED,
+        "SEMANTICS_BLOCKED": MissingnessState.SEMANTIC_BLOCKED,
+        "CONVERSION_BLOCKED": MissingnessState.SEMANTIC_BLOCKED,
+        "QUARANTINED": MissingnessState.INTEGRITY_BLOCKED,
+    }
 )
 
 

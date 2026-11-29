@@ -365,6 +365,19 @@ class FeedHealthSnapshot(InfrastructureDecision):
         return self
 
 
+#: Absence states that assert NO row exists at all.  The blocked states are
+#: deliberately absent from this set: a retained-but-blocked row is present
+#: evidence, not an absent window.
+_ROW_FREE_ABSENCE_STATES: frozenset[MissingnessState] = frozenset(
+    {
+        MissingnessState.GAP_DETECTED,
+        MissingnessState.PROVIDER_EMPTY_CONFIRMED,
+        MissingnessState.HISTORY_UNAVAILABLE,
+        MissingnessState.UNSUPPORTED,
+    }
+)
+
+
 class ObservationHealthSnapshot(ScopedDecision):
     """Provider x venue x instrument x sensor x window health (§4.3).
 
@@ -410,15 +423,16 @@ class ObservationHealthSnapshot(ScopedDecision):
                 "a presence missingness state with zero rows is a contradiction: "
                 "VALID_ZERO needs the provider's zero row, not an empty window"
             )
-        if (
-            not presence
-            and self.observed_row_count > 0
-            and self.expected_observation_state is not MissingnessState.NOT_EXPECTED
-        ):
-            raise ValueError(
-                f"{self.expected_observation_state.value} cannot carry rows; "
-                "an absent window that has rows is an exclusion, not an absence"
-            )
+        # A window with genuinely no evidence cannot report rows.  A BLOCKED state
+        # is different: the row exists and is retained (Bloc 5 quarantine/integrity
+        # semantics) but is not usable evidence, so ``observed_row_count`` records
+        # presence and ``quality_status`` records that it may not be used.
+        if self.expected_observation_state in _ROW_FREE_ABSENCE_STATES:
+            if self.observed_row_count > 0:
+                raise ValueError(
+                    f"{self.expected_observation_state.value} cannot carry rows; "
+                    "an absent window that has rows is an exclusion, not an absence"
+                )
         return self
 
 
