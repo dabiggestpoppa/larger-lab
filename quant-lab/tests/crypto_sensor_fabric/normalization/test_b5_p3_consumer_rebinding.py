@@ -44,7 +44,14 @@ from crypto_sensor_fabric.normalization.consumer.models import (
     ConsumerRefusalReason,
     ConsumerRequest,
 )
+import crypto_sensor_fabric.normalization.consumer.replay_binding as binding_module
 from crypto_sensor_fabric.normalization.consumer import policy as policy_module
+from crypto_sensor_fabric.normalization.consumer.replay_binding import (
+    REPLAY_BINDING_SCHEMA_VERSION,
+    ProducerProvenance,
+    ReplayEvidenceRecordBinding,
+    verified_artifacts_for,
+)
 from crypto_sensor_fabric.normalization.consumer.policy import TrustConsumerPolicy
 from crypto_sensor_fabric.normalization.enums import (
     AvailabilityBasis,
@@ -501,7 +508,7 @@ def test_the_accept_row_requires_every_prerequisite(monkeypatch: pytest.MonkeyPa
     state a minted contract would create, which is the only route to the
     accepting row -- so the row needs the FOURTH claim as well.
     """
-    record = _trade_record(monkeypatch)
+    record = _staged(_trade_record(monkeypatch))
     manifest = _manifest()
     held = _policy(
         manifest, source=_RecordingSource(CustodyAuthorityBasis.AUTHORIZED)
@@ -512,17 +519,38 @@ def test_the_accept_row_requires_every_prerequisite(monkeypatch: pytest.MonkeyPa
         held.custody_authorization_detail or ""
     )
 
-    # W4 R2: the guard flip is not a minted contract.  With the integration
-    # acknowledged and the schema unable to carry a per-record binding, the row
-    # refuses instead of accepting -- the fourth claim cannot be supplied by a
-    # boolean, so the accepting row stays unreachable in this build.
+    # W4 R2: the guard flip alone is not a minted contract.  With the integration
+    # acknowledged and no per-record binding, the row refuses instead of
+    # accepting -- the fourth claim cannot be supplied by a boolean.
     monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
-    verdict = _policy(
+    unbound = _policy(
         manifest, source=_RecordingSource(CustodyAuthorityBasis.AUTHORIZED)
     ).evaluate(_request(record))
-    assert verdict.decision is ConsumerDecision.REFUSE
-    assert verdict.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
-    assert "no per-record binding" in (verdict.refusal_detail or "")
+    assert unbound.decision is ConsumerDecision.REFUSE
+    assert unbound.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
+    assert "no per-record binding" in (unbound.refusal_detail or "")
+
+    # POSITIVE control: with the candidate binding supplied (derived from this
+    # record's own lineage) and the schema admitted for this test only, every
+    # claim holds and the accepting row IS reached.
+    binding, artifacts = _record_binding(record)
+    monkeypatch.setattr(
+        binding_module,
+        "OPERATOR_ADMITTED_BINDING_VERSIONS",
+        frozenset({REPLAY_BINDING_SCHEMA_VERSION}),
+    )
+    verdict = _policy(
+        manifest, source=_RecordingSource(CustodyAuthorityBasis.AUTHORIZED)
+    ).evaluate(
+        _request(
+            record,
+            replay_record_binding=binding,
+            replay_verified_artifacts=artifacts,
+        )
+    )
+    assert verdict.decision is ConsumerDecision.ACCEPT_FIELD_BINDING
+    assert verdict.pit_status == "ADMISSIBLE"
+    assert verdict.replay_status == "ELIGIBLE"
 
 
 def test_the_integration_row_is_not_a_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -728,7 +756,9 @@ def test_h02_removing_the_binding_lets_foreign_evidence_through(
     ).evaluate(_request(record, replay_evidence=foreign))
     assert guarded.decision is ConsumerDecision.REFUSE
 
-    monkeypatch.setattr(TrustConsumerPolicy, "_bind_replay", lambda self, *args: None)
+    monkeypatch.setattr(
+        TrustConsumerPolicy, "_bind_replay", lambda self, *args, **kwargs: None
+    )
     monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
     mutated = _policy(
         manifest, source=_RecordingSource(CustodyAuthorityBasis.AUTHORIZED)
@@ -967,7 +997,7 @@ def test_f1_the_unresolved_binding_guard_is_executable_and_off(
         "AUTHORITY_TO_CONSUME",
     }
 
-    record = _trade_record(monkeypatch)
+    record = _staged(_trade_record(monkeypatch))
     source = _RecordingSource(CustodyAuthorityBasis.AUTHORIZED)
     held = _policy(_manifest(), source=source).evaluate(_request(record))
     assert held.decision is ConsumerDecision.INTEGRATION_REQUIRED
@@ -983,6 +1013,24 @@ def test_f1_the_unresolved_binding_guard_is_executable_and_off(
     unsupported = _policy(_manifest(), source=source).evaluate(_request(record))
     assert unsupported.decision is ConsumerDecision.REFUSE
     assert unsupported.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
+
+    # ...and the fourth claim IS establishable when the evidence exists: the
+    # same row accepts once a binding derived from its own lineage is supplied
+    # under an explicitly synthetic admission.
+    binding, artifacts = _record_binding(record)
+    monkeypatch.setattr(
+        binding_module,
+        "OPERATOR_ADMITTED_BINDING_VERSIONS",
+        frozenset({REPLAY_BINDING_SCHEMA_VERSION}),
+    )
+    established = _policy(_manifest(), source=source).evaluate(
+        _request(
+            record,
+            replay_record_binding=binding,
+            replay_verified_artifacts=artifacts,
+        )
+    )
+    assert established.decision is ConsumerDecision.ACCEPT_FIELD_BINDING
 
 
 # ---------------------------------------------------------------------------
@@ -1021,3 +1069,46 @@ def test_h05_an_omitted_reference_is_not_silently_re_read(
     # The window between the verifier's read and consumption is therefore
     # unobserved -- there is nothing to compare against (A4.5's honest limit).
     assert custody.reads == [REF]
+
+
+def _staged(record: Any) -> Any:
+    """Give an un-staged record the identity the chain would compute."""
+    if getattr(record, "t1_record_id", None):
+        return record
+    from crypto_sensor_fabric.normalization.duplicates import registration_for
+    from crypto_sensor_fabric.normalization.duplicates.enums import DedupeStrength
+
+    registration = registration_for(
+        record, dedupe_strength=DedupeStrength.HARD_PROVIDER_ID
+    )
+    return record.model_copy(update={"t1_record_id": registration.record_id})
+
+
+def _record_binding(record: Any) -> tuple[Any, Any]:
+    """The candidate per-record binding plus the record's OWN artifact evidence."""
+    lineage = record.lineage
+    refs = tuple(lineage.raw_projection_refs) + tuple(lineage.acquisition_refs)
+    artifacts = verified_artifacts_for(
+        record,
+        approved_artifacts={ref: lineage.evidence_blob_hashes[0] for ref in refs},
+    )
+    artifact_id = next(iter(artifacts.artifact_digests))
+    binding = ReplayEvidenceRecordBinding(
+        record_id=record.t1_record_id,
+        provider=record.provider,
+        record_kind="TRADE",
+        artifact_id=artifact_id,
+        artifact_evidence_digest=artifacts.artifact_digests[artifact_id],
+        source_revision_id=record.source_revision_id,
+        knowledge_cutoff=CUTOFF,
+        evidence_available_at=(
+            record.time.market_available_at
+            or _replay_evidence().market_available_at
+        ),
+        producer=ProducerProvenance(
+            producer_id=artifacts.producer_id,
+            producer_version=artifacts.producer_version,
+            evidence_chain_digest=artifacts.evidence_chain_digest,
+        ),
+    )
+    return binding, artifacts

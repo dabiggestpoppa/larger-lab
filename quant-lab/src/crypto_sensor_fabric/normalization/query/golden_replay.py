@@ -45,7 +45,7 @@ __all__ = [
     "run_golden_replay",
 ]
 
-GOLDEN_REPLAY_VERSION = "b5-i22-golden-replay-2"
+GOLDEN_REPLAY_VERSION = "b5-i22-golden-replay-3"
 
 #: The three outcome classes.  They are not interchangeable, and only the third
 #: can ever be evidence for the golden gate.
@@ -145,8 +145,12 @@ def run_golden_replay(
         raise GoldenReplayError(f"unknown outcome class {outcome_class!r}")
 
     evidence_digests: list[str] = []
-    native_pairs: list[object] = []
-    built: list[tuple[object, object]] = []
+    # The projection travels with the evidence it came from, never in a parallel
+    # list: a projection that is merely positionally related to a record stops
+    # being related the moment anything is reordered (I22-06).
+    entries: list[tuple[object, object, object | None]] = [
+        (envelope, source, None) for envelope, source in pairs
+    ]
     for reference, payload in t0_evidence:
         if decode is None or normalizer is None:
             raise GoldenReplayError(
@@ -155,13 +159,11 @@ def run_golden_replay(
             )
         evidence_digests.append(f"{reference}:{_bytes_digest(payload)}")
         decoded = decode(payload)
-        if project is not None:
-            native_pairs.append(project(decoded))
-        built.append((normalizer(decoded), t0_source))
-    pairs = list(pairs) + built
+        projection = project(decoded) if project is not None else None
+        entries.append((normalizer(decoded), t0_source, projection))
 
     assembled = []
-    for index, (envelope, source) in enumerate(pairs):
+    for index, (envelope, source, _projection) in enumerate(entries):
         stamped, verdict = assemble_lineage(
             envelope, generation=descriptor, source=source
         )
@@ -250,14 +252,26 @@ def run_golden_replay(
                     "with the independently derived native evidence"
                 )
 
-    if project_record is not None and native_pairs:
+    record_ids = [record.t1_record_id or "" for record in built_records]
+    if len(set(record_ids)) != len(record_ids):
+        raise GoldenReplayError(
+            "the replay assembled two rows with one identity; a generation is a "
+            "set of distinct rows, so nothing downstream could tell them apart"
+        )
+    projected = [
+        (record_ids[index], entry[2])
+        for index, entry in enumerate(entries)
+        if entry[2] is not None
+    ]
+
+    if project_record is not None and projected:
+        by_id = dict(zip(record_ids, built_records))
         preserved = [
-            _canonical_digest(project_record(record)) == _canonical_digest(expected)
-            for record, expected in zip(built_records, native_pairs)
+            _canonical_digest(project_record(by_id[record_id]))
+            == _canonical_digest(projection)
+            for record_id, projection in projected
         ]
-        native_values_preserved: bool | None = all(preserved) and len(
-            preserved
-        ) == len(native_pairs)
+        native_values_preserved: bool | None = all(preserved)
     else:
         native_values_preserved = None
 
@@ -267,7 +281,7 @@ def run_golden_replay(
     reversed_stage = stage_generation(
         descriptor=descriptor, records=list(reversed(built_records))
     )
-    order_invariant = (
+    generation_order_invariant = (
         staged.record.content_digest == reversed_stage.record.content_digest
     )
 
@@ -331,25 +345,6 @@ def run_golden_replay(
         ) from error
 
     result = query_t1(query, generations=generations)
-    record_ids = tuple(record.t1_record_id or "" for record in built_records)
-    duplicate_ids = tuple(
-        sorted(
-            {
-                record.t1_record_id or ""
-                for record in built_records
-                if "DUPLICATE_CANDIDATE"
-                in {
-                    getattr(flag, "value", flag)
-                    for flag in (getattr(record, "quality_flags", ()) or ())
-                }
-            }
-        )
-    )
-    identity_groups: dict[str, set[str]] = {}
-    for record in built_records:
-        identity_groups.setdefault(
-            str(getattr(record, "native_event_id", record.t1_record_id)), set()
-        ).add(record.source_revision_id or "")
 
     if (
         result.generation_id != receipt.generation_id
@@ -374,37 +369,83 @@ def run_golden_replay(
             }
         )
     )
-    payload = {
-        "schema_version": GOLDEN_REPLAY_VERSION,
-        "outcome_class": outcome_class,
-        "generation_id": receipt.generation_id,
-        "generation_digest": receipt.content_digest,
-        "generation_verified": integrity.verified,
-        "input_evidence_digest": (
-            _canonical_digest(sorted(evidence_digests)) if evidence_digests else None
-        ),
-        "native_projection_digest": (
-            _canonical_digest(native_pairs) if native_pairs else None
-        ),
-        "native_values_preserved": native_values_preserved,
-        "envelope_preserved": True,
-        "duplicate_group_count": duplicate_group_count,
-        "duplicate_classes": list(duplicate_classes),
-        "revision_selection_states": list(selection_states),
-        "assembled_record_ids": list(record_ids),
-        "identity_digests": sorted(
-            k + ":" + ",".join(sorted(v)) for k, v in identity_groups.items()
-        ),
-        "duplicate_candidate_ids": list(duplicate_ids),
-        "revision_groups": len(identity_groups),
-        "query_targets_reproduced_generation": True,
-        "query_row_ids": list(result.record_ids()),
-        "absence_reasons": [absence.reason for absence in result.absences],
-        "exclusion_summary": list(exclusion_summary),
-        "authority_states": list(authority_states),
-        "refusal_values": [refusal.value for refusal in result.refusals],
-        "input_order_invariant": order_invariant,
-    }
+    def _payload(
+        records: list[object], projections: list[tuple[str, object]]
+    ) -> dict:
+        """The replay evidence, canonicalised so order cannot enter the digest.
+
+        Every unordered collection is sorted, and a projection is recorded
+        together with the id of the record it belongs to, so permuting the input
+        cannot move a projection onto another record.
+        """
+        groups: dict[str, set[str]] = {}
+        ids: list[str] = []
+        duplicates: set[str] = set()
+        for record in records:
+            record_id = record.t1_record_id or ""
+            ids.append(record_id)
+            groups.setdefault(
+                str(getattr(record, "native_event_id", record_id)), set()
+            ).add(record.source_revision_id or "")
+            if "DUPLICATE_CANDIDATE" in {
+                getattr(flag, "value", flag)
+                for flag in (getattr(record, "quality_flags", ()) or ())
+            }:
+                duplicates.add(record_id)
+        return {
+            "schema_version": GOLDEN_REPLAY_VERSION,
+            "outcome_class": outcome_class,
+            "generation_id": receipt.generation_id,
+            "generation_digest": receipt.content_digest,
+            "generation_verified": integrity.verified,
+            "input_evidence_digest": (
+                _canonical_digest(sorted(evidence_digests))
+                if evidence_digests
+                else None
+            ),
+            "native_projection_digest": (
+                _canonical_digest(
+                    sorted(
+                        (record_id, _canonical_digest(projection))
+                        for record_id, projection in projections
+                    )
+                )
+                if projections
+                else None
+            ),
+            "native_values_preserved": native_values_preserved,
+            "envelope_preserved": True,
+            "duplicate_group_count": duplicate_group_count,
+            "duplicate_classes": list(duplicate_classes),
+            "revision_selection_states": list(selection_states),
+            "assembled_record_ids": sorted(ids),
+            "identity_digests": sorted(
+                k + ":" + ",".join(sorted(v)) for k, v in groups.items()
+            ),
+            "duplicate_candidate_ids": sorted(duplicates),
+            "revision_groups": len(groups),
+            "query_targets_reproduced_generation": True,
+            "query_row_ids": sorted(result.record_ids()),
+            "absence_reasons": [absence.reason for absence in result.absences],
+            "exclusion_summary": list(exclusion_summary),
+            "authority_states": list(authority_states),
+            "refusal_values": [refusal.value for refusal in result.refusals],
+        }
+
+    payload = _payload(built_records, projected)
+    permuted = _payload(
+        list(reversed(built_records)), list(reversed(projected))
+    )
+    # The declared invariance now describes the WHOLE reproduction evidence: the
+    # digest is recomputed from a permuted replication and must not move.  The
+    # previous version compared only the generation writer's digest while the
+    # replay digest itself changed (I22-06).
+    order_invariant = (
+        generation_order_invariant
+        and _canonical_digest(payload) == _canonical_digest(permuted)
+    )
+    payload["input_order_invariant"] = order_invariant
+
     return GoldenReplayEvidence(
         outcome_class=outcome_class,
         generation_id=receipt.generation_id,
@@ -417,14 +458,14 @@ def run_golden_replay(
         duplicate_group_count=duplicate_group_count,
         duplicate_classes=duplicate_classes,
         revision_selection_states=selection_states,
-        assembled_record_ids=record_ids,
+        assembled_record_ids=tuple(payload["assembled_record_ids"]),
         identity_digests=tuple(payload["identity_digests"]),
-        duplicate_candidate_ids=duplicate_ids,
-        revision_groups=len(identity_groups),
+        duplicate_candidate_ids=tuple(payload["duplicate_candidate_ids"]),
+        revision_groups=payload["revision_groups"],
         query_targets_reproduced_generation=payload[
             "query_targets_reproduced_generation"
         ],
-        query_row_ids=result.record_ids(),
+        query_row_ids=tuple(payload["query_row_ids"]),
         absence_reasons=tuple(absence.reason for absence in result.absences),
         exclusion_summary=exclusion_summary,
         authority_states=authority_states,

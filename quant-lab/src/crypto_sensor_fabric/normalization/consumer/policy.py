@@ -477,7 +477,13 @@ class TrustConsumerPolicy:
         #     gate answers "is this evidence eligible"; it cannot answer "is it
         #     this record's evidence", so the policy binds what the frozen schema
         #     carries before any acceptance can rest on it.
-        unbound = self._bind_replay(request.replay_evidence, record, cutoff)
+        unbound = self._bind_replay(
+            request.replay_evidence,
+            record,
+            cutoff,
+            record_binding=request.replay_record_binding,
+            verified_artifacts=request.replay_verified_artifacts,
+        )
         if unbound is not None:
             reason, detail = unbound
             return self._refuse(reason, detail, replay_status="NOT_BOUND")
@@ -613,7 +619,13 @@ class TrustConsumerPolicy:
     # -- replay binding (H02) -------------------------------------------------
 
     def _bind_replay(
-        self, evidence: object, record: object, cutoff: datetime
+        self,
+        evidence: object,
+        record: object,
+        cutoff: datetime,
+        *,
+        record_binding: object | None = None,
+        verified_artifacts: object | None = None,
     ) -> tuple[ConsumerRefusalReason, str] | None:
         """Bind the replay evidence to this record and this cutoff.
 
@@ -808,7 +820,14 @@ class TrustConsumerPolicy:
         # documented unresolved-contract path; evidence WITH one that does not
         # bind is refused, so no global acknowledgement of the schema can act as
         # a blanket override for a record whose evidence is someone else's.
-        record_binding = getattr(evidence, "record_binding", None)
+        # The binding and the record-derived artifacts arrive either on the
+        # request (the candidate surface) or, for legacy callers, on the
+        # evidence object itself.  Both are per-record judgement inputs; neither
+        # is an admission.
+        if record_binding is None:
+            record_binding = getattr(evidence, "record_binding", None)
+        if verified_artifacts is None:
+            verified_artifacts = getattr(evidence, "verified_artifacts", None)
         if record_binding is None and REPLAY_RECORD_BINDING_ESTABLISHED:
             # The integration boolean says the schema is available; it does not
             # make THIS evidence belong to THIS record.  Once the contract is
@@ -821,7 +840,7 @@ class TrustConsumerPolicy:
                 "authorize a record whose evidence is unidentified",
             )
         if record_binding is not None:
-            artifacts = getattr(evidence, "verified_artifacts", None)
+            artifacts = verified_artifacts
             if artifacts is None:
                 return (
                     ConsumerRefusalReason.REPLAY_BLOCKED,

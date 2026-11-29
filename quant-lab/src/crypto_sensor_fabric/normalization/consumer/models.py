@@ -58,6 +58,7 @@ from ..models import NormalizationModelBase, OpaqueIdentifier
 from ..sensors.liquidation import T1LiquidationRecord
 from ..sensors.trade import T1TradeRecord
 from ..time.replay_gate import ReplayEvidence
+from .replay_binding import ReplayEvidenceRecordBinding, VerifiedArtifactEvidence
 
 __all__ = [
     "CustodyAuthorityBasis",
@@ -268,6 +269,13 @@ class ConsumerRequest(NormalizationModelBase):
     ``replay_evidence``
         I05 *evidence*.  The policy applies ``assess_replay_eligibility``
         itself; a caller-supplied evaluation has no field to arrive in.
+    ``replay_record_binding`` / ``replay_verified_artifacts``
+        The candidate per-record binding and the RECORD-derived artifact
+        evidence it must be checked against.  They are separate from the frozen
+        I05 evidence because that schema deliberately cannot express them; the
+        policy binds them per record and reports a typed refusal when they do
+        not hold.  Supplying them admits nothing: the shipped admission set is
+        empty, so the verdict still reports the contract as unadmitted.
     ``claimed_manifest_bytes``
         Compared against the policy's pinned root and never adopted.  Present
         so a caller's approval never follows its own record (spec A / A04).
@@ -289,6 +297,8 @@ class ConsumerRequest(NormalizationModelBase):
     evidence_references: tuple[ConsumerEvidenceReference, ...] = ()
     knowledge_cutoff: KnowledgeCutoffInstant | None = None
     replay_evidence: ReplayEvidence | None = None
+    replay_record_binding: ReplayEvidenceRecordBinding | None = None
+    replay_verified_artifacts: VerifiedArtifactEvidence | None = None
     claimed_manifest_bytes: bytes | None = Field(default=None, repr=False)
 
     @model_validator(mode="after")

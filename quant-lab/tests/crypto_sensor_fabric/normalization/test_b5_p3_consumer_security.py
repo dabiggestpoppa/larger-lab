@@ -63,7 +63,14 @@ from crypto_sensor_fabric.normalization.consumer.models import (
     ConsumerVerdict,
     CustodyAuthorityBasis as VerdictBasis,
 )
+import crypto_sensor_fabric.normalization.consumer.replay_binding as binding_module
 from crypto_sensor_fabric.normalization.consumer import policy as policy_module
+from crypto_sensor_fabric.normalization.consumer.replay_binding import (
+    REPLAY_BINDING_SCHEMA_VERSION,
+    ProducerProvenance,
+    ReplayEvidenceRecordBinding,
+    verified_artifacts_for,
+)
 from crypto_sensor_fabric.normalization.consumer.policy import TrustConsumerPolicy
 from crypto_sensor_fabric.normalization.enums import (
     AvailabilityBasis,
@@ -955,7 +962,7 @@ def test_a20_the_empty_manifest_is_the_integration_state(
         # Not "no restrictions": the computed answer is that there is no
         # authority to be had, and a wiring double cannot change that, because
         # the record never verifies against an empty root.
-        assert verdict.decision is ConsumerDecision.INTEGRATION_REQUIRED, build.__name__
+        assert verdict.decision is ConsumerDecision.INTEGRATION_REQUIRED
         assert verdict.decision is not ConsumerDecision.ACCEPT_FIELD_BINDING
         assert verdict.custody_source_authorized is False
 
@@ -985,42 +992,66 @@ class TestMutationControls:
     def test_removing_rebinding_lets_swapped_bytes_through(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        record = _trade_record(monkeypatch)
+        record = _staged(_trade_record(monkeypatch))
         manifest = _manifest()
+        # A valid per-record binding is supplied so the downstream
+        # missing-binding refusal cannot mask what this control measures.
+        binding, artifacts = _record_binding(record)
+        monkeypatch.setattr(
+            binding_module,
+            "OPERATOR_ADMITTED_BINDING_VERSIONS",
+            frozenset({REPLAY_BINDING_SCHEMA_VERSION}),
+        )
+        request = _request(
+            record,
+            replay_record_binding=binding,
+            replay_verified_artifacts=artifacts,
+        )
 
         guarded = _policy(
             manifest,
             custody=FlipCustody(DOC_BYTES, TAMPERED_BYTES),  # fresh flip per attempt
             source=_Source(CustodyAuthorityBasis.AUTHORIZED),
-        ).evaluate(_request(record))
+        ).evaluate(request)
         assert guarded.decision is ConsumerDecision.REFUSE  # the control works
 
         monkeypatch.setattr(
-            TrustConsumerPolicy, "_rebind", lambda self, *args: None
+            TrustConsumerPolicy, "_rebind", lambda self, *args, **kwargs: None
         )
         monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
         mutated = _policy(
             manifest,
             custody=FlipCustody(DOC_BYTES, TAMPERED_BYTES),
             source=_Source(CustodyAuthorityBasis.AUTHORIZED),
-        ).evaluate(_request(record))
-        # W4 R2: removing the rebinding step no longer opens the door, because
-        # the missing per-record binding refuses independently of the flag.
-        assert mutated.decision is ConsumerDecision.REFUSE  # forbidden
-        assert mutated.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
+        ).evaluate(request)
+        # With the binding in place, removing the rebinding step is exactly what
+        # lets the swapped bytes through: the mutation is visible, which is what
+        # makes this a control rather than a restatement of the refusal.
+        assert mutated.decision is ConsumerDecision.ACCEPT_FIELD_BINDING  # forbidden
 
     def test_removing_the_replay_gate_lets_a_blocked_record_through(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         from crypto_sensor_fabric.normalization.consumer import policy as policy_module
 
-        record = _trade_record(monkeypatch)
+        record = _staged(_trade_record(monkeypatch))
         manifest = _manifest()
         blocked = _replay_evidence(interval_complete=False)
         source = _Source(CustodyAuthorityBasis.AUTHORIZED)
+        binding, artifacts = _record_binding(record)
+        monkeypatch.setattr(
+            binding_module,
+            "OPERATOR_ADMITTED_BINDING_VERSIONS",
+            frozenset({REPLAY_BINDING_SCHEMA_VERSION}),
+        )
 
         guarded = _policy(manifest, source=source).evaluate(
-            _request(record, replay_evidence=blocked)
+            _request(
+                record,
+                replay_evidence=blocked,
+                replay_record_binding=binding,
+                replay_verified_artifacts=artifacts,
+            )
         )
         assert guarded.decision is ConsumerDecision.REFUSE
 
@@ -1033,12 +1064,16 @@ class TestMutationControls:
         )
         monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
         mutated = _policy(manifest, source=source).evaluate(
-            _request(record, replay_evidence=blocked)
+            _request(
+                record,
+                replay_evidence=blocked,
+                replay_record_binding=binding,
+                replay_verified_artifacts=artifacts,
+            )
         )
-        # W4 R2: the flag no longer converts a blocked record into a pass; the
-        # binding refusal holds even with the replay gate forced open.
-        assert mutated.decision is ConsumerDecision.REFUSE  # forbidden
-        assert mutated.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
+        # The binding holds; the mutation is what lets the blocked record through,
+        # so the control still measures the replay gate rather than the binding.
+        assert mutated.decision is ConsumerDecision.ACCEPT_FIELD_BINDING  # forbidden
 
     def test_removing_the_pit_mapping_misreports_a_time_violation(
         self, monkeypatch: pytest.MonkeyPatch
@@ -1517,3 +1552,46 @@ def test_h04_a_non_request_argument_is_still_a_programmer_error() -> None:
     )
     with pytest.raises(TypeError):
         policy.evaluate({"record": "nope"})  # type: ignore[arg-type]
+
+
+def _staged(record: Any) -> Any:
+    """Give an un-staged record the identity the chain would compute."""
+    if getattr(record, "t1_record_id", None):
+        return record
+    from crypto_sensor_fabric.normalization.duplicates import registration_for
+    from crypto_sensor_fabric.normalization.duplicates.enums import DedupeStrength
+
+    registration = registration_for(
+        record, dedupe_strength=DedupeStrength.HARD_PROVIDER_ID
+    )
+    return record.model_copy(update={"t1_record_id": registration.record_id})
+
+
+def _record_binding(record: Any) -> tuple[Any, Any]:
+    """The candidate per-record binding plus the record's OWN artifact evidence."""
+    lineage = record.lineage
+    refs = tuple(lineage.raw_projection_refs) + tuple(lineage.acquisition_refs)
+    artifacts = verified_artifacts_for(
+        record,
+        approved_artifacts={ref: lineage.evidence_blob_hashes[0] for ref in refs},
+    )
+    artifact_id = next(iter(artifacts.artifact_digests))
+    binding = ReplayEvidenceRecordBinding(
+        record_id=record.t1_record_id,
+        provider=record.provider,
+        record_kind="TRADE",
+        artifact_id=artifact_id,
+        artifact_evidence_digest=artifacts.artifact_digests[artifact_id],
+        source_revision_id=record.source_revision_id,
+        knowledge_cutoff=CUTOFF,
+        evidence_available_at=(
+            record.time.market_available_at or _replay_evidence().market_available_at
+        ),
+        producer=ProducerProvenance(
+            producer_id=artifacts.producer_id,
+            producer_version=artifacts.producer_version,
+            evidence_chain_digest=artifacts.evidence_chain_digest,
+        ),
+    )
+    return binding, artifacts
+

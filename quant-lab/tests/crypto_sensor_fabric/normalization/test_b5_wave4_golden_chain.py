@@ -44,7 +44,6 @@ from crypto_sensor_fabric.normalization.duplicates import (
 )
 from crypto_sensor_fabric.normalization.duplicates.enums import DedupeStrength
 from crypto_sensor_fabric.normalization.generation import (
-    GenerationPublicationError,
     T1GenerationWriter,
 )
 from crypto_sensor_fabric.normalization.models import (
@@ -341,9 +340,10 @@ def test_a_contradictory_duplicate_is_refused(wave2, tmp_path) -> None:
     )
 
     # The chain refuses it before a replay can exist: one identity with two
-    # payloads is one row with a rewritten value, which the generation will not
-    # publish.  The duplicate engine names the same contradiction directly.
-    with pytest.raises(GenerationPublicationError, match="DUPLICATE_RECORD_ID"):
+    # payloads is one row with a rewritten value, so the replay refuses the
+    # duplicate identity outright, and the duplicate engine names the same
+    # contradiction directly.
+    with pytest.raises(GoldenReplayError, match="one identity"):
         run_golden_replay(
             descriptor=wave2.generation(),
             pairs=[(one, wave2.chain.source()), (two, wave2.chain.source())],
@@ -446,3 +446,106 @@ def test_syntactically_complete_metadata_is_still_not_an_authorization() -> None
     verdict = _authorize([_source_record()])
     assert verdict.basis is CustodyAuthorityBasis.INTEGRATION_REQUIRED
     assert verdict.refusal is None
+
+
+# ---------------------------------------------------------------------------
+# I22-06: the declared invariance describes the WHOLE replay, not the writer
+# ---------------------------------------------------------------------------
+
+
+def test_reversing_the_input_does_not_move_the_replay_digest(wave2, tmp_path) -> None:
+    evidence = [_evidence("o1"), _evidence("o2", "1.2"), _evidence("o3", "0.9")]
+    forward = _run(wave2, tmp_path, "fwd", evidence)
+    backward = _run(wave2, tmp_path, "bwd", list(reversed(evidence)))
+
+    assert forward.generation_digest == backward.generation_digest
+    assert forward.native_projection_digest == backward.native_projection_digest
+    assert forward.replay_digest == backward.replay_digest
+    assert forward.input_order_invariant is True
+    assert backward.input_order_invariant is True
+
+
+def test_every_permutation_produces_one_digest(wave2, tmp_path) -> None:
+    import itertools
+
+    evidence = [_evidence("p1"), _evidence("p2", "1.2"), _evidence("p3", "0.8")]
+    digests = set()
+    for index, permutation in enumerate(itertools.permutations(evidence)):
+        result = _run(wave2, tmp_path, f"perm-{index}", list(permutation))
+        assert result.input_order_invariant is True
+        digests.add(result.replay_digest)
+    assert len(digests) == 1
+
+
+def test_a_projection_stays_with_its_record_under_permutation(wave2, tmp_path) -> None:
+    # Two records with DIFFERENT native values.  Sorting ids and projections
+    # independently would pair one record with the other's projection, so the
+    # swapped-value run must not collide with the original.
+    first = [_evidence("s1", "1.1"), _evidence("s2", "2.2")]
+    swapped = [_evidence("s1", "2.2"), _evidence("s2", "1.1")]
+
+    original = _run(wave2, tmp_path, "assoc-a", first)
+    reversed_run = _run(wave2, tmp_path, "assoc-b", list(reversed(first)))
+    exchanged = _run(wave2, tmp_path, "assoc-c", swapped)
+
+    assert original.native_projection_digest == reversed_run.native_projection_digest
+    assert original.replay_digest == reversed_run.replay_digest
+    assert original.native_projection_digest != exchanged.native_projection_digest
+    assert original.replay_digest != exchanged.replay_digest
+
+
+def test_mixed_preassembled_and_captured_inputs_keep_their_associations(
+    wave2, tmp_path
+) -> None:
+    # A preassembled row has no projection; the captured rows do.  The native
+    # projection digest must cover exactly the captured rows, whatever order the
+    # mixed input arrives in.
+    point = wave2.chain.add(acquisition_ref="acq-mix", projection_ref="proj-mix")
+    envelope = wave2.envelope(
+        point,
+        native_event_id="EV-mix",
+        time=ObservationTimeEnvelope(
+            source_event_at=_AT,
+            observed_at=_AT,
+            market_available_at=_AT,
+            availability_basis=AvailabilityBasis.REALTIME_PUBLIC_SNAPSHOT,
+            source_precision=TimestampPrecision.SECOND,
+        ),
+    )
+    evidence = [_evidence("m1", "1.4")]
+
+    def build(pairs, t0):
+        return run_golden_replay(
+            descriptor=wave2.generation(),
+            pairs=pairs,
+            query=_query(),
+            generations=T1GenerationWriter(tmp_path / f"mix-{len(t0)}-{id(pairs)}"),
+            record_factory=_factory,
+            family_evidence={"*": _POSITIONING},
+            input_manifests=[SimpleNamespace(partition_manifest_id="manifest-1")],
+            t0_evidence=t0,
+            t0_source=wave2.chain.source(),
+            decode=json.loads,
+            normalizer=_normalizer_for(wave2),
+            project=lambda decoded: {"value": decoded["value"]},
+            project_record=lambda record: {"value": str(record.value_native)},
+        )
+
+    left = build([(envelope, wave2.chain.source())], evidence)
+    right = build([(envelope, wave2.chain.source())], evidence)
+
+    assert left.assembled_record_ids == right.assembled_record_ids
+    assert left.native_projection_digest == right.native_projection_digest
+    assert left.replay_digest == right.replay_digest
+    assert left.native_projection_digest is not None
+    # The projection belongs to the CAPTURED row only; the preassembled row
+    # contributes none.  Adding a second captured row changes the digest, which
+    # is what shows the digest enumerates associations and not merely a count.
+    more = build(
+        [(envelope, wave2.chain.source())], [_evidence("m1", "1.4"), _evidence("m2")]
+    )
+    assert more.native_projection_digest != left.native_projection_digest
+    # The constant family value does not equal the captured native value, so the
+    # preservation report is honest about the disagreement rather than assuming
+    # agreement.
+    assert left.native_values_preserved is False

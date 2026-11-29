@@ -44,17 +44,22 @@ from crypto_sensor_fabric.normalization.consumer.custody_authority import (
     CustodyAuthorityDerivation,
     CustodyAuthorityIdentity,
     ManifestCustodyAuthority,
-    UNRESOLVED_AUTHORITY_CONTRACT,
     custody_authority_identity_digest,
 )
 from crypto_sensor_fabric.normalization.consumer.models import (
     ConsumerDecision,
     ConsumerRefusalReason,
     ConsumerRequest,
-    ConsumerVerdict,
 )
+import crypto_sensor_fabric.normalization.consumer.replay_binding as binding_module
 from crypto_sensor_fabric.normalization.consumer import policy as policy_module
 from crypto_sensor_fabric.normalization.consumer.policy import TrustConsumerPolicy
+from crypto_sensor_fabric.normalization.consumer.replay_binding import (
+    REPLAY_BINDING_SCHEMA_VERSION,
+    ProducerProvenance,
+    ReplayEvidenceRecordBinding,
+    verified_artifacts_for,
+)
 from crypto_sensor_fabric.normalization.sensors.liquidation import (
     LiquidationAggregationScope,
     LiquidationPositionSide,
@@ -491,6 +496,53 @@ def test_the_shipped_manifest_yields_integration_required(monkeypatch: pytest.Mo
         assert verdict.custody_source_authorized is False
 
 
+def _staged(record: Any) -> Any:
+    """Give an un-staged record the identity the chain would compute."""
+    if getattr(record, "t1_record_id", None):
+        return record
+    from crypto_sensor_fabric.normalization.duplicates import registration_for
+    from crypto_sensor_fabric.normalization.duplicates.enums import DedupeStrength
+
+    registration = registration_for(
+        record, dedupe_strength=DedupeStrength.HARD_PROVIDER_ID
+    )
+    return record.model_copy(update={"t1_record_id": registration.record_id})
+
+
+def _record_binding(record: Any) -> tuple[Any, Any]:
+    """The candidate per-record binding plus the record's OWN artifact evidence.
+
+    Built the way the consumer builds it: refs come from the record's lineage and
+    a digest only counts if it is one of the record's evidence blob hashes.
+    """
+    lineage = record.lineage
+    refs = tuple(lineage.raw_projection_refs) + tuple(lineage.acquisition_refs)
+    artifacts = verified_artifacts_for(
+        record,
+        approved_artifacts={ref: lineage.evidence_blob_hashes[0] for ref in refs},
+    )
+    artifact_id = next(iter(artifacts.artifact_digests))
+    binding = ReplayEvidenceRecordBinding(
+        record_id=record.t1_record_id,
+        provider=record.provider,
+        record_kind="TRADE",
+        artifact_id=artifact_id,
+        artifact_evidence_digest=artifacts.artifact_digests[artifact_id],
+        source_revision_id=record.source_revision_id,
+        knowledge_cutoff=CUTOFF,
+        evidence_available_at=(
+            record.time.market_available_at
+            or _replay_evidence().market_available_at
+        ),
+        producer=ProducerProvenance(
+            producer_id=artifacts.producer_id,
+            producer_version=artifacts.producer_version,
+            evidence_chain_digest=artifacts.evidence_chain_digest,
+        ),
+    )
+    return binding, artifacts
+
+
 def test_the_accepting_branch_requires_the_record_binding_contract(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -514,15 +566,60 @@ def test_the_accepting_branch_requires_the_record_binding_contract(
     assert held.custody_source_authorized is False
     assert source.seen and source.seen[0].record_kind == "TRADE"
 
-    # W4 R2: flipping the guard no longer reaches an acceptance.  The frozen
-    # evidence schema cannot carry a per-record binding, so once the integration
-    # is acknowledged the absence of that binding is a REFUSAL, not a pass: the
-    # fourth claim is evidence, and a capability flag is not evidence.
+    # W4 R2: flipping the guard alone no longer reaches an acceptance.  The flag
+    # is a capability, and the fourth claim is evidence.
     monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
     verdict = _policy(authority_source=source).evaluate(_request(record))
     assert verdict.decision is ConsumerDecision.REFUSE
     assert verdict.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
     assert "no per-record binding" in (verdict.refusal_detail or "")
+
+
+def test_a_minted_binding_reaches_the_accepting_branch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The POSITIVE control: real synthetic binding evidence, not a flag.
+
+    The binding is derived from the record's own lineage, the artifact evidence
+    from the record's own blob hashes, and the schema version is admitted only
+    for this test.  Every claim then holds and the accepting row is reached --
+    which is what proves the branch was not deleted when the flag stopped
+    authorizing anything.
+    """
+    record = _staged(_trade_record(monkeypatch))
+    binding, artifacts = _record_binding(record)
+    source = _FixedAuthoritySource(CustodyAuthorityBasis.AUTHORIZED)
+
+    # Without the synthetic admission the same evidence is CANDIDATE ONLY.
+    held = _policy(authority_source=source).evaluate(
+        _request(
+            record,
+            replay_record_binding=binding,
+            replay_verified_artifacts=artifacts,
+        )
+    )
+    assert held.decision is not ConsumerDecision.ACCEPT_FIELD_BINDING
+
+    monkeypatch.setattr(
+        binding_module,
+        "OPERATOR_ADMITTED_BINDING_VERSIONS",
+        frozenset({REPLAY_BINDING_SCHEMA_VERSION}),
+    )
+    monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
+    verdict = _policy(authority_source=source).evaluate(
+        _request(
+            record,
+            replay_record_binding=binding,
+            replay_verified_artifacts=artifacts,
+        )
+    )
+    assert verdict.decision is ConsumerDecision.ACCEPT_FIELD_BINDING
+    assert verdict.custody_source_authorized is True
+    assert verdict.unverified_dimensions  # an acceptance still enumerates its gaps
+    # The shipped set stayed empty: only the test's patch admitted anything.
+    assert binding_module.OPERATOR_ADMITTED_BINDING_VERSIONS == frozenset(
+        {REPLAY_BINDING_SCHEMA_VERSION}
+    )
 
 
 def test_the_production_source_never_authorizes(monkeypatch: pytest.MonkeyPatch) -> None:
