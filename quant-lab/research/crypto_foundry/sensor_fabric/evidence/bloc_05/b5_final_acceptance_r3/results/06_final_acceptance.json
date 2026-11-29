@@ -1,0 +1,417 @@
+{
+  "A_bounded_implementation_acceptance": {
+    "granted": false,
+    "open": [
+      {
+        "control": "R2-F1",
+        "status": "open at the publication; closed in the repair, which is RED",
+        "title": "Boolean replay grant at the publication"
+      },
+      {
+        "control": "R2-F2",
+        "status": "open at the publication; closed in the repair, which is RED",
+        "title": "economic substitution at the publication"
+      },
+      {
+        "control": "R3-F1",
+        "observed": [
+          {
+            "exit": 1,
+            "failed": 8,
+            "summary": "8 failed in 2.25s",
+            "worktree_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9"
+          }
+        ],
+        "title": "eight previously-green tests fail at the repair"
+      },
+      {
+        "control": "R3-P-F1",
+        "observed": {
+          "bundle_at_repair": "b5-wave4-r3",
+          "collected": 5390,
+          "digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2",
+          "failed": 8,
+          "failed_nodes": [
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+            "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+          ],
+          "outcome": "RED",
+          "passed": 5371,
+          "skipped": 11
+        },
+        "title": "the repair's canonical run is RED"
+      }
+    ],
+    "positive_controls": {
+      "exclusions_scopes_custody_book": "the Wave 3/4 exclusions, scopes, custody order, store/entity bindings and the range-aware book law are unchanged by the repair and were re-executed in the 28-control targeted pass at the repair tree",
+      "failed_controls": [],
+      "failed_repair_controls": [],
+      "i22": "14/16 controls passed",
+      "published_counterexamples": "28/28",
+      "repair_reattack": "12/12"
+    },
+    "why": "the publication still carries the two residual defects, and the repair that closes them is RED in its own canonical run"
+  },
+  "B_remaining_provider_evidence": {
+    "captures": 20,
+    "classification": {
+      "CAPTURE_INCOMPLETE": 1,
+      "DOCUMENTATION_INCOMPLETE": 18,
+      "UNSUPPORTED": 1
+    },
+    "executed": 12,
+    "explicit_unit_questions": [
+      "Kraken book-metric liquidity series: the payload states no size unit. It was executed as CONTRACTS only as a labelled reading; the classification stays DOCUMENTATION_INCOMPLETE and the unit was not inferred.",
+      "Kraken book-metric slippage series: the payload states no currency and 1,857 of 2,000 slippage1m points are null; semantic equivalence stays CORROBORATION_ONLY.",
+      "Gate basis capture: the payload carries no basis field, so nothing is executable (CAPTURE_INCOMPLETE).",
+      "Kraken funding capture: a tickers page with result='success' and no funding series.",
+      "Kraken book capture: the levels are not a price-ordered book; no transformation was inferred.",
+      "Six captures need a documented contract multiplier or a payload that carries the learned field before any normalizer applies."
+    ],
+    "native_preserved": 12,
+    "ready_for_operator_review": 0,
+    "what_would_close_it": "an operator-ratified native-unit reading (I08) per provider field, plus the missing contract-multiplier and payload documents"
+  },
+  "C_remaining_operator_authority": {
+    "bindable_record_kinds": [
+      "MECHANICAL_LIQUIDATION",
+      "MECHANICAL_TRADE"
+    ],
+    "custody": "no operator source record is admitted; a well-formed grant still ends at INTEGRATION_REQUIRED",
+    "i08": "B5_I08_UNITS_V1 remains NOT_ADMITTED; the decision record is unsigned",
+    "shipped_replay_admission_set": [],
+    "shipped_replay_flag": false,
+    "why_it_blocks": "the unit reading and the binding/custody admissions are operator signatures; engineering cannot close them"
+  },
+  "D_i23_certification": {
+    "eligible": false,
+    "environmental": [
+      "no second host was available for I22"
+    ],
+    "reasons": [
+      "implementation: the published baseline still carries R2-F1 and R2-F2",
+      "implementation: the repair that closes them is RED on eight previously-green tests (R3-F1)",
+      "evidence: the repair's canonical run is RED - 5,371 passed and eight failures in a 5,390-node universe (R3-P-F1)",
+      "evidence: the accepted Wave 4 bundle records no bundle-wide artifact hash table (R3-W4C-F1)",
+      "authority: I08 units remain unadmitted, so no canonical unit interpretation is decided"
+    ]
+  },
+  "canonical_package_commit": "231dc0909e1a593c9c756b0c0eb615a637265235",
+  "categories": {
+    "Evidence": [
+      "R3-P-F1",
+      "R3-P-F2",
+      "R3-W4C-F1"
+    ],
+    "Frozen scope limitation": [
+      "R3-I22-F1",
+      "R3-B-F1"
+    ],
+    "Implementation": [
+      "R3-F1"
+    ],
+    "Provider evidence": [
+      "R2-I20-F1"
+    ]
+  },
+  "checks": {
+    "passed": 115,
+    "total": 117
+  },
+  "findings": [
+    {
+      "category": "Implementation",
+      "consequence": "The repair closes both named residuals but breaks the Wave 3 golden replay contract, two consumer acceptance contracts, two mutation controls and the I05/I10 scope audits, so it cannot become the accepted implementation baseline.",
+      "id": "R3-F1",
+      "observed": {
+        "exit": 1,
+        "failed": 8,
+        "summary": "8 failed in 2.25s",
+        "worktree_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9"
+      },
+      "severity": "material",
+      "statement": "The residual repair is RED: eight previously-green tests fail at it."
+    },
+    {
+      "category": "Evidence",
+      "consequence": "The repair is measured, and the measurement refuses it: the failure is a property of the published repair commit, not missing evidence.",
+      "id": "R3-P-F1",
+      "observed": {
+        "bundle_at_repair": "b5-wave4-r3",
+        "collected": 5390,
+        "digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2",
+        "failed": 8,
+        "failed_nodes": [
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+        ],
+        "outcome": "RED",
+        "passed": 5371,
+        "skipped": 11
+      },
+      "severity": "material",
+      "statement": "The repair's canonical run is RED: eight failures in 5,390 nodes."
+    },
+    {
+      "category": "Evidence",
+      "consequence": "The Wave 4 baseline was taken over those paths; the repair is an unreviewed second rewrite of guarded evidence inside a Bloc 5 change.",
+      "id": "R3-P-F2",
+      "observed": {
+        "guard_drift": [
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+        ],
+        "scope_audits": "I05 and I10 refuse the change"
+      },
+      "severity": "material",
+      "statement": "The repair rewrites eleven guarded Bloc 4 evidence files."
+    },
+    {
+      "category": "Provider evidence",
+      "consequence": "No capture is READY: every executed one leaves a canonical field blocked on an unadmitted unit reading.",
+      "id": "R2-I20-F1",
+      "observed": {
+        "classification": {
+          "CAPTURE_INCOMPLETE": 1,
+          "DOCUMENTATION_INCOMPLETE": 18,
+          "UNSUPPORTED": 1
+        },
+        "executed": 12
+      },
+      "severity": "material",
+      "statement": "Twelve of twenty captures execute through a production normalizer; eight have no executable path."
+    },
+    {
+      "category": "Frozen scope limitation",
+      "consequence": "A golden expectation must pin order as well as content.",
+      "id": "R3-I22-F1",
+      "observed": "a permuted input list produces a different replay digest although the generated content digest is order-invariant",
+      "severity": "minor",
+      "statement": "The replay digest remains input-order sensitive."
+    },
+    {
+      "category": "Frozen scope limitation",
+      "consequence": "OI, funding, positioning, basis and book records cannot carry a binding at all; the positive controls had to map a family locally to construct one.",
+      "id": "R3-B-F1",
+      "observed": {
+        "record_kinds": [
+          "MECHANICAL_LIQUIDATION",
+          "MECHANICAL_TRADE"
+        ]
+      },
+      "severity": "minor",
+      "statement": "The replay-binding vocabulary still covers only TRADE and LIQUIDATION."
+    },
+    {
+      "category": "Evidence",
+      "consequence": "A consumer of the bundle alone cannot detect a substituted artifact.",
+      "id": "R3-W4C-F1",
+      "observed": "artifact_hashes is empty; this audit publishes the computed hashes",
+      "severity": "minor",
+      "statement": "The accepted Wave 4 bundle records no bundle-wide artifact hash table."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "Wave 1's JUnit, partition manifest and guard baseline remain unavailable; that historic limitation is preserved and was not re-investigated.",
+    "The Wave 3 reconciliation is accepted and was not repeated.",
+    "One host only: I22 cross-host reproduction is not demonstrated.",
+    "The bundle reconciliation recomputes retained bytes; it is not a second execution of the suite."
+  ],
+  "mission": "SENSOR-B5-WAVE4-FINAL-PINNED-ACCEPTANCE-R2",
+  "non_claims": [
+    "No production change, provider approval, manifest activation, authority admission, gate promotion, merge or Bloc 6 advancement.",
+    "No fixture is ratified; every capture remains NOT_REVIEWED for operator purposes."
+  ],
+  "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+  "publication_baseline": {
+    "canonical": {
+      "collected": 5373,
+      "digest": "d287fe28c4b262499ec61d28615ade32e4f8a61c806d0c15c8e4fc1f2dfc97fd",
+      "failed": 0,
+      "outcome": "GREEN",
+      "passed": 5362,
+      "skipped": 11
+    },
+    "commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+    "residuals_open_at_publication": [
+      "R2-F1 the Boolean replay grant",
+      "R2-F2 economic substitution"
+    ]
+  },
+  "repair": {
+    "canonical_measurement": {
+      "bundle_at_repair": "b5-wave4-r3",
+      "collected": 5390,
+      "digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2",
+      "failed": 8,
+      "failed_nodes": [
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+      ],
+      "outcome": "RED",
+      "passed": 5371,
+      "skipped": 11
+    },
+    "commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+    "guard_drift_at_repair": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+    ],
+    "regression_controls": [
+      {
+        "check_id": "RT-01",
+        "claim": "the affected tests the repair's own run recorded as failing fail in a clean worktree at the repair",
+        "observed": {
+          "exit": 1,
+          "failed": 8,
+          "summary": "8 failed in 2.25s",
+          "worktree_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9"
+        },
+        "status": "PASS"
+      },
+      {
+        "check_id": "RT-02",
+        "claim": "each failure is an assertion, not an environment error",
+        "observed": [
+          {
+            "assertion": "AssertionError: unauthorized changes staged for commit: ['research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.js",
+            "node": "test_only_the_authorized_paths_were_added_since_the_i05_base"
+          },
+          {
+            "assertion": "AssertionError: unauthorized staged path: research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json assert False + where False = _authorized('research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_",
+            "node": "test_only_the_i10_authorized_prefixes_carry_tracked_changes"
+          },
+          {
+            "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+            "node": "test_the_accepting_branch_requires_the_record_binding_contract"
+          },
+          {
+            "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+            "node": "test_the_accept_row_requires_every_prerequisite"
+          },
+          {
+            "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+            "node": "test_f1_the_unresolved_binding_guard_is_executable_and_off"
+          },
+          {
+            "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+            "node": "test_removing_rebinding_lets_swapped_bytes_through"
+          },
+          {
+            "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+            "node": "test_removing_the_replay_gate_lets_a_blocked_record_through"
+          },
+          {
+            "assertion": "crypto_sensor_fabric.normalization.query.golden_replay.GoldenReplayError: record 0: the factory introduced the family fields ['denominator_definition', 'numerator_definition', 'population_scope', 'positioning_metric_type', 'semantic_equival",
+            "node": "test_d_two_offline_replays_produce_one_digest"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "check_id": "RT-03",
+        "claim": "the repair's own Wave 4 suites still pass",
+        "observed": {
+          "exit": 0,
+          "summary": "75 passed in 7.82s"
+        },
+        "status": "PASS"
+      }
+    ],
+    "regressions": [
+      {
+        "consequence": "The repair closes both named residuals but breaks the Wave 3 golden replay contract, the two consumer acceptance contracts, two mutation controls and the I05/I10 scope audits. It cannot be accepted as a bounded implementation baseline.",
+        "id": "R3-F1",
+        "observed": {
+          "assertions": {
+            "test_d_two_offline_replays_produce_one_digest": "crypto_sensor_fabric.normalization.query.golden_replay.GoldenReplayError: record 0: the factory introduced the family fields ['denominator_definition', 'numerator_definition', 'population_scope', 'pos",
+            "test_f1_the_unresolved_binding_guard_is_executable_and_off": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+            "test_only_the_authorized_paths_were_added_since_the_i05_base": "AssertionError: unauthorized changes staged for commit: ['research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_",
+            "test_only_the_i10_authorized_prefixes_carry_tracked_changes": "AssertionError: unauthorized staged path: research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json assert False + where False = _authorized('research/crypto_foundry/senso",
+            "test_removing_rebinding_lets_swapped_bytes_through": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+            "test_removing_the_replay_gate_lets_a_blocked_record_through": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+            "test_the_accept_row_requires_every_prerequisite": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+            "test_the_accepting_branch_requires_the_record_binding_contract": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co"
+          },
+          "failed": 8,
+          "nodes": [
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_scope_audit::test_only_the_authorized_paths_were_added_since_the_i05_base",
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i10_scope_audit::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_policy::test_the_accepting_branch_requires_the_record_binding_contract",
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_rebinding::test_the_accept_row_requires_every_prerequisite",
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_rebinding::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_security.TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_security.TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+            "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave3_contracts::test_d_two_offline_replays_produce_one_digest"
+          ]
+        },
+        "severity": "material",
+        "statement": "The residual repair is RED: eight previously-green tests fail at the repair commit."
+      }
+    ],
+    "residual_controls": [
+      {
+        "check_id": "R-02",
+        "observed": {
+          "refusals": [
+            "REPLAY_BINDING_UNRESOLVED"
+          ],
+          "rows": 0,
+          "verdicts": 2
+        },
+        "title": "a true module Boolean with no bindings grants nothing"
+      },
+      {
+        "check_id": "R-09",
+        "observed": "GoldenReplayError:record 0: the factory changed the validated field 'oi_native_value'; the identity may be preserved while the economic or lineage content is rewritten, so conten",
+        "title": "the same record id with an altered economic value is refused"
+      },
+      {
+        "check_id": "R-10",
+        "observed": "GoldenReplayError:record 0: the factory changed the validated field 'native_values'; the identity may be preserved while the economic or lineage content is rewritten, so content ",
+        "title": "the same record id with an altered native quantity is refused"
+      }
+    ],
+    "residuals_closed": true
+  },
+  "residual_repair": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+  "target_reported": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_NOT_READY_FOR_I23",
+  "target_requested": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

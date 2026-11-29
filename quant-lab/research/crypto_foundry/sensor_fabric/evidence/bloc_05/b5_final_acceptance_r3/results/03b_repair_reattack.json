@@ -1,0 +1,171 @@
+{
+  "controls": [
+    {
+      "check_id": "R-01",
+      "expected": "0 rows / REPLAY_BINDING_UNRESOLVED",
+      "note": "",
+      "observed": {
+        "refusals": [
+          "REPLAY_BINDING_UNRESOLVED"
+        ],
+        "rows": 0,
+        "state": "INTEGRATION_REQUIRED"
+      },
+      "status": "PASS",
+      "title": "without bindings and with the flag false the query refuses"
+    },
+    {
+      "check_id": "R-02",
+      "expected": "0 rows, no row exists on the capability flag",
+      "note": "the Wave 4 R2 residual: the flag is a capability, not an authorization",
+      "observed": {
+        "refusals": [
+          "REPLAY_BINDING_UNRESOLVED"
+        ],
+        "rows": 0,
+        "verdicts": 2
+      },
+      "status": "PASS",
+      "title": "a true module Boolean with no bindings grants nothing"
+    },
+    {
+      "check_id": "R-03",
+      "expected": "0 rows, one unbound verdict per selected row, INTEGRATION_REQUIRED",
+      "note": "",
+      "observed": {
+        "bound": [
+          false,
+          false
+        ],
+        "rows": 0,
+        "state": "INTEGRATION_REQUIRED",
+        "verdicts": 2
+      },
+      "status": "PASS",
+      "title": "an explicitly empty binding collection refuses"
+    },
+    {
+      "check_id": "R-04",
+      "expected": "0 rows / SOURCE_REVISION_MISMATCH",
+      "note": "",
+      "observed": {
+        "failures": [
+          [
+            "SOURCE_REVISION_MISMATCH",
+            "PRODUCER_PROVENANCE_MISMATCH"
+          ],
+          [
+            "LEGACY_UNBOUND_EVIDENCE"
+          ]
+        ],
+        "rows": 0
+      },
+      "status": "PASS",
+      "title": "a binding for another revision leaves the row unbound"
+    },
+    {
+      "check_id": "R-05",
+      "expected": "1 row == record a, bound, no integration state",
+      "note": "",
+      "observed": {
+        "bound": [
+          true,
+          false
+        ],
+        "rows": [
+          "t1:bb11ebb3e76"
+        ],
+        "state": "INTEGRATION_REQUIRED"
+      },
+      "status": "PASS",
+      "title": "a valid per-record binding is returned and nothing else is"
+    },
+    {
+      "check_id": "R-06",
+      "expected": "0 rows / DUPLICATE_BINDINGS",
+      "note": "",
+      "observed": {
+        "failures": [
+          [
+            "DUPLICATE_BINDINGS"
+          ],
+          [
+            "LEGACY_UNBOUND_EVIDENCE"
+          ]
+        ],
+        "rows": 0
+      },
+      "status": "PASS",
+      "title": "two bindings for one record are a contradiction, not first-wins"
+    },
+    {
+      "check_id": "R-07",
+      "expected": "same rows and same per-record verdicts in both orders",
+      "note": "",
+      "observed": {
+        "forward": [
+          "t1:bb11ebb3e76162c92c54885c0cb31cdc769f1f47092b8675a03a3291907a8398"
+        ],
+        "reverse": [
+          "t1:bb11ebb3e76162c92c54885c0cb31cdc769f1f47092b8675a03a3291907a8398"
+        ]
+      },
+      "status": "PASS",
+      "title": "the verdict is independent of the order bindings arrive in"
+    },
+    {
+      "check_id": "R-08",
+      "expected": "REPLAY_BLOCKED",
+      "note": "",
+      "observed": "REPLAY_BLOCKED",
+      "status": "PASS",
+      "title": "the consumer hook refuses acknowledged-but-unbound evidence"
+    },
+    {
+      "check_id": "R-09",
+      "expected": "GoldenReplayError, never a published golden result",
+      "note": "identity and lineage are unchanged by construction: model_copy only rewrites oi_native_value, which deterministic identity deliberately excludes",
+      "observed": "GoldenReplayError:record 0: the factory changed the validated field 'oi_native_value'; the identity may be preserved while the economic or lineage content is rewritten, so conten",
+      "status": "PASS",
+      "title": "the same record id with an altered economic value is refused"
+    },
+    {
+      "check_id": "R-10",
+      "expected": "GoldenReplayError",
+      "note": "native_values is the price/quantity carrier; only its value changes",
+      "observed": "GoldenReplayError:record 0: the factory changed the validated field 'native_values'; the identity may be preserved while the economic or lineage content is rewritten, so content ",
+      "status": "PASS",
+      "title": "the same record id with an altered native quantity is refused"
+    },
+    {
+      "check_id": "R-11",
+      "expected": "GoldenReplayError with a named field",
+      "note": "",
+      "observed": "GoldenReplayError:record 0: the factory dropped the validated field 'source_revision_id'; a reshaped record must carry every field the chain verified",
+      "status": "PASS",
+      "title": "a reshaped record that drops a validated field is refused"
+    },
+    {
+      "check_id": "R-12",
+      "expected": "2 assembled == queried, no refusals, generation verified",
+      "note": "",
+      "observed": {
+        "assembled": 2,
+        "queried": 2,
+        "refusals": [],
+        "verified": true
+      },
+      "status": "PASS",
+      "title": "the unchanged positive path is deterministic and queryable"
+    }
+  ],
+  "controls_failed": [],
+  "controls_passed": 12,
+  "controls_total": 12,
+  "findings": [],
+  "lab": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave4-r3-pin\\quant-lab",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "publication": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+  "section": "3 targeted reattack of the residual repair",
+  "synthetic_authority": "the positive binding controls patch the admission set for the duration of one probe and restore it; the shipped set stays empty"
+}

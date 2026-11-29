@@ -1,0 +1,648 @@
+{
+  "accepted": {
+    "accounting": {
+      "collected": 5373,
+      "collection_digest": "d287fe28c4b262499ec61d28615ade32e4f8a61c806d0c15c8e4fc1f2dfc97fd",
+      "errored": 0,
+      "executed": 5373,
+      "exit_status": 0,
+      "failed": 0,
+      "failed_nodes": [],
+      "guard_drift": [
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+      ],
+      "guard_files": 535,
+      "junit_cases": 5373,
+      "junit_identity_bijection": true,
+      "partition_intended": 5373,
+      "passed": 5362,
+      "restored_paths": 11,
+      "skipped": 11,
+      "test_outcome": "GREEN"
+    },
+    "artifact_hashes": {
+      "observed": {
+        "collection_anchor_sha256": "6938b4871a2b1bbe0e0e8e00d7fca0fe78ecc6b2647d7fa130d8d9c4a0b1e4b1",
+        "evidence_bundle_sha256": "6b585edc6fb2a884d5acc3ec2b7e56e8b61ffdd845bc5e94654e6b5f248925b1",
+        "guard_baseline_sha256": "29a9f3e29aede9df3d635f286ee38f3b129f71c6ff344189aa15884b80ae5c0f",
+        "junit_sha256": "0b80c7482b07219020edd865f58a89f1414f2fa14e0e2a1b2640bdabc5285c25",
+        "partition_manifest_sha256": "69e16d695d9dfc801f6136f350be1fa8d52de6bb11bd9b3e723f9f5538796efa",
+        "records_sha256": "81a1f88a1b6713274f97a667f3c7a856a83cbc5cd248516e259435ab9fd2ab90"
+      },
+      "recorded": {}
+    },
+    "bundle": {
+      "finished_at": "2026-11-29T16:34:18+00:00",
+      "measured_commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+      "raw_dir": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave4-r3-pin\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b5-wave4-r2",
+      "run_id": "b5-wave4-r2",
+      "started_at": "2026-11-29T16:07:25+00:00",
+      "worktree": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1"
+    }
+  },
+  "accepted_bundle": "b5-wave4-r2",
+  "checks": [
+    {
+      "check_id": "W4C-01",
+      "claim": "b5-wave4-r2: the collection count and digest recompute from the node list",
+      "expected": "digest equals the recorded digest",
+      "note": "",
+      "observed": {
+        "count": 5373,
+        "digest": "d287fe28c4b262499ec61d28615ade32e4f8a61c806d0c15c8e4fc1f2dfc97fd"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-02",
+      "claim": "b5-wave4-r2: collection exited 0 with no duplicate, malformed or error node",
+      "expected": 0,
+      "note": "",
+      "observed": {
+        "exit": 0,
+        "malformed": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-03",
+      "claim": "b5-wave4-r2: one session_end sentinel covers the whole universe",
+      "expected": "1 sentinel",
+      "note": "",
+      "observed": {
+        "nodes": 5373,
+        "reports": 16117,
+        "sentinel": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-04",
+      "claim": "b5-wave4-r2: the run's exit status matches its recorded verdict",
+      "expected": 0,
+      "note": "",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-05",
+      "claim": "b5-wave4-r2: stream totals recompute to the recorded counts",
+      "expected": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5362,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5362,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-06",
+      "claim": "b5-wave4-r2: the bundle's own verdict agrees with the recomputation",
+      "expected": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5362,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5362,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-07",
+      "claim": "b5-wave4-r2: every collected node executed and nothing else did",
+      "expected": "0 missing / 0 extra / 0 duplicate calls",
+      "note": "",
+      "observed": {
+        "duplicate_calls": 0,
+        "extra": 0,
+        "missing": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-08",
+      "claim": "b5-wave4-r2: JUnit carries one case per node with its failures and skips",
+      "expected": {
+        "cases": 5373,
+        "failures": 0,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "cases": 5373,
+        "failures": 0,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-09",
+      "claim": "b5-wave4-r2: every JUnit case maps to one collected node, bijectively",
+      "expected": "bijection",
+      "note": "",
+      "observed": {
+        "ambiguous": 0,
+        "mapped": 5373,
+        "unresolved": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-10",
+      "claim": "b5-wave4-r2: the JUnit suite totals match the stream",
+      "expected": "tests / failures=0 / skipped=11",
+      "note": "",
+      "observed": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "11",
+        "tests": "5373"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-11",
+      "claim": "b5-wave4-r2: the partition intended exactly the collected universe",
+      "expected": 5373,
+      "note": "",
+      "observed": 5373,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-12",
+      "claim": "b5-wave4-r2: the executed partition covers the universe with no gap",
+      "expected": "1 partition / identical set",
+      "note": "",
+      "observed": {
+        "executed": 5373,
+        "partitions": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-13",
+      "claim": "b5-wave4-r2: the partition's JUnit hash, bytes and case count match",
+      "expected": "hash / bytes / cases agree",
+      "note": "",
+      "observed": {
+        "bytes": 930605,
+        "hash": "0b80c7482b072190"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-14",
+      "claim": "b5-wave4-r2: every artifact hash the bundle records re-derives",
+      "expected": "all recorded hashes match",
+      "note": "",
+      "observed": {
+        "matching": 1,
+        "recorded": [
+          "junit_sha256"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-15",
+      "claim": "b5-wave4-r2: every guarded evidence file exists at the tree checked",
+      "expected": "535 present",
+      "note": "",
+      "observed": "535 present",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-16",
+      "claim": "b5-wave4-r2: the guarded baseline describes the tree checked",
+      "expected": "drift == 11 named files",
+      "note": "checked against the repair tree: the drift is the repair's own Bloc 4 rewrite, not a defect in the accepted run",
+      "observed": {
+        "drift": 11,
+        "files": [
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-17",
+      "claim": "b5-wave4-r2: the restoration block names its paths and claims verified",
+      "expected": "attempted / verified / paths named",
+      "note": "",
+      "observed": {
+        "attempted": true,
+        "failed": [],
+        "paths": 11,
+        "verified": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-18",
+      "claim": "b5-wave4-r2: every restored path is covered by the guard baseline",
+      "expected": "subset of the baseline",
+      "note": "",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-19",
+      "claim": "b5-wave4-r2: the bundle names a commit and a clean tree",
+      "expected": "commit + clean_after",
+      "note": "",
+      "observed": {
+        "commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+        "tree": {
+          "clean_after": true,
+          "dirty_paths": [],
+          "untracked_added": []
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4C-20",
+      "claim": "b5-wave4-r2: the four Wave 4 suites are inside the measured universe",
+      "expected": "all four present",
+      "note": "",
+      "observed": {
+        "test_b5_wave4_bindings.py": 17,
+        "test_b5_wave4_book_sequence.py": 18,
+        "test_b5_wave4_golden_chain.py": 9,
+        "test_b5_wave4_query_exclusions.py": 14
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-01",
+      "claim": "b5-wave4-r3: the collection count and digest recompute from the node list",
+      "expected": "digest equals the recorded digest",
+      "note": "",
+      "observed": {
+        "count": 5390,
+        "digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-02",
+      "claim": "b5-wave4-r3: collection exited 0 with no duplicate, malformed or error node",
+      "expected": 0,
+      "note": "",
+      "observed": {
+        "exit": 0,
+        "malformed": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-03",
+      "claim": "b5-wave4-r3: one session_end sentinel covers the whole universe",
+      "expected": "1 sentinel",
+      "note": "",
+      "observed": {
+        "nodes": 5390,
+        "reports": 16168,
+        "sentinel": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-04",
+      "claim": "b5-wave4-r3: the run's exit status matches its recorded verdict",
+      "expected": 1,
+      "note": "",
+      "observed": 1,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-05",
+      "claim": "b5-wave4-r3: stream totals recompute to the recorded counts",
+      "expected": {
+        "errored": 0,
+        "failed": 8,
+        "passed": 5371,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 8,
+        "passed": 5371,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-06",
+      "claim": "b5-wave4-r3: the bundle's own verdict agrees with the recomputation",
+      "expected": {
+        "errored": 0,
+        "failed": 8,
+        "passed": 5371,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 8,
+        "passed": 5371,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-07",
+      "claim": "b5-wave4-r3: every collected node executed and nothing else did",
+      "expected": "0 missing / 0 extra / 0 duplicate calls",
+      "note": "",
+      "observed": {
+        "duplicate_calls": 0,
+        "extra": 0,
+        "missing": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-08",
+      "claim": "b5-wave4-r3: JUnit carries one case per node with its failures and skips",
+      "expected": {
+        "cases": 5390,
+        "failures": 8,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "cases": 5390,
+        "failures": 8,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-09",
+      "claim": "b5-wave4-r3: every JUnit case maps to one collected node, bijectively",
+      "expected": "bijection",
+      "note": "",
+      "observed": {
+        "ambiguous": 0,
+        "mapped": 5390,
+        "unresolved": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-10",
+      "claim": "b5-wave4-r3: the JUnit suite totals match the stream",
+      "expected": "tests / failures=8 / skipped=11",
+      "note": "",
+      "observed": {
+        "errors": "0",
+        "failures": "8",
+        "skipped": "11",
+        "tests": "5390"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-11",
+      "claim": "b5-wave4-r3: the partition intended exactly the collected universe",
+      "expected": 5390,
+      "note": "",
+      "observed": 5390,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-12",
+      "claim": "b5-wave4-r3: the executed partition covers the universe with no gap",
+      "expected": "1 partition / identical set",
+      "note": "",
+      "observed": {
+        "executed": 5390,
+        "partitions": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-13",
+      "claim": "b5-wave4-r3: the partition's JUnit hash, bytes and case count match",
+      "expected": "hash / bytes / cases agree",
+      "note": "",
+      "observed": {
+        "bytes": 963951,
+        "hash": "16bf58293de1afb8"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-14",
+      "claim": "b5-wave4-r3: every artifact hash the bundle records re-derives",
+      "expected": "all recorded hashes match",
+      "note": "",
+      "observed": {
+        "matching": 1,
+        "recorded": [
+          "junit_sha256"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-15",
+      "claim": "b5-wave4-r3: every guarded evidence file exists at the tree checked",
+      "expected": "551 present",
+      "note": "",
+      "observed": "551 present",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-16",
+      "claim": "b5-wave4-r3: the guarded baseline describes the tree checked",
+      "expected": "drift == 0 named files",
+      "note": "checked against the repair tree the run itself measured",
+      "observed": {
+        "drift": 0,
+        "files": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-17",
+      "claim": "b5-wave4-r3: the restoration block names its paths and claims verified",
+      "expected": "attempted / verified / paths named",
+      "note": "",
+      "observed": {
+        "attempted": true,
+        "failed": [],
+        "paths": 2,
+        "verified": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-18",
+      "claim": "b5-wave4-r3: every restored path is covered by the guard baseline",
+      "expected": "subset of the baseline",
+      "note": "",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-19",
+      "claim": "b5-wave4-r3: the bundle names a commit and a clean tree",
+      "expected": "commit + clean_after",
+      "note": "",
+      "observed": {
+        "commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+        "tree": {
+          "clean_after": true,
+          "dirty_paths": [],
+          "untracked_added": []
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4R-20",
+      "claim": "b5-wave4-r3: the four Wave 4 suites are inside the measured universe",
+      "expected": "all four present",
+      "note": "",
+      "observed": {
+        "test_b5_wave4_bindings.py": 26,
+        "test_b5_wave4_book_sequence.py": 18,
+        "test_b5_wave4_golden_chain.py": 17,
+        "test_b5_wave4_query_exclusions.py": 14
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 40,
+  "checks_total": 40,
+  "findings": [
+    {
+      "consequence": "A consumer of the bundle alone cannot detect a substituted artifact; this audit recomputes and publishes the hashes.",
+      "id": "R3-W4C-F1",
+      "observed": {
+        "artifact_hashes_key": false,
+        "computed": {
+          "collection_anchor_sha256": "6938b4871a2b1bbe0e0e8e00d7fca0fe78ecc6b2647d7fa130d8d9c4a0b1e4b1",
+          "evidence_bundle_sha256": "6b585edc6fb2a884d5acc3ec2b7e56e8b61ffdd845bc5e94654e6b5f248925b1",
+          "guard_baseline_sha256": "29a9f3e29aede9df3d635f286ee38f3b129f71c6ff344189aa15884b80ae5c0f",
+          "junit_sha256": "0b80c7482b07219020edd865f58a89f1414f2fa14e0e2a1b2640bdabc5285c25",
+          "partition_manifest_sha256": "69e16d695d9dfc801f6136f350be1fa8d52de6bb11bd9b3e723f9f5538796efa",
+          "records_sha256": "81a1f88a1b6713274f97a667f3c7a856a83cbc5cd248516e259435ab9fd2ab90"
+        },
+        "run": "b5-wave4-r2"
+      },
+      "severity": "minor",
+      "statement": "b5-wave4-r2 records no bundle-wide artifact hash table."
+    },
+    {
+      "consequence": "A consumer of the bundle alone cannot detect a substituted artifact; this audit recomputes and publishes the hashes.",
+      "id": "R3-W4R-F1",
+      "observed": {
+        "artifact_hashes_key": false,
+        "computed": {
+          "collection_anchor_sha256": "9f317647c39b6dc83630b330fca48793ac1142ed05c51fd63db5bd80e0bf294b",
+          "evidence_bundle_sha256": "3abb91bebfd79e6b23e0639f1f3e0665b42d461018b408af0cd551d477bbc5cc",
+          "guard_baseline_sha256": "75da2c475e1983cffb82b35b38cf4e122e5eba4d38e52e7e4e7c23212a7cbf49",
+          "junit_sha256": "16bf58293de1afb877afbcd0b92cd5cb5d112c0c0991160dc285f72378465e0a",
+          "partition_manifest_sha256": "3ad6b273e4249cbaecad8f6f99dbed2f2f54d12e87e049559f11f002482838d1",
+          "records_sha256": "eac58718f8cec865459d2686ac680cb7741d6714bd3404afc7d67a46f8a7d7a9"
+        },
+        "run": "b5-wave4-r3"
+      },
+      "severity": "minor",
+      "statement": "b5-wave4-r3 records no bundle-wide artifact hash table."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "This is a recomputation over retained bytes, not a second execution of the suite.",
+    "Both bundles were produced in the producer's worktree; host independence is not established."
+  ],
+  "repair_bundle": "b5-wave4-r3",
+  "repair_run": {
+    "accounting": {
+      "collected": 5390,
+      "collection_digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2",
+      "errored": 0,
+      "executed": 5390,
+      "exit_status": 1,
+      "failed": 8,
+      "failed_nodes": [
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+      ],
+      "guard_drift": [],
+      "guard_files": 551,
+      "junit_cases": 5390,
+      "junit_identity_bijection": true,
+      "partition_intended": 5390,
+      "passed": 5371,
+      "restored_paths": 2,
+      "skipped": 11,
+      "test_outcome": "RED"
+    },
+    "artifact_hashes": {
+      "observed": {
+        "collection_anchor_sha256": "9f317647c39b6dc83630b330fca48793ac1142ed05c51fd63db5bd80e0bf294b",
+        "evidence_bundle_sha256": "3abb91bebfd79e6b23e0639f1f3e0665b42d461018b408af0cd551d477bbc5cc",
+        "guard_baseline_sha256": "75da2c475e1983cffb82b35b38cf4e122e5eba4d38e52e7e4e7c23212a7cbf49",
+        "junit_sha256": "16bf58293de1afb877afbcd0b92cd5cb5d112c0c0991160dc285f72378465e0a",
+        "partition_manifest_sha256": "3ad6b273e4249cbaecad8f6f99dbed2f2f54d12e87e049559f11f002482838d1",
+        "records_sha256": "eac58718f8cec865459d2686ac680cb7741d6714bd3404afc7d67a46f8a7d7a9"
+      },
+      "recorded": {}
+    },
+    "bundle": {
+      "finished_at": "2026-11-29T17:36:40+00:00",
+      "measured_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+      "raw_dir": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b5-wave4-r3",
+      "run_id": "b5-wave4-r3",
+      "started_at": "2026-11-29T17:10:08+00:00",
+      "worktree": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1"
+    }
+  },
+  "section": "2 canonical reconciliation of both Wave 4 bundles"
+}

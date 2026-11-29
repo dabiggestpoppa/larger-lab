@@ -1,0 +1,370 @@
+{
+  "bundles_present": {
+    "b5-wave3-r1": {
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5304,
+        "skipped": 11
+      },
+      "has_junit": true,
+      "measured_commit": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+      "test_outcome": "GREEN"
+    },
+    "b5-wave4-r1": {
+      "counts": {
+        "errored": 0,
+        "failed": 2,
+        "passed": 5360,
+        "skipped": 11
+      },
+      "has_junit": true,
+      "measured_commit": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+      "test_outcome": "RED"
+    },
+    "b5-wave4-r2": {
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5362,
+        "skipped": 11
+      },
+      "has_junit": true,
+      "measured_commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+      "test_outcome": "GREEN"
+    },
+    "canonical-p3-r1": {
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 4708,
+        "skipped": 11
+      },
+      "has_junit": true,
+      "measured_commit": "725fa4d1526dc08d27a1cacbb20c8275d40c8d22",
+      "test_outcome": "GREEN"
+    }
+  },
+  "canonical_package_commit": "231dc0909e1a593c9c756b0c0eb615a637265235",
+  "checks": [
+    {
+      "check_id": "P3-01",
+      "claim": "the residual repair commit exists and is the newest B5 head",
+      "expected": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+      "note": "",
+      "observed": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-02",
+      "claim": "the repair descends from the pinned Wave 4 publication",
+      "expected": "ancestor",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-03",
+      "claim": "exactly six commits follow the Wave 3 publication",
+      "expected": "6",
+      "note": "",
+      "observed": "6",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-04",
+      "claim": "the publication's only delta from its measured parent is non-code",
+      "expected": "empty",
+      "note": "",
+      "observed": "empty",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-05",
+      "claim": "the final canonical package commit adds evidence only",
+      "expected": "no source/test change",
+      "note": "",
+      "observed": {
+        "files": 16,
+        "non_evidence": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-06",
+      "claim": "the repair changes the query/consumer code and their tests",
+      "expected": "4 source + 2 test files",
+      "note": "",
+      "observed": {
+        "sources": [
+          "quant-lab/src/crypto_sensor_fabric/normalization/consumer/policy.py",
+          "quant-lab/src/crypto_sensor_fabric/normalization/consumer/replay_binding.py",
+          "quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py",
+          "quant-lab/src/crypto_sensor_fabric/normalization/query/golden_replay.py"
+        ],
+        "tests": [
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave4_bindings.py",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave4_golden_chain.py"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-07",
+      "claim": "the repair commit itself publishes no canonical bundle",
+      "expected": "no canonical_runs path",
+      "note": "its canonical run landed as an untracked working-tree artifact, not a commit",
+      "observed": "none",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-08",
+      "claim": "the repair also rewrites guarded Bloc 4 evidence outside the repair scope",
+      "expected": "recorded, not hidden",
+      "note": "the I05 and I10 scope audits refuse this at the repair",
+      "observed": {
+        "guard_prefix_files": 11,
+        "sample": [
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-09",
+      "claim": "a canonical GREEN bundle measures the publication",
+      "expected": "one GREEN bundle at b9bb1dd7",
+      "note": "",
+      "observed": {
+        "at_publication": {
+          "b5-wave4-r2": {
+            "counts": {
+              "errored": 0,
+              "failed": 0,
+              "passed": 5362,
+              "skipped": 11
+            },
+            "has_junit": true,
+            "measured_commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+            "test_outcome": "GREEN"
+          }
+        },
+        "at_repair": "none"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-10",
+      "claim": "a canonical bundle measures the repair and reports it RED",
+      "expected": "one RED bundle at 14eaa8f5b",
+      "note": "",
+      "observed": {
+        "counts": {
+          "errored": 0,
+          "failed": 8,
+          "passed": 5371,
+          "skipped": 11
+        },
+        "measured_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+        "outcome": "RED"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-11",
+      "claim": "the repair's universe grew by the repair's own tests",
+      "expected": "5,390 collected (5,373 + 17)",
+      "note": "",
+      "observed": 5390,
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-12",
+      "claim": "the repair bundle named every failure it recorded",
+      "expected": "8 failures, each a node id",
+      "note": "",
+      "observed": {
+        "failed": 8,
+        "nodes": [
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P3-13",
+      "claim": "the repair bundle is a complete, restored, uninterrupted run",
+      "expected": "ANCHORED_COMPLETE / not interrupted / restoration verified",
+      "note": "",
+      "observed": {
+        "has_junit": true,
+        "interrupted": false,
+        "restoration": {
+          "attempted": true,
+          "failed": [],
+          "verified": true
+        },
+        "restored_paths": 2,
+        "tree": {
+          "clean_after": true,
+          "dirty_paths": [],
+          "untracked_added": []
+        }
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_passed": 13,
+  "checks_total": 13,
+  "commits_since_wave3": [
+    "b9bb1dd73 B5-W4: republish the tracked-Python count after the new tests became tracked",
+    "98127bebd B5-W4: reconcile the governance inventories and publish the raw handoff",
+    "929b455a1 B5-W4: run the I22 reproduction over the whole chain",
+    "b458a9c32 B5-W4: complete the replay binding and custody source contracts",
+    "1b1f0ac44 B5-W4: state the book sequence law over ranges, not endpoints",
+    "5bfe454a3 B5-W4: make a record exclusion distinct from a scope absence"
+  ],
+  "findings": [
+    {
+      "consequence": "The repair closes both named residuals but the full universe refuses it: the Wave 3 golden replay contract, two consumer acceptance contracts, two mutation controls and the I05/I10 scope audits fail at the repair commit.",
+      "id": "R3-P-F1",
+      "observed": {
+        "collected": 5390,
+        "counts": {
+          "errored": 0,
+          "failed": 8,
+          "passed": 5371,
+          "skipped": 11
+        },
+        "failed_nodes": [
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+        ],
+        "outcome": "RED",
+        "repair": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9"
+      },
+      "severity": "material",
+      "statement": "The residual repair's canonical run is RED: eight failures."
+    },
+    {
+      "consequence": "The accepted Wave 4 baseline was taken over those paths; the repair is an unreviewed second rewrite of guarded evidence, and it changes the recorded I15 refusal from NotADirectoryError to UnsafeObjectKey.",
+      "id": "R3-P-F2",
+      "observed": [
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+      ],
+      "severity": "material",
+      "statement": "The repair rewrites eleven guarded Bloc 4 evidence files."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "observation_during_execution": {
+    "completed_bundle_observed_at": "2026-11-29T17:36Z",
+    "first_observed_executed_nodes": 4283,
+    "first_observed_results_bytes": 2344169,
+    "run_was_live_when_the_audit_started": true,
+    "why": "the audit waited for the producer's run to finish and reconciled the completed bundle rather than a moving snapshot"
+  },
+  "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+  "repair_canonical_run": {
+    "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+    "collected": 5390,
+    "collection_digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2",
+    "collection_exit": 0,
+    "counts": {
+      "errored": 0,
+      "failed": 8,
+      "passed": 5371,
+      "skipped": 11
+    },
+    "executed_nodes": 5390,
+    "failed_nodes": [
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+    ],
+    "has_junit": true,
+    "interrupted": false,
+    "measured_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+    "outcomes": {
+      "call:failed": 8,
+      "call:passed": 5371,
+      "call:skipped": 9,
+      "setup:passed": 5388,
+      "setup:skipped": 2,
+      "teardown:passed": 5390
+    },
+    "present": true,
+    "restoration": {
+      "attempted": true,
+      "failed": [],
+      "verified": true
+    },
+    "restored_paths": 2,
+    "session_end_records": 1,
+    "test_outcome": "RED",
+    "tree": {
+      "clean_after": true,
+      "dirty_paths": [],
+      "untracked_added": []
+    }
+  },
+  "repair_delta": {
+    "canonical_bundles_in_repair_commit": [],
+    "guarded_bloc4_files": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+    ],
+    "sources": [
+      "quant-lab/src/crypto_sensor_fabric/normalization/consumer/policy.py",
+      "quant-lab/src/crypto_sensor_fabric/normalization/consumer/replay_binding.py",
+      "quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py",
+      "quant-lab/src/crypto_sensor_fabric/normalization/query/golden_replay.py"
+    ],
+    "tests": [
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave4_bindings.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave4_golden_chain.py"
+    ]
+  },
+  "residual_repair": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+  "section": "1 pin the Wave 4 candidate and the residual repair",
+  "wave3_candidate": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+}

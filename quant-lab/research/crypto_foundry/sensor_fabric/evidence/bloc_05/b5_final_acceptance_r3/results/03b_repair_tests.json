@@ -1,0 +1,609 @@
+{
+  "affected": {
+    "cases": [
+      {
+        "assertion": "AssertionError: unauthorized changes staged for commit: ['research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I0",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_scope_audit",
+        "node": "test_only_the_authorized_paths_were_added_since_the_i05_base",
+        "status": "FAIL"
+      },
+      {
+        "assertion": "AssertionError: unauthorized staged path: research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json assert False + where False = _authorized('research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json')",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i10_scope_audit",
+        "node": "test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+        "status": "FAIL"
+      },
+      {
+        "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_scope='ECONOMIC_FIELD_BINDING', verified_field_all...is evidence carries no per-record binding; a capability flag cannot authorize a record whose evidence is unidentified').decision + and <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> = ConsumerDecision.ACCEPT_FIELD_BINDING",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_policy",
+        "node": "test_the_accepting_branch_requires_the_record_binding_contract",
+        "status": "FAIL"
+      },
+      {
+        "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_scope='ECONOMIC_FIELD_BINDING', verified_field_all...is evidence carries no per-record binding; a capability flag cannot authorize a record whose evidence is unidentified').decision + and <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> = ConsumerDecision.ACCEPT_FIELD_BINDING",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_rebinding",
+        "node": "test_the_accept_row_requires_every_prerequisite",
+        "status": "FAIL"
+      },
+      {
+        "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_scope='ECONOMIC_FIELD_BINDING', verified_field_all...is evidence carries no per-record binding; a capability flag cannot authorize a record whose evidence is unidentified').decision + and <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> = ConsumerDecision.ACCEPT_FIELD_BINDING",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_rebinding",
+        "node": "test_f1_the_unresolved_binding_guard_is_executable_and_off",
+        "status": "FAIL"
+      },
+      {
+        "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_scope='ECONOMIC_FIELD_BINDING', verified_field_all...is evidence carries no per-record binding; a capability flag cannot authorize a record whose evidence is unidentified').decision + and <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> = ConsumerDecision.ACCEPT_FIELD_BINDING",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_security.TestMutationControls",
+        "node": "test_removing_rebinding_lets_swapped_bytes_through",
+        "status": "FAIL"
+      },
+      {
+        "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_scope='ECONOMIC_FIELD_BINDING', verified_field_all...is evidence carries no per-record binding; a capability flag cannot authorize a record whose evidence is unidentified').decision + and <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> = ConsumerDecision.ACCEPT_FIELD_BINDING",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_security.TestMutationControls",
+        "node": "test_removing_the_replay_gate_lets_a_blocked_record_through",
+        "status": "FAIL"
+      },
+      {
+        "assertion": "crypto_sensor_fabric.normalization.query.golden_replay.GoldenReplayError: record 0: the factory introduced the family fields ['denominator_definition', 'numerator_definition', 'population_scope', 'positioning_metric_type', 'semantic_equivalence', 'value_native', 'value_unit'] with no independently derived native evidence; a family adaptation is verified, not trusted",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave3_contracts",
+        "node": "test_d_two_offline_replays_produce_one_digest",
+        "status": "FAIL"
+      }
+    ],
+    "exit": 1,
+    "summary": "8 failed in 2.25s"
+  },
+  "controls": [
+    {
+      "check_id": "RT-01",
+      "claim": "the affected tests the repair's own run recorded as failing fail in a clean worktree at the repair",
+      "observed": {
+        "exit": 1,
+        "failed": 8,
+        "summary": "8 failed in 2.25s",
+        "worktree_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "RT-02",
+      "claim": "each failure is an assertion, not an environment error",
+      "observed": [
+        {
+          "assertion": "AssertionError: unauthorized changes staged for commit: ['research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.js",
+          "node": "test_only_the_authorized_paths_were_added_since_the_i05_base"
+        },
+        {
+          "assertion": "AssertionError: unauthorized staged path: research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json assert False + where False = _authorized('research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_",
+          "node": "test_only_the_i10_authorized_prefixes_carry_tracked_changes"
+        },
+        {
+          "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+          "node": "test_the_accepting_branch_requires_the_record_binding_contract"
+        },
+        {
+          "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+          "node": "test_the_accept_row_requires_every_prerequisite"
+        },
+        {
+          "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+          "node": "test_f1_the_unresolved_binding_guard_is_executable_and_off"
+        },
+        {
+          "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+          "node": "test_removing_rebinding_lets_swapped_bytes_through"
+        },
+        {
+          "assertion": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<ConsumerDecision.REFUSE: 'REFUSE'>, trust_",
+          "node": "test_removing_the_replay_gate_lets_a_blocked_record_through"
+        },
+        {
+          "assertion": "crypto_sensor_fabric.normalization.query.golden_replay.GoldenReplayError: record 0: the factory introduced the family fields ['denominator_definition', 'numerator_definition', 'population_scope', 'positioning_metric_type', 'semantic_equival",
+          "node": "test_d_two_offline_replays_produce_one_digest"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "RT-03",
+      "claim": "the repair's own Wave 4 suites still pass",
+      "observed": {
+        "exit": 0,
+        "summary": "75 passed in 7.82s"
+      },
+      "status": "PASS"
+    }
+  ],
+  "findings": [
+    {
+      "consequence": "The repair closes both named residuals but breaks the Wave 3 golden replay contract, the two consumer acceptance contracts, two mutation controls and the I05/I10 scope audits. It cannot be accepted as a bounded implementation baseline.",
+      "id": "R3-F1",
+      "observed": {
+        "assertions": {
+          "test_d_two_offline_replays_produce_one_digest": "crypto_sensor_fabric.normalization.query.golden_replay.GoldenReplayError: record 0: the factory introduced the family fields ['denominator_definition', 'numerator_definition', 'population_scope', 'pos",
+          "test_f1_the_unresolved_binding_guard_is_executable_and_off": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+          "test_only_the_authorized_paths_were_added_since_the_i05_base": "AssertionError: unauthorized changes staged for commit: ['research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json', 'research/crypto_foundry/sensor_fabric/evidence/bloc_",
+          "test_only_the_i10_authorized_prefixes_carry_tracked_changes": "AssertionError: unauthorized staged path: research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json assert False + where False = _authorized('research/crypto_foundry/senso",
+          "test_removing_rebinding_lets_swapped_bytes_through": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+          "test_removing_the_replay_gate_lets_a_blocked_record_through": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+          "test_the_accept_row_requires_every_prerequisite": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co",
+          "test_the_accepting_branch_requires_the_record_binding_contract": "AssertionError: assert <ConsumerDecision.REFUSE: 'REFUSE'> is <ConsumerDecision.ACCEPT_FIELD_BINDING: 'ACCEPT_FIELD_BINDING'> + where <ConsumerDecision.REFUSE: 'REFUSE'> = ConsumerVerdict(decision=<Co"
+        },
+        "failed": 8,
+        "nodes": [
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_scope_audit::test_only_the_authorized_paths_were_added_since_the_i05_base",
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i10_scope_audit::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_policy::test_the_accepting_branch_requires_the_record_binding_contract",
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_rebinding::test_the_accept_row_requires_every_prerequisite",
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_rebinding::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_security.TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_p3_consumer_security.TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+          "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave3_contracts::test_d_two_offline_replays_produce_one_digest"
+        ]
+      },
+      "severity": "material",
+      "statement": "The residual repair is RED: eight previously-green tests fail at the repair commit."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "repair": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+  "section": "3b regression re-execution at the repair",
+  "wave4": {
+    "cases": [
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_valid_binding_binds_under_synthetic_authority",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_the_shipped_build_still_admits_nothing",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_foreign_record_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_foreign_provider_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_foreign_kind_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_an_artifact_in_the_inventory_but_not_in_the_record_lineage_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_mismatched_artifact_digest_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_matching_artifact_id_with_a_wrong_declared_digest_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_wrong_source_revision_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_different_cutoff_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_future_availability_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_missing_producer_provenance_cannot_be_built",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_alien_producer_provenance_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_legacy_unbound_evidence_is_named_and_never_bound",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_the_query_returns_a_row_with_a_bound_verdict",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_the_global_boolean_never_substitutes_for_a_record_verdict",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_missing_binding_for_a_selected_row_is_typed",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_no_bindings_and_a_false_flag_refuse",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_no_bindings_and_a_true_flag_still_refuse",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_an_empty_binding_collection_with_a_true_flag_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_partial_coverage_returns_only_the_bound_rows",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_duplicate_bindings_for_one_record_refuse",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_valid_per_record_binding_is_returned",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_binding_naming_another_records_artifact_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_a_binding_with_a_wrong_revision_or_cutoff_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_bindings",
+        "node": "test_the_consumer_entry_refuses_unbound_evidence_when_the_flag_is_true",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_a_contiguous_range_is_contiguous_from_its_head",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_a_contiguous_range_is_contiguous_when_both_endpoints_arrive",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_a_range_token_is_parsed_as_one_update",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_a_bare_tail_never_claims_a_gap",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_an_undocumented_convention_makes_no_claim",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_valid_contiguous_range",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_missing_predecessor_is_unknown_not_contiguous",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_reversed_range_is_refused",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_duplicate_range_is_refused",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_overlapping_range_is_refused",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_explicit_predecessor_mismatch_is_a_gap",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_backward_update_is_refused",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_missing_sequence_information_is_unknown",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_unresolved_reset_is_unknown_rather_than_contradictory",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_a_range_gap_is_recorded_as_a_gap",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_the_input_model_declares_the_range_and_the_convention",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_normalization_uses_the_range_so_a_range_is_certified",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_book_sequence",
+        "node": "test_without_the_range_the_same_update_is_not_claimed_contiguous",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_the_whole_chain_reproduces_one_digest",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_changed_t0_payload_changes_the_bound_input_digest",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_factory_may_not_substitute_the_validated_identity",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_reproducible_refusal_is_not_a_golden_observation",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_revision_groups_are_reported",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_factory_may_not_keep_the_identity_and_rewrite_the_value",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_factory_may_not_change_the_lineage",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_factory_may_not_change_the_provider",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_factory_may_not_change_the_source_revision",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_legitimate_family_adaptation_is_verified",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_family_adaptation_without_evidence_is_refused",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_contradictory_duplicate_is_refused",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_query_against_another_generation_is_refused",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_a_store_outside_the_grant_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_an_operating_entity_outside_the_grant_refuses",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_two_records_for_one_source_are_ambiguous_not_a_grant",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_golden_chain",
+        "node": "test_syntactically_complete_metadata_is_still_not_an_authorization",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_1_one_eligible_row_is_selected_and_the_scope_is_not_absent",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_2_a_single_withheld_revision_is_a_record_exclusion",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_4_an_entire_scope_withheld_is_never_named_absent",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_3_eligible_and_withheld_coexist_in_one_observed_scope",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_5_instruments_keep_their_own_tuple",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_6_distinct_reasons_are_not_collapsed",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_7_a_row_available_exactly_at_the_cutoff_is_selected",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_8_future_content_is_never_returned_as_an_observation",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_9_a_partial_instrument_filter_invents_no_scope",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_9_a_provider_filter_uses_only_published_venues",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_control_10_permuted_input_gives_identical_typed_output",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_f4_no_cross_product_absence_for_diagonal_scopes",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_f4_the_denominator_is_the_published_partition_count",
+        "status": "PASS"
+      },
+      {
+        "assertion": "",
+        "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_wave4_query_exclusions",
+        "node": "test_f4_mixed_eligible_and_withheld_keep_both_facts",
+        "status": "PASS"
+      }
+    ],
+    "exit": 0,
+    "summary": "75 passed in 7.82s"
+  },
+  "worktree": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave4-r3-pin",
+  "worktree_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9"
+}
