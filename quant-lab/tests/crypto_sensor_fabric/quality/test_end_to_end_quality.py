@@ -297,3 +297,46 @@ def test_no_pipeline_decision_carries_the_t1_generation_forward_untouched(build)
         versions=versions,
     )
     assert quorum.versions.t1_generation == versions.t1_generation
+
+
+# ---------------------------------------------------------------------------
+# I17 — the offline boundary: recorded readiness in, no network at all
+# ---------------------------------------------------------------------------
+
+
+def test_the_whole_quality_plane_runs_with_networking_disabled(build, monkeypatch) -> None:
+    """The pipeline is proven offline by making every socket call an error.
+
+    This is the I17 boundary as an executable fact: provider health consumes
+    RECORDED readiness, and the rest of the plane consumes decisions.  If any
+    module reached for a network the guard would raise instead of silently passing.
+    """
+    import socket
+
+    def _forbidden(*args: object, **kwargs: object):
+        raise AssertionError("the quality plane attempted network access")
+
+    monkeypatch.setattr(socket, "socket", _forbidden)
+    monkeypatch.setattr(socket, "create_connection", _forbidden)
+    monkeypatch.setattr(socket, "getaddrinfo", _forbidden)
+
+    from crypto_sensor_fabric.quality.models import InfrastructureVersions
+    from crypto_sensor_fabric.quality.provider_health import live_provider_health_boundary
+
+    snapshots = live_provider_health_boundary(
+        (build.readiness_record(),),
+        as_of=build.ts(5),
+        versions=InfrastructureVersions(
+            quality_policy_version="qp-1", readiness_matrix_version="rm-1"
+        ),
+    )
+    assert len(snapshots) == 1
+    assert snapshots[0].provider_id == "KRAKEN_FUTURES"
+
+    result = run_batch_quality_pass(
+        (_row(build),),
+        scope=build.scope(),
+        versions=build.versions(),
+        generation_id="gen-synth-1",
+    )
+    assert result.row_count == 1
