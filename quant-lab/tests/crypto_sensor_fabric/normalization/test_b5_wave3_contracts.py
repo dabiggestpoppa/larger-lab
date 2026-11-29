@@ -9,6 +9,7 @@ inventing the approval the mission forbids.
 
 from __future__ import annotations
 
+import hashlib
 from datetime import datetime, timezone
 from decimal import Decimal
 from types import SimpleNamespace
@@ -32,9 +33,11 @@ from crypto_sensor_fabric.normalization.consumer.models import (
 )
 from crypto_sensor_fabric.normalization.consumer.replay_binding import (
     OPERATOR_ADMITTED_BINDING_VERSIONS,
+    ProducerProvenance,
     ReplayBindingRefusal,
     ReplayBindingState,
     ReplayEvidenceRecordBinding,
+    VerifiedArtifactEvidence,
     bind_replay_evidence,
 )
 from crypto_sensor_fabric.normalization.enums import (
@@ -81,11 +84,39 @@ _POSITIONING = dict(
 )
 
 
-def _record(*, tag: str = "r1", provider: str = "BINANCE_USDM") -> SimpleNamespace:
+_CHAIN = hashlib.sha256(_DIGEST.encode("utf-8")).hexdigest()
+
+
+def _record(
+    *,
+    tag: str = "r1",
+    provider: str = "BINANCE_USDM",
+    revision: str = "rev-1",
+) -> SimpleNamespace:
     return SimpleNamespace(
         t1_record_id=f"t1:{tag}",
         provider=provider,
         sensor_family=SensorFamily.MECHANICAL_TRADE,
+        source_revision_id=revision,
+        code_version="code-1",
+        config_version="cfg-1",
+        raw_projection_refs=("artifact-1",),
+        acquisition_refs=("acq-1",),
+        evidence_blob_hashes=(_DIGEST,),
+        time=SimpleNamespace(market_available_at=_AT),
+    )
+
+
+def _artifacts(
+    *, digest: str = _DIGEST, record_id: str = "t1:r1", revision: str = "rev-1"
+) -> VerifiedArtifactEvidence:
+    return VerifiedArtifactEvidence(
+        record_id=record_id,
+        source_revision_id=revision,
+        producer_id="code-1",
+        producer_version="cfg-1",
+        evidence_chain_digest=_CHAIN,
+        artifact_digests={"artifact-1": digest},
     )
 
 
@@ -96,6 +127,14 @@ def _binding(**overrides) -> ReplayEvidenceRecordBinding:
         record_kind="TRADE",
         artifact_id="artifact-1",
         artifact_evidence_digest=_DIGEST,
+        source_revision_id="rev-1",
+        knowledge_cutoff=_CUTOFF,
+        evidence_available_at=_AT,
+        producer=ProducerProvenance(
+            producer_id="code-1",
+            producer_version="cfg-1",
+            evidence_chain_digest=_CHAIN,
+        ),
     )
     values.update(overrides)
     return ReplayEvidenceRecordBinding(**values)
@@ -110,7 +149,8 @@ def test_a_binding_that_matches_every_axis_has_no_failures() -> None:
     verdict = bind_replay_evidence(
         _binding(),
         record=_record(),
-        artifact_digests={"artifact-1": _DIGEST},
+        artifacts=_artifacts(),
+        expected_cutoff=_CUTOFF,
     )
     assert verdict.failures == ()
 
@@ -119,7 +159,8 @@ def test_a_binding_is_never_admitted_without_the_operator() -> None:
     verdict = bind_replay_evidence(
         _binding(),
         record=_record(),
-        artifact_digests={"artifact-1": _DIGEST},
+        artifacts=_artifacts(),
+        expected_cutoff=_CUTOFF,
     )
     assert OPERATOR_ADMITTED_BINDING_VERSIONS == frozenset()
     assert verdict.state is ReplayBindingState.CANDIDATE_IMPLEMENTED_NOT_ADMITTED
@@ -130,7 +171,8 @@ def test_a_row_copied_from_another_record_refuses() -> None:
     verdict = bind_replay_evidence(
         _binding(record_id="t1:other"),
         record=_record(),
-        artifact_digests={"artifact-1": _DIGEST},
+        artifacts=_artifacts(),
+        expected_cutoff=_CUTOFF,
     )
     assert ReplayBindingRefusal.RECORD_ID_MISMATCH in verdict.failures
 
@@ -139,7 +181,8 @@ def test_the_same_record_under_another_provider_refuses() -> None:
     verdict = bind_replay_evidence(
         _binding(provider="OKX"),
         record=_record(),
-        artifact_digests={"artifact-1": _DIGEST},
+        artifacts=_artifacts(),
+        expected_cutoff=_CUTOFF,
     )
     assert ReplayBindingRefusal.PROVIDER_MISMATCH in verdict.failures
 
@@ -148,7 +191,8 @@ def test_the_same_artifact_under_another_kind_refuses() -> None:
     verdict = bind_replay_evidence(
         _binding(record_kind="LIQUIDATION"),
         record=_record(),
-        artifact_digests={"artifact-1": _DIGEST},
+        artifacts=_artifacts(),
+        expected_cutoff=_CUTOFF,
     )
     assert ReplayBindingRefusal.RECORD_KIND_MISMATCH in verdict.failures
 
@@ -157,7 +201,8 @@ def test_a_row_from_another_artifact_refuses() -> None:
     verdict = bind_replay_evidence(
         _binding(artifact_id="artifact-2"),
         record=_record(),
-        artifact_digests={"artifact-1": _DIGEST},
+        artifacts=_artifacts(),
+        expected_cutoff=_CUTOFF,
     )
     assert ReplayBindingRefusal.ARTIFACT_ID_MISMATCH in verdict.failures
 
@@ -166,7 +211,8 @@ def test_a_matching_id_with_a_wrong_artifact_digest_refuses() -> None:
     verdict = bind_replay_evidence(
         _binding(),
         record=_record(),
-        artifact_digests={"artifact-1": "b" * 64},
+        artifacts=_artifacts(digest="b" * 64),
+        expected_cutoff=_CUTOFF,
     )
     assert ReplayBindingRefusal.ARTIFACT_DIGEST_MISMATCH in verdict.failures
 
@@ -214,6 +260,8 @@ def _authorize(records, **overrides):
         source_id="source-1",
         record_kind="TRADE",
         provider="BINANCE_USDM",
+        store_id="store-1",
+        operating_entity="operator-entity",
         knowledge_cutoff=_CUTOFF,
         identity_sha256="c" * 64,
         expected_identity_sha256="c" * 64,

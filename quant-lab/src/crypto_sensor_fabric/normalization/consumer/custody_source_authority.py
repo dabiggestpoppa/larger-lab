@@ -59,6 +59,9 @@ class CustodySourceAuthorityRefusal(str, Enum):
     MANIFEST_ROOT_MISMATCH = "MANIFEST_ROOT_MISMATCH"
     RECORD_KIND_NOT_GRANTED = "RECORD_KIND_NOT_GRANTED"
     PROVIDER_NOT_GRANTED = "PROVIDER_NOT_GRANTED"
+    STORE_MISMATCH = "STORE_MISMATCH"
+    OPERATING_ENTITY_MISMATCH = "OPERATING_ENTITY_MISMATCH"
+    AMBIGUOUS_SOURCE_RECORD = "AMBIGUOUS_SOURCE_RECORD"
     REVOKED = "REVOKED"
     NOT_YET_VALID = "NOT_YET_VALID"
     EXPIRED = "EXPIRED"
@@ -142,6 +145,8 @@ def authorize_custody_source(
     source_id: str,
     record_kind: str,
     provider: str,
+    store_id: str,
+    operating_entity: str,
     knowledge_cutoff: KnowledgeCutoffInstant,
     identity_sha256: str,
     expected_identity_sha256: str,
@@ -159,6 +164,18 @@ def authorize_custody_source(
             basis=CustodyAuthorityBasis.UNAUTHORIZED,
             detail="no operator source record names this source",
             refusal=CustodySourceAuthorityRefusal.UNLISTED_SOURCE,
+        )
+
+    if len(candidates) > 1:
+        # Two operator records for one source cannot both be "the" grant: an
+        # authorization that depends on which record was read first is not one.
+        return CustodySourceAuthorityVerdict(
+            basis=CustodyAuthorityBasis.UNAUTHORIZED,
+            detail=(
+                "more than one operator source record names this source; a grant "
+                "must be unique to be relied on"
+            ),
+            refusal=CustodySourceAuthorityRefusal.AMBIGUOUS_SOURCE_RECORD,
         )
 
     record = candidates[0]
@@ -206,6 +223,27 @@ def authorize_custody_source(
                 "grant never transfers to another venue"
             ),
             refusal=CustodySourceAuthorityRefusal.PROVIDER_NOT_GRANTED,
+        )
+    if store_id != record.store_id:
+        # Artifact approval is not source authorization, and a grant for one
+        # store never transfers to another: the bytes are the same shape either
+        # way, and only the record says where they may come from.
+        return CustodySourceAuthorityVerdict(
+            basis=CustodyAuthorityBasis.UNAUTHORIZED,
+            detail=(
+                f"the source record authorizes store {record.store_id!r}, not "
+                f"{store_id!r}"
+            ),
+            refusal=CustodySourceAuthorityRefusal.STORE_MISMATCH,
+        )
+    if operating_entity != record.operating_entity:
+        return CustodySourceAuthorityVerdict(
+            basis=CustodyAuthorityBasis.UNAUTHORIZED,
+            detail=(
+                "the source record authorizes a different operating entity; an "
+                "operator's custody does not transfer with the data"
+            ),
+            refusal=CustodySourceAuthorityRefusal.OPERATING_ENTITY_MISMATCH,
         )
     if identity_sha256 != expected_identity_sha256:
         return CustodySourceAuthorityVerdict(

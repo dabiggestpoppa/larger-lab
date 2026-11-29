@@ -138,6 +138,7 @@ from ..time.replay_gate import (
     UnassessableReplayEvidence,
     assess_replay_eligibility,
 )
+from .replay_binding import bind_replay_evidence
 from .custody_authority import (
     SUPPORTED_RECORD_KINDS,
     CustodyAuthorityBasis,
@@ -801,6 +802,35 @@ class TrustConsumerPolicy:
                 "the replay evidence's availability instant cannot be compared "
                 "with this cutoff or record; malformed evidence certifies nothing",
             )
+
+        # H02b: when the evidence carries the CANDIDATE record binding, that
+        # per-record verdict must hold too.  Evidence without one keeps the
+        # documented unresolved-contract path; evidence WITH one that does not
+        # bind is refused, so no global acknowledgement of the schema can act as
+        # a blanket override for a record whose evidence is someone else's.
+        record_binding = getattr(evidence, "record_binding", None)
+        if record_binding is not None:
+            artifacts = getattr(evidence, "verified_artifacts", None)
+            if artifacts is None:
+                return (
+                    ConsumerRefusalReason.REPLAY_BLOCKED,
+                    "the replay evidence carries a record binding but no "
+                    "record-derived artifact evidence; a binding without the "
+                    "record's own artifacts proves nothing",
+                )
+            verdict = bind_replay_evidence(
+                record_binding,
+                record=record,
+                artifacts=artifacts,
+                expected_cutoff=cutoff,
+                expected_revision_id=record_revision,
+            )
+            if not verdict.bound:
+                return (
+                    ConsumerRefusalReason.REPLAY_BLOCKED,
+                    "the per-record replay binding did not hold: "
+                    + ", ".join(failure.value for failure in verdict.failures),
+                )
         return None
 
     # -- derivation -----------------------------------------------------------
