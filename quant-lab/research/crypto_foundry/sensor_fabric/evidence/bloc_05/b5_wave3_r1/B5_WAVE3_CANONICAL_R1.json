@@ -1,0 +1,202 @@
+{
+  "artifact_hashes": {
+    "collection_anchor_sha256": "353f1547edfc18c50dd19a1ae272f33cffae7e893420934a2908dcf79576d429",
+    "evidence_bundle_sha256": "b28da2c90da941c2e8fef4af1d0fd2b34b71dd7e385331d15b86cc1f1e6e17c1",
+    "guard_baseline_sha256": "159f1fd6c03b7534d39ea833051f53db8e9b850f778271f34120d3ebd1bf820f",
+    "junit_sha256": "c91119014cc7155428573b24a6cbe4f1172d1f13ddb825494b5d00d95046b3bf",
+    "partition_manifest_sha256": "bd6742514b939793e788bafe667f5b8acaeb418f63eea0c49a3c3b5c2a9973fe",
+    "records_sha256": "6c2e02d339c8813a44b0f0f04b5f25b0f3376d7fdae536110830b6c8926cc2a3"
+  },
+  "collection": {
+    "collection_errors": [],
+    "collection_exit_code": 0,
+    "count": 5315,
+    "digest": "32c18aea3b9aa4aeb6717f2950f01074d55e989d063ccbc92bceb40d8c50cb21",
+    "duplicates": 0,
+    "group_sizes": {
+      "quant-lab\\tests\\crypto_sensor_fabric\\contracts": 68,
+      "quant-lab\\tests\\crypto_sensor_fabric\\normalization": 1882,
+      "quant-lab\\tests\\crypto_sensor_fabric\\normalization\\test_b5_i05_i06_replay_safety": 24,
+      "quant-lab\\tests\\crypto_sensor_fabric\\probes": 159,
+      "quant-lab\\tests\\crypto_sensor_fabric\\providers": 308,
+      "quant-lab\\tests\\crypto_sensor_fabric\\providers\\base": 170,
+      "quant-lab\\tests\\crypto_sensor_fabric\\providers\\deribit": 178,
+      "quant-lab\\tests\\crypto_sensor_fabric\\providers\\gate": 109,
+      "quant-lab\\tests\\crypto_sensor_fabric\\providers\\kraken": 137,
+      "quant-lab\\tests\\crypto_sensor_fabric\\providers\\okx": 142,
+      "quant-lab\\tests\\crypto_sensor_fabric\\registry": 61,
+      "quant-lab\\tests\\crypto_sensor_fabric\\schemas": 48,
+      "quant-lab\\tests\\crypto_sensor_fabric\\storage": 2029
+    },
+    "groups": 13,
+    "inherited_from_prior_accounting": false,
+    "malformed_count": 0,
+    "measured": true
+  },
+  "configuration": {
+    "deterministic_python": "PYTHONDONTWRITEBYTECODE=1",
+    "environment": {
+      "cpu_count": 8,
+      "cwd": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1",
+      "free_bytes_after": 27956064256,
+      "free_bytes_before": 28406448128,
+      "platform": "Windows-10-10.0.26200-SP0",
+      "pytest": "pytest 9.0.3",
+      "python": "3.11.9",
+      "python_executable": "C:\\Users\\wifik\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+    },
+    "external_artifact_directory": "C:/tmp/b5-wave3-canonical",
+    "partition_timeout_seconds": 5400,
+    "partitions": 1,
+    "runner": "quant-lab/research/crypto_foundry/sensor_fabric/scripts/canonical_runner.py",
+    "subcommand": "run",
+    "thread_caps": {
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "timed_out": false,
+    "workers": 1
+  },
+  "directive": "AUTHORIZE_BOUNDED_WAVE2_REPAIR_AND_WAVE3_CONTINUATION",
+  "execution": {
+    "counts": {
+      "errored": 0,
+      "failed": 0,
+      "passed": 5304,
+      "skipped": 11
+    },
+    "duplicate_executions": [],
+    "executed_unique_nodes": 5315,
+    "extra_nodes": [],
+    "finished_at": "2026-11-29T01:29:03+00:00",
+    "intended_nodes": 5315,
+    "missing_nodes": [],
+    "partition_status": "ok",
+    "record_stream": {
+      "records": 15944
+    },
+    "started_at": "2026-11-29T01:13:22+00:00",
+    "wall_clock_seconds": 941
+  },
+  "gates": {
+    "DUPLICATE_REVISION_GATE": "NOT_EARNED",
+    "GOLDEN_T0_T1_GATE": "NOT_EARNED",
+    "LINEAGE_GATE": "NOT_CLOSED",
+    "REPLAY_RECORD_BINDING_ESTABLISHED": false,
+    "REPLAY_SAFETY_GATE": "NOT_EARNED",
+    "UNIT_GATE": "OPEN",
+    "note": "a green run over synthetic and provider-fixture evidence is a regression result, not gate evidence; no gate is closed"
+  },
+  "independent_reverification": {
+    "command": "canonical_runner.py verify <bundle> --expect-count 5315 --expect-digest 32c18aea... --require-anchor",
+    "exit_code": 0,
+    "performed_from": "a different worktree (.worktrees/b5-wave1-r1) with that tree's own source on PYTHONPATH",
+    "result": {
+      "anchored": true,
+      "assurance": "ANCHORED_COMPLETE",
+      "external_anchor_count": 5315,
+      "external_anchor_digest_checked": true,
+      "extra_count": 0,
+      "missing_count": 0,
+      "test_outcome": "GREEN"
+    }
+  },
+  "mission": "SENSOR-B5-WAVE3-INTEGRATION-AND-WAVE2-CLOSURE-R2",
+  "record": "B5_WAVE3_CANONICAL_VERIFICATION_R1",
+  "restoration": {
+    "attempted": true,
+    "failed": [],
+    "paths": 11,
+    "verified": true
+  },
+  "run_date": "2026-11-29",
+  "run_id": "b5-wave3-r1",
+  "skip_accounting": {
+    "optional_runtime_not_provisioned": 3,
+    "platform_or_privilege": 7,
+    "total": 11,
+    "wave2_or_wave3_behaviour_suppressed": 0
+  },
+  "skips": [
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/providers/test_network_smoke_live::test_live_production_network_smoke",
+      "reason": "SENSOR_NETWORK_SMOKE not set; live network smoke disabled"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_blob_store/TestPermissions::test_final_not_world_writable",
+      "reason": "POSIX mode bits do not apply on Windows"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_blob_store_namespace/TestNameMaxProbe::test_posix_probe_failure_fails_closed",
+      "reason": "platform has no os.pathconf"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i11_postgres_metadata::test_real_postgres_integration_is_explicitly_opt_in",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i11_postgres_metadata::test_real_postgres_failed_refresh_rolls_back_previous_snapshot",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i13_export_restore/TestSecurityAndResources::test_restore_symlinked_destination_component_refused",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i13_export_restore/TestSecurityAndResources::test_verify_symlinked_pack_object_refused",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i15r2_concurrent_publication/TestDirectoryCreateRace::test_race_onto_a_symlink_fails_closed",
+      "reason": "Windows cannot create symlinks without privilege (1314)"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i15r2_path_canonicalization/TestCaseLaw::test_distinct_posix_directories_are_not_merged",
+      "reason": "Windows filesystem is case-insensitive here"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_json_catalog/TestCorruptionFailClosed::test_unreadable_fragment_fails_closed",
+      "reason": "POSIX permission semantics"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_recovery::test_symlink_escape_rejected",
+      "reason": "POSIX symlink semantics required"
+    }
+  ],
+  "tested_tree": {
+    "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+    "clean_after": true,
+    "clean_before": true,
+    "commit": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+    "untracked_added": false,
+    "worktree": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1"
+  },
+  "verdict": {
+    "assurance": "ANCHORED_COMPLETE",
+    "counts": {
+      "errored": 0,
+      "failed": 0,
+      "passed": 5304,
+      "skipped": 11
+    },
+    "disposition": "COMPLETE",
+    "extra_count": 0,
+    "extra_nodes": [],
+    "missing_count": 0,
+    "missing_nodes": [],
+    "reasons": [],
+    "reconciliation": {
+      "anchored": true,
+      "recomputed_counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5304,
+        "skipped": 11
+      },
+      "recorded_anchor_checked": true
+    },
+    "test_outcome": "GREEN"
+  }
+}
