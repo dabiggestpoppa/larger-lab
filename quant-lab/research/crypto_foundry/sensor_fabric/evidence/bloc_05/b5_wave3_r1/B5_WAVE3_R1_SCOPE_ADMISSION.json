@@ -1,0 +1,48 @@
+{
+  "schema": "oce.b5_wave3.scope_admission.v1",
+  "mission": "SENSOR-B5-WAVE3-INTEGRATION-AND-WAVE2-CLOSURE-R2",
+  "directive": "AUTHORIZE_BOUNDED_WAVE2_REPAIR_AND_WAVE3_CONTINUATION",
+  "base_lineage": {
+    "wave1_candidate": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+    "wave2_published_head": "3cb0c667740b0d4144cb2c2141565bb6704fed02",
+    "repair_head": "9aaeedbe58f3818edbf350e4492c3679e61871f6"
+  },
+  "historical_prefixes_preserved": true,
+  "admission_rule": "historical prefixes unchanged; every new path admitted by exact file, never by a new prefix",
+  "new_source_files": [
+    "quant-lab/src/crypto_sensor_fabric/normalization/consumer/replay_binding.py",
+    "quant-lab/src/crypto_sensor_fabric/normalization/consumer/custody_source_authority.py",
+    "quant-lab/src/crypto_sensor_fabric/normalization/query/golden_replay.py"
+  ],
+  "modified_source_files": [
+    "quant-lab/src/crypto_sensor_fabric/normalization/generation/models.py",
+    "quant-lab/src/crypto_sensor_fabric/normalization/generation/writer.py",
+    "quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py",
+    "quant-lab/src/crypto_sensor_fabric/normalization/query/models.py"
+  ],
+  "new_test_files": [
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_w2_repairs.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_observations.py"
+  ],
+  "scope_audit_amendments": [
+    "test_b5_i05_scope_audit.py: exact-file admission for the three new tests and the two consumer modules, plus the Wave 3 evidence prefix",
+    "test_b5_i10_scope_audit.py: the same exact-file admission",
+    "test_b5_wave2_scope_audit.py: query package closure names golden_replay.py",
+    "test_b5_i06_replay_safety.py: two consumer source files admitted by exact file; I05 inventory re-pinned"
+  ],
+  "republished_inventories": [
+    "bloc_05/BLOC_05_I06_SCOPE_AUDIT.json",
+    "bloc_05/bloc_05_replay_safety_validation.json",
+    "bloc_05/bloc_05_time_validation.json",
+    "bloc_05/bloc_05_semantic_validation.json",
+    "bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json (python_files_scanned only)"
+  ],
+  "not_admitted": [
+    "any provider evidence",
+    "any actual custody-source authorization record",
+    "any admission of B5_I08_UNITS_V1",
+    "any manifest activation",
+    "any promotion of REPLAY_RECORD_BINDING_ESTABLISHED"
+  ]
+}

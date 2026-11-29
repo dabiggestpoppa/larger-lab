@@ -40,6 +40,7 @@ from ..consumer import policy
 from ..enums import (
     BLOCKING_QUALITY_FLAGS,
     LineageState,
+    NormalizationQualityFlag,
     NormalizationStatus,
     QualityDimensionState,
 )
@@ -71,6 +72,14 @@ __all__ = ["CANONICAL_QUERY_VERSION", "query_t1"]
 #: Version of the query boundary contract.  A change to what a query GUARANTEES
 #: is a new version, never a silent strengthening or weakening.
 CANONICAL_QUERY_VERSION = "b5-i19-canonical-query-1"
+
+#: W2-O3: a soft-fingerprint duplicate candidate is not a confirmed row.  I17
+#: refuses to collapse it, and the strict research default must not hand it to a
+#: consumer that cannot tell it apart from a confirmed observation.  The
+#: ratified primitive set is reused, never forked; this is the QUERY's minimum.
+_STRICT_RESEARCH_BLOCKING_FLAGS = BLOCKING_QUALITY_FLAGS | {
+    NormalizationQualityFlag.DUPLICATE_CANDIDATE
+}
 
 #: The canonical record model per frozen sensor family.  Field authority is read
 #: from these models, so a caller cannot ask for a field that does not exist.
@@ -303,15 +312,11 @@ def _exclusion_reason(row: T1BaseEnvelope, query: T1Query) -> str | None:
         and row.contract_instance_id != query.contract_instance_id
     ):
         return "SCOPE_NOT_OBSERVED"
-    if not query.include_native_only and row.normalization_status is (
-        NormalizationStatus.NATIVE_ONLY
-    ):
-        return "NATIVE_ONLY_EXCLUDED"
     if query.require_lineage_verified and row.lineage_state is not (
         LineageState.LINEAGE_COMPLETE
     ):
         return "LINEAGE_NOT_VERIFIED"
-    if set(row.quality_flags) & BLOCKING_QUALITY_FLAGS:
+    if set(row.quality_flags) & _STRICT_RESEARCH_BLOCKING_FLAGS:
         if query.minimum_quality is not QualityMinimum.ANY_RECORDED:
             return "QUALITY_BELOW_MINIMUM"
     if query.minimum_quality is QualityMinimum.VERIFIED_CORE:
@@ -331,6 +336,13 @@ def _exclusion_reason(row: T1BaseEnvelope, query: T1Query) -> str | None:
             CoverageState.EMPTY_CONFIRMED,
         ):
             return "COVERAGE_BELOW_MINIMUM"
+    # The status check comes AFTER the quality minimums: a native-only row that
+    # also carries a blocking flag is reported for the flag, which is the more
+    # specific fact, and never for the status alone.
+    if not query.include_native_only and row.normalization_status is (
+        NormalizationStatus.NATIVE_ONLY
+    ):
+        return "NATIVE_ONLY_EXCLUDED"
 
     available = row.time.market_available_at
     cutoff = query.knowledge_cutoff

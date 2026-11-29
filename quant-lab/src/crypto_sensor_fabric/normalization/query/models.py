@@ -141,7 +141,10 @@ class T1Query(NormalizationModelBase):
     coverage_requirement: CoverageRequirement = CoverageRequirement.ANY
     require_lineage_verified: bool = True
     require_replay_eligibility: bool = False
-    include_native_only: bool = True
+    #: W2-O5: a NATIVE_ONLY row asserts no canonical value, so the strict
+    #: research default excludes it rather than requiring every consumer to know
+    #: it must opt OUT.  ``True`` is an explicit request, never an implicit one.
+    include_native_only: bool = False
     requested_fields: tuple[OpaqueIdentifier, ...] = ()
     freshness_bound_seconds: int | None = Field(default=None, gt=0)
 

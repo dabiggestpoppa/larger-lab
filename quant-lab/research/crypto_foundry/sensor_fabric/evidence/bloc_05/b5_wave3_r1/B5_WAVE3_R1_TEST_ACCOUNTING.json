@@ -1,0 +1,95 @@
+{
+  "schema": "oce.b5_wave3.test_accounting.v1",
+  "mission": "SENSOR-B5-WAVE3-INTEGRATION-AND-WAVE2-CLOSURE-R2",
+  "measured_at": "2026-11-29",
+  "environment": {
+    "python": "3.11.9",
+    "pytest": "9.0.3",
+    "platform": "Windows-10-10.0.26200",
+    "configuration": "one worker, thread caps of one, external evidence directory"
+  },
+  "focused_suites": {
+    "test_b5_wave3_w2_repairs.py": {"collected": 22, "passed": 22, "failed": 0},
+    "test_b5_wave3_contracts.py": {"collected": 20, "passed": 20, "failed": 0},
+    "test_b5_wave3_observations.py": {"collected": 5, "passed": 5, "failed": 0}
+  },
+  "wave3_repair_controls": {
+    "W2-F1_provider_uniqueness": [
+      "one provider accepted",
+      "multiple distinct providers accepted",
+      "repeated provider refused",
+      "reordered distinct providers keep their declared order",
+      "contradictory bounds refused",
+      "counts above the partition refused"
+    ],
+    "W2-F2_replay_accounting": [
+      "disjoint 2/2 inside five rows stays valid and verifies",
+      "one row in both buckets refused at staging",
+      "tampered manifest count fails verification as PARTITION_ACCOUNTING_MISMATCH",
+      "partially classified and empty partitions verify"
+    ],
+    "W2-F3_typed_withholding": [
+      "later revision withheld and named with REVISION_NOT_YET_KNOWN",
+      "entire scope withheld stays typed, never absent",
+      "exact cutoff equality visible",
+      "missing availability is TIME_BLOCKED, not withheld",
+      "typed accounting deterministic across runs"
+    ],
+    "W2-F4_exact_scopes": [
+      "no absence invented for an unpublished pair",
+      "multiple venues under one provider are real scopes",
+      "two providers in one venue are two scopes",
+      "explicitly requested unobserved scope is typed",
+      "unrequested unpublished scope is not reported",
+      "mixed eligible and withheld keep both facts",
+      "permuted partition order gives identical scopes",
+      "partitions_examined reflects the published partitions"
+    ]
+  },
+  "wave3_contract_controls": {
+    "REPLAY_EVIDENCE_RECORD_BINDING_V1": {
+      "positive_mechanism": "matching binding has no failures",
+      "admission": "CANDIDATE_IMPLEMENTED_NOT_ADMITTED; OPERATOR_ADMITTED_BINDING_VERSIONS is empty",
+      "negatives": [
+        "row copied from another record",
+        "same record under another provider",
+        "same artifact under another kind",
+        "row from another artifact",
+        "matching id with a mismatched artifact digest",
+        "binding missing a required field"
+      ]
+    },
+    "OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1": {
+      "positive_mechanism": "a complete record binds every axis and still reports INTEGRATION_REQUIRED",
+      "admission": "ADMITTED_CUSTODY_SOURCE_RECORD_DIGESTS is empty",
+      "negatives": [
+        "unlisted source",
+        "kind outside the grant",
+        "provider outside the grant",
+        "revoked record",
+        "expired record",
+        "record under another manifest root",
+        "identity digest disagreement",
+        "wildcard kind cannot be constructed"
+      ]
+    },
+    "I22_offline_golden_replay": [
+      "two replays of the same T0 slice produce one digest",
+      "a tampered chain cannot produce a golden result"
+    ]
+  },
+  "regression": {
+    "command": "PYTHONPATH=src python -m pytest tests/crypto_sensor_fabric/normalization/ -q",
+    "collected": 1906,
+    "passed": 1906,
+    "failed": 0,
+    "errors": 0,
+    "note": "header counts are reported by pytest for the selected directory; the canonical run is the independent measurement"
+  },
+  "observed_limitations": [
+    "W2-O2: equal knowledge times are ordered deterministically by revision id, not temporally; recorded, not repaired",
+    "W2-O4: QueryRefusal.CUTOFF_REQUIRED is declared but the model refuses the query before the boundary can emit it",
+    "W2-O6: LINEAGE_GATE cannot close while REPLAY_RECORD_BINDING_ESTABLISHED is False; the disposition stays evidence-derived and constant",
+    "I22 exists as a mechanism only; GOLDEN_T0_T1_GATE does not close without ratified I20 fixtures and independent reproduction"
+  ]
+}

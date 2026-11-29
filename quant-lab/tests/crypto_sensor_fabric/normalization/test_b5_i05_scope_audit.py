@@ -450,8 +450,15 @@ WAVE2_EVIDENCE_PREFIX = (
 #: to appear under the normalization tests directory.
 WAVE3_REPAIR_EXACT_PATHS = frozenset(
     {
+        "src/crypto_sensor_fabric/normalization/consumer/replay_binding.py",
+        "src/crypto_sensor_fabric/normalization/consumer/"
+        "custody_source_authority.py",
         "tests/crypto_sensor_fabric/normalization/"
         "test_b5_wave3_w2_repairs.py",
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_wave3_contracts.py",
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_wave3_observations.py",
     }
 )
 WAVE3_EVIDENCE_PREFIX = (

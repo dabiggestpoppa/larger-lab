@@ -172,9 +172,25 @@ P3_CONSUMER_EXACT_PATHS = frozenset(
 )
 
 
+#: DISCLOSED WAVE 3: the two candidate contract modules, admitted by EXACT FILE.
+#: A prefix here would authorize any module dropped under ``consumer/``.
+WAVE3_CONSUMER_EXACT_PATHS = frozenset(
+    {
+        "quant-lab/src/crypto_sensor_fabric/normalization/consumer/"
+        "replay_binding.py",
+        "quant-lab/src/crypto_sensor_fabric/normalization/consumer/"
+        "custody_source_authority.py",
+    }
+)
+
+
 def _src_authorized(path: str) -> bool:
-    """Historical prefixes, or one of the exact P3 consumer files."""
-    return path.startswith(I08_COMMON_PREFIX) or path in P3_CONSUMER_EXACT_PATHS
+    """Historical prefixes, an exact P3 consumer file, or an exact Wave 3 file."""
+    return (
+        path.startswith(I08_COMMON_PREFIX)
+        or path in P3_CONSUMER_EXACT_PATHS
+        or path in WAVE3_CONSUMER_EXACT_PATHS
+    )
 
 #: The fourteen frozen cases (I06E1 section 04 / I06D1 package section 4),
 #: in frozen order.
@@ -539,7 +555,7 @@ P2A_TIME_VALIDATION_SHA256 = (
 #: Every earlier value above stays for the historical record; this is the
 #: operative pin.
 WAVE3_TIME_VALIDATION_SHA256 = (
-    "a93bf0c4ab0306dcb4d23d9384d52fd7d0597f4b7f7d2fb6fd2785b38830acf7"
+    "2d88518e355affcd6ed09e71b7dca41149bea3221cddd1a40835ae19a6b32eed"
 )
 WAVE2_TIME_VALIDATION_SHA256 = WAVE3_TIME_VALIDATION_SHA256
 

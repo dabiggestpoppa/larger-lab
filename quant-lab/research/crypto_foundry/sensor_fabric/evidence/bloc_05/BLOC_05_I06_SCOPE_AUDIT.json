@@ -4,7 +4,7 @@
   "rows": [
     {
       "clause": "I06E1 s12 (forbidden: editing sealed I01-I05 production) + DISCLOSED B5-I08 extension (operator-authorized)",
-      "detail": "git status + git diff 32a897436 -- quant-lab/src name only normalization/common/, sensors/, authority/, lineage/, duplicates/, generation/ and query/ paths (bloc_05/03 s21 + s2 required surfaces, the Wave 1 I16 identity package and the three Wave 2 packages the Wave 2 directive admits by name) plus the four exact normalization/consumer/ files the P3 master directive admits by name; every other production path is byte-identical to base",
+      "detail": "git status + git diff 32a897436 -- quant-lab/src name only normalization/common/, sensors/, authority/, lineage/, duplicates/, generation/ and query/ paths (bloc_05/03 s21 + s2 required surfaces, the Wave 1 I16 identity package, the three Wave 2 packages and the Wave 3 query replay package) plus the exact normalization/consumer/ files the P3 master directive and the Wave 3 directive admit by name; every other production path is byte-identical to base",
       "pass": true,
       "row_id": "no_production_source_diff_vs_base"
     },

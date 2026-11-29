@@ -43,7 +43,11 @@ FROZEN_MODULES = {
     "lineage": ["__init__.py", "evidence.py"],
     "duplicates": ["__init__.py", "engine.py", "enums.py", "models.py"],
     "generation": ["__init__.py", "models.py", "writer.py"],
-    "query": ["__init__.py", "boundary.py", "models.py"],
+    # DISCLOSED WAVE 3 (SENSOR-B5-WAVE3-INTEGRATION-AND-WAVE2-CLOSURE-R2): the
+    # I22 offline replay lands inside the already-admitted ``query`` package, so
+    # the exact-file closure names it.  A module absent from this map is still
+    # an unapproved surface.
+    "query": ["__init__.py", "boundary.py", "golden_replay.py", "models.py"],
 }
 
 #: Directories and bare modules that belong to LATER checkpoints (I20, I22, I23)

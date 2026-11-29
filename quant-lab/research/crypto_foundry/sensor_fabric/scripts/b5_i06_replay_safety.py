@@ -1240,21 +1240,21 @@ WAVE2_DISCLOSED_EVIDENCE_SHA256 = {
 # keep their absolute measurement.
 WAVE3_DISCLOSED_SHA256 = {
     "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": (
-        "4194e051cc43b7efff3623013c0ec0f4028d506d38f6c4b5dc26ad0d2e0badaa"
+        "df6fab125d496a79c7b908791752684111bb5bfd097d4269baecaf0665b5e0ea"
     ),
     "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py": (
-        "38a0587fc992e879650cdbcf2a8700605f7a00cfa315df078d21fe29c5de7e20"
+        "ccb69658acca3127375733a9cd219c43751a3a5621bc695ceb46b327c76acb10"
     ),
 }
 
 WAVE3_DISCLOSED_EVIDENCE_SHA256 = {
     "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/"
     "bloc_05_time_validation.json": (
-        "a93bf0c4ab0306dcb4d23d9384d52fd7d0597f4b7f7d2fb6fd2785b38830acf7"
+        "2d88518e355affcd6ed09e71b7dca41149bea3221cddd1a40835ae19a6b32eed"
     ),
     "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/"
     "bloc_05_semantic_validation.json": (
-        "c801b5e476a1ac16648d068702c50bf4b4fd5efa7fd92d3f1d4de70eddedde39"
+        "9d90dbd6fc6c427f9dbb89ec902033585cc456c10465f90d2be894e944b80c56"
     ),
 }
 
@@ -1319,12 +1319,26 @@ def _sha256_path(relpath: str) -> str:
     return hashlib.sha256((_ROOT / relpath).read_bytes()).hexdigest()
 
 
+#: DISCLOSED WAVE 3: the two candidate contract modules, admitted by EXACT FILE.
+#: A prefix would admit any module dropped under ``consumer/``; these are the
+#: only two the directive authorises.
+WAVE3_DISCLOSED_SRC_EXACT_PATHS = frozenset(
+    {
+        "quant-lab/src/crypto_sensor_fabric/normalization/consumer/"
+        "replay_binding.py",
+        "quant-lab/src/crypto_sensor_fabric/normalization/consumer/"
+        "custody_source_authority.py",
+    }
+)
+
+
 def _src_delta_is_disclosed() -> bool:
-    """Only the operator-authorized trees and exact P3 files may appear."""
+    """Only the operator-authorized trees and exact consumer files may appear."""
     paths = _changed_paths("quant-lab/src") + _status_paths("quant-lab/src")
     return all(
         any(path.startswith(prefix) for prefix in DISCLOSED_SRC_PREFIXES)
         or path in P3_DISCLOSED_SRC_EXACT_PATHS
+        or path in WAVE3_DISCLOSED_SRC_EXACT_PATHS
         for path in paths
     )
 
@@ -1410,10 +1424,10 @@ def build_scope_payload() -> dict:
                 "normalization/common/, sensors/, authority/, lineage/, "
                 "duplicates/, generation/ and query/ paths "
                 "(bloc_05/03 s21 + s2 required surfaces, the Wave 1 I16 identity "
-                "package and the three Wave 2 packages the Wave 2 directive "
-                "admits by name) plus the four exact normalization/consumer/ "
-                "files the P3 master directive admits by name; every other "
-                "production path is byte-identical to base"
+                "package, the three Wave 2 packages and the Wave 3 query replay "
+                "package) plus the exact normalization/consumer/ files the P3 "
+                "master directive and the Wave 3 directive admit by name; every "
+                "other production path is byte-identical to base"
             ),
             "pass": _src_delta_is_disclosed(),
         },

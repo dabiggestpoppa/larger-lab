@@ -382,7 +382,10 @@ def test_native_only_rows_are_excluded_on_request(wave2) -> None:
     row = _row(wave2)
     native = _native_only(row)
     writer, _ = _publish(wave2, [native])
-    included = query_t1(_query(), generations=writer)
+    # W2-O5: native-only is opt-in.  The default is now fail-closed, so the
+    # returning query must ask for it explicitly.
+    assert query_t1(_query(), generations=writer).row_count == 0
+    included = query_t1(_query(include_native_only=True), generations=writer)
     assert included.row_count == 1
     excluded = query_t1(_query(include_native_only=False), generations=writer)
     assert excluded.row_count == 0
@@ -395,13 +398,25 @@ def test_a_blocking_flag_fails_the_default_quality_minimum(wave2) -> None:
     row = _row(wave2)
     blocked = _native_only(row, NormalizationQualityFlag.SEMANTICS_UNVERIFIED)
     writer, _ = _publish(wave2, [blocked])
-    strict = query_t1(_query(minimum_quality=QualityMinimum.NO_BLOCKING_FLAGS), generations=writer)
+    # The fixture is also native-only.  W2-O5 makes that opt-in, so both queries
+    # ask for it: this test measures the QUALITY minimum, not the status filter.
+    strict = query_t1(
+        _query(
+            minimum_quality=QualityMinimum.NO_BLOCKING_FLAGS,
+            include_native_only=True,
+        ),
+        generations=writer,
+    )
     assert strict.row_count == 0
     assert "QUALITY_BELOW_MINIMUM" in {
         absence.reason for absence in strict.absences
     }
     permissive = query_t1(
-        _query(minimum_quality=QualityMinimum.ANY_RECORDED), generations=writer
+        _query(
+            minimum_quality=QualityMinimum.ANY_RECORDED,
+            include_native_only=True,
+        ),
+        generations=writer,
     )
     assert permissive.row_count == 1
 
