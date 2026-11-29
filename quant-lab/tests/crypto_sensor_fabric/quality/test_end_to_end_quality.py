@@ -471,3 +471,152 @@ def test_canonical_sensor_health_is_healthy_only_at_full(build) -> None:
         semantic_compatibility=SemanticEquivalence.EXACT_EQUIVALENT,
     )
     assert degraded.health_status is HealthStatus.DATA_BLOCKED
+
+
+# ---------------------------------------------------------------------------
+# I19 — adversarial, property and determinism controls
+# ---------------------------------------------------------------------------
+
+FORBIDDEN_MODULES = frozenset(
+    {
+        "socket",
+        "ssl",
+        "http",
+        "urllib",
+        "urllib3",
+        "requests",
+        "httpx",
+        "aiohttp",
+        "ftplib",
+        "smtplib",
+        "telnetlib",
+        "websockets",
+    }
+)
+
+
+def test_no_quality_module_imports_a_network_client() -> None:
+    """A network import in the quality package would make every fixture a claim."""
+    import ast
+
+    package = Path(__file__).resolve().parents[4] / "src" / "crypto_sensor_fabric" / "quality"
+    offenders: list[str] = []
+    for module in sorted(package.glob("*.py")):
+        tree = ast.parse(module.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            names: list[str] = []
+            if isinstance(node, ast.Import):
+                names = [alias.name.split(".")[0] for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module.split(".")[0]]
+            for name in names:
+                if name in FORBIDDEN_MODULES:
+                    offenders.append(f"{module.name}: {name}")
+    assert offenders == []
+
+
+def test_independent_count_cannot_exceed_eligible_count(build) -> None:
+    from crypto_sensor_fabric.quality.models import QuorumResult
+
+    with pytest.raises(ValueError):
+        QuorumResult(
+            scope=build.scope(),
+            versions=build.versions(),
+            policy_id="q-liq-u0-strict",
+            raw_source_count=3,
+            eligible_source_count=2,
+            independent_source_count=3,
+            first_party_count=2,
+            third_party_count=0,
+            community_count=0,
+            venue_count=2,
+            redundancy_class=RedundancyClass.R3_THREE_PLUS_INDEPENDENT,
+            quorum_met=True,
+        )
+
+
+def test_a_sensor_cannot_report_more_independent_sources_than_it_has(build) -> None:
+    from crypto_sensor_fabric.quality.models import CanonicalSensorHealthSnapshot
+
+    with pytest.raises(ValueError):
+        CanonicalSensorHealthSnapshot(
+            scope=build.scope(),
+            versions=build.versions(),
+            as_of=build.ts(5),
+            source_count_raw=2,
+            source_count_eligible=2,
+            source_count_independent=3,
+            venue_count=2,
+            semantic_compatibility_state=SemanticEquivalence.EXACT_EQUIVALENT,
+            redundancy_class=RedundancyClass.R3_THREE_PLUS_INDEPENDENT,
+            operating_mode=OperatingMode.FULL,
+            quality_status=QualityStatus.HIGH,
+            health_status=HealthStatus.HEALTHY,
+        )
+
+
+def test_a_downgraded_route_cannot_be_called_full(build) -> None:
+    from crypto_sensor_fabric.quality.models import RoutingDecision
+    from crypto_sensor_fabric.quality.enums import ScopeClaim
+
+    with pytest.raises(ValueError):
+        RoutingDecision(
+            scope=build.scope(),
+            versions=build.versions(),
+            route_id="r-liq-u0-hist",
+            requested_granularity=Granularity.G1M,
+            available_granularity=Granularity.G5M,
+            granularity_downgrade_used=True,
+            mode=OperatingMode.FULL,
+            claim=ScopeClaim.VENUE_LOCAL_VALID,
+        )
+
+
+def test_every_pipeline_stage_is_byte_deterministic(build) -> None:
+    bundle = load_policy_bundle(CONFIG_DIR)
+    scope = build.scope()
+    versions = bundle.versions(
+        t1_generation="gen-synth-1", quorum_policy_id="q-liq-u0-strict"
+    )
+    candidates = (
+        _candidate("KRAKEN_LIQ", "KRAKEN_FUTURES", "KRAKEN_FUTURES", "kraken"),
+        _candidate("GATE_LIQ", "GATE_FUTURES", "GATE_FUTURES", "gate"),
+    )
+
+    def _run():
+        quorum = evaluate_quorum(
+            bundle.quorum_policy("q-liq-u0-strict"),
+            candidates,
+            scope=scope,
+            versions=versions,
+        )
+        quality = evaluate_quality(
+            QualityInputs(
+                t1_quality=build.t1_quality(),
+                semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+                free_only_state=FreeOnlyState.PASS,
+                revision_state=RevisionState.STABLE,
+                freshness=FreshnessState.FRESH,
+                coverage=build.coverage(),
+                independence_units=2,
+                redundancy_class=RedundancyClass.R2_TWO_INDEPENDENT,
+                agreement=DisagreementClass.LOW_EXPECTED,
+            ),
+            scope=scope,
+            versions=versions,
+            policy=bundle.quality,
+        )
+        mode = decide_operating_mode(
+            scope=scope,
+            versions=versions,
+            quality=quality,
+            quorum=quorum,
+            coverage=build.coverage(),
+            permissions=ContinuationPermissions(),
+        )
+        return quorum, quality, mode
+
+    first = _run()
+    second = _run()
+    for left, right in zip(first, second):
+        assert canonical_decision_bytes(left) == canonical_decision_bytes(right)
