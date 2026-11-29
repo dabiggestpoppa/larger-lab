@@ -1,0 +1,105 @@
+{
+  "fabrication_guard": [
+    "no operator identity is written",
+    "no signature is written",
+    "no store id or entity is invented",
+    "no manifest root is chosen"
+  ],
+  "granted": 0,
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "records": [
+    {
+      "authorizes": "the single schema version a replay consumer may bind",
+      "decision_needed": "the exact schema version string",
+      "id": "AUTH-01",
+      "missing": "operator must name the version; the shipped admission set is empty",
+      "prohibits": "any other version, any implicit upgrade, any 'latest' alias",
+      "subject": "evidence replay binding schema version",
+      "value": null
+    },
+    {
+      "authorizes": "which record kinds a replay may admit",
+      "decision_needed": "the enumerated kind list",
+      "id": "AUTH-02",
+      "missing": "operator list; the eight families measured here are the candidate set",
+      "prohibits": "the remaining unsupported families",
+      "subject": "eligible record kinds",
+      "value": null
+    },
+    {
+      "authorizes": "the producing agent identity and the provenance chain a record must show",
+      "decision_needed": "producer identity plus required provenance fields",
+      "id": "AUTH-03",
+      "missing": "operator identity of the producing party",
+      "prohibits": "unattributed records and producer self-ratification",
+      "subject": "evidence producer and provenance",
+      "value": null
+    },
+    {
+      "authorizes": "the store a record's bytes may be read from",
+      "decision_needed": "custody store identity and access policy",
+      "id": "AUTH-04",
+      "missing": "this corpus is split across two external stores and one in-repo fixture; the operator must name which are admissible",
+      "prohibits": "any other store, including a re-downloaded copy",
+      "subject": "custody source identity",
+      "value": null
+    },
+    {
+      "authorizes": "the object-store or filesystem namespace holding the evidence",
+      "decision_needed": "store id",
+      "id": "AUTH-05",
+      "missing": "operator-provided store identifier",
+      "prohibits": "writes and any namespace not named",
+      "subject": "store identity",
+      "value": null
+    },
+    {
+      "authorizes": "the legal entity that operates the store",
+      "decision_needed": "entity name",
+      "id": "AUTH-06",
+      "missing": "operator legal entity",
+      "prohibits": "attribution to any other entity",
+      "subject": "operating entity",
+      "value": null
+    },
+    {
+      "authorizes": "which venues and record kinds the admission covers",
+      "decision_needed": "provider list",
+      "id": "AUTH-07",
+      "missing": "operator list; OKX/DERIBIT/GATE/KRAKEN are the measured set",
+      "prohibits": "venues and kinds outside the list",
+      "subject": "provider and record-kind scope",
+      "value": null
+    },
+    {
+      "authorizes": "the single root a consumer resolves artifacts against",
+      "decision_needed": "root digest",
+      "id": "AUTH-08",
+      "missing": "operator-chosen root; no manifest may be changed by this lane",
+      "prohibits": "any second root and any relative escape",
+      "subject": "manifest root",
+      "value": null
+    },
+    {
+      "authorizes": "the validity window and the revocation channel",
+      "decision_needed": "window plus channel",
+      "id": "AUTH-09",
+      "missing": "operator window; no default is assumed",
+      "prohibits": "use after expiry or after revocation",
+      "subject": "validity and revocation",
+      "value": null
+    },
+    {
+      "authorizes": "b5-i08-units-2 or a named alternative",
+      "decision_needed": "decision A/B/C on 05_methodology_proposal.json",
+      "id": "AUTH-10",
+      "missing": "operator signature",
+      "prohibits": "any unadmitted methodology, including tier B without tier A evidence",
+      "subject": "unit methodology version",
+      "value": null
+    }
+  ],
+  "required": 10,
+  "section": "6 authority decision records",
+  "status": "UNSIGNED \u2014 no record is granted by this lane"
+}

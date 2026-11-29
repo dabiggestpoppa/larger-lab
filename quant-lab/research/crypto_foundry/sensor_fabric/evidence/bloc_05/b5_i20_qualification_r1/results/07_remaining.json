@@ -1,0 +1,60 @@
+{
+  "i23_actions": [
+    "operator signs AUTH-01..AUTH-10",
+    "operator decides the methodology version (05_methodology_proposal.json)",
+    "one targeted OKX positioning re-capture with recorded scope",
+    "first-party statement or exclusion decision for Gate basis_rate",
+    "first-party statement or exclusion decision for the Kraken analytics units",
+    "second-host reproduction of the twenty digests and eighteen executions",
+    "manifest activation only after the above, and only by the operator"
+  ],
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "prohibitions_still_in_force": [
+    "no manifest change",
+    "no gate promotion",
+    "no merge",
+    "no Bloc 6 advancement",
+    "no provider self-ratification",
+    "no methodology self-admission",
+    "no authority activation",
+    "no USD-derived value"
+  ],
+  "second_host_reproduction": {
+    "reason_not_measured": "single physical host available to this lane",
+    "requirement": "the same twenty payload digests must reproduce the same 18 executions, the same native values and the same classification counts on an independent physical host",
+    "state": "NOT_MEASURED"
+  },
+  "section": "7 remaining unresolved semantics and I23 actions",
+  "unresolved": [
+    {
+      "item": "OKX Rubik positioning scope",
+      "resolves_by": "one targeted re-capture with recorded scope",
+      "why": "capture records no URL or parameters"
+    },
+    {
+      "item": "Gate basis_rate convention",
+      "resolves_by": "a first-party formula or an explicit decision to exclude the field",
+      "why": "document says 'fair basis rate' with no formula or period"
+    },
+    {
+      "item": "Kraken analytics liquidity unit",
+      "resolves_by": "first-party unit statement or retained exclusion",
+      "why": "schema states no unit"
+    },
+    {
+      "item": "Kraken analytics slippage denomination",
+      "resolves_by": "first-party unit statement or retained exclusion",
+      "why": "schema states no unit"
+    },
+    {
+      "item": "Kraken orderbook bid ordering",
+      "resolves_by": "operator admission of position-independent best-price selection",
+      "why": "documented descending, observed ascending"
+    },
+    {
+      "item": "Deribit open-interest 8-hour lag",
+      "resolves_by": "admit a delayed-observation convention per record",
+      "why": "venue states the lag but not the lagged reference instant"
+    }
+  ]
+}

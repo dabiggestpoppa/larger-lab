@@ -1,0 +1,182 @@
+{
+  "checks": [
+    {
+      "check_id": "Q-01",
+      "claim": "the twenty retained captures are present and byte-identical",
+      "expected": "20/20 present and hash-identical",
+      "note": "no provider payload was added to the corpus",
+      "observed": {
+        "matched": 20,
+        "total": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-02",
+      "claim": "every first-party metadata artefact read by this lane is pinned by digest",
+      "expected": "8 artefacts with sha256",
+      "note": "",
+      "observed": 8,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-03",
+      "claim": "every semantic row names a first-party URL, a definition and its limitations",
+      "expected": "all rows first-party with definition and limitations",
+      "note": "",
+      "observed": {
+        "rows": 20,
+        "with_definition": 20,
+        "with_limitations": 20,
+        "with_url": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-04",
+      "claim": "a real definition that does not govern the retained payload is marked inapplicable",
+      "expected": "at least one inapplicable row, each with a stated reason",
+      "note": "",
+      "observed": {
+        "inapplicable": [
+          "OKX-POS-01",
+          "KRKN-METRIC-01"
+        ],
+        "reasons": {
+          "KRKN-METRIC-01": "the schema publishes the band/size labels in the field NAMES and states no unit, no currency and no denominator for either series",
+          "OKX-POS-01": "both endpoints return the same [ts, ratio] array shape, so the response body does not identify its own scope"
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-05",
+      "claim": "every fixture whose missing evidence is resolved now runs a production normalizer",
+      "expected": "18 executable fixtures executed",
+      "note": "the two non-executable fixtures are named in BLOCKED with an exact remediation",
+      "observed": 18,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-06",
+      "claim": "every executed fixture preserved its native value",
+      "expected": "18/18",
+      "note": "",
+      "observed": 18,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-07",
+      "claim": "no executed fixture was silently given a methodology version",
+      "expected": "0 fixtures with a non-empty methodology_version",
+      "note": "the canonical block stays empty because no methodology entry is admitted",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-08",
+      "claim": "the Kraken bid-ordering deviation is recorded rather than hidden",
+      "expected": "one fixture with a recorded deviation",
+      "note": "",
+      "observed": [
+        "CAP-KRAKEN-BOOK-BTC-INVERSE-001"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-11",
+      "claim": "the documented definition reproduces the payload's own published quantities",
+      "expected": "every identity agrees on the retained bytes",
+      "note": "a definition that does not reproduce the bytes is not evidence for those bytes",
+      "observed": {
+        "CAP-DERIBIT-TRADE-BTC-INVERSE-001": true,
+        "CAP-GATE-BASIS-BTC-DELIVERY-001": true,
+        "CAP-KRAKEN-BOOK-BTC-INVERSE-001": true,
+        "CAP-OKX-OI-BTC-INVERSE-001": true,
+        "CAP-OKX-OI-BTC-LINEAR-001": true,
+        "CAP-OKX-OI-ETH-LINEAR-001": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-09",
+      "claim": "every one of the twenty fixtures carries exactly one classification",
+      "expected": "20 rows summing to 20",
+      "note": "",
+      "observed": {
+        "counts": {
+          "CAPTURE_INCOMPLETE": 1,
+          "READY_FOR_OPERATOR_REVIEW": 17,
+          "SEMANTIC_CONFLICT": 1,
+          "UNSUPPORTED": 1
+        },
+        "rows": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-10",
+      "claim": "the coverage matrix is measured, not a provider/family count",
+      "expected": "8 provider x family cells enumerated with an explicit state",
+      "note": "",
+      "observed": {
+        "gaps": 29,
+        "measured_cells": 20
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_passed": 11,
+  "checks_total": 11,
+  "classification_counts": {
+    "CAPTURE_INCOMPLETE": 1,
+    "READY_FOR_OPERATOR_REVIEW": 17,
+    "SEMANTIC_CONFLICT": 1,
+    "UNSUPPORTED": 1
+  },
+  "corrections": [
+    {
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "consequence": "corrected to READY_FOR_OPERATOR_REVIEW for basis_value as an ABSOLUTE_PRICE native reading; basis_rate stays undocumented",
+      "measured": "the retained bytes carry basis_rate \"0.082225\" and basis_value \"360.35\"; basis_value equals mark_price - index_price exactly (360.35 = 59,604.94 - 59,244.59), and the same identity holds in a fresh retrieval",
+      "r5_claim": "'the captured contract detail carries no basis field at all'",
+      "r5_classification": "CAPTURE_INCOMPLETE"
+    },
+    {
+      "capture_id": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "consequence": "corrected to READY_FOR_OPERATOR_REVIEW with the interval read from bytes",
+      "measured": "the retained bytes carry funding_interval = 28800 and funding_next_apply = 1795852800; the interval is measured from the payload, not assumed",
+      "r5_claim": "'the 8h interval is assumed'; 'funding_interval / funding_next_apply in the payload'",
+      "r5_classification": "DOCUMENTATION_INCOMPLETE"
+    },
+    {
+      "capture_id": "CAP-GATE-OI-BTC-LINEAR-001",
+      "consequence": "corrected to READY_FOR_OPERATOR_REVIEW; no second endpoint is needed",
+      "measured": "the retained ticker carries quanto_multiplier \"0.0001\" in the same object as total_size",
+      "r5_claim": "'Gate contract-multiplier table for BTC_USDT' missing",
+      "r5_classification": "DOCUMENTATION_INCOMPLETE"
+    },
+    {
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "consequence": "reclassified SEMANTIC_CONFLICT: the ordering must be admitted as position-independent before any best-price derivation",
+      "measured": "the levels ARE price-ordered, in the documented ask direction and against the documented bid direction; the price-1 level with size 140 is a real resting order, and the ticker proves max-price is the best bid",
+      "r5_claim": "'the retained orderBook levels are not a price-ordered book ... the field semantics are unresolved and no transformation is inferred'",
+      "r5_classification": "DOCUMENTATION_INCOMPLETE"
+    },
+    {
+      "capture_id": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "consequence": "corrected to READY_FOR_OPERATOR_REVIEW with the contract class corrected",
+      "measured": "PF_XBTUSD is flexible_futures per the venue's instrument metadata, and the funding period is 1 hour per the venue's contract specification and its hourly historical funding timestamps",
+      "r5_claim": "instrument class INVERSE_PERPETUAL; funding interval undocumented",
+      "r5_classification": "DOCUMENTATION_INCOMPLETE"
+    },
+    {
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "consequence": "refined to CAPTURE_INCOMPLETE on provenance: the missing artefact is the request scope, not the provider document",
+      "measured": "the documentation DOES distinguish the two Rubik scopes, but both return the same [ts, ratio] shape and the capture records no URL or request parameters, so this payload's scope is not recoverable",
+      "r5_claim": "'longShortRatio denominator population / account scope' undocumented",
+      "r5_classification": "DOCUMENTATION_INCOMPLETE"
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT"
+}

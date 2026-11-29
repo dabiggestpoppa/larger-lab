@@ -1,0 +1,508 @@
+{
+  "classification_counts": {
+    "CAPTURE_INCOMPLETE": 1,
+    "READY_FOR_OPERATOR_REVIEW": 17,
+    "SEMANTIC_CONFLICT": 1,
+    "UNSUPPORTED": 1
+  },
+  "definition_payload_identities": {
+    "CAP-DERIBIT-TRADE-BTC-INVERSE-001": {
+      "agrees": true,
+      "identity": "amount == contracts x contract_size(10 USD)",
+      "trades_checked": 5
+    },
+    "CAP-GATE-BASIS-BTC-DELIVERY-001": {
+      "agrees": true,
+      "computed": "360.35",
+      "identity": "basis_value == mark_price - index_price"
+    },
+    "CAP-KRAKEN-BOOK-BTC-INVERSE-001": {
+      "agrees": true,
+      "identity": "max-price bid == ticker bid/bidSize; first ask == ticker ask/askSize",
+      "max_price_bid": [
+        59900,
+        0.1867
+      ],
+      "ticker_bid": [
+        59900,
+        0.1867
+      ]
+    },
+    "CAP-OKX-OI-BTC-INVERSE-001": {
+      "agrees": true,
+      "computed": "679024400.00000006700",
+      "identity": "oi x ctVal(100) == oiUsd",
+      "published": "679024400.000000067"
+    },
+    "CAP-OKX-OI-BTC-LINEAR-001": {
+      "agrees": true,
+      "computed": "32031.6505000001496",
+      "identity": "oi x ctVal(0.01) == oiCcy",
+      "published": "32031.6505000001496"
+    },
+    "CAP-OKX-OI-ETH-LINEAR-001": {
+      "agrees": true,
+      "computed": "673063.5900000014",
+      "identity": "oi x ctVal(0.1) == oiCcy",
+      "published": "673063.5900000014"
+    }
+  },
+  "fixtures": [
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-PERPETUAL",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "DERIBIT",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "ETH-PERPETUAL",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "DERIBIT",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-DERIBIT-OI-BTC-INVERSE-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-PERPETUAL",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "DERIBIT",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "classification": "UNSUPPORTED",
+      "executed": false,
+      "inherited_contract_class": null,
+      "instrument": "BTC futures board",
+      "native_semantics_documented": false,
+      "native_value_preserved": false,
+      "provider": "DERIBIT",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "CONTRACT_SUMMARY_METADATA"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-PERPETUAL",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "DERIBIT",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_TRADE"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC_USDT_20261225",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "GATE_DELIVERY",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_BASIS"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC_USDT",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "GATE_FUTURES",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-GATE-OI-BTC-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC_USDT",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "GATE_FUTURES",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "classification": "SEMANTIC_CONFLICT",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "PF_XBTUSD",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "KRAKEN_FUTURES",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "pi_xbtusd",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "KRAKEN_FUTURES",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_BOOK_METRIC"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "PF_XBTUSD",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "KRAKEN_FUTURES",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-BOOK-BTC-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-USDT-SWAP",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-FUNDING-BTC-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-USDT-SWAP",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-FUNDING-ETH-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "ETH-USDT-SWAP",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-USDT-SWAP family",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_LIQUIDATION"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-OI-BTC-INVERSE-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-USD-SWAP",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-OI-BTC-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-USDT-SWAP",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-OI-ETH-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "ETH-USDT-SWAP",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "classification": "CAPTURE_INCOMPLETE",
+      "executed": false,
+      "inherited_contract_class": null,
+      "instrument": "BTC-USDT-SWAP family",
+      "native_semantics_documented": false,
+      "native_value_preserved": false,
+      "provider": "OKX_SWAP",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_POSITIONING"
+    },
+    {
+      "approved": false,
+      "canonical_field_blocked": false,
+      "capture_id": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "classification": "READY_FOR_OPERATOR_REVIEW",
+      "executed": true,
+      "inherited_contract_class": null,
+      "instrument": "BTC-USDT-SWAP",
+      "native_semantics_documented": true,
+      "native_value_preserved": true,
+      "provider": "OKX_SWAP",
+      "review_state": "READY_FOR_OPERATOR_REVIEW",
+      "sensor_family": "MECHANICAL_TRADE"
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "measured_cells": {
+    "DERIBIT|CONTRACT_SUMMARY_METADATA|BTC futures board": "UNSUPPORTED",
+    "DERIBIT|MECHANICAL_BOOK_SNAPSHOT|BTC-PERPETUAL": "READY_FOR_OPERATOR_REVIEW",
+    "DERIBIT|MECHANICAL_BOOK_SNAPSHOT|ETH-PERPETUAL": "READY_FOR_OPERATOR_REVIEW",
+    "DERIBIT|MECHANICAL_OPEN_INTEREST|BTC-PERPETUAL": "READY_FOR_OPERATOR_REVIEW",
+    "DERIBIT|MECHANICAL_TRADE|BTC-PERPETUAL": "READY_FOR_OPERATOR_REVIEW",
+    "GATE_DELIVERY|MECHANICAL_BASIS|BTC_USDT_20261225": "READY_FOR_OPERATOR_REVIEW",
+    "GATE_FUTURES|MECHANICAL_FUNDING|BTC_USDT": "READY_FOR_OPERATOR_REVIEW",
+    "GATE_FUTURES|MECHANICAL_OPEN_INTEREST|BTC_USDT": "READY_FOR_OPERATOR_REVIEW",
+    "KRAKEN_FUTURES|MECHANICAL_BOOK_METRIC|pi_xbtusd": "READY_FOR_OPERATOR_REVIEW",
+    "KRAKEN_FUTURES|MECHANICAL_BOOK_SNAPSHOT|PF_XBTUSD": "SEMANTIC_CONFLICT",
+    "KRAKEN_FUTURES|MECHANICAL_FUNDING|PF_XBTUSD": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_BOOK_SNAPSHOT|BTC-USDT-SWAP": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_FUNDING|BTC-USDT-SWAP": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_FUNDING|ETH-USDT-SWAP": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_LIQUIDATION|BTC-USDT-SWAP family": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_OPEN_INTEREST|BTC-USD-SWAP": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_OPEN_INTEREST|BTC-USDT-SWAP": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_OPEN_INTEREST|ETH-USDT-SWAP": "READY_FOR_OPERATOR_REVIEW",
+    "OKX_SWAP|MECHANICAL_POSITIONING|BTC-USDT-SWAP family": "CAPTURE_INCOMPLETE",
+    "OKX_SWAP|MECHANICAL_TRADE|BTC-USDT-SWAP": "READY_FOR_OPERATOR_REVIEW"
+  },
+  "missing_cell_note": "these are the cells the frozen I20 corpus does not cover; resolving an existing fixture was prioritised over expanding the corpus",
+  "missing_cells": [
+    {
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_FUNDING",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_TRADE",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_FUNDING",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_TRADE",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "GATE_DELIVERY",
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_TRADE",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "NO_CAPTURE"
+    },
+    {
+      "contract_class": "INVERSE_PERPETUAL",
+      "provider": "OKX_SWAP",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "COVERAGE_CELL_ABSENT"
+    },
+    {
+      "contract_class": "LINEAR_PERPETUAL",
+      "provider": "DERIBIT",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "COVERAGE_CELL_ABSENT"
+    },
+    {
+      "contract_class": "flexible_futures",
+      "provider": "KRAKEN_FUTURES",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "state": "COVERAGE_CELL_ABSENT"
+    },
+    {
+      "contract_class": "DELIVERY",
+      "provider": "GATE_FUTURES",
+      "sensor_family": "MECHANICAL_BASIS",
+      "state": "COVERAGE_CELL_ABSENT"
+    }
+  ],
+  "section": "4 golden-fixture coverage matrix"
+}

@@ -1,0 +1,129 @@
+{
+  "admission": "NOT_ADMITTED \u2014 unsigned; see 06_authority_records.json",
+  "controls_required_before_admission": [
+    "an unknown unit token refuses",
+    "a field outside the enumerated table refuses",
+    "a dimension-changing conversion refuses",
+    "a derived USD field refuses while Tier D is blocked",
+    "an operator signature on the version; no flag, env var or test seam substitutes"
+  ],
+  "excluded_deliberately": [
+    "OKX_SWAP Rubik positioning ratio (scope unrecoverable)",
+    "GATE_DELIVERY basis_rate (convention undocumented)",
+    "KRAKEN_FUTURES analytics liquidity and slippage series (units undocumented)",
+    "any annualization of a funding rate",
+    "any USD-derived open interest, notional, or funding payment"
+  ],
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "methodology_version_proposed": "b5-i08-units-2",
+  "narrowest_defensible_surface": "Tier A plus Tier B for the seven enumerated instruments, with Tier D and Tier E blocked, and every unresolved field named in section 5 rather than defaulted",
+  "section": "5 native-unit methodology proposal",
+  "status": "PROPOSED_NOT_ADMITTED",
+  "supersedes": "b5-i08-units-1 (never admitted)",
+  "tiers": {
+    "A_documented_native_readings": [
+      {
+        "evidence": "OKX-OI-01",
+        "field": "OKX_SWAP.oi",
+        "unit": "CONTRACTS"
+      },
+      {
+        "evidence": "OKX-OI-02",
+        "field": "OKX_SWAP.oiCcy",
+        "unit": "BASE_ASSET"
+      },
+      {
+        "evidence": "OKX-OI-02",
+        "field": "OKX_SWAP.oiUsd",
+        "unit": "USD"
+      },
+      {
+        "evidence": "OKX-BOOK-01",
+        "field": "OKX_SWAP.book.level[1]",
+        "unit": "CONTRACTS"
+      },
+      {
+        "evidence": "OKX-TRADE-01",
+        "field": "OKX_SWAP.trade.sz",
+        "unit": "CONTRACTS"
+      },
+      {
+        "evidence": "OKX-LIQ-01",
+        "field": "OKX_SWAP.liquidation.sz",
+        "unit": "CONTRACTS"
+      },
+      {
+        "evidence": "OKX-FUND-01",
+        "field": "OKX_SWAP.funding.fundingRate",
+        "unit": "RATE_FRACTION per fundingTime interval"
+      },
+      {
+        "evidence": "DERI-BOOK-01",
+        "field": "DERIBIT.book.level[1]",
+        "unit": "USD"
+      },
+      {
+        "evidence": "DERI-TRADE-01",
+        "field": "DERIBIT.trade.amount",
+        "unit": "USD"
+      },
+      {
+        "evidence": "DERI-OI-01",
+        "field": "DERIBIT.open_interest",
+        "unit": "USD, 8-hour lagged"
+      },
+      {
+        "evidence": "GATE-FUND-01",
+        "field": "GATE_FUTURES.funding.funding_rate",
+        "unit": "RATE_FRACTION per funding_interval"
+      },
+      {
+        "evidence": "GATE-BASIS-01",
+        "field": "GATE_DELIVERY.basis_value",
+        "unit": "ABSOLUTE_PRICE"
+      },
+      {
+        "evidence": "KRKN-FUND-01",
+        "field": "KRAKEN_FUTURES.ticker.relativeFundingRate",
+        "unit": "RATE_FRACTION per 1 h"
+      },
+      {
+        "evidence": "KRKN-BOOK-01",
+        "field": "KRAKEN_FUTURES.book.level[1]",
+        "unit": "BASE_ASSET"
+      }
+    ],
+    "B_contract_multiplier": {
+      "contemporaneous_check": "the retained payload's own published triples agree exactly (OKX oi x ctVal = oiCcy), so the multiplier is not carried over from a later retrieval unchecked",
+      "limitation": "a multiplier read on 2026-11-29 does not establish the multiplier in force at an arbitrary historical instant; each observation needs its own contemporaneous check or a versioned contract-terms snapshot",
+      "rule": "CONTRACTS x ctVal x markPx (linear) or CONTRACTS x ctVal (inverse, USD)",
+      "values_read": {
+        "DERIBIT BTC-PERPETUAL": "10 USD",
+        "DERIBIT ETH-PERPETUAL": "1 USD",
+        "GATE BTC_USDT": "0.0001 BTC",
+        "KRAKEN PF_XBTUSD": "1 (base units)",
+        "OKX BTC-USD-SWAP": "100 USD",
+        "OKX BTC-USDT-SWAP": "0.01 BTC",
+        "OKX ETH-USDT-SWAP": "0.1 ETH"
+      }
+    },
+    "C_dimension_preserving_conversion": [
+      "CONTRACTS -> BASE_ASSET via ctVal (linear only)",
+      "CONTRACTS -> USD via ctVal (inverse only)",
+      "BASE_ASSET -> QUOTE_ASSET only with an admitted price observation"
+    ],
+    "D_usd_derived_values": {
+      "fields": [
+        "oi_usd",
+        "book_notional",
+        "liquidation_notional",
+        "funding_payment"
+      ],
+      "state": "BLOCKED"
+    },
+    "E_stablecoin_conversion": {
+      "reason": "no admissible FX basis; USDT is not treated as USD",
+      "state": "BLOCKED"
+    }
+  }
+}

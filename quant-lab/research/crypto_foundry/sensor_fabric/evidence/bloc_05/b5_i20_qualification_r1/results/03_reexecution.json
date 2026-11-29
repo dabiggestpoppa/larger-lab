@@ -1,0 +1,577 @@
+{
+  "checks": [
+    {
+      "check_id": "Q-01",
+      "claim": "the twenty retained captures are present and byte-identical",
+      "expected": "20/20 present and hash-identical",
+      "note": "no provider payload was added to the corpus",
+      "observed": {
+        "matched": 20,
+        "total": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-02",
+      "claim": "every first-party metadata artefact read by this lane is pinned by digest",
+      "expected": "8 artefacts with sha256",
+      "note": "",
+      "observed": 8,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-03",
+      "claim": "every semantic row names a first-party URL, a definition and its limitations",
+      "expected": "all rows first-party with definition and limitations",
+      "note": "",
+      "observed": {
+        "rows": 20,
+        "with_definition": 20,
+        "with_limitations": 20,
+        "with_url": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-04",
+      "claim": "a real definition that does not govern the retained payload is marked inapplicable",
+      "expected": "at least one inapplicable row, each with a stated reason",
+      "note": "",
+      "observed": {
+        "inapplicable": [
+          "OKX-POS-01",
+          "KRKN-METRIC-01"
+        ],
+        "reasons": {
+          "KRKN-METRIC-01": "the schema publishes the band/size labels in the field NAMES and states no unit, no currency and no denominator for either series",
+          "OKX-POS-01": "both endpoints return the same [ts, ratio] array shape, so the response body does not identify its own scope"
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-05",
+      "claim": "every fixture whose missing evidence is resolved now runs a production normalizer",
+      "expected": "18 executable fixtures executed",
+      "note": "the two non-executable fixtures are named in BLOCKED with an exact remediation",
+      "observed": 18,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-06",
+      "claim": "every executed fixture preserved its native value",
+      "expected": "18/18",
+      "note": "",
+      "observed": 18,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-07",
+      "claim": "no executed fixture was silently given a methodology version",
+      "expected": "0 fixtures with a non-empty methodology_version",
+      "note": "the canonical block stays empty because no methodology entry is admitted",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "Q-08",
+      "claim": "the Kraken bid-ordering deviation is recorded rather than hidden",
+      "expected": "one fixture with a recorded deviation",
+      "note": "",
+      "observed": [
+        "CAP-KRAKEN-BOOK-BTC-INVERSE-001"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "executed": 18,
+  "generation": "gen-i20-qualification-r1",
+  "lab": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1\\quant-lab",
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "native_preserved": 18,
+  "results": {
+    "CAP-DERIBIT-BOOK-BTC-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "BOOK_DEPTH_UNKNOWN",
+          "IDENTITY_PROVIDER_ID_MISSING",
+          "LINEAGE_COMPLETE",
+          "NO_SAFE_DEDUPE_KEY",
+          "SEMANTICS_UNVERIFIED",
+          "TIME_SEQUENCE_MISSING",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "ask_level_count": 5,
+        "best_bid_native": "59897.0",
+        "level_count": 5,
+        "result.bids[i][1]": "15530.0",
+        "unit_token": "USD"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_book_snapshot",
+      "ordering_deviation": null,
+      "raw_sha256": "1ce8360f6af18339a99a162669a402266bb34c8fa08614e260b4c03bbcd467f2"
+    },
+    "CAP-DERIBIT-BOOK-ETH-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "BOOK_DEPTH_UNKNOWN",
+          "IDENTITY_PROVIDER_ID_MISSING",
+          "LINEAGE_COMPLETE",
+          "NO_SAFE_DEDUPE_KEY",
+          "SEMANTICS_UNVERIFIED",
+          "TIME_SEQUENCE_MISSING",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "ask_level_count": 5,
+        "best_bid_native": "1662.05",
+        "level_count": 5,
+        "result.bids[i][1]": "4906.0",
+        "unit_token": "USD"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_book_snapshot",
+      "ordering_deviation": null,
+      "raw_sha256": "dc958b23e8a53b4d3afccee1dfaf480e7a804a7946f4b3f5205737a8341846f7"
+    },
+    "CAP-DERIBIT-OI-BTC-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "open_interest": "817904980",
+        "unit_token": "USD"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_open_interest",
+      "raw_sha256": "8d0e33b2f201f7d5e84270ac2c9bb5ec9e7a403844dfa53391f04012ed7c0e77"
+    },
+    "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001": {
+      "blocked_on": "futures-board summary metadata is not one of the frozen sensor families",
+      "classification": "UNSUPPORTED",
+      "exact_remediation": "none: retain as metadata only",
+      "executed": false,
+      "not_done_because": "no sensor family applies; extending the family list is out of scope"
+    },
+    "CAP-DERIBIT-TRADE-BTC-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "amount": "10000.0",
+        "px": "59174.5",
+        "trades_in_payload": 5,
+        "unit_token": "USD"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_trade",
+      "raw_sha256": "9f2200ec2854ac803cfb4ade3acbf743e4298704d158db17780331d59b1a081e"
+    },
+    "CAP-GATE-BASIS-BTC-DELIVERY-001": {
+      "basis_detail": {
+        "basis_rate_derivable": false,
+        "basis_rate_note": "identical 0.082225 in the retained and the fresh retrieval while basis_value moved 360.35 -> 355.11, so basis_rate is not a function of this observation and its convention is undocumented",
+        "basis_value_equals_mark_minus_index": true,
+        "measured_delta": "360.35"
+      },
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "REFERENCE_PRICE_UNAVAILABLE",
+          "SEMANTICS_UNVERIFIED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "basis_rate": "0.082225",
+        "basis_value": "360.35",
+        "index_price": "59244.59",
+        "mark_price": "59604.94",
+        "unit_token": "ABSOLUTE_PRICE"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_basis",
+      "raw_sha256": "f2bf287bc40277b46d6ab3f3f9d82322b38ef48b6ca09d282050541cc4aad5f8"
+    },
+    "CAP-GATE-FUNDING-BTC-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "funding_detail": {
+        "interval_evidence": "payload.funding_interval (documented seconds field)",
+        "interval_seconds": 28800
+      },
+      "native_fields": {
+        "funding_rate": "0.0000127",
+        "unit_token": "RATE_FRACTION"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_funding",
+      "raw_sha256": "0de13f14ab30b94ebad1b1e8208ba164317c904c7964b546a4f4c1bedbb55650"
+    },
+    "CAP-GATE-OI-BTC-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "total_size": "634706556",
+        "unit_token": "CONTRACTS"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_open_interest",
+      "raw_sha256": "6294de05b3242dca706be99bffb38c7105741f22ab36ca491ebe5dd7f8ed9359"
+    },
+    "CAP-KRAKEN-BOOK-BTC-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "BOOK_DEPTH_UNKNOWN",
+          "IDENTITY_PROVIDER_ID_MISSING",
+          "LINEAGE_COMPLETE",
+          "NO_SAFE_DEDUPE_KEY",
+          "SEMANTICS_UNVERIFIED",
+          "TIME_SEQUENCE_MISSING",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "ask_level_count": 1550,
+        "best_bid_native": "59900",
+        "level_count": 1147,
+        "orderBook.bids[i][1]": "0.1867",
+        "unit_token": "BASE_ASSET"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_book_snapshot",
+      "ordering_deviation": {
+        "documented": "OrderBook.bids: 'The outer list is sorted descending by bid price.'",
+        "observed": "bid prices ascend from 1 to 59900",
+        "tie_break": "the contemporaneous retained ticker's bid/bidSize equals the max-price level",
+        "transformation": "levels reordered best-first by price; no price or size value changed"
+      },
+      "raw_sha256": "0083fdbfb79681e1b9a003dd52f1420eb92b9dc3b5413f7b1944db7778b3560b"
+    },
+    "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "data.ask.bestPrice": "77741.5",
+        "data.bid.bestPrice": "77413",
+        "data.bid.liquidity05": "86725",
+        "metric_unit": "UNRESOLVED",
+        "points": 2000,
+        "unit_stated_in_payload": false
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_book_metric",
+      "raw_sha256": "d7432c5c277b3e27f732a76f5e228aa8555f27e9120ffe37a1e3947126a40028",
+      "records_executed": [
+        {
+          "canonical": {
+            "blocked_fields": [],
+            "canonical_values": {},
+            "methodology_version": "",
+            "quality_flags": [
+              "LINEAGE_COMPLETE",
+              "SEMANTICS_UNVERIFIED"
+            ]
+          },
+          "native": "86725",
+          "preserved": true,
+          "side": "BID"
+        },
+        {
+          "canonical": {
+            "blocked_fields": [],
+            "canonical_values": {},
+            "methodology_version": "",
+            "quality_flags": [
+              "LINEAGE_COMPLETE",
+              "SEMANTICS_UNVERIFIED"
+            ]
+          },
+          "native": "23613",
+          "preserved": true,
+          "side": "ASK"
+        }
+      ]
+    },
+    "CAP-KRAKEN-FUNDING-BTC-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "funding_detail": {
+        "absolute_funding_rate": "0.04439133684998005",
+        "absolute_rate_unit": "USD_PER_CONTRACT (not a fraction)",
+        "interval_evidence": "venue contract specification + hourly historical funding timestamps",
+        "interval_seconds": 3600
+      },
+      "native_fields": {
+        "relativeFundingRate": "7.41533333333E-7",
+        "unit_token": "RATE_FRACTION"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_funding",
+      "raw_sha256": "fff56b563fd37f15e61ab5f9f126044631f7f65bc8be56a184d49d19b716e3e6"
+    },
+    "CAP-OKX-BOOK-BTC-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "BOOK_DEPTH_UNKNOWN",
+          "IDENTITY_PROVIDER_ID_MISSING",
+          "LINEAGE_COMPLETE",
+          "NO_SAFE_DEDUPE_KEY",
+          "SEMANTICS_UNVERIFIED",
+          "TIME_SEQUENCE_MISSING",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "ask_level_count": 5,
+        "best_bid_native": "59930.5",
+        "data[0].bids[i][1]": "423.63",
+        "level_count": 5,
+        "unit_token": "CONTRACTS"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_book_snapshot",
+      "ordering_deviation": null,
+      "raw_sha256": "a552f246372f8938871ef32604eabdbcbadfe72e9040ead1d6c536c9aa8e928d"
+    },
+    "CAP-OKX-FUNDING-BTC-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "funding_detail": {
+        "interval_evidence": "fundingTime - prevFundingTime == nextFundingTime - fundingTime",
+        "interval_seconds": 28800,
+        "next_funding_rate": ""
+      },
+      "native_fields": {
+        "fundingRate": "0.0000533873148228",
+        "unit_token": "RATE_FRACTION"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_funding",
+      "raw_sha256": "1509ea09584ca17892da8dc3af504f806300d44b06d18e5993a88c3a411ac8ae"
+    },
+    "CAP-OKX-FUNDING-ETH-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "funding_detail": {
+        "interval_evidence": "fundingTime - prevFundingTime == nextFundingTime - fundingTime",
+        "interval_seconds": 28800,
+        "next_funding_rate": ""
+      },
+      "native_fields": {
+        "fundingRate": "0.0000083402171080",
+        "unit_token": "RATE_FRACTION"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_funding",
+      "raw_sha256": "ebc9425cb596e6f1a87e34eb9a4257cb12da98a08b426bdfc3f0ba009e46ac68"
+    },
+    "CAP-OKX-LIQUIDATION-BTC-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "IDENTITY_PROVIDER_ID_MISSING",
+          "LINEAGE_COMPLETE",
+          "NO_SAFE_DEDUPE_KEY",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "contract_law_observed": "the frozen input contract refuses a liquidation_event_id on an aggregate scope, so no single underlying event is invented from the bucket",
+      "executed": true,
+      "native_fields": {
+        "details[0].bkPx": "59283",
+        "details[0].sz": "5.36",
+        "details_in_bucket": 5,
+        "unit_token": "CONTRACTS"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_liquidation",
+      "raw_sha256": "a168e71734aeae2958880fdbecd1805c1c44d02abb055090cd4eabd26942f4a0"
+    },
+    "CAP-OKX-OI-BTC-INVERSE-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "oi": "6790244.00000000067",
+        "unit_token": "CONTRACTS"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_open_interest",
+      "raw_sha256": "9f3f5e7686b2b380e4ea5baeb2e3180453c01ef6bbe7090580a6ad8772170fc8"
+    },
+    "CAP-OKX-OI-BTC-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "oi": "3203165.05000001496",
+        "unit_token": "CONTRACTS"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_open_interest",
+      "raw_sha256": "37f2497349f1af0941bca58f21e409cd291d9d76504b1637f0cd07b3dd1c919e"
+    },
+    "CAP-OKX-OI-ETH-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "oi": "6730635.900000014",
+        "unit_token": "CONTRACTS"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_open_interest",
+      "raw_sha256": "203b43b10e9ff4cb952c91057c78cc63ebba544c78a5ee0cb75de3fd276ac06f"
+    },
+    "CAP-OKX-POSITIONING-BTC-LINEAR-001": {
+      "blocked_on": "the request scope (ccy vs instId) and period were not recorded in the capture record, and both Rubik endpoints return the same [ts, ratio] shape",
+      "classification": "CAPTURE_INCOMPLETE",
+      "exact_remediation": "one targeted public GET of /api/v5/rubik/stat/contracts/long-short-account-ratio-contract?instId=BTC-USDT-SWAP&period=5m recording the URL, parameters and response digest; the retained capture stays unchanged",
+      "executed": false,
+      "not_done_because": "this lane's new acquisition was scoped to the Gate basis question; the remediation is specified rather than executed"
+    },
+    "CAP-OKX-TRADE-BTC-LINEAR-001": {
+      "canonical": {
+        "blocked_fields": [],
+        "canonical_values": {},
+        "methodology_version": "",
+        "quality_flags": [
+          "LINEAGE_COMPLETE",
+          "SEMANTICS_UNVERIFIED",
+          "UNIT_CONVERSION_BLOCKED"
+        ]
+      },
+      "executed": true,
+      "native_fields": {
+        "px": "59206",
+        "sz": "0.02",
+        "trades_in_payload": 5,
+        "unit_token": "CONTRACTS"
+      },
+      "native_preserved": true,
+      "normalizer": "normalize_trade",
+      "raw_sha256": "3882edf92c544f0b5c272ff3f3df784316fa17c2a32c0ce297ba9ae8412b6b46"
+    }
+  },
+  "section": "3 production-execution results"
+}

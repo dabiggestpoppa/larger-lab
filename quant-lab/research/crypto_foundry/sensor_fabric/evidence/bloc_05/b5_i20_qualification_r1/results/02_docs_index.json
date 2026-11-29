@@ -1,0 +1,634 @@
+{
+  "counts": {
+    "payload_applicable": 18,
+    "payload_inapplicable": 2,
+    "rows": 20
+  },
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "metadata_artefacts": [
+    {
+      "bytes": 1117,
+      "key": "okx_instruments_btcusdt",
+      "kind": "provider_instrument_metadata",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\okx_instruments_btcusdt.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2"
+    },
+    {
+      "bytes": 1111,
+      "key": "okx_instruments_btcusd",
+      "kind": "provider_instrument_metadata",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\okx_instruments_btcusd.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "e8e86a6dca51837bb053c99ce68fc9b61ca200faf0a887baeddbacdf57817207"
+    },
+    {
+      "bytes": 1116,
+      "key": "okx_instruments_ethusdt",
+      "kind": "provider_instrument_metadata",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\okx_instruments_ethusdt.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "5e5de901b73c7236f43fff8e6086cacac133d7d8cdbd02a7c229d865dbde784c"
+    },
+    {
+      "bytes": 1010,
+      "key": "deribit_instrument_btcperp",
+      "kind": "provider_instrument_metadata",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\deribit_instrument_btcperp.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "20fb9a36cf0766d0b37c34d780349a08322d0cd15694b1b6413f07d0ed9fafdc"
+    },
+    {
+      "bytes": 1006,
+      "key": "deribit_instrument_ethperp",
+      "kind": "provider_instrument_metadata",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\deribit_instrument_ethperp.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "eee69ed00eb2c8ee38e132601f1eb43aa46adbcbcdebf361f752376f0083ead1"
+    },
+    {
+      "bytes": 792538,
+      "key": "kraken_instruments",
+      "kind": "provider_instrument_metadata",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\kraken_instruments.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "023c25c03d58f8201ec21532bbad9a6be71853feaebdf8e38a02b5802394f3c5"
+    },
+    {
+      "bytes": 1018226,
+      "key": "kraken_funding_history",
+      "kind": "provider_reference_series",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\kraken_funding_history.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "1efd0e4090c44fd611bde4937977cfc505ed985b0b600398a6007ec43202278f"
+    },
+    {
+      "bytes": 950,
+      "key": "gate_delivery_contract",
+      "kind": "provider_reference_series",
+      "path": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\.i20q\\meta\\gate_delivery_contract.json",
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "sha256": "4680f03c29f9bf19247e64a42bcae76dde293b67a9391ebaf3b93113818b047f"
+    }
+  ],
+  "non_claims": [
+    "No community discussion, inferred arithmetic or foreign-exchange convention is used as a definition.",
+    "No provider document was paraphrased into a unit the document does not state."
+  ],
+  "retrieved_at": "2026-11-29T19:10:00Z",
+  "section": "2 first-party documentation index",
+  "semantics": [
+    {
+      "applies_to": "FUTURES / SWAP / OPTION contracts",
+      "definition": "oi | String | Open interest in number of contracts",
+      "doc_section": "Public Data REST - GET /api/v5/public/open-interest - Response Parameters",
+      "evidence": [
+        "okx_instruments_btcusdt",
+        "okx_instruments_btcusd",
+        "okx_instruments_ethusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusd": "e8e86a6dca51837bb053c99ce68fc9b61ca200faf0a887baeddbacdf57817207",
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2",
+        "okx_instruments_ethusdt": "5e5de901b73c7236f43fff8e6086cacac133d7d8cdbd02a7c229d865dbde784c"
+      },
+      "field": "oi",
+      "first_party": true,
+      "id": "OKX-OI-01",
+      "limitations": [
+        "the document defines the field, not any single instrument's contract value",
+        "oiCcy and oiUsd are separate published fields, not conversions of oi by this document"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "Is public open interest 'oi' a contract count?",
+      "reading": "CONTRACTS",
+      "resolves": [
+        "CAP-OKX-OI-BTC-LINEAR-001",
+        "CAP-OKX-OI-BTC-INVERSE-001",
+        "CAP-OKX-OI-ETH-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "FUTURES / SWAP / OPTION contracts",
+      "definition": "oiCcy | String | Open interest in number of coin; oiUsd | String | Open interest in number of USD",
+      "doc_section": "Public Data REST - GET /api/v5/public/open-interest - Response Parameters",
+      "evidence": [
+        "okx_instruments_btcusdt",
+        "okx_instruments_btcusd",
+        "okx_instruments_ethusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusd": "e8e86a6dca51837bb053c99ce68fc9b61ca200faf0a887baeddbacdf57817207",
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2",
+        "okx_instruments_ethusdt": "5e5de901b73c7236f43fff8e6086cacac133d7d8cdbd02a7c229d865dbde784c"
+      },
+      "field": "oiCcy, oiUsd",
+      "first_party": true,
+      "id": "OKX-OI-02",
+      "limitations": [
+        "the document does not state how oiUsd is computed for an inverse contract; the measured identity oi x ctVal = oiUsd holds for the retained inverse capture"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "What are oiCcy and oiUsd, and do they differ from oi?",
+      "reading": "BASE_ASSET_QUANTITY, USD_NOTIONAL",
+      "resolves": [
+        "CAP-OKX-OI-BTC-LINEAR-001",
+        "CAP-OKX-OI-BTC-INVERSE-001",
+        "CAP-OKX-OI-ETH-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "per-instrument metadata published by the venue",
+      "definition": "ctVal | String | Face value of one contract. Denomination depends on ctType: for linear contracts, ctVal is in the base currency (e.g., ctVal=0.01 BTC for BTC-USDT-SWAP); for inverse contracts, ctVal is in USD (e.g., ctVal=100 USD for BTC-USD-SWAP). Notional: linear = sz x ctVal x markPx (in quote ccy); inverse = sz x ctVal (in USD, fixed)",
+      "doc_section": "Public Data REST - GET /api/v5/public/instruments - Response Parameters",
+      "evidence": [
+        "okx_instruments_btcusdt",
+        "okx_instruments_btcusd",
+        "okx_instruments_ethusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusd": "e8e86a6dca51837bb053c99ce68fc9b61ca200faf0a887baeddbacdf57817207",
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2",
+        "okx_instruments_ethusdt": "5e5de901b73c7236f43fff8e6086cacac133d7d8cdbd02a7c229d865dbde784c"
+      },
+      "field": "ctVal, ctValCcy, ctType",
+      "first_party": true,
+      "id": "OKX-CTVAL-01",
+      "limitations": [
+        "the multiplier is CURRENT instrument metadata retrieved 2026-11-29, not the multiplier in force at the 2026-11-28 capture instant; the retained payload's own oi/oiCcy/oiUsd triple is the only contemporaneous check and it agrees exactly",
+        "a current multiplier does not establish a historical multiplier"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "What is ctVal, and does it differ between linear and inverse?",
+      "reading": "0.01 BTC (linear BTC-USDT-SWAP); 100 USD (inverse BTC-USD-SWAP); 0.1 ETH (linear ETH-USDT-SWAP)",
+      "resolves": [
+        "CAP-OKX-OI-BTC-LINEAR-001",
+        "CAP-OKX-OI-BTC-INVERSE-001",
+        "CAP-OKX-OI-ETH-LINEAR-001",
+        "CAP-OKX-BOOK-BTC-LINEAR-001",
+        "CAP-OKX-TRADE-BTC-LINEAR-001",
+        "CAP-OKX-LIQUIDATION-BTC-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "SWAP and X-Perps FUTURES",
+      "definition": "fundingRate | String | Current funding rate; fundingTime | String | Settlement time; nextFundingTime | String | Forecasted funding time for the next period; ... the funding rate collection frequency, currently set at 8 hours, may be adjusted to higher frequencies such as 6 hours, 4 hours, 2 hours, or 1 hour. Thus, users should focus on the difference between fundingTime and nextFundingTime fields to determine the funding fee interval of a contract.",
+      "doc_section": "Public Data REST - GET /api/v5/public/funding-rate",
+      "evidence": [
+        "okx_instruments_btcusdt",
+        "okx_instruments_ethusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2",
+        "okx_instruments_ethusdt": "5e5de901b73c7236f43fff8e6086cacac133d7d8cdbd02a7c229d865dbde784c"
+      },
+      "field": "fundingRate, fundingTime, nextFundingTime, prevFundingTime",
+      "first_party": true,
+      "id": "OKX-FUND-01",
+      "limitations": [
+        "the interval is contract-specific and may change; it must be read per observation",
+        "the document does not state that fundingRate is annualized, and it must not be annualized without an admitted method"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "What is fundingRate, and how is the funding interval determined?",
+      "reading": "RATE_FRACTION per interval; interval 28,800 s measured from the payload",
+      "resolves": [
+        "CAP-OKX-FUNDING-BTC-LINEAR-001",
+        "CAP-OKX-FUNDING-ETH-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "all instruments on this endpoint",
+      "definition": "nextFundingRate | String | (no longer supported)",
+      "doc_section": "Public Data REST - GET /api/v5/public/funding-rate - Response Parameters",
+      "evidence": [
+        "okx_instruments_btcusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2"
+      },
+      "field": "nextFundingRate",
+      "first_party": true,
+      "id": "OKX-FUND-02",
+      "limitations": [
+        "the field is documented as unsupported rather than as absent, so a reader must not coerce the empty string to 0 and must not treat it as a prediction"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "Is the empty nextFundingRate a zero?",
+      "reading": "EMPTY_STRING_NOT_ZERO",
+      "resolves": [
+        "CAP-OKX-FUNDING-BTC-LINEAR-001",
+        "CAP-OKX-FUNDING-ETH-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "FUTURES / SWAP derivatives",
+      "definition": "An example of the array of asks and bids values: [\"411.8\", \"10\", \"4\"] - \"411.8\" is the depth price - \"10\" is the quantity at the price (number of contracts for derivatives, quantity in base currency for Spot and Spot Margin) - \"4\" is the number of orders at the price.",
+      "doc_section": "Market Data REST - GET /api/v5/market/books - Response Parameters",
+      "evidence": [
+        "okx_instruments_btcusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2"
+      },
+      "field": "data[0].bids[i][1]",
+      "first_party": true,
+      "id": "OKX-BOOK-01",
+      "limitations": [
+        "the retained level arrays carry FOUR elements, not the three the document's example shows; the trailing element is the per-level order count and the third element is constant \"0\" in the retained payload, so the third element's meaning is not authenticated by this document",
+        "sz=5 requests a bounded depth, so the snapshot is not full depth"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "What is the order-book level quantity unit?",
+      "reading": "CONTRACTS",
+      "resolves": [
+        "CAP-OKX-BOOK-BTC-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "FUTURES / SWAP / OPTION",
+      "definition": "sz | String | Trade quantity For spot trading, the unit is base currency For FUTURES / SWAP / OPTION, the unit is contract.",
+      "doc_section": "Market Data REST - GET /api/v5/market/trades - Response Parameters",
+      "evidence": [
+        "okx_instruments_btcusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2"
+      },
+      "field": "sz",
+      "first_party": true,
+      "id": "OKX-TRADE-01",
+      "limitations": [
+        "the document gives the unit, not the contract multiplier; the multiplier is the separate per-instrument ctVal row"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "What is a public trade 'sz' unit?",
+      "reading": "CONTRACTS",
+      "resolves": [
+        "CAP-OKX-TRADE-BTC-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "FUTURES / SWAP",
+      "definition": "bkPx | String | Liquidation mark price. The price of the transaction with the system's liquidation account, only applicable to FUTURES / SWAP; sz | String | Quantity of liquidation ... For FUTURES/SWAP, the unit is contract. ; 'Retrieve the recent liquidation orders. This data doesn't represent the total number of liquidations on OKX.'",
+      "doc_section": "Public Data - GET /api/v5/public/liquidation-orders (liquidation-orders channel fields)",
+      "evidence": [
+        "okx_instruments_btcusdt"
+      ],
+      "evidence_digests": {
+        "okx_instruments_btcusdt": "1a6eeb4c4cc625067010d0110718feaee4a6f03becc60f661b800acb4f5ac4e2"
+      },
+      "field": "details[i].sz, details[i].bkPx",
+      "first_party": true,
+      "id": "OKX-LIQ-01",
+      "limitations": [
+        "the venue states the feed is not a complete population of liquidations, so the capture cannot support a total-liquidation measure",
+        "bkPx is a liquidation mark price, not the traded price of the liquidation",
+        "the retained payload nests per-fill details under one instId bucket; the document does not pin the bucket window, so the aggregation scope is recorded as a provider multi-event aggregate and no window is asserted"
+      ],
+      "payload_applies": true,
+      "provider": "OKX_SWAP",
+      "question": "What are liquidation-order sz and bkPx, and what is the bucket?",
+      "reading": "CONTRACTS at a liquidation mark price, grouped per bucket",
+      "resolves": [
+        "CAP-OKX-LIQUIDATION-BTC-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "two distinct populations: a currency-wide aggregate across expiry and perpetual futures, and a single contract",
+      "definition": "currency variant: 'Retrieve the long/short ratio' keyed by ccy; contract variant: 'Retrieve the account long/short ratio of a contract' with instId | String | Yes | Instrument ID, eg: BTC-USDT-SWAP",
+      "doc_section": "Trading Data - GET /api/v5/rubik/stat/contracts/long-short-account-ratio (ccy) and .../long-short-account-ratio-contract (instId)",
+      "evidence": [],
+      "evidence_digests": {},
+      "field": "longShortRatio series",
+      "first_party": true,
+      "id": "OKX-POS-01",
+      "limitations": [
+        "both endpoints return the same [ts, ratio] array shape, so the response body does not identify its own scope",
+        "the retained capture records no request URL and no request parameters, so the ccy vs instId binding cannot be recovered from the bytes or from the capture record",
+        "a currency-level population must not be presented as instrument-specific"
+      ],
+      "payload_applies": false,
+      "provider": "OKX_SWAP",
+      "question": "Which Rubik endpoint produced the retained ratio series?",
+      "reading": "UNRESOLVED \u2014 scope not recoverable from the retained bytes",
+      "resolves": [],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.okx.com/docs-v5/en"
+    },
+    {
+      "applies_to": "per-instrument metadata published by the venue",
+      "definition": "instrument_type: 'reversed'; contract_size: 10.0; quote_currency: USD; settlement_currency: BTC; min_trade_amount: 10.0 (BTC-PERPETUAL). ETH-PERPETUAL: contract_size 1.0, min_trade_amount 1.0.",
+      "doc_section": "public/get_instrument - result.instrument_type, result.contract_size",
+      "evidence": [
+        "deribit_instrument_btcperp",
+        "deribit_instrument_ethperp"
+      ],
+      "evidence_digests": {
+        "deribit_instrument_btcperp": "20fb9a36cf0766d0b37c34d780349a08322d0cd15694b1b6413f07d0ed9fafdc",
+        "deribit_instrument_ethperp": "eee69ed00eb2c8ee38e132601f1eb43aa46adbcbcdebf361f752376f0083ead1"
+      },
+      "field": "instrument_type, contract_size",
+      "first_party": true,
+      "id": "DERI-INST-01",
+      "limitations": [
+        "retrieved 2026-11-29; a contract size change would not be visible in the retained 2026-11-28 payload, which is why the payload's own amount/contracts pair is used as the contemporaneous check"
+      ],
+      "payload_applies": true,
+      "provider": "DERIBIT",
+      "question": "What is the inverse contract's type and contract size?",
+      "reading": "reversed (inverse), contract_size 10.0 USD (BTC-PERPETUAL), 1.0 USD (ETH-PERPETUAL)",
+      "resolves": [
+        "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+        "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+        "CAP-DERIBIT-OI-BTC-INVERSE-001",
+        "CAP-DERIBIT-TRADE-BTC-INVERSE-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.deribit.com/api/v2/public/get_instrument"
+    },
+    {
+      "applies_to": "perpetual and inverse futures on this venue",
+      "definition": "'The response includes price levels sorted by price (bids descending, asks ascending).' bids: 'List of bids (price-amount pairs)'; asks: 'List of asks (price-amount pairs)'.",
+      "doc_section": "public/get_order_book",
+      "evidence": [
+        "deribit_instrument_btcperp",
+        "deribit_instrument_ethperp"
+      ],
+      "evidence_digests": {
+        "deribit_instrument_btcperp": "20fb9a36cf0766d0b37c34d780349a08322d0cd15694b1b6413f07d0ed9fafdc",
+        "deribit_instrument_ethperp": "eee69ed00eb2c8ee38e132601f1eb43aa46adbcbcdebf361f752376f0083ead1"
+      },
+      "field": "result.bids[i][1], result.asks[i][1], ordering",
+      "first_party": true,
+      "id": "DERI-BOOK-01",
+      "limitations": [
+        "the schema labels the pair 'price-amount' and does not repeat the amount unit on the order-book page; the USD reading rests on the venue's amount-unit convention stated for open_interest and trades plus the instrument contract_size, and is corroborated by the retained levels all being exact multiples of that contract_size on BTC-PERPETUAL"
+      ],
+      "payload_applies": true,
+      "provider": "DERIBIT",
+      "question": "What are order-book level amounts and their ordering?",
+      "reading": "USD notional per level; bids descending, asks ascending",
+      "resolves": [
+        "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+        "CAP-DERIBIT-BOOK-ETH-INVERSE-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://docs.deribit.com/api-reference/market-data/public-get_order_book"
+    },
+    {
+      "applies_to": "derivatives only",
+      "definition": "'The total amount of outstanding contracts in the corresponding amount units. For perpetual and inverse futures the amount is in USD units. For options and linear futures it is the underlying base currency coin. Always reported with an 8-hour delay, i.e. the open interest as of 8 hours ago, regardless of trade type (on-screen, Block Trade or Block RFQ).'",
+      "doc_section": "public/get_book_summary_by_instrument - result.open_interest",
+      "evidence": [
+        "deribit_instrument_btcperp"
+      ],
+      "evidence_digests": {
+        "deribit_instrument_btcperp": "20fb9a36cf0766d0b37c34d780349a08322d0cd15694b1b6413f07d0ed9fafdc"
+      },
+      "field": "open_interest",
+      "first_party": true,
+      "id": "DERI-OI-01",
+      "limitations": [
+        "the value is an 8-hour-lagged reading: its observation instant is not the capture instant, and a consumer that timestamps it at the response time back-dates the market state by up to 8 hours",
+        "the venue does not publish the lagged reference instant in the payload"
+      ],
+      "payload_applies": true,
+      "provider": "DERIBIT",
+      "question": "What is open_interest's denomination and availability?",
+      "reading": "USD notional for perpetual and inverse futures; reported with an 8-hour delay",
+      "resolves": [
+        "CAP-DERIBIT-OI-BTC-INVERSE-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://docs.deribit.com/api-reference/market-data/public-get_book_summary_by_instrument"
+    },
+    {
+      "applies_to": "perpetual and inverse futures",
+      "definition": "amount: 'Trade amount. For perpetual and inverse futures the amount is in USD units. For options and linear futures it is the underlying base currency coin.' contracts: 'Trade size in contract units (optional, may be absent in historical trades)'",
+      "doc_section": "public/get_last_trades_by_instrument - result.trades[]",
+      "evidence": [
+        "deribit_instrument_btcperp"
+      ],
+      "evidence_digests": {
+        "deribit_instrument_btcperp": "20fb9a36cf0766d0b37c34d780349a08322d0cd15694b1b6413f07d0ed9fafdc"
+      },
+      "field": "amount, contracts",
+      "first_party": true,
+      "id": "DERI-TRADE-01",
+      "limitations": [
+        "the document notes contracts may be absent in historical trades, so a reader must not require it for every trade"
+      ],
+      "payload_applies": true,
+      "provider": "DERIBIT",
+      "question": "What are trade 'amount' and 'contracts'?",
+      "reading": "amount = USD notional; contracts = contract count",
+      "resolves": [
+        "CAP-DERIBIT-TRADE-BTC-INVERSE-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://docs.deribit.com/api-reference/market-data/public-get_last_trades_by_instrument"
+    },
+    {
+      "applies_to": "USDT-settled linear contracts with type=direct",
+      "definition": "total_size: current total open interest of the contract (zh: '\u5f53\u524d\u5408\u7ea6\u603b\u6301\u4ed3\u91cf'); quanto_multiplier | string | 'The contract multiplier indicates how many units of the underlying asset the face value of one contract represents.'; type: 'inverse - inverse contract, direct - direct contract'",
+      "doc_section": "Futures - GET /futures/{settle}/tickers (FuturesTicker) and GET /futures/{settle}/contracts",
+      "evidence": [],
+      "evidence_digests": {},
+      "field": "total_size, position_size, quanto_multiplier",
+      "first_party": true,
+      "id": "GATE-OI-01",
+      "limitations": [
+        "the English ticker schema labels total_size without a unit; the contract-count reading rests on the multiplier definition plus the payload's own total_size x quanto_multiplier consistency, and is recorded as a provisional native reading rather than as a quoted unit sentence",
+        "the retained ticker carries no event time, so the observation instant is the capture instant, not a venue-published one"
+      ],
+      "payload_applies": true,
+      "provider": "GATE_FUTURES",
+      "question": "What is ticker total_size, and is the multiplier in the same payload?",
+      "reading": "total_size = CONTRACTS; quanto_multiplier present in the ticker itself",
+      "resolves": [
+        "CAP-GATE-OI-BTC-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.gate.com/docs/developers/apiv4/en/futures/"
+    },
+    {
+      "applies_to": "per-contract metadata",
+      "definition": "funding_interval | integer | 'Funding application interval, unit in seconds'; funding_next_apply | number | 'Next funding time'; funding_rate | string | 'Current funding rate'",
+      "doc_section": "Futures - GET /futures/{settle}/contracts/{contract} (Contract)",
+      "evidence": [],
+      "evidence_digests": {},
+      "field": "funding_interval, funding_next_apply, funding_rate",
+      "first_party": true,
+      "id": "GATE-FUND-01",
+      "limitations": [
+        "the retained document's funding_rate is the current rate, not a realized settlement for a closed interval"
+      ],
+      "payload_applies": true,
+      "provider": "GATE_FUTURES",
+      "question": "Is the funding interval published in the retained contract document?",
+      "reading": "28,800 s published in the payload; RATE_FRACTION per interval",
+      "resolves": [
+        "CAP-GATE-FUNDING-BTC-LINEAR-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.gate.com/docs/developers/apiv4/en/futures/"
+    },
+    {
+      "applies_to": "delivery contracts",
+      "definition": "basis_rate | string | 'Fair basis rate'; basis_value | string | 'Fair basis value'; basis_impact_value | string | 'Funding used for calculating impact bid, ask price'",
+      "doc_section": "Delivery - GET /delivery/{settle}/contracts/{contract} (DeliveryContract)",
+      "evidence": [
+        "gate_delivery_contract"
+      ],
+      "evidence_digests": {
+        "gate_delivery_contract": "4680f03c29f9bf19247e64a42bcae76dde293b67a9391ebaf3b93113818b047f"
+      },
+      "field": "basis_rate, basis_value",
+      "first_party": true,
+      "id": "GATE-BASIS-01",
+      "limitations": [
+        "the document names the fields 'fair basis rate/value' and states no formula, no annualization period and no denominator; the basis_rate convention is therefore NOT established and must not be derived",
+        "the retained capture carries both fields, so the earlier CAPTURE_INCOMPLETE classification is contradicted by its own bytes"
+      ],
+      "payload_applies": true,
+      "provider": "GATE_DELIVERY",
+      "question": "Does the retained delivery payload carry native basis fields?",
+      "reading": "basis_value = ABSOLUTE_PRICE (native); basis_rate convention undocumented",
+      "resolves": [
+        "CAP-GATE-BASIS-BTC-DELIVERY-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://www.gate.com/docs/developers/apiv4/en/delivery/"
+    },
+    {
+      "applies_to": "per-instrument metadata; governs PF_ symbols",
+      "definition": "type: 'flexible_futures \u2014 multi-collateral perpetuals and dated futures; futures_inverse \u2014 inverse perpetuals (BTC-settled)'; contractSize: 'The contract size of the Futures.'",
+      "doc_section": "Get instruments - Instrument.type / Instrument.contractSize",
+      "evidence": [
+        "kraken_instruments"
+      ],
+      "evidence_digests": {
+        "kraken_instruments": "023c25c03d58f8201ec21532bbad9a6be71853feaebdf8e38a02b5802394f3c5"
+      },
+      "field": "type, contractSize, base, quote",
+      "first_party": true,
+      "id": "KRKN-INST-01",
+      "limitations": [
+        "the retained capture's own contract_type label says INVERSE_PERPETUAL, which this first-party metadata contradicts; the inherited label is wrong and is corrected here",
+        "the document defines contractSize without naming its denomination; the base-asset reading is corroborated by the venue's own ticker definitions (vol24h = sum of sizes, volumeQuote = sum of size x price) applied to the retained ticker"
+      ],
+      "payload_applies": true,
+      "provider": "KRAKEN_FUTURES",
+      "question": "What contract class is PF_XBTUSD?",
+      "reading": "flexible_futures (multi-collateral, linear), contractSize 1, base BTC, quote USD",
+      "resolves": [
+        "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+        "CAP-KRAKEN-BOOK-BTC-INVERSE-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://docs.kraken.com/api/docs/futures-api/trading/get-instruments/"
+    },
+    {
+      "applies_to": "perpetual markets (flexible_futures and futures_inverse)",
+      "definition": "fundingRate: 'The current absolute funding rate.'; relativeFundingRate: 'The current relative funding rate.'; websocket ticker: 'relative_funding_rate: The absolute funding rate relative to the spot price at the time of funding rate calculation.'; support: 'The price difference is calculated hourly ... standardised to a per-hour basis. Permissible range per 1 hours: [-0.5%, +0.5%]'",
+      "doc_section": "Get tickers - fundingRate / relativeFundingRate; and Kraken Support, Linear Multi-M Derivatives contract specifications",
+      "evidence": [
+        "kraken_funding_history",
+        "kraken_instruments"
+      ],
+      "evidence_digests": {
+        "kraken_funding_history": "1efd0e4090c44fd611bde4937977cfc505ed985b0b600398a6007ec43202278f",
+        "kraken_instruments": "023c25c03d58f8201ec21532bbad9a6be71853feaebdf8e38a02b5802394f3c5"
+      },
+      "field": "fundingRate, relativeFundingRate",
+      "first_party": true,
+      "id": "KRKN-FUND-01",
+      "limitations": [
+        "the tickers document does not itself state the interval; the 1-hour interval rests on the venue's contract specification page and on the retained historical funding endpoint, whose published timestamps are hourly",
+        "fundingRate is an absolute amount, not a fraction, and must not be read as a rate fraction"
+      ],
+      "payload_applies": true,
+      "provider": "KRAKEN_FUTURES",
+      "question": "What are fundingRate and relativeFundingRate, and what is the interval?",
+      "reading": "fundingRate = absolute USD-per-contract; relativeFundingRate = dimensionless fraction per 1-hour period",
+      "resolves": [
+        "CAP-KRAKEN-FUNDING-BTC-INVERSE-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://docs.kraken.com/api-reference/market-data/get-tickers"
+    },
+    {
+      "applies_to": "all listed Futures contracts",
+      "definition": "asks: 'The first value of the inner list is the ask price, the second is the ask size. The outer list is sorted ascending by ask price.'; bids: 'The first value of the inner list is the bid price, the second is the bid size. The outer list is sorted descending by bid price.'",
+      "doc_section": "Get orderbook - OrderBook.asks / OrderBook.bids",
+      "evidence": [
+        "kraken_instruments"
+      ],
+      "evidence_digests": {
+        "kraken_instruments": "023c25c03d58f8201ec21532bbad9a6be71853feaebdf8e38a02b5802394f3c5"
+      },
+      "field": "orderBook.bids[i][1], orderBook.asks[i][1], ordering",
+      "first_party": true,
+      "id": "KRKN-BOOK-01",
+      "limitations": [
+        "the retained bytes contradict the documented bid ordering: bid prices ascend from 1 to 59,900, so a consumer following the document would read price 1 as the best bid",
+        "the contemporaneous retained ticker resolves the tie: its bid 59,900 / bidSize 0.1867 equals the LAST bid level and its ask 59,901 / askSize 0.308 equals the FIRST ask level, so the true best bid is the maximum-price level",
+        "the size unit is not stated on the order-book page; the base-asset reading rests on contractSize 1 plus the venue's ticker definitions applied to the retained ticker"
+      ],
+      "payload_applies": true,
+      "provider": "KRAKEN_FUTURES",
+      "question": "What is the order-book level size unit, and what is the documented ordering?",
+      "reading": "size = base asset (BTC); documented bids DESCENDING, observed bids ASCENDING",
+      "resolves": [
+        "CAP-KRAKEN-BOOK-BTC-INVERSE-001"
+      ],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://docs.kraken.com/api-reference/market-data/get-orderbook"
+    },
+    {
+      "applies_to": "Market Analytics orderbook series",
+      "definition": "AnalyticsSlippageData exposes slippage_1k, slippage_10k, slippage_100k, slippage_1m as NullableBigDecimal arrays; the orderbook analytics exposes liquidity_005, liquidity_01, liquidity_025, liquidity_05, liquidity_10, liquidity_100",
+      "doc_section": "Market Analytics - AnalyticsSlippageData / orderbook liquidity schema",
+      "evidence": [],
+      "evidence_digests": {},
+      "field": "data.bid.liquidity05, data.bid.slippage1m",
+      "first_party": true,
+      "id": "KRKN-METRIC-01",
+      "limitations": [
+        "the schema publishes the band/size labels in the field NAMES and states no unit, no currency and no denominator for either series",
+        "therefore neither the liquidity unit nor the slippage denomination is established; both are retained unresolved rather than inferred from magnitude"
+      ],
+      "payload_applies": false,
+      "provider": "KRAKEN_FUTURES",
+      "question": "Is the analytics liquidity or slippage series unit documented?",
+      "reading": "UNRESOLVED \u2014 series names are documented, units are not",
+      "resolves": [],
+      "retrieved_at": "2026-11-29T19:10:00Z",
+      "source_url": "https://docs.kraken.com/api-reference/analytics/get-liquidity-pool-statistic"
+    }
+  ]
+}

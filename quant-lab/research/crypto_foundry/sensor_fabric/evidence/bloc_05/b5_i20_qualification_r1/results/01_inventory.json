@@ -1,0 +1,265 @@
+{
+  "captures": 20,
+  "captures_detail": [
+    {
+      "bytes": 1105,
+      "capture_id": "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "instrument": "BTC-PERPETUAL",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "DERIBIT",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "1ce8360f6af18339a99a162669a402266bb34c8fa08614e260b4c03bbcd467f2"
+    },
+    {
+      "bytes": 1078,
+      "capture_id": "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "instrument": "ETH-PERPETUAL",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "DERIBIT",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "dc958b23e8a53b4d3afccee1dfaf480e7a804a7946f4b3f5205737a8341846f7"
+    },
+    {
+      "bytes": 742,
+      "capture_id": "CAP-DERIBIT-OI-BTC-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "instrument": "BTC-PERPETUAL",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "DERIBIT",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "8d0e33b2f201f7d5e84270ac2c9bb5ec9e7a403844dfa53391f04012ed7c0e77"
+    },
+    {
+      "bytes": 8110,
+      "capture_id": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "inherited_sensor_family": "CONTRACT_SUMMARY_METADATA",
+      "instrument": "BTC futures board",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "DERIBIT",
+      "retained_classification": "UNSUPPORTED",
+      "retained_executed": false,
+      "sha256": "04d44a67f93dae44701b6cdc483cb2384513153790839a89ac4c48ed4c60e30b"
+    },
+    {
+      "bytes": 1722,
+      "capture_id": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_TRADE",
+      "instrument": "BTC-PERPETUAL",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "DERIBIT",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": false,
+      "sha256": "9f2200ec2854ac803cfb4ade3acbf743e4298704d158db17780331d59b1a081e"
+    },
+    {
+      "bytes": 950,
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "inherited_sensor_family": "MECHANICAL_BASIS",
+      "instrument": "BTC_USDT_20261225",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "GATE_DELIVERY",
+      "retained_classification": "CAPTURE_INCOMPLETE",
+      "retained_executed": false,
+      "sha256": "f2bf287bc40277b46d6ab3f3f9d82322b38ef48b6ca09d282050541cc4aad5f8"
+    },
+    {
+      "bytes": 1330,
+      "capture_id": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_FUNDING",
+      "instrument": "BTC_USDT",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "GATE_FUTURES",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "0de13f14ab30b94ebad1b1e8208ba164317c904c7964b546a4f4c1bedbb55650"
+    },
+    {
+      "bytes": 511,
+      "capture_id": "CAP-GATE-OI-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "instrument": "BTC_USDT",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "GATE_FUTURES",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "6294de05b3242dca706be99bffb38c7105741f22ab36ca491ebe5dd7f8ed9359"
+    },
+    {
+      "bytes": 44651,
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "instrument": "PF_XBTUSD",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "KRAKEN_FUTURES",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": false,
+      "sha256": "0083fdbfb79681e1b9a003dd52f1420eb92b9dc3b5413f7b1944db7778b3560b"
+    },
+    {
+      "bytes": 362335,
+      "capture_id": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_BOOK_METRIC",
+      "instrument": "pi_xbtusd",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "KRAKEN_FUTURES",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "d7432c5c277b3e27f732a76f5e228aa8555f27e9120ffe37a1e3947126a40028"
+    },
+    {
+      "bytes": 124954,
+      "capture_id": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_FUNDING",
+      "instrument": "PF_XBTUSD",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "KRAKEN_FUTURES",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": false,
+      "sha256": "fff56b563fd37f15e61ab5f9f126044631f7f65bc8be56a184d49d19b716e3e6"
+    },
+    {
+      "bytes": 374,
+      "capture_id": "CAP-OKX-BOOK-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "instrument": "BTC-USDT-SWAP",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "a552f246372f8938871ef32604eabdbcbadfe72e9040ead1d6c536c9aa8e928d"
+    },
+    {
+      "bytes": 524,
+      "capture_id": "CAP-OKX-FUNDING-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_FUNDING",
+      "instrument": "BTC-USDT-SWAP",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "1509ea09584ca17892da8dc3af504f806300d44b06d18e5993a88c3a411ac8ae"
+    },
+    {
+      "bytes": 522,
+      "capture_id": "CAP-OKX-FUNDING-ETH-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_FUNDING",
+      "instrument": "ETH-USDT-SWAP",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "ebc9425cb596e6f1a87e34eb9a4257cb12da98a08b426bdfc3f0ba009e46ac68"
+    },
+    {
+      "bytes": 770,
+      "capture_id": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_LIQUIDATION",
+      "instrument": "BTC-USDT-SWAP family",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": false,
+      "sha256": "a168e71734aeae2958880fdbecd1805c1c44d02abb055090cd4eabd26942f4a0"
+    },
+    {
+      "bytes": 185,
+      "capture_id": "CAP-OKX-OI-BTC-INVERSE-001",
+      "inherited_sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "instrument": "BTC-USD-SWAP",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "9f3f5e7686b2b380e4ea5baeb2e3180453c01ef6bbe7090580a6ad8772170fc8"
+    },
+    {
+      "bytes": 188,
+      "capture_id": "CAP-OKX-OI-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "instrument": "BTC-USDT-SWAP",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "37f2497349f1af0941bca58f21e409cd291d9d76504b1637f0cd07b3dd1c919e"
+    },
+    {
+      "bytes": 183,
+      "capture_id": "CAP-OKX-OI-ETH-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "instrument": "ETH-USDT-SWAP",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": true,
+      "sha256": "203b43b10e9ff4cb952c91057c78cc63ebba544c78a5ee0cb75de3fd276ac06f"
+    },
+    {
+      "bytes": 14358,
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_POSITIONING",
+      "instrument": "BTC-USDT-SWAP family",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": false,
+      "sha256": "05aeb8e3cd8ea5737dd600d805c46ccc52fe8fbda2e433bc7a836c69c19dcf9e"
+    },
+    {
+      "bytes": 646,
+      "capture_id": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "inherited_sensor_family": "MECHANICAL_TRADE",
+      "instrument": "BTC-USDT-SWAP",
+      "matches_r5_matrix": true,
+      "present": true,
+      "provider": "OKX_SWAP",
+      "retained_classification": "DOCUMENTATION_INCOMPLETE",
+      "retained_executed": false,
+      "sha256": "3882edf92c544f0b5c272ff3f3df784316fa17c2a32c0ce297ba9ae8412b6b46"
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "Q-01",
+      "claim": "the twenty retained captures are present and byte-identical",
+      "expected": "20/20 present and hash-identical",
+      "note": "no provider payload was added to the corpus",
+      "observed": {
+        "matched": 20,
+        "total": 20
+      },
+      "status": "PASS"
+    }
+  ],
+  "corpus_composition": {
+    "external_authorised_store_b5r2": 20,
+    "note": "13 payloads in the b5r2 store, 6 in the b5-wave3-i20 store, 1 in-repo fixture"
+  },
+  "hash_matched": 20,
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "section": "1 updated evidence inventory"
+}
