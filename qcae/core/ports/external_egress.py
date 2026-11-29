@@ -564,12 +564,36 @@ class RunBudgetOwner(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def reserve(self, run_id: str, budget_id: str, quantities: dict) -> str:
-        """Atomically reserve budget capacity.
+    def reserve(
+        self,
+        run_id: str,
+        budget_id: str,
+        quantities: dict,
+        *,
+        plan_id: Optional[str] = None,
+        source_class: Optional[str] = None,
+        execution_id: Optional[str] = None,
+        attempt_id: Optional[str] = None,
+    ) -> str:
+        """Atomically reserve budget capacity for one exact execution attempt.
+
+        The normative identity contract: a reservation belongs to one run
+        (``run_id``), one immutable plan and budget identity
+        (``plan_id``/``budget_id``), one source class, one admitted logical
+        execution (``execution_id``) and one attempt (``attempt_id``).
+        Identity is part of the reservation, not a comment beside it:
+
+        * a caller-selected ``budget_id``/``plan_id`` that does not match the
+          bound run is refused, never silently retargeted;
+        * a repeated ``attempt_id`` in the same run is refused instead of
+          creating another independent dispatch reservation;
+        * ``quantities`` is a mapping of budget dimension name to amount in
+          that dimension's exact unit; non-finite amounts are refused.
 
         Transactional compare-and-reserve: spent + outstanding reservations
-        + new reservation must be within both run and source limits.
-        Concurrent callers cannot double spend. Returns a reservation ID.
+        + new reservation must be within both the run ceilings and the
+        per-source quota, for every applicable dimension. Concurrent callers
+        cannot double spend. Returns a reservation ID.
         """
         raise NotImplementedError
 
