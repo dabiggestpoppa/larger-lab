@@ -369,9 +369,13 @@ class RecordingAuthority:
         self.calls.append(("decide", envelope.envelope_id))
         return self._auth.decide(envelope)
 
-    def check_standing(self, envelope_id: str, decision_id: str) -> bool:
+    def validate_decision(self, envelope, decision) -> None:
+        self.calls.append(("validate", envelope.envelope_id))
+        return self._auth.validate_decision(envelope, decision)
+
+    def check_standing(self, envelope_id: str, decision_id: str, **kwargs) -> bool:
         self.calls.append(("standing", envelope_id, decision_id))
-        return self._auth.check_standing(envelope_id, decision_id)
+        return self._auth.check_standing(envelope_id, decision_id, **kwargs)
 
     def revoke(self, decision_id: str) -> None:
         self.calls.append(("revoke", decision_id))
@@ -589,10 +593,12 @@ class TestPositiveControl:
         assert ops.count("dispatch") >= 1
         assert ops.count("settle") >= 1
         auth_ops = [call[0] for call in auth.calls]
-        assert "decide" in auth_ops and "standing" in auth_ops
-        first_page_dispatch = ops.index("dispatch")
-        assert auth_ops.index("decide") < first_page_dispatch
-        assert auth_ops.index("standing") < first_page_dispatch
+        # Component-local order only: decide -> validate exact decision ->
+        # standing. Cross-component chronology is proven by the shared
+        # execution witness (T01), not by comparing indices across two
+        # separate recorders.
+        assert auth_ops[:3] == ["decide", "validate", "standing"]
+        assert ops.count("dispatch") >= 1 and ops.count("reserve") >= 1
         # Each page dispatch is followed by its settlement: the one-use
         # admission is consumed exactly once and the reservation is terminal.
         dispatches = [e for e in owner.events if e[0] == "dispatch"]

@@ -485,12 +485,40 @@ class ExternalEgressAuthority(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def check_standing(self, envelope_id: str, decision_id: str) -> bool:
+    def validate_decision(
+        self, envelope: ExternalEgressEnvelope, decision
+    ) -> None:
+        """Validate the returned decision before it may authorize transport.
+
+        Must raise unless the decision is a structurally valid GRANT that
+        binds exactly this envelope (identity and digest), the trusted issuer,
+        the authority domain, the current policy id/version, and an issuance
+        window ``issued_at < expiry <= envelope.deadline_utc``.
+
+        Concrete authorities must implement this. An authority that cannot
+        prove the exact decision fails closed; the adapter refuses to dispatch.
+        """
+        raise NotImplementedError
+
+    def check_standing(
+        self,
+        envelope_id: str,
+        decision_id: str,
+        *,
+        decision_digest: str = "",
+        envelope: Optional[ExternalEgressEnvelope] = None,
+    ) -> bool:
         """Return True only if the decision is currently standing (not
         expired or revoked) at the authoritative source.
 
         No stale cached grant is sufficient. An unavailable revocation
         source fails closed (returns False).
+
+        ``decision_digest`` is the digest of the exact decision the caller
+        received and ``envelope`` is the exact envelope it authorizes; when
+        supplied, the authority must re-validate that exact decision against
+        the authoritative record (a changed digest, expiry, scope or policy
+        is not standing) and reject a grant bound to a different envelope.
         """
         raise NotImplementedError
 

@@ -134,6 +134,7 @@ from qcae.core.external_egress.admission import (
     build_page_admission,
     consume_admission,
 )
+from qcae.core.external_egress.authority import EgressDecisionError
 from qcae.core.external_egress.budget import (
     BudgetDimension,
     ReserveError,
@@ -783,11 +784,19 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         return time.monotonic()
 
     def _verify_standing(self, authorization: SurfaceEgressAuthorization) -> bool:
-        """Re-check current standing of the exact authorization (fail closed)."""
+        """Re-check current standing of the exact authorization (fail closed).
+
+        The check is bound to the exact decision the adapter received (its
+        digest) and the exact envelope it authorizes, so a decision that was
+        changed after issuance does not become standing again, and a grant
+        bound to a different envelope never authorizes this one.
+        """
         try:
             return self._egress_authority.check_standing(
                 authorization.envelope.envelope_id,
                 authorization.decision.decision_id,
+                decision_digest=authorization.decision.digest(),
+                envelope=authorization.envelope,
             )
         except Exception:
             return False
@@ -836,6 +845,28 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             raise EgressAdmissionError(
                 "external egress authority raised while deciding " + surface.value
             )
+        # C04: validate the exact decision — type, outcome, envelope
+        # identity/digest, trusted issuer, domain, policy, and
+        # issued_at < expiry <= deadline — before the decision can reserve
+        # budget or authorize dispatch. An authority that cannot prove the
+        # exact decision fails closed. This runs before any attribute of the
+        # returned object is trusted, so a non-decision is refused as such.
+        try:
+            self._egress_authority.validate_decision(envelope, decision)
+        except EgressDecisionError as exc:
+            raise EgressAdmissionError(
+                "external egress decision rejected for "
+                + surface.value
+                + ": "
+                + str(exc)
+            )
+        except AttributeError:
+            raise EgressAdmissionError(
+                "external egress authority cannot validate the exact decision "
+                "for "
+                + surface.value
+                + "; failing closed"
+            )
         if decision.outcome is not EgressOutcome.GRANT:
             raise EgressAdmissionError(
                 "external egress not granted for "
@@ -845,7 +876,10 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             )
         try:
             standing = self._egress_authority.check_standing(
-                envelope.envelope_id, decision.decision_id
+                envelope.envelope_id,
+                decision.decision_id,
+                decision_digest=decision.digest(),
+                envelope=envelope,
             )
         except Exception:
             standing = False
@@ -1179,9 +1213,9 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 normalized.append(lead)
         lead_tuple: Tuple[CandidateLead, ...] = tuple(normalized)
 
-        completeness_note = "; ".join(part for part in completeness_note_parts if part)
         if status == AdapterStatus.OK and not lead_tuple:
             status = AdapterStatus.NO_RESULTS
+        completeness_note = "; ".join(part for part in completeness_note_parts if part)
 
         # Failure statuses require a non-empty message (port validation law);
         # the completeness note carries the reason the search did not complete.

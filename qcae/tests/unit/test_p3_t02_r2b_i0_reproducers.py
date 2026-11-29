@@ -199,8 +199,11 @@ class MutatingAuthority:
     def decide(self, envelope):
         return self._mutate(self._inner.decide(envelope))
 
+    def validate_decision(self, envelope, decision):
+        return self._inner.validate_decision(envelope, decision)
+
     def check_standing(self, envelope_id, decision_id, *args, **kwargs):
-        return self._inner.check_standing(envelope_id, decision_id)
+        return self._inner.check_standing(envelope_id, decision_id, *args, **kwargs)
 
     def revoke(self, decision_id):
         return self._inner.revoke(decision_id)

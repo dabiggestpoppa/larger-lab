@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from qcae.core.errors import QcaeValidationError
 from qcae.core.ports.external_egress import (
     EgressOutcome,
     ExternalEgressAuthority,
@@ -23,7 +24,112 @@ from qcae.core.ports.external_egress import (
     ExternalEgressEnvelope,
 )
 from qcae.core.serialization import sha256_of
+from qcae.core.validation import require_rfc3339_utc
 from qcae.core.external_egress.provisioning import Grant, GrantState, GrantStore
+
+
+class EgressDecisionError(QcaeValidationError):
+    """A returned decision does not authorize the exact envelope."""
+
+
+#: Decision fields that must be present and non-empty for a GRANT to be
+#: structurally valid. A missing field is a refusal, never a default.
+_REQUIRED_DECISION_FIELDS = (
+    "decision_id",
+    "envelope_id",
+    "envelope_digest",
+    "authenticated_issuer",
+    "authority_domain",
+    "authority_policy_id",
+    "authority_policy_version",
+    "issued_at",
+    "expiry",
+    "reason",
+    "rule_ref",
+)
+
+
+def validate_grant_decision(
+    envelope: ExternalEgressEnvelope,
+    decision,
+    *,
+    trusted_issuer: str,
+    authority_domain: str,
+    authority_policy_id: str,
+    authority_policy_version: str,
+) -> None:
+    """Raise :class:`EgressDecisionError` unless this decision authorizes
+    exactly this envelope under the configured authority policy.
+
+    Every check is exact: decision type and structure, envelope identity and
+    digest, trusted issuer provenance, authority domain, policy id/version,
+    and the issuance window ``issued_at < expiry <= envelope.deadline_utc``.
+    A valid GRANT record cannot authorize a different envelope, and a
+    decision whose digest, scope or expiry was changed cannot authorize this
+    one.
+    """
+    if not isinstance(decision, ExternalEgressDecision):
+        raise EgressDecisionError(
+            "authority returned " + type(decision).__name__ + ", not a decision"
+        )
+    if decision.outcome is not EgressOutcome.GRANT:
+        raise EgressDecisionError(
+            "decision outcome " + str(decision.outcome) + " is not GRANT"
+        )
+    for name in _REQUIRED_DECISION_FIELDS:
+        value = getattr(decision, name, None)
+        if not isinstance(value, str) or not value.strip():
+            raise EgressDecisionError(
+                "decision is missing required field " + repr(name)
+            )
+    if decision.envelope_id != envelope.envelope_id:
+        raise EgressDecisionError(
+            "decision envelopes " + decision.envelope_id + " != " + envelope.envelope_id
+        )
+    if decision.envelope_digest != envelope.digest():
+        raise EgressDecisionError("decision does not bind this exact envelope digest")
+    if decision.authenticated_issuer != trusted_issuer:
+        raise EgressDecisionError(
+            "decision issuer " + decision.authenticated_issuer + " is not trusted"
+        )
+    if decision.authority_domain != authority_domain:
+        raise EgressDecisionError(
+            "decision authority domain "
+            + decision.authority_domain
+            + " != "
+            + authority_domain
+        )
+    if decision.authority_policy_id != authority_policy_id:
+        raise EgressDecisionError("decision authority policy id mismatch")
+    if decision.authority_policy_version != authority_policy_version:
+        raise EgressDecisionError("decision authority policy version mismatch")
+    for field_name in ("issued_at", "expiry"):
+        try:
+            require_rfc3339_utc(getattr(decision, field_name), field_name)
+        except QcaeValidationError as exc:
+            raise EgressDecisionError(
+                "decision " + field_name + " is not RFC3339 UTC: " + str(exc)
+            )
+    try:
+        require_rfc3339_utc(envelope.deadline_utc, "envelope.deadline_utc")
+    except QcaeValidationError as exc:
+        raise EgressDecisionError(
+            "envelope deadline is not RFC3339 UTC: " + str(exc)
+        )
+    if not decision.issued_at < decision.expiry:
+        raise EgressDecisionError(
+            "decision issued_at "
+            + decision.issued_at
+            + " is not before expiry "
+            + decision.expiry
+        )
+    if decision.expiry > envelope.deadline_utc:
+        raise EgressDecisionError(
+            "decision expiry "
+            + decision.expiry
+            + " exceeds the envelope deadline "
+            + envelope.deadline_utc
+        )
 
 
 class TrustedExternalEgressAuthority(ExternalEgressAuthority):
@@ -182,30 +288,64 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
                 durable_decision_record_ref="",
             )
 
-        # A GRANT decision is identified by the grant that issued it, so
-        # check_standing can re-validate against the authoritative record.
-        decision_id = matching.grant_id
-        expiry = matching.expires_at
-        if expiry <= now:
-            expiry = now
+        return self._grant_decision(envelope, matching)
 
+    def _grant_decision(
+        self, envelope: ExternalEgressEnvelope, grant: Grant
+    ) -> ExternalEgressDecision:
+        """The canonical GRANT decision for this exact envelope and grant.
+
+        Fully determined by the authoritative grant record and the envelope,
+        so ``check_standing`` can rebuild it and compare digests: a decision
+        whose envelope digest, issuer, policy, expiry or scope was changed is
+        not the decision this grant issued. The validity window is the
+        grant's, clamped to the envelope deadline — a decision never claims
+        authority beyond the execution window it authorizes.
+        """
+        expiry = grant.expires_at
+        deadline = envelope.deadline_utc
+        if deadline and expiry > deadline:
+            expiry = deadline
         return ExternalEgressDecision(
-            decision_id=decision_id,
+            decision_id=grant.grant_id,
             envelope_id=envelope.envelope_id,
             envelope_digest=envelope.digest(),
             outcome=EgressOutcome.GRANT,
-            authenticated_issuer=matching.authenticated_issuer,
-            authority_domain=matching.authority_domain,
-            authority_policy_id=matching.authority_policy_id,
-            authority_policy_version=matching.authority_policy_version,
-            issued_at=now,
+            authenticated_issuer=grant.authenticated_issuer,
+            authority_domain=grant.authority_domain,
+            authority_policy_id=grant.authority_policy_id,
+            authority_policy_version=grant.authority_policy_version,
+            # ``valid_from`` is the instant this authorization became
+            # effective; the decision's issuance window is that window, never
+            # a window that predates or outlives the envelope.
+            issued_at=grant.valid_from,
             expiry=expiry,
-            reason=matching.notes or "grant covers this exact envelope",
-            rule_ref=matching.grant_id,
-            durable_decision_record_ref=matching.durable_record_ref or "",
+            reason=grant.notes or "grant covers this exact envelope",
+            rule_ref=grant.grant_id,
+            durable_decision_record_ref=grant.durable_record_ref or "",
         )
 
-    def check_standing(self, envelope_id: str, decision_id: str) -> bool:
+    def validate_decision(
+        self, envelope: ExternalEgressEnvelope, decision
+    ) -> None:
+        """Validate the exact decision against this authority's policy."""
+        validate_grant_decision(
+            envelope,
+            decision,
+            trusted_issuer=self._trusted_issuer or "",
+            authority_domain=self._authority_domain,
+            authority_policy_id=self._authority_policy_id,
+            authority_policy_version=self._authority_policy_version,
+        )
+
+    def check_standing(
+        self,
+        envelope_id: str,
+        decision_id: str,
+        *,
+        decision_digest: str = "",
+        envelope: Optional[ExternalEgressEnvelope] = None,
+    ) -> bool:
         """Return True only if the decision is currently standing.
 
         Standing is bound to the exact issued decision (the grant that
@@ -216,6 +356,12 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
         revoked or expired decision, a changed policy version, an
         unavailable store, or ambiguous duplicate active grants all fail
         closed (False).
+
+        When the caller supplies the exact envelope and the digest of the
+        decision it received, the authority rebuilds the decision from the
+        authoritative grant and requires an identical digest: a decision
+        whose digest, expiry, scope or policy was changed is not standing
+        even though its decision ID still resolves.
         """
         if not self._is_configured():
             return False
@@ -230,6 +376,17 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
             return False
         if grant.authority_policy_version != self._authority_policy_version:
             return False
+        if envelope is not None:
+            if envelope.envelope_id != envelope_id:
+                return False
+            if grant.envelope_digest != envelope.digest():
+                return False
+        if decision_digest:
+            if envelope is None:
+                return False
+            expected = self._grant_decision(envelope, grant)
+            if expected.digest() != decision_digest:
+                return False
         now = self._clock()
         if not grant.is_standing(now):
             return False
