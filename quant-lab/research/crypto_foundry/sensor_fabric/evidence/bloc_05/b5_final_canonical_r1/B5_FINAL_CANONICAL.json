@@ -1,0 +1,120 @@
+{
+  "admission_state": {
+    "ADMITTED_CUSTODY_SOURCE_RECORD_DIGESTS": [],
+    "B5_I08_UNITS_V1": "UNADMITTED",
+    "OPERATOR_ADMITTED_BINDING_VERSIONS": [],
+    "REPLAY_RECORD_BINDING_ESTABLISHED": false
+  },
+  "artifact_hashes": {
+    "B5_FINAL_CANONICAL_COLLECTION_ANCHOR.json": "43be71decf7ee41833648a1cbf2f5d73a6f5a9d3f28e977709a504c42a6f3355",
+    "B5_FINAL_CANONICAL_EVIDENCE.json": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+    "B5_FINAL_CANONICAL_GUARD_BASELINE.json": "eabf739bed799c819e9c93dad5eb39d8368f4b80100da69e7a4a973cbfba8b7d",
+    "B5_FINAL_CANONICAL_JUNIT.xml": "187ad803481ff8ea9e0139cc73194d24f8f361454c3f90041d0275ce31eed422",
+    "B5_FINAL_CANONICAL_PARTITION_MANIFEST.json": "ed84922950731c62a82e5166dc830fb494c2b57fd85017097ef4633a0ed6cc5c",
+    "B5_FINAL_CANONICAL_RECORDS.jsonl": "67427e292d57328e72d54e4b2ced56f4cfd452e12fa78cf43f397d05b11d9ace"
+  },
+  "collection": {
+    "collection_errors": [],
+    "count": 5395,
+    "digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+    "malformed_count": 0
+  },
+  "configuration": {
+    "collection_recollected": true,
+    "deterministic_python": "PYTHONDONTWRITEBYTECODE=1",
+    "external_artifact_directory": "C:/tmp/b5-wave4-canonical",
+    "partition_timeout_seconds": 5400,
+    "partitions": 1,
+    "thread_caps": "one across BLAS/OMP/MKL/NUMEXPR",
+    "workers": 1
+  },
+  "directive": "AUTHORIZE_BOUNDED_REGRESSION_AND_DETERMINISM_CLOSURE",
+  "execution": {
+    "counts": {
+      "errored": 0,
+      "failed": 0,
+      "passed": 5384,
+      "skipped": 11
+    },
+    "extra_count": 0,
+    "finished_at": "2026-11-29T18:28:57+00:00",
+    "missing_count": 0,
+    "started_at": "2026-11-29T18:10:36+00:00",
+    "wall_clock_seconds": 1101
+  },
+  "gates": {
+    "DUPLICATE_REVISION_GATE": "NOT_EARNED",
+    "GOLDEN_T0_T1_GATE": "NOT_EARNED",
+    "LINEAGE_GATE": "NOT_CLOSED",
+    "REPLAY_RECORD_BINDING_ESTABLISHED": false,
+    "REPLAY_SAFETY_GATE": "NOT_EARNED",
+    "UNIT_GATE": "OPEN"
+  },
+  "i22_order_law": {
+    "canonicalised": [
+      "assembled_record_ids",
+      "native_projection_digest",
+      "identity_digests",
+      "duplicate_candidate_ids",
+      "query_row_ids",
+      "input_evidence_digest"
+    ],
+    "invariance_measured": "whole replay payload rebuilt from a permuted replication",
+    "projection_association": "projection travels with its record id; never sorted independently",
+    "version": "b5-i22-golden-replay-3"
+  },
+  "mission": "SENSOR-B5-WAVE4-R3-REGRESSION-RECOVERY",
+  "not_claimed": [
+    "provider approval",
+    "methodology admission",
+    "custody authorization",
+    "second-host reproduction",
+    "Bloc 6 advancement",
+    "production merge"
+  ],
+  "protected_evidence": {
+    "admitted_into_bloc_5_scope": false,
+    "all_byte_identical": true,
+    "baseline_commit": "231dc0909",
+    "bloc_04_files_checked": 257
+  },
+  "record": "B5_FINAL_CANONICAL_GREEN_R1",
+  "recovered_nodes": {
+    "count": 8,
+    "nodes": [
+      "test_b5_i05_scope_audit.py::test_only_the_authorized_paths_were_added_since_the_i05_base",
+      "test_b5_i10_scope_audit.py::test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+      "test_b5_p3_consumer_policy.py::test_the_accepting_branch_requires_the_record_binding_contract",
+      "test_b5_p3_consumer_rebinding.py::test_the_accept_row_requires_every_prerequisite",
+      "test_b5_p3_consumer_rebinding.py::test_f1_the_unresolved_binding_guard_is_executable_and_off",
+      "test_b5_p3_consumer_security.py::TestMutationControls::test_removing_rebinding_lets_swapped_bytes_through",
+      "test_b5_p3_consumer_security.py::TestMutationControls::test_removing_the_replay_gate_lets_a_blocked_record_through",
+      "test_b5_wave3_contracts.py::test_d_two_offline_replays_produce_one_digest"
+    ],
+    "result": "8 passed"
+  },
+  "restoration": {
+    "paths": 11,
+    "verified": true
+  },
+  "run_id": "b5-wave4-r5",
+  "state": "B5_FINAL_CANONICAL_GREEN_AWAITING_INDEPENDENT_ACCEPTANCE",
+  "superseded": {
+    "b5-wave4-r2 (b9bb1dd73)": "GREEN 5,362/0/11",
+    "b5-wave4-r3 (14eaa8f5b)": "RED 5,371/8/11 (regression source, preserved)",
+    "b5-wave4-r4 (35985fe43)": "GREEN 5,379/0/11"
+  },
+  "tested_tree": {
+    "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+    "clean_after": true,
+    "clean_before": true,
+    "commit": "12298a610d8490f1f5272c8806015faec37c3af2",
+    "staging": "exact-path only; no blanket staging after test execution",
+    "untracked_added": []
+  },
+  "verdict": {
+    "assurance": "ANCHORED_COMPLETE",
+    "disposition": "COMPLETE",
+    "test_outcome": "GREEN"
+  }
+}
