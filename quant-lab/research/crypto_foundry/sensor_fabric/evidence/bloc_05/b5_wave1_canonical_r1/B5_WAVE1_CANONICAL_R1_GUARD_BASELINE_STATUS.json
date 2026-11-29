@@ -1,0 +1,20 @@
+{
+  "artifact": "B5_WAVE1_CANONICAL_R1_GUARD_BASELINE.json",
+  "explanation": "The external guard_baseline.json was written to a temporary directory and was not retained. The retained bundle records the eleven guarded paths that were restored and that restoration was verified, but it does not record the baseline digests themselves, so no baseline can be reconstructed. This file is a statement of absence, not a substitute artefact.",
+  "guarded_paths_recorded_in_bundle": [
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+  ],
+  "original_retained": false,
+  "restoration_verified": true,
+  "status": "NOT_RETAINED_AND_NOT_DERIVABLE"
+}

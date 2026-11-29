@@ -554,10 +554,13 @@ P2A_TIME_VALIDATION_SHA256 = (
 #: its own producer -- the same cascade, one inventory line per amended file.
 #: Every earlier value above stays for the historical record; this is the
 #: operative pin.
-WAVE3_TIME_VALIDATION_SHA256 = (
-    "2d88518e355affcd6ed09e71b7dca41149bea3221cddd1a40835ae19a6b32eed"
+#: Wave 4 re-published the inventory-carrying artifact because the Wave 4 test
+#: files joined the scope inventory; the Wave 3 bytes are retained above as the
+#: historical pin and the current bytes are pinned here.
+WAVE4_TIME_VALIDATION_SHA256 = (
+    "58e8a48dd9b679595b0818bc068c4cea6a1da09d39544c49135bd8870fd22da8"
 )
-WAVE2_TIME_VALIDATION_SHA256 = WAVE3_TIME_VALIDATION_SHA256
+WAVE2_TIME_VALIDATION_SHA256 = WAVE4_TIME_VALIDATION_SHA256
 
 
 def test_prior_checkpoint_evidence_bytes_are_unchanged() -> None:

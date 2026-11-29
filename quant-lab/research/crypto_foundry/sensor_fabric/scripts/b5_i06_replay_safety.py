@@ -1258,12 +1258,32 @@ WAVE3_DISCLOSED_EVIDENCE_SHA256 = {
     ),
 }
 
+WAVE4_DISCLOSED_SHA256 = {
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": (
+        "0e826baca6ae917c522e8ff9431d97431b2c97ca5f7c5c774e4581d52f363ae5"
+    ),
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py": (
+        "8562bfdda1b6cb9780379fd1228c6a6409e14805da09689832ce87f1e4291de7"
+    ),
+}
+
+WAVE4_DISCLOSED_EVIDENCE_SHA256 = {
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_time_validation.json": (
+        "58e8a48dd9b679595b0818bc068c4cea6a1da09d39544c49135bd8870fd22da8"
+    ),
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_semantic_validation.json": (
+        "ea69e7d8d92fd5ac25189611d100311c551852073b9df0d32378f266f4127d84"
+    ),
+}
+
 CURRENT_DISCLOSED_SHA256.update(WAVE1_DISCLOSED_SHA256)
 CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE1_DISCLOSED_EVIDENCE_SHA256)
 CURRENT_DISCLOSED_SHA256.update(WAVE2_DISCLOSED_SHA256)
 CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE2_DISCLOSED_EVIDENCE_SHA256)
 CURRENT_DISCLOSED_SHA256.update(WAVE3_DISCLOSED_SHA256)
 CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE3_DISCLOSED_EVIDENCE_SHA256)
+CURRENT_DISCLOSED_SHA256.update(WAVE4_DISCLOSED_SHA256)
+CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE4_DISCLOSED_EVIDENCE_SHA256)
 
 #: The exact test paths row ``no_i05_test_diff_vs_base`` has always measured.
 I06_SEALED_TEST_PATHS = (

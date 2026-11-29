@@ -465,7 +465,7 @@
     "src/crypto_sensor_fabric/normalization/common/methodologies.py": "2f3ec79da6493d9a06ab4e3ae201b3dcf8f527ced80d6afc32231fc7d2100814",
     "src/crypto_sensor_fabric/normalization/common/semantic_registry.py": "40115411fb47e8c66a083a8e4c65ce402beff5feb054266c6a68d4636ae59f38",
     "tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py": "9cf0f4ae303619518c72ad98e1aaccd3b88d930ea5b2f7303c8627c83d0fcb36",
-    "tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": "df6fab125d496a79c7b908791752684111bb5bfd097d4269baecaf0665b5e0ea",
+    "tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": "0e826baca6ae917c522e8ff9431d97431b2c97ca5f7c5c774e4581d52f363ae5",
     "tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py": "cb1ccced7f8159969ef2248b727b96f8498b95153e7c6605a92ce196615f77b0",
     "tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py": "181ddfc461f31a2cc1ea64f13420c4333d5c7d0a62270478dd073df9443ca629",
     "tests/crypto_sensor_fabric/normalization/test_b5_i09_semantics.py": "92c2d941f01462c18d115c915df50c3e0a4a420c9bc304f5b1dd32af5d91d0fa",
