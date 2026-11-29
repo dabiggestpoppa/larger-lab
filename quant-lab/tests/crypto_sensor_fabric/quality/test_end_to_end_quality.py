@@ -1,0 +1,299 @@
+"""SENSOR-B6-I16 — batch quality pass and the composed offline pipeline.
+
+This is the integration oracle: synthetic T1 rows in, quality/mode/eligibility out.
+Nothing here contacts a provider, and nothing claims a real historical pass.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from crypto_sensor_fabric.contracts.enums import (
+    EvidenceClass,
+    SemanticEquivalence,
+    SensorFamily,
+)
+from crypto_sensor_fabric.normalization.enums import (
+    BLOCKED_STATUS_MISSINGNESS_REASON,
+    NormalizationStatus,
+)
+from crypto_sensor_fabric.quality.enums import (
+    AlignmentState,
+    DisagreementClass,
+    EmptySemantics,
+    FreeOnlyState,
+    FreshnessState,
+    IndependenceClass,
+    OperatingMode,
+    QualityStatus,
+    RedundancyClass,
+    T2Operation,
+)
+from crypto_sensor_fabric.quality.freshness import FreshnessPolicy, assess_freshness
+from crypto_sensor_fabric.quality.models import (
+    ContinuationPermissions,
+    ObservationExpectation,
+    ObservationRef,
+    SourceCandidate,
+    canonical_decision_bytes,
+)
+from crypto_sensor_fabric.quality.observation_health import BatchRow, run_batch_quality_pass
+from crypto_sensor_fabric.quality.operating_mode import decide_operating_mode
+from crypto_sensor_fabric.quality.policy import load_policy_bundle
+from crypto_sensor_fabric.quality.quorum import evaluate_quorum
+from crypto_sensor_fabric.quality.reconciliation import reconcile
+from crypto_sensor_fabric.quality.routing import RoutingRequest, select_sources
+from crypto_sensor_fabric.quality.scoring import (
+    QualityInputs,
+    QualityScoringPolicy,
+    evaluate_quality,
+)
+from crypto_sensor_fabric.probes.enums import Granularity
+from crypto_sensor_fabric.quality.enums import HistoricalLive, UniverseTier
+from crypto_sensor_fabric.storage.enums import RevisionState
+
+CONFIG_DIR = Path(__file__).resolve().parents[3] / "config" / "crypto_sensor_fabric"
+
+
+def _expectation(build, **overrides: object) -> ObservationExpectation:
+    payload: dict[str, object] = {
+        "provider_id": "KRAKEN_FUTURES",
+        "feed_id": "kraken_liq",
+        "sensor_family": SensorFamily.MECHANICAL_LIQUIDATION,
+        "instrument_id": "BTCUSDT",
+        "expected_cadence_seconds": 300,
+        "allowed_lateness_seconds": 30,
+        "empty_semantics": EmptySemantics.MEASURED_ZERO_SUPPORTED,
+        "policy_version": "qp-1",
+    }
+    payload.update(overrides)
+    return ObservationExpectation(**payload)  # type: ignore[arg-type]
+
+
+def _fresh(build, expectation, *, as_of_minutes: int = 5):
+    return assess_freshness(
+        expectation=expectation,
+        observed_at=build.ts(5),
+        as_of=build.ts(as_of_minutes),
+        policy=FreshnessPolicy(policy_version="fp-1"),
+    )
+
+
+def _row(build, *, record_id: str = "t1r-1", **record_overrides: object):
+    record = build.t1_envelope(record_id=record_id, **record_overrides)
+    expectation = _expectation(build, provider_id=record.provider)
+    return BatchRow(record=record, expectation=expectation, freshness=_fresh(build, expectation))
+
+
+def test_a_clean_admitted_batch_is_not_blocked(build) -> None:
+    result = run_batch_quality_pass(
+        (_row(build), _row(build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES")),
+        scope=build.scope(),
+        versions=build.versions(),
+        generation_id="gen-synth-1",
+    )
+    assert result.data_blocked is False
+    assert result.blocked_row_count == 0
+    assert result.replay_eligible_count == 2
+    assert result.synthetic_generation is True
+
+
+def test_an_unadmitted_generation_produces_data_blocked(build) -> None:
+    result = run_batch_quality_pass(
+        (_row(build),),
+        scope=build.scope(),
+        versions=build.versions(),
+        generation_id="gen-synth-1",
+        admitted=False,
+    )
+    assert result.data_blocked is True
+    assert result.replay_eligible_count == 0
+    assert result.reason_codes[0].value == "T1_GENERATION_UNVERIFIED"
+    assert any(
+        reason.value == "T1_GENERATION_UNVERIFIED" for reason in result.assessments[0].reasons
+    )
+
+
+def test_a_blocked_row_is_reported_not_dropped(build) -> None:
+    blocked_status, blocked_reason = next(iter(BLOCKED_STATUS_MISSINGNESS_REASON.items()))
+    result = run_batch_quality_pass(
+        (
+            _row(build),
+            _row(
+                build,
+                record_id="t1r-2",
+                status=blocked_status,
+                missingness=blocked_reason,
+            ),
+        ),
+        scope=build.scope(),
+        versions=build.versions(),
+        generation_id="gen-synth-1",
+    )
+    assert result.row_count == 2
+    assert result.blocked_row_count == 1
+    assert result.data_blocked is True
+    assert {row.t1_record_id for row in result.assessments} == {"t1r-1", "t1r-2"}
+
+
+def test_a_stale_row_is_not_replay_eligible(build) -> None:
+    record = build.t1_envelope(record_id="t1r-stale")
+    expectation = _expectation(build)
+    row = BatchRow(
+        record=record,
+        expectation=expectation,
+        freshness=_fresh(build, expectation, as_of_minutes=60),
+    )
+    result = run_batch_quality_pass(
+        (row,),
+        scope=build.scope(),
+        versions=build.versions(),
+        generation_id="gen-synth-1",
+    )
+    assessment = result.assessments[0]
+    assert assessment.replay_eligible is False
+    assert any(reason.value == "REPLAY_NOT_ELIGIBLE" for reason in assessment.reasons)
+
+
+def test_a_revision_mutation_is_not_replay_eligible(build) -> None:
+    result = run_batch_quality_pass(
+        (_row(build, revision_state=RevisionState.SOURCE_MUTATION),),
+        scope=build.scope(),
+        versions=build.versions(),
+        generation_id="gen-synth-1",
+    )
+    assert result.assessments[0].replay_eligible is False
+    assert result.assessments[0].data_blocked is False
+
+
+def test_the_batch_pass_is_byte_deterministic(build) -> None:
+    rows = (_row(build), _row(build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES"))
+    first = run_batch_quality_pass(
+        rows, scope=build.scope(), versions=build.versions(), generation_id="gen-synth-1"
+    )
+    second = run_batch_quality_pass(
+        rows, scope=build.scope(), versions=build.versions(), generation_id="gen-synth-1"
+    )
+    assert canonical_decision_bytes(first) == canonical_decision_bytes(second)
+
+
+def _candidate(source_id: str, provider: str, venue: str, group: str) -> SourceCandidate:
+    return SourceCandidate(
+        source_id=source_id,
+        provider_id=provider,
+        venue_id=venue,
+        evidence_class=EvidenceClass.FIRST_PARTY_EXCHANGE,
+        semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+        independence_group_id=group,
+        independence_class=IndependenceClass.INDEPENDENT_VENUES,
+    )
+
+
+def test_the_composed_pipeline_reaches_full_without_a_cross_venue_value(build) -> None:
+    bundle = load_policy_bundle(CONFIG_DIR)
+    versions = bundle.versions(
+        t1_generation="gen-synth-1", quorum_policy_id="q-liq-u0-strict"
+    )
+    scope = build.scope()
+    candidates = (
+        _candidate("KRAKEN_LIQ", "KRAKEN_FUTURES", "KRAKEN_FUTURES", "kraken"),
+        _candidate("GATE_LIQ", "GATE_FUTURES", "GATE_FUTURES", "gate"),
+    )
+
+    quorum = evaluate_quorum(
+        bundle.quorum_policy("q-liq-u0-strict"), candidates, scope=scope, versions=versions
+    )
+    assert quorum.quorum_met is True
+
+    coverage = build.coverage()
+    quality = evaluate_quality(
+        QualityInputs(
+            t1_quality=build.t1_quality(),
+            semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+            free_only_state=FreeOnlyState.PASS,
+            revision_state=RevisionState.STABLE,
+            freshness=FreshnessState.FRESH,
+            coverage=coverage,
+            independence_units=2,
+            redundancy_class=RedundancyClass.R2_TWO_INDEPENDENT,
+            agreement=DisagreementClass.LOW_EXPECTED,
+        ),
+        scope=scope,
+        versions=versions,
+        policy=QualityScoringPolicy(policy_version=bundle.quality.policy_version),
+    )
+    assert quality.quality_status is QualityStatus.HIGH
+
+    mode = decide_operating_mode(
+        scope=scope,
+        versions=versions,
+        quality=quality,
+        quorum=quorum,
+        coverage=coverage,
+        permissions=ContinuationPermissions(),
+    )
+    assert mode.mode is OperatingMode.FULL
+
+    _, eligibility = reconcile(
+        (
+            ObservationRef(
+                observation_id="obs-kraken",
+                source_id="KRAKEN_LIQ",
+                provider_id="KRAKEN_FUTURES",
+                venue_id="KRAKEN_FUTURES",
+                semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+                independence_group_id="kraken",
+            ),
+            ObservationRef(
+                observation_id="obs-gate",
+                source_id="GATE_LIQ",
+                provider_id="GATE_FUTURES",
+                venue_id="GATE_FUTURES",
+                semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+                independence_group_id="gate",
+            ),
+        ),
+        scope=scope,
+        versions=versions,
+        window_start=build.ts(0),
+        window_end=build.ts(5),
+        time_alignment_state=AlignmentState.ALIGNED,
+        unit_alignment_state=AlignmentState.ALIGNED,
+        methodology_alignment_state=AlignmentState.ALIGNED,
+        quality_mode=mode.mode,
+        coverage=coverage,
+    )
+    assert T2Operation.NOTIONAL_SUM in eligibility.allowed_operations
+
+    request = RoutingRequest(
+        sensor_family=SensorFamily.MECHANICAL_LIQUIDATION,
+        historical_or_live=HistoricalLive.HISTORICAL,
+        universe_tier=UniverseTier.U0,
+        granularity=Granularity.G5M,
+        instrument_family="BTC_LINEAR_PERP",
+    )
+    routing = select_sources(
+        request=request,
+        table=bundle.routes,
+        candidates=candidates,
+        permissions=ContinuationPermissions(),
+        scope=scope,
+        versions=versions,
+    )
+    assert routing.mode is OperatingMode.FULL
+    assert set(routing.venue_ids) == {"KRAKEN_FUTURES", "GATE_FUTURES"}
+
+
+def test_no_pipeline_decision_carries_the_t1_generation_forward_untouched(build) -> None:
+    versions = build.versions()
+    quorum = evaluate_quorum(
+        load_policy_bundle(CONFIG_DIR).quorum_policy("q-liq-u0-strict"),
+        (
+            _candidate("KRAKEN_LIQ", "KRAKEN_FUTURES", "KRAKEN_FUTURES", "kraken"),
+            _candidate("GATE_LIQ", "GATE_FUTURES", "GATE_FUTURES", "gate"),
+        ),
+        scope=build.scope(),
+        versions=versions,
+    )
+    assert quorum.versions.t1_generation == versions.t1_generation

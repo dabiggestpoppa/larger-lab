@@ -17,6 +17,9 @@ Two laws are carried verbatim from Bloc 5:
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import NamedTuple
+
 from ..contracts.base import coerce_utc
 from ..contracts.enums import QualityFlag
 from ..normalization.enums import (
@@ -36,6 +39,8 @@ from .enums import (
     MissingnessState,
 )
 from .models import (
+    BatchQualityPass,
+    BatchRowAssessment,
     DecisionScope,
     DecisionVersions,
     FreshnessAssessment,
@@ -44,9 +49,11 @@ from .models import (
 )
 
 __all__ = [
+    "BatchRow",
     "assess_observation_health",
     "health_of_dimension_states",
     "measured_zero_evidence",
+    "run_batch_quality_pass",
 ]
 
 
@@ -239,4 +246,110 @@ def assess_observation_health(
         lineage_refs=lineage_refs,
         reason_codes=(decision_reason,),
         quality_flags=_flags(record),
+    )
+
+
+# ---------------------------------------------------------------------------
+# I16 — batch quality pass over an explicit synthetic T1 generation
+# ---------------------------------------------------------------------------
+
+#: Missingness states that BLOCK a row.  Derived from the vocabulary rather than
+#: listed by hand, so a blocked state added later cannot silently become usable.
+_BLOCKING_MISSINGNESS = frozenset(
+    state
+    for state in MissingnessState
+    if state.name.endswith("_BLOCKED") or state.name == "UNSUPPORTED"
+)
+
+_REPLAY_READY = frozenset(
+    {
+        QualityDimensionState.VERIFIED,
+        QualityDimensionState.ACCEPTABLE_WITH_FLAGS,
+    }
+)
+
+
+class BatchRow(NamedTuple):
+    """One prepared batch input: the row, its expectation and its freshness.
+
+    Kept as a tuple (not a model) because it is a CALL signature: the batch pass
+    consumes already-assessed evidence and must not re-derive an expectation it was
+    not given.
+    """
+
+    record: T1BaseEnvelope
+    expectation: ObservationExpectation
+    freshness: FreshnessAssessment
+
+
+def run_batch_quality_pass(rows: Sequence[BatchRow], *, scope: DecisionScope,
+                           versions: DecisionVersions, generation_id: str,
+                           admitted: bool = True,
+                           synthetic_generation: bool = True) -> BatchQualityPass:
+    """Run the quality pass across a whole T1 generation.
+
+    An unadmitted generation, or a row whose replay eligibility cannot be
+    established, produces ``data_blocked`` for that row.  The pass is therefore a
+    wall wherever evidence is not usable — never a green run over unknown data,
+    and never a claim of a real historical quality pass while the generation is
+    synthetic.
+    """
+    assessments: list[BatchRowAssessment] = []
+    for row in rows:
+        snapshot: ObservationHealthSnapshot = assess_observation_health(
+            row.record,
+            expectation=row.expectation,
+            freshness=row.freshness,
+            scope=scope,
+            versions=versions,
+        )
+        missingness = snapshot.expected_observation_state
+        reasons: list[DecisionReason] = list(snapshot.reason_codes)
+        blocked = (not admitted) or missingness in _BLOCKING_MISSINGNESS
+        if not admitted:
+            reasons.append(DecisionReason.T1_GENERATION_UNVERIFIED)
+        replay_eligible = (
+            admitted
+            and not blocked
+            and row.record.normalization_status
+            in (NormalizationStatus.NORMALIZED, NormalizationStatus.PARTIALLY_NORMALIZED)
+            and row.record.quality.replay_quality in _REPLAY_READY
+            and row.freshness.state
+            in (FreshnessState.FRESH, FreshnessState.LATE_WITHIN_TOLERANCE)
+            and row.record.source_revision_state is not RevisionState.SOURCE_MUTATION
+        )
+        if not replay_eligible and DecisionReason.REPLAY_NOT_ELIGIBLE not in reasons:
+            reasons.append(DecisionReason.REPLAY_NOT_ELIGIBLE)
+        assessments.append(
+            BatchRowAssessment(
+                t1_record_id=row.record.t1_record_id,
+                provider_id=row.record.provider,
+                venue_id=row.record.venue,
+                native_instrument=row.record.native_instrument,
+                missingness=missingness,
+                quality_status=snapshot.quality_status,
+                data_blocked=blocked,
+                replay_eligible=replay_eligible,
+                reasons=tuple(dict.fromkeys(reasons)),
+            )
+        )
+
+    blocked_count = sum(1 for row in assessments if row.data_blocked)
+    return BatchQualityPass(
+        scope=scope,
+        versions=versions,
+        generation_id=generation_id,
+        synthetic_generation=synthetic_generation,
+        row_count=len(assessments),
+        assessments=tuple(assessments),
+        blocked_row_count=blocked_count,
+        replay_eligible_count=sum(
+            1 for row in assessments if row.replay_eligible
+        ),
+        data_blocked=blocked_count > 0,
+        reason_codes=(
+            DecisionReason.T1_GENERATION_UNVERIFIED,
+        )
+        if not admitted
+        else (DecisionReason.T1_GENERATION_VERIFIED,),
     )
