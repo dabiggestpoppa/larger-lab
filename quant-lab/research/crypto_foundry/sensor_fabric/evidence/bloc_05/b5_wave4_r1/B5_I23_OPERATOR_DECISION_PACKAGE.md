@@ -13,7 +13,10 @@ to B or C.
 
 | Role | Commit |
 |---|---|
-| Final implementation candidate (canonically tested) | `b9bb1dd7330789b1ef057f3122cc2d928e8a8c96` |
+| **Final implementation candidate (canonically tested)** | **`35985fe43ecb60e2870c910df3a1ce492a43c1fb`** |
+| Residual closure: replay bypass + golden content substitution | `14eaa8f5b` |
+| Protected Bloc 4 evidence restored, P3 controls aligned | `35985fe43` |
+| Wave 4 candidate before the residual closure (superseded) | `b9bb1dd7330789b1ef057f3122cc2d928e8a8c96` |
 | Query exclusion/absence correction | `5bfe454a3` |
 | I14 range-aware sequence law | `1b1f0ac44` |
 | Replay binding + custody source completion | `b458a9c32` |
@@ -57,7 +60,9 @@ performed**; nothing here substitutes for it.
 | Wave 1 | `bc53ada80` | 5,096 / `33c37400…` | 5,085 passed, 11 skips |
 | Wave 3 | `ba714debd` | 5,315 / `32c18aea…` | 5,304 passed, 11 skips |
 | Wave 4 first attempt | `98127bebd` | 5,373 / `d287fe28…` | **RED**, 2 governance drifts (retained) |
-| **Wave 4 accepted** | `b9bb1dd733` | 5,373 / `d287fe28…` | **5,362 passed, 0 failed, 11 skips**, 1,613 s, anchored |
+| Wave 4 second | `b9bb1dd733` | 5,373 / `d287fe28…` | GREEN, 5,362 passed, 1,613 s |
+| Residual closure first attempt | `14eaa8f5b` | 5,390 / `c86ad849…` | **RED**, 8 (staged Bloc 4 dirt + P3 boolean controls) |
+| **Accepted** | **`35985fe43`** | 5,390 / `c86ad849…` | **5,379 passed, 0 failed, 11 skips**, 1,016 s, anchored |
 
 The first Wave 4 run failed on two governance rows because four new test files
 were untracked when the I11R2 audit was last published; committing them moved the
@@ -65,13 +70,34 @@ tracked-Python count from 1,148 to 1,152. Commit `b9bb1dd73` republished the aud
 mechanically (one line). The failed run is kept as evidence that the canonical
 check detects drift.
 
+The residual-closure attempt `14eaa8f5b` was RED for two reasons that the
+canonical check named precisely: a blanket stage had swept eleven regenerable
+Bloc 4 artifacts into the tree, and four P3-era tests still reached an acceptance
+by flipping the global boolean. Both were repaired in `35985fe43`, and the second
+of them is the bypass this closure exists to remove.
+
 The 11 skips are the same nine POSIX/symlink/privilege controls and two opt-in
 controls as the earlier waves; no Wave 2, 3 or 4 assertion is suppressed.
+
+## 4b. Residual closure (R2)
+
+The per-record replay requirement is now absolute: no bindings, an empty
+collection, partial coverage, duplicate bindings, a foreign artifact or a wrong
+revision/cutoff all refuse, and the global flag is no longer read at the query
+boundary or in the consumer hook. The golden chain now preserves every validated
+envelope field by digest, requires native evidence for family fields, runs the
+duplicate and revision engines for real, and refuses a query that answers over a
+generation other than the one it reproduced. The full record, including every
+control, is in `B5_WAVE4_R2_RESIDUAL_CLOSURE.md`.
 
 ## 5. I20 coverage and limits
 
 - No ratified I20 corpus exists in this repository, and this closure did not
   create one.
+- The twenty retained provider captures were **not available** in this
+  workspace, so none was processed. Their five-way classification is fixed in
+  `B5_WAVE4_R2_RESIDUAL_CLOSURE.md` section 4, and nothing about them is claimed
+  here.
 - The I22 reproduction runs over synthetic fixtures and can accept
   `PARTIAL_PROVIDER` inputs, but only a `RATIFIED_GOLDEN` outcome could support
   `GOLDEN_T0_T1_GATE`, and none was produced.
