@@ -140,6 +140,23 @@ class BookUpdateSemantics(str, Enum):
         return self.value
 
 
+class ProviderSequenceConvention(str, Enum):
+    """What a provider's sequence token denotes.  Declared, never assumed.
+
+    ``HEAD`` - the token is the update's FIRST sequence number.
+    ``TAIL`` - the token is the update's LAST sequence number.
+    ``UNKNOWN`` - the provider publishes no documented convention, so no
+    contiguity claim can be made from it.
+    """
+
+    HEAD = "HEAD"
+    TAIL = "TAIL"
+    UNKNOWN = "UNKNOWN"
+
+    def __str__(self) -> str:  # pragma: no cover - trivial
+        return self.value
+
+
 class BookSequenceStatus(str, Enum):
     """Whether the provider sequence proves this update followed its predecessor.
 
@@ -165,29 +182,107 @@ class BookMetricSource(str, Enum):
         return self.value
 
 
+_RANGE_SEPARATORS = ("..", ":")
+
+
+def _parse_sequence_token(token: str | None) -> tuple[int, int] | None:
+    """Parse one sequence token into (start, end).  ``None`` when unparseable.
+
+    A token may be a single number (a one-element range) or an inclusive range
+    written ``start..end`` (``start:end`` is accepted as the same convention).
+    """
+    if token is None:
+        return None
+    text = token.strip()
+    for separator in _RANGE_SEPARATORS:
+        if separator in text:
+            head_text, _, tail_text = text.partition(separator)
+            try:
+                return int(head_text), int(tail_text)
+            except (TypeError, ValueError):
+                return None
+    try:
+        value = int(text)
+    except (TypeError, ValueError):
+        return None
+    return value, value
+
+
 def classify_sequence(
-    sequence: str | None, previous_sequence: str | None
+    sequence: str | None,
+    previous_sequence: str | None,
+    *,
+    sequence_end: str | None = None,
+    previous_sequence_end: str | None = None,
+    convention: ProviderSequenceConvention = ProviderSequenceConvention.HEAD,
 ) -> BookSequenceStatus:
     """Classify one update against its predecessor.  Never interpolates.
 
-    * both integers and consecutive -> ``CONTIGUOUS``
-    * both integers and the successor is not exactly previous + 1 -> ``GAP_DETECTED``
-    * either token missing or non-numeric -> ``UNKNOWN_SEQUENCE``
-    * a non-increasing pair is a contradiction, refused rather than classified
+    The law is stated over RANGES, because a provider update may cover several
+    messages: the update is contiguous when the FIRST sequence number it covers
+    is exactly one past the LAST number its predecessor covered.  Classifying on
+    a bare ``+1`` of whichever endpoint the adapter happened to pass made the
+    same contiguous update ``CONTIGUOUS`` or ``GAP_DETECTED`` depending on
+    whether the adapter passed ``1001`` or ``1005`` after ``1000``; that false
+    gap is the defect this law closes.
+
+    * contiguous range -> ``CONTIGUOUS``
+    * a range that starts beyond the predecessor's end -> ``GAP_DETECTED``
+    * missing or non-numeric information -> ``UNKNOWN_SEQUENCE``
+    * a range that starts at or before the predecessor's end -> contradiction,
+      refused; a restart at the beginning of the sequence space is an
+      ``UNKNOWN_SEQUENCE`` because a reset cannot be told from a contradiction
+    * a TAIL-convention adapter that passes only the tail cannot prove where the
+      range began: ``UNKNOWN_SEQUENCE``, never a claimed gap
+
+    Full live reconstruction and epoch recovery remain the recorder's work: this
+    classifies, it never fills a gap.
     """
     if sequence is None or previous_sequence is None:
         return BookSequenceStatus.UNKNOWN_SEQUENCE
-    try:
-        current = int(sequence)
-        previous = int(previous_sequence)
-    except (TypeError, ValueError):
+    if convention is ProviderSequenceConvention.UNKNOWN:
         return BookSequenceStatus.UNKNOWN_SEQUENCE
-    if current <= previous:
+
+    current = _parse_sequence_token(sequence)
+    if current is None:
+        return BookSequenceStatus.UNKNOWN_SEQUENCE
+    current_start, current_end = current
+    if sequence_end is not None:
+        parsed_end = _parse_sequence_token(sequence_end)
+        if parsed_end is None:
+            return BookSequenceStatus.UNKNOWN_SEQUENCE
+        current_end = parsed_end[1]
+    elif convention is ProviderSequenceConvention.TAIL:
+        # The token may be the END of a range whose start was never reported.
+        return BookSequenceStatus.UNKNOWN_SEQUENCE
+
+    previous = _parse_sequence_token(previous_sequence)
+    if previous is None:
+        return BookSequenceStatus.UNKNOWN_SEQUENCE
+    _, previous_end = previous
+    if previous_sequence_end is not None:
+        parsed_previous_end = _parse_sequence_token(previous_sequence_end)
+        if parsed_previous_end is None:
+            return BookSequenceStatus.UNKNOWN_SEQUENCE
+        previous_end = parsed_previous_end[1]
+
+    if current_end < current_start:
         raise ValueError(
-            f"provider sequence did not advance ({previous} -> {current}): a "
-            "non-increasing sequence contradicts the update itself"
+            f"provider sequence range is reversed ({current_start} -> "
+            f"{current_end}): a range cannot end before it begins"
         )
-    if current == previous + 1:
+    if current_start <= previous_end:
+        if current_start <= 1:
+            # A restart at the beginning of the sequence space is a provider
+            # epoch reset.  It cannot be told apart from a contradiction here,
+            # so it fails closed rather than being silently accepted.
+            return BookSequenceStatus.UNKNOWN_SEQUENCE
+        raise ValueError(
+            f"provider sequence did not advance ({previous_end} -> "
+            f"{current_start}): a non-increasing sequence contradicts the "
+            "update itself"
+        )
+    if current_start == previous_end + 1:
         return BookSequenceStatus.CONTIGUOUS
     return BookSequenceStatus.GAP_DETECTED
 
@@ -238,6 +333,13 @@ class BookSnapshotObservationInput(NormalizationModelBase):
     snapshot_id: OpaqueIdentifier | None = None
     sequence: OpaqueIdentifier | None = None
     previous_sequence: OpaqueIdentifier | None = None
+    #: The inclusive END of a multi-message update, when the provider publishes
+    #: ranges.  ``sequence`` is then the range's first number.
+    sequence_end: OpaqueIdentifier | None = None
+    previous_sequence_end: OpaqueIdentifier | None = None
+    #: What the provider's token denotes.  UNDOCUMENTED conventions may not make
+    #: a contiguity claim.
+    sequence_convention: ProviderSequenceConvention = ProviderSequenceConvention.HEAD
 
     update_semantics: BookUpdateSemantics
     bids: tuple[BookLevelInput, ...] = Field(min_length=1)
@@ -732,7 +834,13 @@ def normalize_book_snapshot(
     )
     admitted_unit = first_level.unit_reading if admission.admitted else None
 
-    sequence_status = classify_sequence(payload.sequence, payload.previous_sequence)
+    sequence_status = classify_sequence(
+        payload.sequence,
+        payload.previous_sequence,
+        sequence_end=payload.sequence_end,
+        previous_sequence_end=payload.previous_sequence_end,
+        convention=payload.sequence_convention,
+    )
     coverage_ok = payload.source_coverage_state in (
         CoverageState.COMPLETE_SOURCE_BOUNDARY,
         CoverageState.EMPTY_CONFIRMED,
