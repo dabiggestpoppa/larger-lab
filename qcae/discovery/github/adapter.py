@@ -150,18 +150,38 @@ def _items_from(body: object) -> Tuple[dict, ...]:
     return tuple(item for item in items if isinstance(item, dict))
 
 
-def _total_count_from(body: object) -> int:
+def _total_count_from(body: object) -> Optional[int]:
+    """Return total_count only when it is a valid non-negative integer.
+
+    Missing, string, negative or boolean total_count is malformed required
+    provider data and yields None (caller must refuse, never default to 0).
+    """
     if not isinstance(body, dict):
-        return 0
-    value = body.get("total_count", 0)
-    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+        return None
+    value = body.get("total_count", None)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    if value < 0:
+        return None
+    return value
 
 
 def _incomplete_from(body: object) -> bool:
+    """Return incomplete_results only when it is a valid boolean.
+
+    A missing value defaults to False (the provider did not signal an
+    incomplete search). A present non-boolean value is treated as
+    incomplete (never exhaustive), because an unparsable completeness
+    signal cannot vouch for an exhaustive search.
+    """
     if not isinstance(body, dict):
-        return True  # unknown shape -> treat as incomplete, never exhaustive
+        return True
     value = body.get("incomplete_results", False)
-    return bool(value)
+    if not isinstance(value, bool):
+        return True
+    return value
 
 
 def _sha_of_body(body: object) -> str:
@@ -661,13 +681,25 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         completeness_note_parts: list = []
 
         # C04: effective cost-tier ceiling — the most restrictive of query,
-        # plan, and allocation. Repository search is TIER_1 and always allowed;
-        # code search is TIER_2+ and gated on the effective ceiling.
+        # plan, and allocation.
         effective_tier = min(
             query.max_tier,
             plan.cost_tier_ceiling,
             allocation.max_tier,
         )
+
+        # R2-C: enforce the minimum required tier of every operation before
+        # reservation and dispatch. TIER_0 cannot reach repository search.
+        minimum_required_tier = CostTier.TIER_1_METADATA_SNIPPETS
+        if effective_tier < minimum_required_tier:
+            return self.not_configured(
+                query,
+                "effective tier "
+                + effective_tier.name
+                + " is below the minimum required tier "
+                + minimum_required_tier.name
+                + " for repository search; zero transport calls",
+            )
 
         # Repository search (TIER_1 metadata surface — always allowed).
         (
@@ -998,6 +1030,19 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 )
 
             total_count = _total_count_from(body)
+            # R2-B: a missing, string, negative or boolean total_count is
+            # malformed required provider data — never default to 0 or treat
+            # as an exhaustive/complete search.
+            if total_count is None:
+                return (
+                    AdapterStatus.PROVIDER_FAILURE,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    "provider returned a malformed or missing required 'total_count'"
+                    + ("; retry_after=" + str(retry_after) if retry_after is not None else ""),
+                    retry_after,
+                )
             incomplete = _incomplete_from(body)
             page_items = _items_from(body)
 
