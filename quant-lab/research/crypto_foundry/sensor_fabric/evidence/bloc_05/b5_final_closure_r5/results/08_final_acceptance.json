@@ -1,0 +1,283 @@
+{
+  "all_checks_not_measured": 1,
+  "all_checks_passed": 105,
+  "all_checks_total": 106,
+  "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "checks": [
+    {
+      "check_id": "F-01",
+      "claim": "the corrective and final commits are pinned and the eleven files restored",
+      "expected": "23/23 pin checks / 11 protected files",
+      "note": "",
+      "observed": {
+        "pin": [
+          24,
+          24
+        ],
+        "protected_restored": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-02",
+      "claim": "the eight R3 regressions pass at the final candidate",
+      "expected": "8/8 nodes and 130 affected-module tests",
+      "note": "",
+      "observed": {
+        "eight": "8 passed in 1.43s",
+        "modules": "130 passed, 5 warnings in 3.89s"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-03",
+      "claim": "the two mutation controls are non-vacuous on a real positive path",
+      "expected": "mutated ACCEPT_FIELD_BINDING for rebind and replay gate",
+      "note": "",
+      "observed": {
+        "rebind": "ACCEPT_FIELD_BINDING",
+        "replay_gate": "ACCEPT_FIELD_BINDING"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-04",
+      "claim": "I22 determinism, economic substitution and association hold",
+      "expected": "no failed I22 controls; permutation digest identical",
+      "note": "",
+      "observed": {
+        "failed": [],
+        "not_measured": [
+          "I22-16"
+        ],
+        "passed": 18,
+        "permutation": {
+          "flag": true,
+          "ordered": "0bf26d3426763c8cca317ff99fc13ded75c09a0091b08f85391ac7b7be5846fd",
+          "ordered_ids": [
+            "t1:7051adadb865af5c65ed92135463494b2fc9b08a55789bea247fbb0ce163b160",
+            "t1:d80128ebee35b4af091b4ba96884cbfdcf5b44ce3ad443f8e8bfd37c9a5c7ec1"
+          ],
+          "permuted": "0bf26d3426763c8cca317ff99fc13ded75c09a0091b08f85391ac7b7be5846fd",
+          "permuted_ids": [
+            "t1:7051adadb865af5c65ed92135463494b2fc9b08a55789bea247fbb0ce163b160",
+            "t1:d80128ebee35b4af091b4ba96884cbfdcf5b44ce3ad443f8e8bfd37c9a5c7ec1"
+          ]
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-05",
+      "claim": "the final canonical run reconciles completely",
+      "expected": "24/24 canonical checks; GREEN; 0 failed",
+      "note": "",
+      "observed": {
+        "checks": [
+          24,
+          24
+        ],
+        "counts": {
+          "collected": 5395,
+          "errored": 0,
+          "failed": 0,
+          "passed": 5384,
+          "skipped": 11
+        },
+        "digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+        "guard_drift": 0,
+        "guard_files": 572,
+        "restored_paths": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-06",
+      "claim": "the run measures the final code candidate, not a superseded one",
+      "expected": "12298a610d8490f1f5272c8806015faec37c3af2",
+      "note": "",
+      "observed": "12298a610d8490f1f5272c8806015faec37c3af2",
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-07",
+      "claim": "the shipped authority state is still off",
+      "expected": {
+        "admitted": [],
+        "flag": false
+      },
+      "note": "",
+      "observed": {
+        "admitted": "empty",
+        "audit_grants": "none",
+        "flag": "False"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-08",
+      "claim": "bounded implementation acceptance is decided on targeted evidence only",
+      "expected": "GRANTED when F-01..F-07 hold",
+      "note": "provider qualification and operator authority are not conditions for the bounded claim",
+      "observed": {
+        "bounded": true,
+        "conditions": {
+          "canonical": true,
+          "final_commit": true,
+          "i22": true,
+          "integrity": true,
+          "pin": true,
+          "regressions": true,
+          "shipped_off": true
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-09",
+      "claim": "provider evidence remains unqualified",
+      "expected": "0 of 20 operator-ready",
+      "note": "",
+      "observed": {
+        "authenticated": 0,
+        "captures": 20,
+        "executed": 12,
+        "ready": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-10",
+      "claim": "operator authority remains absent",
+      "expected": "empty admission, unsigned I08, no custody source",
+      "note": "",
+      "observed": {
+        "admitted": [],
+        "custody_source": "NOT_ADMITTED",
+        "i08": "UNSIGNED",
+        "units": "UNRESOLVED"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-11",
+      "claim": "full I23 certification is not eligible",
+      "expected": "bounded implementation only",
+      "note": "",
+      "observed": {
+        "authority_granted": false,
+        "bounded": true,
+        "cross_host": false,
+        "provider_qualified": false
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "F-12",
+      "claim": "the four dispositions are stated separately",
+      "expected": "A granted / B not qualified / C not granted / D not eligible",
+      "note": "",
+      "observed": {
+        "A": true,
+        "B": false,
+        "C": false,
+        "D": false
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_passed": 12,
+  "checks_total": 12,
+  "disposition": {
+    "A_bounded_implementation_acceptance": {
+      "basis": "the eleven protected files are restored, the eight regressions pass, the mutation controls are non-vacuous, I22-06 is closed, and the final canonical run is GREEN and fully reconciled",
+      "state": "GRANTED"
+    },
+    "B_provider_evidence_qualification": {
+      "basis": "0 of 20 captures are operator-ready; 18 need a native-unit decision, one payload is incomplete and one is unsupported metadata",
+      "state": "NOT_QUALIFIED"
+    },
+    "C_operator_authority": {
+      "basis": "no I08 ratification, no admitted replay binding version, no custody source admission; the shipped flag remains False",
+      "state": "NOT_GRANTED"
+    },
+    "D_full_i23_certification": {
+      "basis": "B and C remain open and cross-host reproduction is unavailable",
+      "state": "NOT_ELIGIBLE"
+    }
+  },
+  "findings": [
+    {
+      "consequence": "A consumer of the bundle alone cannot detect a substituted artifact; the complete inventory is published with this record.",
+      "id": "R5-W4C-F1",
+      "observed": {
+        "artifact_hashes_key": false,
+        "computed": {
+          "collection.json": "43be71decf7ee41833648a1cbf2f5d73a6f5a9d3f28e977709a504c42a6f3355",
+          "evidence.json": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+          "guard_baseline.json": "eabf739bed799c819e9c93dad5eb39d8368f4b80100da69e7a4a973cbfba8b7d",
+          "junit_0.xml": "187ad803481ff8ea9e0139cc73194d24f8f361454c3f90041d0275ce31eed422",
+          "partition_0.json": "ed84922950731c62a82e5166dc830fb494c2b57fd85017097ef4633a0ed6cc5c",
+          "results_0.jsonl": "67427e292d57328e72d54e4b2ced56f4cfd452e12fa78cf43f397d05b11d9ace"
+        }
+      },
+      "severity": "minor",
+      "statement": "The final bundle records no bundle-wide artifact hash table."
+    },
+    {
+      "consequence": "Provider qualification stays open; the operator matrix names the exact missing field per capture.",
+      "id": "R5-I20-F1",
+      "observed": {
+        "capture_incomplete": 1,
+        "documentation_incomplete": 18,
+        "executed": 12,
+        "ready": 0,
+        "unsupported": 1
+      },
+      "severity": "evidence requirement",
+      "statement": "Twelve of twenty captures execute and none is operator-ready."
+    },
+    {
+      "consequence": "This is an authority gap; it is not an implementation defect.",
+      "id": "R5-AUTH-F1",
+      "observed": {
+        "I08": "unsigned",
+        "admission_set": "empty",
+        "flag": false,
+        "kraken_units": "unresolved"
+      },
+      "severity": "authority requirement",
+      "statement": "No operator signature, custody source or native-unit admission exists."
+    },
+    {
+      "consequence": "Two independent roots on one host are not a second host; this remains a limitation, not a new engineering project.",
+      "id": "R5-I22-L1",
+      "observed": "one physical host available",
+      "severity": "environmental limitation",
+      "statement": "Cross-host reproduction was not measured."
+    },
+    {
+      "consequence": "Review cost, not a behavioural defect; the scope audits and the 130 affected-module tests pass.",
+      "id": "R5-TEST-F1",
+      "observed": "line-ending churn in the four amended modules",
+      "severity": "informational",
+      "statement": "The four P3 modules were re-dumped whole-file while adding the positive path; the control diff is larger than the semantic change."
+    },
+    {
+      "consequence": "Still a typed refusal, not a silent dedupe; recorded because the class changed.",
+      "id": "R5-I22-F2",
+      "observed": "GoldenReplayError:the replay assembled two rows with one identity; a generation is a set of distinct rows, so nothing downstream could tell them apart",
+      "severity": "informational",
+      "statement": "A duplicate record identity is now refused by the replay as GoldenReplayError before publication, rather than by the generation as GenerationPublicationError."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "mission": "SENSOR-B5-WAVE4-R3-FINAL-INDEPENDENT-CLOSURE",
+  "non_claims": [
+    "No production change, provider approval, manifest activation, authority admission, gate promotion, merge or Bloc 6 advancement.",
+    "Bounded implementation acceptance is not provider evidence qualification and is not I23 certification.",
+    "The audit is a second-agent technical audit, not organizationally independent."
+  ],
+  "publication": "15dbd38a00020ccfa0423bfe515650b42d350860",
+  "target": "B5_FINAL_INDEPENDENT_BOUNDED_IMPLEMENTATION_ACCEPTANCE"
+}

@@ -1,0 +1,228 @@
+{
+  "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "controls": [
+    {
+      "check_id": "I22-01",
+      "expected": "a b5-i22-golden-replay version",
+      "note": "the final candidate advances the schema to -3 rather than reinterpreting -2",
+      "observed": "b5-i22-golden-replay-3",
+      "status": "PASS",
+      "title": "the I22 surface names its version"
+    },
+    {
+      "check_id": "I22-02",
+      "expected": "identical replay and generation digest",
+      "note": "",
+      "observed": {
+        "left": "0bf26d3426763c8c",
+        "right": "0bf26d3426763c8c"
+      },
+      "status": "PASS",
+      "title": "two independent roots reproduce one digest"
+    },
+    {
+      "check_id": "I22-03",
+      "expected": "identical digest",
+      "note": "",
+      "observed": "0bf26d3426763c8c",
+      "status": "PASS",
+      "title": "a repeated run in the same root is deterministic"
+    },
+    {
+      "check_id": "I22-04",
+      "expected": "assembled ids == queried ids, no refusals, two rows",
+      "note": "",
+      "observed": {
+        "assembled": 2,
+        "queried": 2,
+        "refusals": []
+      },
+      "status": "PASS",
+      "title": "T0 resolution, normalization, publication and query all contribute"
+    },
+    {
+      "check_id": "I22-05",
+      "expected": "t1: prefix on every id",
+      "note": "",
+      "observed": [
+        "t1:7051adadb86",
+        "t1:d80128ebee3"
+      ],
+      "status": "PASS",
+      "title": "the identity is content-addressed"
+    },
+    {
+      "check_id": "I22-06",
+      "expected": "identical full digest, identical ids, flag true",
+      "note": "the previous surface hashed the assembled ids in caller order",
+      "observed": {
+        "flag": true,
+        "ordered": "0bf26d3426763c8cca317ff99fc13ded75c09a0091b08f85391ac7b7be5846fd",
+        "ordered_ids": [
+          "t1:7051adadb865af5c65ed92135463494b2fc9b08a55789bea247fbb0ce163b160",
+          "t1:d80128ebee35b4af091b4ba96884cbfdcf5b44ce3ad443f8e8bfd37c9a5c7ec1"
+        ],
+        "permuted": "0bf26d3426763c8cca317ff99fc13ded75c09a0091b08f85391ac7b7be5846fd",
+        "permuted_ids": [
+          "t1:7051adadb865af5c65ed92135463494b2fc9b08a55789bea247fbb0ce163b160",
+          "t1:d80128ebee35b4af091b4ba96884cbfdcf5b44ce3ad443f8e8bfd37c9a5c7ec1"
+        ]
+      },
+      "status": "PASS",
+      "title": "the complete replay digest is invariant under input permutation"
+    },
+    {
+      "check_id": "I22-07",
+      "expected": "a typed refusal before publication",
+      "note": "the final surface names the duplicate identity directly; the refusal class is recorded rather than required to stay the older one",
+      "observed": "GoldenReplayError:the replay assembled two rows with one identity; a generation is a set of distinct rows, so nothing downstream could tell them apart",
+      "status": "PASS",
+      "title": "a duplicate record identity is refused, not silently deduplicated"
+    },
+    {
+      "check_id": "I22-08",
+      "expected": "GoldenReplayError",
+      "note": "",
+      "observed": "GoldenReplayError:envelope 0 did not assemble: EVIDENCE_CONTENT_MISMATCH",
+      "status": "PASS",
+      "title": "a tampered evidence chain cannot produce a golden result"
+    },
+    {
+      "check_id": "I22-09",
+      "expected": "GoldenReplayError naming the different generation, twice",
+      "note": "",
+      "observed": {
+        "first": "GoldenReplayError:the query answered against a different generation than the one reproduced: a replay that doe",
+        "second": "GoldenReplayError:the query answered against a different generation than the one reproduced: a replay that doe"
+      },
+      "status": "PASS",
+      "title": "a query for another generation is refused before evidence exists"
+    },
+    {
+      "check_id": "I22-10",
+      "expected": "one queried row, two assembled records",
+      "note": "",
+      "observed": {
+        "assembled": 2,
+        "queried": 1
+      },
+      "status": "PASS",
+      "title": "two revisions of one event publish as one latest observation"
+    },
+    {
+      "check_id": "I22-11",
+      "expected": "GenerationPublicationError",
+      "note": "",
+      "observed": "GenerationPublicationError:GENERATION_IDENTITY_CONFLICT: generation 'gen-r5-i22' is already published with different content: a correction is a new generation, never an edited one",
+      "status": "PASS",
+      "title": "an already published generation cannot be rewritten"
+    },
+    {
+      "check_id": "I22-12",
+      "expected": "2 rows",
+      "note": "",
+      "observed": 2,
+      "status": "PASS",
+      "title": "the published generation is queryable through the canonical boundary"
+    },
+    {
+      "check_id": "I22-13",
+      "expected": "targeting flag true and the digest is the published one",
+      "note": "",
+      "observed": {
+        "generation_digest": "69dc824f1b3897a3",
+        "targets": true,
+        "verified": true
+      },
+      "status": "PASS",
+      "title": "the query answered the generation the replay reproduced"
+    },
+    {
+      "check_id": "I22-14",
+      "expected": "2 duplicate groups, 2 revision groups, named classes and states",
+      "note": "",
+      "observed": {
+        "classes": [
+          "NOT_DUPLICATE"
+        ],
+        "duplicate_groups": 2,
+        "revision_groups": 2,
+        "selection_states": [
+          "UNORDERABLE"
+        ]
+      },
+      "status": "PASS",
+      "title": "duplicate and revision processing actually ran on the replicated set"
+    },
+    {
+      "check_id": "I22-17",
+      "expected": "GoldenReplayError, never a published golden result",
+      "note": "identity and lineage are unchanged by construction",
+      "observed": "GoldenReplayError:record 0: the factory changed the validated field 'oi_native_value'; the identity may be preserved while the economic or lineage content is rewritten, so content must be preserved too",
+      "status": "PASS",
+      "title": "the same record id with an altered economic value is refused"
+    },
+    {
+      "check_id": "I22-18",
+      "expected": "GoldenReplayError",
+      "note": "",
+      "observed": "GoldenReplayError:record 0: the factory changed the validated field 'native_values'; the identity may be preserved while the economic or lineage content is rewritten, so content must be preserved too",
+      "status": "PASS",
+      "title": "the same record id with an altered native quantity is refused"
+    },
+    {
+      "check_id": "I22-19",
+      "expected": "identical projection digest, preserved values, identical full digest",
+      "note": "the previous surface carried projections in a parallel list; a permutation could move one onto another record",
+      "observed": {
+        "forward": "34bbdc8fd1985033f3ca04e0e24594f21c3d61d79406009b01811e9459773ebb",
+        "forward_digest": "d91428b8786f9fb4",
+        "forward_preserved": true,
+        "reverse": "34bbdc8fd1985033f3ca04e0e24594f21c3d61d79406009b01811e9459773ebb",
+        "reverse_digest": "d91428b8786f9fb4",
+        "reverse_preserved": true
+      },
+      "status": "PASS",
+      "title": "each native projection stays with the record it came from"
+    },
+    {
+      "check_id": "I22-20",
+      "expected": "4 assembled (2 pairs + 2 T0), 4 queried, projection digest present",
+      "note": "this run carries both direct pairs and T0 evidence; the pure T0 shape is measured separately in probe_i22_r3's I22-15 control",
+      "observed": {
+        "assembled": 4,
+        "preserved": true,
+        "projection_digest": true,
+        "queried": 4
+      },
+      "status": "PASS",
+      "title": "the retained-bytes chain still preserves native values"
+    },
+    {
+      "check_id": "I22-16",
+      "expected": "a second physical host",
+      "note": "two independent temporary roots on one host are not a second host",
+      "observed": "none available",
+      "status": "NOT_MEASURED",
+      "title": "cross-host reproduction"
+    }
+  ],
+  "controls_failed": [],
+  "controls_passed": 18,
+  "findings": [],
+  "lab": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave4-r5-pin\\quant-lab",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "No second host was available; cross-host reproducibility is not demonstrated."
+  ],
+  "not_measured": [
+    "I22-16"
+  ],
+  "section": "4 I22 determinism closure",
+  "summary": {
+    "digest": "0bf26d3426763c8cca317ff99fc13ded75c09a0091b08f85391ac7b7be5846fd",
+    "generation_digest": "69dc824f1b3897a39b49048151515e50f3e05b24b8a76bfcf2e9ba038f2f6de6",
+    "records": 2,
+    "targets_reproduced_generation": true
+  }
+}

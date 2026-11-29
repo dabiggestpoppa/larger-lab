@@ -1,0 +1,41 @@
+{
+  "artifacts": {
+    "candidate_delta": {
+      "quant-lab/src/crypto_sensor_fabric/normalization/consumer/models.py": "d8e7ade3e8cf02d681a260b825794d57a8761c4731f91fddbb2a6973b75d1299",
+      "quant-lab/src/crypto_sensor_fabric/normalization/consumer/policy.py": "4eb800f461c1e5df2cdb6aee0f76988816e7865e4898fdd81500bd6855601076",
+      "quant-lab/src/crypto_sensor_fabric/normalization/query/golden_replay.py": "b15715cdf47c7b3ff512cd383e7dbf58d3a0e246e5af8cab55d5bf2f71d12de5",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py": "c8510e038087a21cfd45e0435e04865f869c252467d36632d1a2a20013b731a7",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py": "2ce0ff61cd2886cd38b7f9390ebc238adb0850d8f8e58b66c6a368b98d38a7b7",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py": "39bcec1f00553b38ec1ed0538471dc4252f3b98c96c45d2e3e98beea203c653c",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave4_golden_chain.py": "669cfafdd9034056f39edd23be449569bd518f8d5ad47f93fd969f063dca8a74"
+    },
+    "canonical_bundle": {
+      "b5-wave4-r5/collection.json": "43be71decf7ee41833648a1cbf2f5d73a6f5a9d3f28e977709a504c42a6f3355",
+      "b5-wave4-r5/evidence.json": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+      "b5-wave4-r5/guard_baseline.json": "eabf739bed799c819e9c93dad5eb39d8368f4b80100da69e7a4a973cbfba8b7d",
+      "b5-wave4-r5/junit_0.xml": "187ad803481ff8ea9e0139cc73194d24f8f361454c3f90041d0275ce31eed422",
+      "b5-wave4-r5/partition_0.json": "ed84922950731c62a82e5166dc830fb494c2b57fd85017097ef4633a0ed6cc5c",
+      "b5-wave4-r5/results_0.jsonl": "67427e292d57328e72d54e4b2ced56f4cfd452e12fa78cf43f397d05b11d9ace"
+    },
+    "protected_baseline": {
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json": "6c026371a92364645f1cf3c4bfbd23585fc362bd2985efac19d7c041fe355534",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json": "c869786cb3c157a6c7ac37139444b3c7d797d454dc93895c8fe2e4324b474299",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json": "23d3b6d8aa95ea997784eed4ec82323333aa8811fc74297f2fc45b6ad2e95366",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json": "540850991a25dcd2ae53a829cdd594b4a3f77f886562ae267bf4f84c0d7f4ca2",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json": "05b5b025735ec3938f29deb5e416dd8fd4d50ad2b86da82a8fd9cce4c8f86075",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json": "6a8a56a650fa726c9d318942a05842f015631a543bb8e778507d519a2532aa62",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json": "14c59e6ab6ce271a6cf4c07461fdf4d42d059426149aa405211c2c7f9fc7b462",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json": "1909bcb59ac526df3d4eda3bd67f711ed0798be3803253e704f01208404b8057",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json": "1288cd1322dd6790c076d417b0047fe8b3d87cef11be8eb0bd48f84f4d875a5e",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json": "26e464c28fd80c8b7acdc9efec2550ea4ec53e7750e6ceeef6f77a33384309ba",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json": "3a9fbd29175bbfbd71411d90f17dc2786e21499718b5b983a6e6bedfcce2b4c9"
+    }
+  },
+  "bundle_self_recorded": false,
+  "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "canonical_bundle": "b5-wave4-r5",
+  "collection_digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "note": "the bundle records no artifact_hashes table; every hash below is computed by this audit over the retained bytes and the pinned tree",
+  "section": "5 complete artifact SHA256 inventory"
+}

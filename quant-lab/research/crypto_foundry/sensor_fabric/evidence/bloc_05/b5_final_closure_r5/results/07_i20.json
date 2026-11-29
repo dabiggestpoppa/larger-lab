@@ -1,0 +1,852 @@
+{
+  "checks": [
+    {
+      "check_id": "I5-01",
+      "claim": "the measured inventory still describes exactly twenty captures",
+      "expected": 20,
+      "note": "",
+      "observed": 20,
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-02",
+      "claim": "every capture has the same identifier as the review matrix",
+      "expected": "20 identifiers",
+      "note": "",
+      "observed": [
+        "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+        "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+        "CAP-DERIBIT-OI-BTC-INVERSE-001",
+        "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+        "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+        "CAP-GATE-BASIS-BTC-DELIVERY-001",
+        "CAP-GATE-FUNDING-BTC-LINEAR-001",
+        "CAP-GATE-OI-BTC-LINEAR-001",
+        "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+        "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+        "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+        "CAP-OKX-BOOK-BTC-LINEAR-001",
+        "CAP-OKX-FUNDING-BTC-LINEAR-001",
+        "CAP-OKX-FUNDING-ETH-LINEAR-001",
+        "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+        "CAP-OKX-OI-BTC-INVERSE-001",
+        "CAP-OKX-OI-BTC-LINEAR-001",
+        "CAP-OKX-OI-ETH-LINEAR-001",
+        "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+        "CAP-OKX-TRADE-BTC-LINEAR-001"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-03",
+      "claim": "all twenty retained byte sets are present and unchanged",
+      "expected": "20/20 present and hash-identical",
+      "note": "no provider acquisition was repeated; this is the retained corpus",
+      "observed": {
+        "matched": 20,
+        "total": 20
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-04",
+      "claim": "no capture was added to the corpus",
+      "expected": "20",
+      "note": "",
+      "observed": 20,
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-05",
+      "claim": "the measured execution inventory is preserved",
+      "expected": {
+        "classifications": {
+          "CAPTURE_INCOMPLETE": 1,
+          "DOCUMENTATION_INCOMPLETE": 18,
+          "UNSUPPORTED": 1
+        },
+        "executed": 12,
+        "native_preserved": 12
+      },
+      "note": "",
+      "observed": {
+        "classifications": {
+          "CAPTURE_INCOMPLETE": 1,
+          "DOCUMENTATION_INCOMPLETE": 18,
+          "UNSUPPORTED": 1
+        },
+        "executed": 12,
+        "native_preserved": 12
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-06",
+      "claim": "no capture is operator-ready",
+      "expected": "0 READY_FOR_OPERATOR_REVIEW",
+      "note": "",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-07",
+      "claim": "each of the eight unexecuted captures names its exact missing input",
+      "expected": "8 named captures, each with at least one missing field or an explicit unsupported call",
+      "note": "",
+      "observed": {
+        "unexecuted": [
+          "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+          "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+          "CAP-OKX-TRADE-BTC-LINEAR-001",
+          "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+          "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+          "CAP-GATE-BASIS-BTC-DELIVERY-001",
+          "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+          "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001"
+        ],
+        "without_detail": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-08",
+      "claim": "the Kraken book-metric units remain unresolved and are not inferred",
+      "expected": "no unit token, both series named as missing",
+      "note": "",
+      "observed": {
+        "detail": {
+          "action": "resolve or explicitly retain the units; do not infer them",
+          "documentation": [
+            "Kraken Market Analytics orderbook-series field semantics"
+          ],
+          "input_fields": [
+            "the size unit of the liquidity series",
+            "the currency of the slippage series",
+            "an explanation of the 1,857 null slippage points"
+          ]
+        },
+        "unit_token": null
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-09",
+      "claim": "the operator-action matrix covers all twenty captures with exact fields",
+      "expected": "20 rows, each with a reading, a missing-field list and an action",
+      "note": "",
+      "observed": {
+        "rows": 20,
+        "rows_with_action": 20,
+        "rows_with_missing_fields": 19
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "I5-10",
+      "claim": "native preservation and authenticated semantics are separated",
+      "expected": "12 provisional preserved / 0 authenticated",
+      "note": "preserving the bytes a provider sent is not the same as authenticating what those bytes mean",
+      "observed": {
+        "authenticated": 0,
+        "native_value_preserved": 12,
+        "provisional_readings": [
+          "CONTRACTS",
+          "RATE_FRACTION",
+          "USD"
+        ]
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_passed": 10,
+  "checks_total": 10,
+  "findings": [
+    {
+      "consequence": "Provider qualification remains open; the matrix names the exact field or document each capture needs.",
+      "id": "R5-I20-F1",
+      "observed": {
+        "executed": 12,
+        "ready": 0,
+        "unexecuted": 8
+      },
+      "severity": "evidence requirement",
+      "statement": "Twelve of twenty captures execute; eight have a named missing input or an unsupported family, and none is operator-ready."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "measured_inventory": {
+    "captures": 20,
+    "classification_counts": {
+      "CAPTURE_INCOMPLETE": 1,
+      "DOCUMENTATION_INCOMPLETE": 18,
+      "UNSUPPORTED": 1
+    },
+    "executed": 12,
+    "native_value_preserved": 12,
+    "operator_ready": 0,
+    "unexecuted": [
+      "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001"
+    ]
+  },
+  "non_claims": [
+    "No capture is ratified.",
+    "No provider was contacted and no corpus was expanded.",
+    "A provisional reading is not an authenticated native unit."
+  ],
+  "operator_action_matrix": [
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-OI-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX contract-value (ctVal) for BTC-USDT-SWAP",
+        "OKX statement that public open-interest 'oi' is in contracts"
+      ],
+      "exact_missing_input_fields": [
+        "oi (CONTRACTS reading)",
+        "ctVal contract multiplier"
+      ],
+      "executed": true,
+      "instrument": "BTC-USDT-SWAP",
+      "native_value_preserved": true,
+      "normalizer": "execute_oi",
+      "operator_action": "admit the CONTRACTS reading and record ctVal in I08",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "CONTRACTS",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-OI-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX inverse contract value and contract-multiplier table"
+      ],
+      "exact_missing_input_fields": [
+        "oi (CONTRACTS reading)",
+        "ctVal contract multiplier (USD)"
+      ],
+      "executed": true,
+      "instrument": "BTC-USD-SWAP",
+      "native_value_preserved": true,
+      "normalizer": "execute_oi",
+      "operator_action": "admit the CONTRACTS reading and the inverse ctVal",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "CONTRACTS",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-OI-ETH-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX contract-value table for ETH-USDT-SWAP"
+      ],
+      "exact_missing_input_fields": [
+        "oi (CONTRACTS reading)",
+        "ctVal contract multiplier (ETH)"
+      ],
+      "executed": true,
+      "instrument": "ETH-USDT-SWAP",
+      "native_value_preserved": true,
+      "normalizer": "execute_oi",
+      "operator_action": "admit the CONTRACTS reading and the ETH ctVal",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "CONTRACTS",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-FUNDING-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX funding-rate formula and interval definition"
+      ],
+      "exact_missing_input_fields": [
+        "fundingRate (RATE_FRACTION)",
+        "fundingTime / nextFundingTime interval"
+      ],
+      "executed": true,
+      "instrument": "BTC-USDT-SWAP",
+      "native_value_preserved": true,
+      "normalizer": "execute_funding",
+      "operator_action": "admit RATE_FRACTION and document the interval source",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "RATE_FRACTION",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-FUNDING-ETH-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX funding-rate formula and interval definition"
+      ],
+      "exact_missing_input_fields": [
+        "fundingRate (RATE_FRACTION)",
+        "fundingTime / nextFundingTime interval"
+      ],
+      "executed": true,
+      "instrument": "ETH-USDT-SWAP",
+      "native_value_preserved": true,
+      "normalizer": "execute_funding",
+      "operator_action": "admit RATE_FRACTION and document the interval source",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "RATE_FRACTION",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-BOOK-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX order-book level size unit and ctVal table"
+      ],
+      "exact_missing_input_fields": [
+        "level sz (CONTRACTS reading)",
+        "ctVal multiplier",
+        "book depth limit"
+      ],
+      "executed": true,
+      "instrument": "BTC-USDT-SWAP",
+      "native_value_preserved": true,
+      "normalizer": "execute_book",
+      "operator_action": "admit CONTRACTS for level size and record the multiplier",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "CONTRACTS",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Deribit statement that inverse 'amount' is USD notional"
+      ],
+      "exact_missing_input_fields": [
+        "level amount (USD quote-asset notional)"
+      ],
+      "executed": true,
+      "instrument": "BTC-PERPETUAL",
+      "native_value_preserved": true,
+      "normalizer": "execute_book",
+      "operator_action": "admit the USD reading for inverse level amount",
+      "provider": "DERIBIT",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "USD",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Deribit statement that inverse 'amount' is USD notional"
+      ],
+      "exact_missing_input_fields": [
+        "level amount (USD quote-asset notional)"
+      ],
+      "executed": true,
+      "instrument": "ETH-PERPETUAL",
+      "native_value_preserved": true,
+      "normalizer": "execute_book",
+      "operator_action": "admit the USD reading for inverse level amount",
+      "provider": "DERIBIT",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "USD",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-DERIBIT-OI-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Deribit statement that inverse open_interest is USD notional"
+      ],
+      "exact_missing_input_fields": [
+        "open_interest (USD notional for an inverse contract)"
+      ],
+      "executed": true,
+      "instrument": "BTC-PERPETUAL",
+      "native_value_preserved": true,
+      "normalizer": "execute_oi",
+      "operator_action": "admit the USD reading for inverse open interest",
+      "provider": "DERIBIT",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "USD",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Gate futures funding interval for BTC_USDT (the 8h reading is assumed)"
+      ],
+      "exact_missing_input_fields": [
+        "funding_interval / funding_next_apply in the payload"
+      ],
+      "executed": true,
+      "instrument": "BTC_USDT",
+      "native_value_preserved": true,
+      "normalizer": "execute_funding",
+      "operator_action": "document the interval; do not keep the assumed 8h",
+      "provider": "GATE_FUTURES",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "RATE_FRACTION",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-GATE-OI-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Gate contract-multiplier table for BTC_USDT"
+      ],
+      "exact_missing_input_fields": [
+        "total_size (CONTRACTS reading)",
+        "quanto_multiplier"
+      ],
+      "executed": true,
+      "instrument": "BTC_USDT",
+      "native_value_preserved": true,
+      "normalizer": "execute_oi",
+      "operator_action": "admit CONTRACTS for total_size and record the multiplier",
+      "provider": "GATE_FUTURES",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": "CONTRACTS",
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_OPEN_INTEREST"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Kraken relativeFundingRate definition and 1h sampling"
+      ],
+      "exact_missing_input_fields": [
+        "relativeFundingRate (RATE_FRACTION)",
+        "1h sampling interval",
+        "the PF_XBTUSD ticker selected from the multiplexed document"
+      ],
+      "executed": false,
+      "instrument": "PF_XBTUSD",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "document the rate and the 1h sampling before any normalizer runs",
+      "provider": "KRAKEN_FUTURES",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_FUNDING"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Kraken Futures contract size for PF_XBTUSD"
+      ],
+      "exact_missing_input_fields": [
+        "level qty (CONTRACTS reading)",
+        "contractSize multiplier"
+      ],
+      "executed": false,
+      "instrument": "PF_XBTUSD",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "admit CONTRACTS and record contractSize",
+      "provider": "KRAKEN_FUTURES",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX trade 'sz' unit and ctVal table"
+      ],
+      "exact_missing_input_fields": [
+        "sz (CONTRACTS reading)",
+        "ctVal multiplier"
+      ],
+      "executed": false,
+      "instrument": "BTC-USDT-SWAP",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "document the multiplier so 'sz' can be read",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_TRADE"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX liquidation-orders bucket notional and fill size"
+      ],
+      "exact_missing_input_fields": [
+        "bucket notional semantics",
+        "per-fill contract size"
+      ],
+      "executed": false,
+      "instrument": "BTC-USDT-SWAP family",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "document both fields before normalization",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_LIQUIDATION"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "OKX Rubik ratio definition and account scope"
+      ],
+      "exact_missing_input_fields": [
+        "longShortRatio denominator population",
+        "account scope (instrument vs currency)"
+      ],
+      "executed": false,
+      "instrument": "BTC-USDT-SWAP family",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "document the ratio population and scope",
+      "provider": "OKX_SWAP",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_POSITIONING"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "classification": "CAPTURE_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Gate delivery contract basis field"
+      ],
+      "exact_missing_input_fields": [
+        "a payload field carrying basis (absent)"
+      ],
+      "executed": false,
+      "instrument": "BTC_USDT_20261225",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "re-capture a payload that carries basis; the retained payload cannot",
+      "provider": "GATE_DELIVERY",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_BASIS"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Deribit inverse contract size and trade 'amount' unit"
+      ],
+      "exact_missing_input_fields": [
+        "amount (USD notional for inverse)",
+        "contract_size = 10 USD"
+      ],
+      "executed": false,
+      "instrument": "BTC-PERPETUAL",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "document the inverse multiplier so 'amount' can be read",
+      "provider": "DERIBIT",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_TRADE"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "classification": "UNSUPPORTED",
+      "exact_missing_documentation": [],
+      "exact_missing_input_fields": [],
+      "executed": false,
+      "instrument": "BTC futures board",
+      "native_value_preserved": null,
+      "normalizer": null,
+      "operator_action": "retain as metadata only; no sensor family applies",
+      "provider": "DERIBIT",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "CONTRACT_SUMMARY_METADATA"
+    },
+    {
+      "authenticated_native_unit_semantics": "NOT_ADMITTED",
+      "blocks": [
+        "I08_OPERATOR_RATIFICATION",
+        "I20_EVIDENCE_QUALIFICATION"
+      ],
+      "capture_id": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "exact_missing_documentation": [
+        "Kraken Market Analytics orderbook-series field semantics"
+      ],
+      "exact_missing_input_fields": [
+        "the size unit of the liquidity series",
+        "the currency of the slippage series",
+        "an explanation of the 1,857 null slippage points"
+      ],
+      "executed": true,
+      "instrument": "pi_xbtusd",
+      "native_value_preserved": true,
+      "normalizer": "execute_metric",
+      "operator_action": "resolve or explicitly retain the units; do not infer them",
+      "provider": "KRAKEN_FUTURES",
+      "provider_semantics_authenticated": false,
+      "provisional_reading": null,
+      "review_state": "NOT_REVIEWED",
+      "sensor_family": "MECHANICAL_BOOK_METRIC"
+    }
+  ],
+  "raw_bytes": [
+    {
+      "capture": "CAP-OKX-OI-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "37f2497349f1af0941bca58f21e409cd291d9d76504b1637f0cd07b3dd1c919e"
+    },
+    {
+      "capture": "CAP-OKX-OI-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "9f3f5e7686b2b380e4ea5baeb2e3180453c01ef6bbe7090580a6ad8772170fc8"
+    },
+    {
+      "capture": "CAP-OKX-OI-ETH-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "203b43b10e9ff4cb952c91057c78cc63ebba544c78a5ee0cb75de3fd276ac06f"
+    },
+    {
+      "capture": "CAP-OKX-FUNDING-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "1509ea09584ca17892da8dc3af504f806300d44b06d18e5993a88c3a411ac8ae"
+    },
+    {
+      "capture": "CAP-OKX-FUNDING-ETH-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "ebc9425cb596e6f1a87e34eb9a4257cb12da98a08b426bdfc3f0ba009e46ac68"
+    },
+    {
+      "capture": "CAP-OKX-BOOK-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "a552f246372f8938871ef32604eabdbcbadfe72e9040ead1d6c536c9aa8e928d"
+    },
+    {
+      "capture": "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "1ce8360f6af18339a99a162669a402266bb34c8fa08614e260b4c03bbcd467f2"
+    },
+    {
+      "capture": "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "dc958b23e8a53b4d3afccee1dfaf480e7a804a7946f4b3f5205737a8341846f7"
+    },
+    {
+      "capture": "CAP-DERIBIT-OI-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "8d0e33b2f201f7d5e84270ac2c9bb5ec9e7a403844dfa53391f04012ed7c0e77"
+    },
+    {
+      "capture": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "0de13f14ab30b94ebad1b1e8208ba164317c904c7964b546a4f4c1bedbb55650"
+    },
+    {
+      "capture": "CAP-GATE-OI-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "6294de05b3242dca706be99bffb38c7105741f22ab36ca491ebe5dd7f8ed9359"
+    },
+    {
+      "capture": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "fff56b563fd37f15e61ab5f9f126044631f7f65bc8be56a184d49d19b716e3e6"
+    },
+    {
+      "capture": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "0083fdbfb79681e1b9a003dd52f1420eb92b9dc3b5413f7b1944db7778b3560b"
+    },
+    {
+      "capture": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "3882edf92c544f0b5c272ff3f3df784316fa17c2a32c0ce297ba9ae8412b6b46"
+    },
+    {
+      "capture": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "a168e71734aeae2958880fdbecd1805c1c44d02abb055090cd4eabd26942f4a0"
+    },
+    {
+      "capture": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "05aeb8e3cd8ea5737dd600d805c46ccc52fe8fbda2e433bc7a836c69c19dcf9e"
+    },
+    {
+      "capture": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "f2bf287bc40277b46d6ab3f3f9d82322b38ef48b6ca09d282050541cc4aad5f8"
+    },
+    {
+      "capture": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "9f2200ec2854ac803cfb4ade3acbf743e4298704d158db17780331d59b1a081e"
+    },
+    {
+      "capture": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "04d44a67f93dae44701b6cdc483cb2384513153790839a89ac4c48ed4c60e30b"
+    },
+    {
+      "capture": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+      "matches_review_matrix": true,
+      "present": true,
+      "sha256": "d7432c5c277b3e27f732a76f5e228aa8555f27e9120ffe37a1e3947126a40028"
+    }
+  ],
+  "section": "6 I20 evidence disposition and operator-action matrix",
+  "source_inventory": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave1-r2-audit\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\b5_final_acceptance_r3\\results\\04_i20_execution.json",
+  "unit_semantics": {
+    "authenticated": "no capture has an operator-ratified native-unit decision (I08)",
+    "kraken_book_metric": {
+      "decision": "RETAINED_UNRESOLVED, not inferred",
+      "liquidity_series": "size unit not stated in the payload",
+      "slippage_series": "currency not stated; 1,857 of 2,000 points null"
+    },
+    "provisional": "the executed normalizer read the provider value under a labelled unit token (CONTRACTS, USD, RATE_FRACTION); the bytes are preserved"
+  }
+}

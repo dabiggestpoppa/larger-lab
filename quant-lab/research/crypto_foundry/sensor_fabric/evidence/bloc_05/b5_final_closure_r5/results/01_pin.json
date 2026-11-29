@@ -1,0 +1,619 @@
+{
+  "bundles": {
+    "r2_accepted": {
+      "assurance": "ANCHORED_COMPLETE",
+      "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+      "collected": 5373,
+      "collection_digest": "d287fe28c4b262499ec61d28615ade32e4f8a61c806d0c15c8e4fc1f2dfc97fd",
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5362,
+        "skipped": 11
+      },
+      "evidence_sha256": "6b585edc6fb2a884d5acc3ec2b7e56e8b61ffdd845bc5e94654e6b5f248925b1",
+      "exit": 0,
+      "has_junit": true,
+      "interrupted": false,
+      "measured_commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+      "present": true,
+      "raw_dir": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b5-wave4-r2",
+      "restored_paths": 11,
+      "test_outcome": "GREEN",
+      "tree_clean_after": true
+    },
+    "r3_red": {
+      "assurance": "ANCHORED_COMPLETE",
+      "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+      "collected": 5390,
+      "collection_digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2",
+      "counts": {
+        "errored": 0,
+        "failed": 8,
+        "passed": 5371,
+        "skipped": 11
+      },
+      "evidence_sha256": "3abb91bebfd79e6b23e0639f1f3e0665b42d461018b408af0cd551d477bbc5cc",
+      "exit": 0,
+      "has_junit": true,
+      "interrupted": false,
+      "measured_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+      "present": true,
+      "raw_dir": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b5-wave4-r3",
+      "restored_paths": 2,
+      "test_outcome": "RED",
+      "tree_clean_after": true
+    },
+    "r4_corrective": {
+      "assurance": "ANCHORED_COMPLETE",
+      "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+      "collected": 5390,
+      "collection_digest": "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2",
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5379,
+        "skipped": 11
+      },
+      "evidence_sha256": "97de042db723fffdc0ecd5d513ca13c47a6d42013c9823f1415dcad1c4c9d248",
+      "exit": 0,
+      "has_junit": true,
+      "interrupted": false,
+      "measured_commit": "35985fe43ecb60e2870c910df3a1ce492a43c1fb",
+      "present": true,
+      "raw_dir": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b5-wave4-r4",
+      "restored_paths": 11,
+      "test_outcome": "GREEN",
+      "tree_clean_after": true
+    },
+    "r5_final": {
+      "assurance": "ANCHORED_COMPLETE",
+      "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+      "collected": 5395,
+      "collection_digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5384,
+        "skipped": 11
+      },
+      "evidence_sha256": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+      "exit": 0,
+      "has_junit": true,
+      "interrupted": false,
+      "measured_commit": "12298a610d8490f1f5272c8806015faec37c3af2",
+      "present": true,
+      "raw_dir": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b5-wave4-r5",
+      "restored_paths": 11,
+      "test_outcome": "GREEN",
+      "tree_clean_after": true
+    }
+  },
+  "canonical_package": "231dc0909e1a593c9c756b0c0eb615a637265235",
+  "checks": [
+    {
+      "check_id": "P5-00",
+      "claim": "the previous audit commit is what this cycle succeeds",
+      "expected": "17f1ebaab74e5c6e856d4090362435b2212774ef",
+      "note": "",
+      "observed": "17f1ebaab74e5c6e856d4090362435b2212774ef",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-01",
+      "claim": "the final candidate exists",
+      "expected": "12298a610d8490f1f5272c8806015faec37c3af2",
+      "note": "",
+      "observed": "12298a610d8490f1f5272c8806015faec37c3af2",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-02",
+      "claim": "the final candidate descends from the corrective commit",
+      "expected": "35985fe43ecb60e2870c910df3a1ce492a43c1fb -> 1ca346813 -> 12298a610d8490f1f5272c8806015faec37c3af2",
+      "note": "the evidence-only publication sits between the corrective commit and the final code",
+      "observed": [
+        "12298a610 1ca346813 B5-W4-R3: give the consumer a real binding surface and canonicalise the replay",
+        "1ca346813 35985fe43 B5-W4-R2: publish the residual-closure canonical run and the provenance record",
+        "35985fe43 14eaa8f5b B5-W4-R2: restore protected Bloc 4 evidence and align the P3 controls"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-03",
+      "claim": "the corrective commit descends from the residual repair",
+      "expected": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9 -> 35985fe43ecb60e2870c910df3a1ce492a43c1fb",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-04",
+      "claim": "the audit pin is the final candidate and is clean",
+      "expected": {
+        "dirty": "empty",
+        "head": "12298a610d8490f1f5272c8806015faec37c3af2"
+      },
+      "note": "",
+      "observed": {
+        "dirty": [],
+        "head": "12298a610d8490f1f5272c8806015faec37c3af2"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-05",
+      "claim": "the final code candidate is published with an evidence-only head",
+      "expected": {
+        "evidence_only": true,
+        "head": "15dbd38a00020ccfa0423bfe515650b42d350860",
+        "parent": "12298a610d8490f1f5272c8806015faec37c3af2"
+      },
+      "note": "the branch is the producer's; this audit does not merge or promote it",
+      "observed": {
+        "head": "15dbd38a00020ccfa0423bfe515650b42d350860",
+        "non_evidence": [],
+        "parent": "12298a610d8490f1f5272c8806015faec37c3af2"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-06",
+      "claim": "the corrective commit names exactly the eleven protected files",
+      "expected": "11 Bloc 4 evidence JSON files",
+      "note": "",
+      "observed": {
+        "count": 11,
+        "files": [
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-07",
+      "claim": "every protected file is byte-identical to the authorized baseline",
+      "expected": "11/11 blobs equal at package, publication, corrective and final",
+      "note": "",
+      "observed": {
+        "failures": [],
+        "matched": 11,
+        "total": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-08",
+      "claim": "the repair's rewrite is undone, not merely overwritten by another dump",
+      "expected": "the final bytes equal the accepted baseline bytes",
+      "note": "each blob was compared at 231dc0909 and b9bb1dd7, not only to the repair's parent",
+      "observed": {
+        "BLOC_04_I03R1_ATOMIC_ORDER.json": "6c026371a9236464",
+        "BLOC_04_I03R1_NAMESPACE_DURABILITY.json": "c869786cb3c157a6",
+        "BLOC_04_I04R1_POINTER_SCHEMA.json": "23d3b6d8aa95ea99",
+        "BLOC_04_I04R1_PROVENANCE_MATRIX.json": "540850991a25dcd2",
+        "BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json": "05b5b025735ec393",
+        "BLOC_04_I04_CATALOG_SCHEMAS.json": "6a8a56a650fa726c",
+        "BLOC_04_I04_MANIFEST_CONCURRENCY.json": "14c59e6ab6ce271a",
+        "BLOC_04_I15R1_TOCTOU_MATRIX.json": "1909bcb59ac526df",
+        "BLOC_04_I15_MANIFEST_SCAN_MATRIX.json": "1288cd1322dd6790",
+        "BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json": "26e464c28fd80c8b",
+        "BLOC_04_I15_SECRET_SAFETY_MATRIX.json": "3a9fbd29175bbfbd"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-09",
+      "claim": "the corrective commit restores the evidence and amends four test modules",
+      "expected": "11 evidence + 4 tests + the superseded r3 bundle, no production source",
+      "note": "",
+      "observed": {
+        "evidence": 11,
+        "other": [],
+        "superseded_bundle_files": 6,
+        "tests": [
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-10",
+      "claim": "the final candidate changes implementation and its controls only",
+      "expected": "3 source files + 4 test modules, no evidence rewrite",
+      "note": "",
+      "observed": {
+        "evidence": [],
+        "sources": [
+          "quant-lab/src/crypto_sensor_fabric/normalization/consumer/models.py",
+          "quant-lab/src/crypto_sensor_fabric/normalization/consumer/policy.py",
+          "quant-lab/src/crypto_sensor_fabric/normalization/query/golden_replay.py"
+        ],
+        "tests": [
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py",
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave4_golden_chain.py"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-11",
+      "claim": "the final candidate does not rewrite the protected baseline",
+      "expected": "zero protected paths in the final delta",
+      "note": "",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-12",
+      "claim": "the evidence publication between them is evidence-only and superseded",
+      "expected": "2 commits: one evidence publication, one code/control delta",
+      "note": "1ca346813 published the r4 bundle at 35985fe; 12298a610 supersedes it with the I22-06 and positive-path work",
+      "observed": {
+        "between": [
+          "12298a610d8490f1f5272c8806015faec37c3af2",
+          "1ca3468135b1d63e2133913d0769f04fc581289b"
+        ],
+        "evidence_only_non_evidence": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-13",
+      "claim": "the accepted publication bundle remains the GREEN r2 run",
+      "expected": "GREEN at b9bb1dd7",
+      "note": "",
+      "observed": {
+        "collected": 5373,
+        "collection_digest": "d287fe28c4b262499ec61d28615ade32e4f8a61c806d0c15c8e4fc1f2dfc97fd",
+        "counts": {
+          "errored": 0,
+          "failed": 0,
+          "passed": 5362,
+          "skipped": 11
+        },
+        "measured_commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+        "test_outcome": "GREEN"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-14",
+      "claim": "the superseded repair bundle remains RED and is not inherited",
+      "expected": "RED at 14eaa8f5b, 8 failed",
+      "note": "",
+      "observed": {
+        "counts": {
+          "errored": 0,
+          "failed": 8,
+          "passed": 5371,
+          "skipped": 11
+        },
+        "measured_commit": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+        "test_outcome": "RED"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-15",
+      "claim": "the corrective commit has its own completed GREEN run",
+      "expected": "GREEN at 35985fe, 0 failed",
+      "note": "",
+      "observed": {
+        "counts": {
+          "errored": 0,
+          "failed": 0,
+          "passed": 5379,
+          "skipped": 11
+        },
+        "measured_commit": "35985fe43ecb60e2870c910df3a1ce492a43c1fb",
+        "test_outcome": "GREEN"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-16",
+      "claim": "the final candidate has its own canonical bundle, measured at it",
+      "expected": "GREEN at 12298a610d8490f1f5272c8806015faec37c3af2",
+      "note": "",
+      "observed": {
+        "assurance": "ANCHORED_COMPLETE",
+        "collected": 5395,
+        "collection_digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a",
+        "counts": {
+          "errored": 0,
+          "failed": 0,
+          "passed": 5384,
+          "skipped": 11
+        },
+        "measured_commit": "12298a610d8490f1f5272c8806015faec37c3af2",
+        "restored_paths": 11,
+        "test_outcome": "GREEN",
+        "tree_clean_after": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-17",
+      "claim": "the final universe is the corrected universe, not the historical one",
+      "expected": "more nodes than r4; a different collection digest",
+      "note": "the four amended modules add controls; the RED r3 result is not reused",
+      "observed": {
+        "r4": [
+          5390,
+          "c86ad84925b6da97fd1f94a0237a91f6a44b353d761bf27967e572eecbfbfed2"
+        ],
+        "r5": [
+          5395,
+          "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-18",
+      "claim": "the final bundle is complete, restored and uninterrupted",
+      "expected": "ANCHORED_COMPLETE / 11 restored paths / clean tree",
+      "note": "",
+      "observed": {
+        "assurance": "ANCHORED_COMPLETE",
+        "has_junit": true,
+        "interrupted": false,
+        "restored_paths": 11,
+        "tree_clean_after": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-22",
+      "claim": "the published head contains the exact r5 bytes this audit reconciles",
+      "expected": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+      "note": "the run was measured from the producer worktree and is now committed unchanged",
+      "observed": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-23",
+      "claim": "all six committed r5 artifacts equal the retained bundle bytes",
+      "expected": "0 mismatched",
+      "note": "the inventory in this record describes the published bundle, not a working copy",
+      "observed": "0 mismatched",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-19",
+      "claim": "the shipped replay capability remains off",
+      "expected": "REPLAY_RECORD_BINDING_ESTABLISHED: bool = False",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-20",
+      "claim": "the shipped binding admission set remains empty",
+      "expected": "OPERATOR_ADMITTED_BINDING_VERSIONS: frozenset[str] = frozenset()",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "P5-21",
+      "claim": "the replay surface is a new version, not a silent reinterpretation",
+      "expected": "b5-i22-golden-replay-3",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    }
+  ],
+  "checks_passed": 24,
+  "checks_total": 24,
+  "commits": {
+    "corrective_delta": {
+      "other": [],
+      "protected": [
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+      ],
+      "superseded_bundle": [
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/canonical_runs/b5-wave4-r3/collection.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/canonical_runs/b5-wave4-r3/evidence.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/canonical_runs/b5-wave4-r3/guard_baseline.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/canonical_runs/b5-wave4-r3/junit_0.xml",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/canonical_runs/b5-wave4-r3/partition_0.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/canonical_runs/b5-wave4-r3/results_0.jsonl"
+      ],
+      "tests": [
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_contracts.py"
+      ]
+    },
+    "final_delta": {
+      "evidence": [],
+      "sources": [
+        "quant-lab/src/crypto_sensor_fabric/normalization/consumer/models.py",
+        "quant-lab/src/crypto_sensor_fabric/normalization/consumer/policy.py",
+        "quant-lab/src/crypto_sensor_fabric/normalization/query/golden_replay.py"
+      ],
+      "tests": [
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_policy.py",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_rebinding.py",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_p3_consumer_security.py",
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave4_golden_chain.py"
+      ]
+    }
+  },
+  "corrective_commit": "35985fe43ecb60e2870c910df3a1ce492a43c1fb",
+  "final_candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "final_publication": "15dbd38a00020ccfa0423bfe515650b42d350860",
+  "findings": [],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "The final run was produced in the producer's worktree; this audit pin is detached.",
+    "Host independence is not established; only one host is available."
+  ],
+  "previous_audit": "17f1ebaab74e5c6e856d4090362435b2212774ef",
+  "protected_files": [
+    {
+      "corrective_blob": "18e09dc6f1678aa0d9525b6df527a5eaa1e88981",
+      "final_blob": "18e09dc6f1678aa0d9525b6df527a5eaa1e88981",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "18e09dc6f1678aa0d9525b6df527a5eaa1e88981",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+      "publication_blob": "18e09dc6f1678aa0d9525b6df527a5eaa1e88981",
+      "sha256": "6c026371a92364645f1cf3c4bfbd23585fc362bd2985efac19d7c041fe355534",
+      "tree_matches_blob": true,
+      "tree_sha256": "6c026371a92364645f1cf3c4bfbd23585fc362bd2985efac19d7c041fe355534"
+    },
+    {
+      "corrective_blob": "2bd4fb9950c00cc56765a581abcbc51bc37f9b57",
+      "final_blob": "2bd4fb9950c00cc56765a581abcbc51bc37f9b57",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "2bd4fb9950c00cc56765a581abcbc51bc37f9b57",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+      "publication_blob": "2bd4fb9950c00cc56765a581abcbc51bc37f9b57",
+      "sha256": "c869786cb3c157a6c7ac37139444b3c7d797d454dc93895c8fe2e4324b474299",
+      "tree_matches_blob": true,
+      "tree_sha256": "c869786cb3c157a6c7ac37139444b3c7d797d454dc93895c8fe2e4324b474299"
+    },
+    {
+      "corrective_blob": "efe4e04517ff06cf33f7262672999250b3900b90",
+      "final_blob": "efe4e04517ff06cf33f7262672999250b3900b90",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "efe4e04517ff06cf33f7262672999250b3900b90",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+      "publication_blob": "efe4e04517ff06cf33f7262672999250b3900b90",
+      "sha256": "23d3b6d8aa95ea997784eed4ec82323333aa8811fc74297f2fc45b6ad2e95366",
+      "tree_matches_blob": true,
+      "tree_sha256": "23d3b6d8aa95ea997784eed4ec82323333aa8811fc74297f2fc45b6ad2e95366"
+    },
+    {
+      "corrective_blob": "dfc013b6a81ffa5b9c2a73a1e7aa2b7a760d739f",
+      "final_blob": "dfc013b6a81ffa5b9c2a73a1e7aa2b7a760d739f",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "dfc013b6a81ffa5b9c2a73a1e7aa2b7a760d739f",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+      "publication_blob": "dfc013b6a81ffa5b9c2a73a1e7aa2b7a760d739f",
+      "sha256": "540850991a25dcd2ae53a829cdd594b4a3f77f886562ae267bf4f84c0d7f4ca2",
+      "tree_matches_blob": true,
+      "tree_sha256": "540850991a25dcd2ae53a829cdd594b4a3f77f886562ae267bf4f84c0d7f4ca2"
+    },
+    {
+      "corrective_blob": "2e146b81f5408742a8b33aed0f18cb6c7d979253",
+      "final_blob": "2e146b81f5408742a8b33aed0f18cb6c7d979253",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "2e146b81f5408742a8b33aed0f18cb6c7d979253",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+      "publication_blob": "2e146b81f5408742a8b33aed0f18cb6c7d979253",
+      "sha256": "05b5b025735ec3938f29deb5e416dd8fd4d50ad2b86da82a8fd9cce4c8f86075",
+      "tree_matches_blob": true,
+      "tree_sha256": "05b5b025735ec3938f29deb5e416dd8fd4d50ad2b86da82a8fd9cce4c8f86075"
+    },
+    {
+      "corrective_blob": "79de619787c1ef94b0e537d3cf60ac67fc097f11",
+      "final_blob": "79de619787c1ef94b0e537d3cf60ac67fc097f11",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "79de619787c1ef94b0e537d3cf60ac67fc097f11",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+      "publication_blob": "79de619787c1ef94b0e537d3cf60ac67fc097f11",
+      "sha256": "6a8a56a650fa726c9d318942a05842f015631a543bb8e778507d519a2532aa62",
+      "tree_matches_blob": true,
+      "tree_sha256": "6a8a56a650fa726c9d318942a05842f015631a543bb8e778507d519a2532aa62"
+    },
+    {
+      "corrective_blob": "a6ec4651abb547daa6f17b1f128742a3bc327e16",
+      "final_blob": "a6ec4651abb547daa6f17b1f128742a3bc327e16",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "a6ec4651abb547daa6f17b1f128742a3bc327e16",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+      "publication_blob": "a6ec4651abb547daa6f17b1f128742a3bc327e16",
+      "sha256": "14c59e6ab6ce271a6cf4c07461fdf4d42d059426149aa405211c2c7f9fc7b462",
+      "tree_matches_blob": true,
+      "tree_sha256": "14c59e6ab6ce271a6cf4c07461fdf4d42d059426149aa405211c2c7f9fc7b462"
+    },
+    {
+      "corrective_blob": "db1b1c211ecb5d4391964c1785d719adf79369c7",
+      "final_blob": "db1b1c211ecb5d4391964c1785d719adf79369c7",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "db1b1c211ecb5d4391964c1785d719adf79369c7",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+      "publication_blob": "db1b1c211ecb5d4391964c1785d719adf79369c7",
+      "sha256": "1909bcb59ac526df3d4eda3bd67f711ed0798be3803253e704f01208404b8057",
+      "tree_matches_blob": true,
+      "tree_sha256": "1909bcb59ac526df3d4eda3bd67f711ed0798be3803253e704f01208404b8057"
+    },
+    {
+      "corrective_blob": "c7ff27f9e90c3bb0536e110a0df78182e04dc128",
+      "final_blob": "c7ff27f9e90c3bb0536e110a0df78182e04dc128",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "c7ff27f9e90c3bb0536e110a0df78182e04dc128",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+      "publication_blob": "c7ff27f9e90c3bb0536e110a0df78182e04dc128",
+      "sha256": "1288cd1322dd6790c076d417b0047fe8b3d87cef11be8eb0bd48f84f4d875a5e",
+      "tree_matches_blob": true,
+      "tree_sha256": "1288cd1322dd6790c076d417b0047fe8b3d87cef11be8eb0bd48f84f4d875a5e"
+    },
+    {
+      "corrective_blob": "95e3cfd674316b982df45f3f3f5b29484270447b",
+      "final_blob": "95e3cfd674316b982df45f3f3f5b29484270447b",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "95e3cfd674316b982df45f3f3f5b29484270447b",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+      "publication_blob": "95e3cfd674316b982df45f3f3f5b29484270447b",
+      "sha256": "26e464c28fd80c8b7acdc9efec2550ea4ec53e7750e6ceeef6f77a33384309ba",
+      "tree_matches_blob": true,
+      "tree_sha256": "26e464c28fd80c8b7acdc9efec2550ea4ec53e7750e6ceeef6f77a33384309ba"
+    },
+    {
+      "corrective_blob": "cd84fe9511e2ae1dd2a7e5fb7eaae3197574dd0e",
+      "final_blob": "cd84fe9511e2ae1dd2a7e5fb7eaae3197574dd0e",
+      "matches_package": true,
+      "matches_publication": true,
+      "package_blob": "cd84fe9511e2ae1dd2a7e5fb7eaae3197574dd0e",
+      "path": "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json",
+      "publication_blob": "cd84fe9511e2ae1dd2a7e5fb7eaae3197574dd0e",
+      "sha256": "3a9fbd29175bbfbd71411d90f17dc2786e21499718b5b983a6e6bedfcce2b4c9",
+      "tree_matches_blob": true,
+      "tree_sha256": "3a9fbd29175bbfbd71411d90f17dc2786e21499718b5b983a6e6bedfcce2b4c9"
+    }
+  ],
+  "protected_files_restored": 11,
+  "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+  "residual_repair": "14eaa8f5b4a7b46b1ceb0188cada5d1cec408ea9",
+  "section": "1 pin the corrective commit and the final candidate"
+}
