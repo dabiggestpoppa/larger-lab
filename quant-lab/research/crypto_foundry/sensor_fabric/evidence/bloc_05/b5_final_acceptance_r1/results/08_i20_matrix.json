@@ -1,0 +1,743 @@
+{
+  "authority": {
+    "fixture_ratification": "NONE - this is a review matrix, not a register",
+    "operator_signature": "REQUIRED and absent",
+    "provider_semantics": "NOT_ADMITTED"
+  },
+  "checks": [
+    {
+      "check_id": "W4-I20-01",
+      "claim": "all nineteen existing captures are retained",
+      "expected": "19 retained",
+      "note": "",
+      "observed": {
+        "missing": [],
+        "retained": 19
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4-I20-02",
+      "claim": "every retained capture matches its recorded digest",
+      "expected": "0 mismatches",
+      "note": "",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4-I20-10",
+      "claim": "the book-metric capture is retained byte for byte",
+      "expected": "d7432c5c277b3e27f732a76f5e228aa8555f27e9120ffe37a1e3947126a40028",
+      "note": "",
+      "observed": "d7432c5c277b3e27f732a76f5e228aa8555f27e9120ffe37a1e3947126a40028",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4-I20-11",
+      "claim": "the book-metric payload is internally consistent",
+      "expected": "aligned per-side arrays over >= 10 native depth metrics",
+      "note": "",
+      "observed": {
+        "arrays_aligned": true,
+        "envelope_keys": [
+          "errors",
+          "result"
+        ],
+        "first_bucket": 1788768000,
+        "interval_seconds": 3600,
+        "last_bucket": 1795964400,
+        "native_fields": [
+          "bestPrice",
+          "liquidity005",
+          "liquidity01",
+          "liquidity025",
+          "liquidity05",
+          "liquidity10",
+          "liquidity100",
+          "slippage100k",
+          "slippage10k",
+          "slippage1k",
+          "slippage1m"
+        ],
+        "points": 2000,
+        "sides": [
+          "ask",
+          "bid"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4-I20-03",
+      "claim": "the previously uncaptured mechanical family is now evidenced",
+      "expected": "MECHANICAL_BOOK_METRIC captured on a documented free endpoint",
+      "note": "the Wave 3 statement that no documented free native depth-derived metric exists is contradicted by this venue's own analytics orderbook series",
+      "observed": {
+        "capture_id": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+        "points": 2000
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4-I20-04",
+      "claim": "all eight mechanical families are represented by at least one capture",
+      "expected": "8 mechanical families",
+      "note": "",
+      "observed": [
+        "MECHANICAL_BASIS",
+        "MECHANICAL_BOOK_METRIC",
+        "MECHANICAL_BOOK_SNAPSHOT",
+        "MECHANICAL_FUNDING",
+        "MECHANICAL_LIQUIDATION",
+        "MECHANICAL_OPEN_INTEREST",
+        "MECHANICAL_POSITIONING",
+        "MECHANICAL_TRADE"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "W4-I20-05",
+      "claim": "no fixture is claimed ready without a production execution",
+      "expected": 0,
+      "note": "every row records capture and documentation state; none records a production run over its own bytes",
+      "observed": 0,
+      "status": "PASS"
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 7,
+  "checks_total": 7,
+  "classification_counts": {
+    "DOCUMENTATION_INCOMPLETE": 19,
+    "UNSUPPORTED": 1
+  },
+  "families_represented": [
+    "CONTRACT_SUMMARY_METADATA",
+    "MECHANICAL_BASIS",
+    "MECHANICAL_BOOK_METRIC",
+    "MECHANICAL_BOOK_SNAPSHOT",
+    "MECHANICAL_FUNDING",
+    "MECHANICAL_LIQUIDATION",
+    "MECHANICAL_OPEN_INTEREST",
+    "MECHANICAL_POSITIONING",
+    "MECHANICAL_TRADE"
+  ],
+  "findings": [
+    {
+      "consequence": "The eighth family has genuine provider-native depth metrics from a free, unauthenticated, documented endpoint. Its units are unresolved, so the fixture is DOCUMENTATION_INCOMPLETE rather than ready.",
+      "id": "W4-I20-F1",
+      "observed": {
+        "endpoint": "https://futures.kraken.com/api/charts/v1/analytics/pi_xbtusd/orderbook?interval=3600",
+        "http_status": 200,
+        "native_fields": [
+          "bestPrice",
+          "liquidity005",
+          "liquidity01",
+          "liquidity025",
+          "liquidity05",
+          "liquidity10",
+          "liquidity100",
+          "slippage100k",
+          "slippage10k",
+          "slippage1k",
+          "slippage1m"
+        ],
+        "points": 2000,
+        "sha256": "d7432c5c277b3e27f732a76f5e228aa8555f27e9120ffe37a1e3947126a40028"
+      },
+      "severity": "missing evidence",
+      "statement": "MECHANICAL_BOOK_METRIC was reachable all along; the Wave 3 'no documented free native metric' statement is wrong."
+    },
+    {
+      "consequence": "Fixture readiness is document-and-capture readiness only. An operator reviewing this matrix is reviewing evidence, not a proven production path; that is the exact boundary the matrix labels.",
+      "id": "W4-I20-F2",
+      "observed": {
+        "DOCUMENTATION_INCOMPLETE": 19,
+        "UNSUPPORTED": 1
+      },
+      "severity": "missing evidence",
+      "statement": "No capture has been executed through a production normalizer."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "matrix": [
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-OKX-OI-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Public Data REST - GET /api/v5/public/open-interest)",
+      "instrument": "BTC-USDT-SWAP",
+      "knowledge_time_semantics": "2026-11-28T00:27:48.863324Z",
+      "native_field_semantics": "Three separate native quantities (contract count, base-coin quantity, USD notional) are published for one observation, so a single canonical oi_native would merge three different measurements.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "contract face value / multiplier is NOT in the payload, so converting oi to oiCcy requires contract terms",
+        "the three-field relationship is measured arithmetically, not documented in this capture",
+        "one sample: proves field shape, proves nothing about revisions or backfill"
+      ],
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "source_bytes": {
+        "bytes": 188,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-OKX-OI-BTC-LINEAR-001.json",
+        "sha256": "37f2497349f1af0941bca58f21e409cd291d9d76504b1637f0cd07b3dd1c919e",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"oi\": \"CONTRACT_COUNT (MEASURED: oi != oiCcy and oi/oiCcy is not asset-constant)\", \"oiCcy\": \"BASE_ASSET_QUANTITY (MEASURED: oiCcy * oiUsd/oiCcy = oiUsd)\", \"oiUsd\": \"USD_NOTIONAL (MEASURED: oiUsd/oiCcy equals the contemporaneous price)\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-OKX-OI-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Public Data REST - GET /api/v5/public/open-interest)",
+      "instrument": "BTC-USD-SWAP",
+      "knowledge_time_semantics": "2026-11-28T00:27:49.143447Z",
+      "native_field_semantics": "On an inverse swap the same three fields appear but oi/oiCcy is a different constant than on the linear swap, so the ratio is contract-type dependent and a contract count is not a coin quantity.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "contract face value is not in the payload",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "source_bytes": {
+        "bytes": 185,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-OKX-OI-BTC-INVERSE-001.json",
+        "sha256": "9f3f5e7686b2b380e4ea5baeb2e3180453c01ef6bbe7090580a6ad8772170fc8",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"oi\": \"CONTRACT_COUNT (MEASURED)\", \"oiCcy\": \"BASE_ASSET_QUANTITY (MEASURED)\", \"oiUsd\": \"USD_NOTIONAL (MEASURED)\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "ETH",
+      "capture_id": "CAP-OKX-OI-ETH-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Public Data REST - GET /api/v5/public/open-interest)",
+      "instrument": "ETH-USDT-SWAP",
+      "knowledge_time_semantics": "2026-11-28T00:27:49.386224Z",
+      "native_field_semantics": "The three-quantity shape is not BTC-specific.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "source_bytes": {
+        "bytes": 183,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-OKX-OI-ETH-LINEAR-001.json",
+        "sha256": "203b43b10e9ff4cb952c91057c78cc63ebba544c78a5ee0cb75de3fd276ac06f",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"oi\": \"CONTRACT_COUNT (MEASURED)\", \"oiCcy\": \"BASE_ASSET_QUANTITY (MEASURED)\", \"oiUsd\": \"USD_NOTIONAL (MEASURED)\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-OKX-FUNDING-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Public Data REST - GET /api/v5/public/funding-rate)",
+      "instrument": "BTC-USDT-SWAP",
+      "knowledge_time_semantics": "2026-11-28T00:27:49.644124Z",
+      "native_field_semantics": "fundingTime is a FUTURE settlement instant relative to ts, so a reader that treats it as the time the rate became known back-dates or forward-dates the observation; and nextFundingRate is an empty string, which is not zero.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "the funding interval in seconds is NOT in the payload; it must come from contract terms",
+        "nextFundingRate was empty in this capture and must not be coerced to 0",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_FUNDING",
+      "source_bytes": {
+        "bytes": 524,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-OKX-FUNDING-BTC-LINEAR-001.json",
+        "sha256": "1509ea09584ca17892da8dc3af504f806300d44b06d18e5993a88c3a411ac8ae",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"fundingRate\": \"DIMENSIONLESS_FRACTION_PER_INTERVAL (DECLARED: decimal ratio)\", \"nextFundingRate\": \"DECLARED_PREDICTED_SLOT, EMPTY_STRING_IN_THIS_CAPTURE\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "ETH",
+      "capture_id": "CAP-OKX-FUNDING-ETH-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Public Data REST - GET /api/v5/public/funding-rate)",
+      "instrument": "ETH-USDT-SWAP",
+      "knowledge_time_semantics": "2026-11-28T00:27:49.885167Z",
+      "native_field_semantics": "The future-settlement convention and the empty predicted slot are not BTC-specific.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "interval not in payload",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_FUNDING",
+      "source_bytes": {
+        "bytes": 522,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-OKX-FUNDING-ETH-LINEAR-001.json",
+        "sha256": "ebc9425cb596e6f1a87e34eb9a4257cb12da98a08b426bdfc3f0ba009e46ac68",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"fundingRate\": \"DIMENSIONLESS_FRACTION_PER_INTERVAL\", \"nextFundingRate\": \"EMPTY_STRING_IN_THIS_CAPTURE\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-OKX-BOOK-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Market Data REST - GET /api/v5/market/books)",
+      "instrument": "BTC-USDT-SWAP",
+      "knowledge_time_semantics": "2026-11-28T00:27:50.135337Z",
+      "native_field_semantics": "A REST book is a bounded snapshot with its own sequence id and a level schema longer than price/size, so it cannot certify a full-depth book and level[1] is not base coin.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "sz=5 is partial depth",
+        "level quantity unit is declared, not separable inside the payload",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "source_bytes": {
+        "bytes": 374,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-OKX-BOOK-BTC-LINEAR-001.json",
+        "sha256": "a552f246372f8938871ef32604eabdbcbadfe72e9040ead1d6c536c9aa8e928d",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"levels[0]\": \"QUOTE_PRICE\", \"levels[1]\": \"CONTRACT_COUNT (DECLARED for swaps; not separable inside this payload)\", \"levels[2]\": \"LIQUIDATION_ORDER_COUNT (provider-specific)\", \"levels[3]\": \"LEVEL_ORDER_COUNT\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-DERIBIT-BOOK-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://docs.deribit.com/ (Public - GET /public/get_order_book)",
+      "instrument": "BTC-PERPETUAL",
+      "knowledge_time_semantics": "2026-11-28T00:27:50.405652Z",
+      "native_field_semantics": "On an inverse perpetual the level amount is a USD notional, and the snapshot carries a change_id that a later chain would have to continue from.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "DERIBIT",
+      "remaining_uncertainty": [
+        "depth=5 is partial",
+        "per-level notional-to-contract relationship depends on contract specification",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "source_bytes": {
+        "bytes": 1105,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-DERIBIT-BOOK-BTC-INVERSE-001.json",
+        "sha256": "1ce8360f6af18339a99a162669a402266bb34c8fa08614e260b4c03bbcd467f2",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"bids/asks[0]\": \"USD_PRICE\", \"bids/asks[1]\": \"USD_NOTIONAL_PER_CONTRACT (DECLARED for inverse)\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "ETH",
+      "capture_id": "CAP-DERIBIT-BOOK-ETH-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://docs.deribit.com/ (Public - GET /public/get_order_book)",
+      "instrument": "ETH-PERPETUAL",
+      "knowledge_time_semantics": "2026-11-28T00:27:50.591111Z",
+      "native_field_semantics": "The inverse-notional level shape is not BTC-specific.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "DERIBIT",
+      "remaining_uncertainty": [
+        "depth=5 is partial",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "source_bytes": {
+        "bytes": 1078,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-DERIBIT-BOOK-ETH-INVERSE-001.json",
+        "sha256": "dc958b23e8a53b4d3afccee1dfaf480e7a804a7946f4b3f5205737a8341846f7",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"bids/asks[0]\": \"USD_PRICE\", \"bids/asks[1]\": \"USD_NOTIONAL_PER_CONTRACT\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-DERIBIT-OI-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://docs.deribit.com/ (Public - GET /public/get_book_summary_by_instrument)",
+      "instrument": "BTC-PERPETUAL",
+      "knowledge_time_semantics": "2026-11-28T00:27:50.776728Z",
+      "native_field_semantics": "Deribit publishes open interest already denominated in USD, a different native unit from a contract count, so the two cannot share one canonical slot.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "DERIBIT",
+      "remaining_uncertainty": [
+        "the notional is provider-computed; it is not a base-coin exposure",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "source_bytes": {
+        "bytes": 742,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-DERIBIT-OI-BTC-INVERSE-001.json",
+        "sha256": "8d0e33b2f201f7d5e84270ac2c9bb5ec9e7a403844dfa53391f04012ed7c0e77",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"open_interest\": \"USD_NOTIONAL (DECLARED for inverse; MEASURED: open_interest/mark_price is a plausible coin quantity)\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-GATE-FUNDING-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.gate.io/docs/developers/apiv4/ (Futures - GET /futures/{settle}/contracts/{contract})",
+      "instrument": "BTC_USDT",
+      "knowledge_time_semantics": "2026-11-28T00:27:50.957059Z",
+      "native_field_semantics": "Gate publishes the funding interval and the contract multiplier as contract metadata in the same document as the rate, so the interval is available for a linear contract here while several other venues do not publish it at all.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "GATE_FUTURES",
+      "remaining_uncertainty": [
+        "this document is contract metadata, so a capture is not a funding observation with an event time",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_FUNDING",
+      "source_bytes": {
+        "bytes": 1330,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-GATE-FUNDING-BTC-LINEAR-001.json",
+        "sha256": "0de13f14ab30b94ebad1b1e8208ba164317c904c7964b546a4f4c1bedbb55650",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"funding_interval\": \"SECONDS (28800 on this contract)\", \"funding_rate\": \"DIMENSIONLESS_FRACTION_PER_INTERVAL\", \"quanto_multiplier\": \"CONTRACT_SIZE_IN_BASE_ASSET\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-GATE-OI-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.gate.io/docs/developers/apiv4/ (Futures - GET /futures/{settle}/tickers)",
+      "instrument": "BTC_USDT",
+      "knowledge_time_semantics": "2026-11-28T00:27:51.626999Z",
+      "native_field_semantics": "Gate's open interest lives on the ticker document under total_size as a contract count, while the contract document (a different endpoint) carries the multiplier needed to interpret it.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "GATE_FUTURES",
+      "remaining_uncertainty": [
+        "total_size must be scaled by quanto_multiplier from the contract document to reach a coin quantity",
+        "the ticker carries no event time",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_OPEN_INTEREST",
+      "source_bytes": {
+        "bytes": 511,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-GATE-OI-BTC-LINEAR-001.json",
+        "sha256": "6294de05b3242dca706be99bffb38c7105741f22ab36ca491ebe5dd7f8ed9359",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"mark_price/index_price\": \"USDT\", \"total_size\": \"CONTRACT_COUNT (MEASURED: total_size * quanto_multiplier is a plausible coin quantity)\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-KRAKEN-FUNDING-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://docs.kraken.com/api/docs/futures-api/ (GET /derivatives/api/v3/tickers; ?symbol= filter returned an empty list, so the multiplexed document is captured whole)",
+      "instrument": "PF_XBTUSD",
+      "knowledge_time_semantics": "2026-11-28T00:27:52.392040Z",
+      "native_field_semantics": "Kraken publishes TWO funding fields whose magnitudes differ by four orders, so at least one of them is not a per-interval fraction; the payload does not say which convention either uses. Both mark and index price are also present, so a reader must not attribute either price by position.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "KRAKEN_FUTURES",
+      "remaining_uncertainty": [
+        "the two funding fields' conventions are NOT established by this capture",
+        "the response multiplexes every listed instrument, so isolation is a local step",
+        "funding interval is not carried",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_FUNDING",
+      "source_bytes": {
+        "bytes": 124954,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-KRAKEN-FUNDING-BTC-INVERSE-001.json",
+        "sha256": "fff56b563fd37f15e61ab5f9f126044631f7f65bc8be56a184d49d19b716e3e6",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"fundingRate\": \"MAGNITUDE_DIFFERS_FROM_relativeFundingRate_BY_~6e4 (convention NOT determined from this capture)\", \"markPrice/indexPrice\": \"USD\", \"openInterest\": \"CONTRACT_COUNT (inverse: USD face per contract)\", \"relativeFundingRate\": \"DIMENSIONLESS_FRACTION_PER_INTERVAL\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-KRAKEN-BOOK-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://docs.kraken.com/api/docs/futures-api/ (GET /derivatives/api/v3/orderbook)",
+      "instrument": "PF_XBTUSD",
+      "knowledge_time_semantics": "2026-11-28T00:27:52.600700Z",
+      "native_field_semantics": "A Kraken orderbook snapshot is available on the live PF_ symbol but not the retired PI_ symbol, and its bids are published WORST-FIRST (ascending price), so bids[0] is the deepest bid rather than the best one.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "KRAKEN_FUTURES",
+      "remaining_uncertainty": [
+        "snapshot only, no incremental chain",
+        "quantity unit is declared, not separable inside the payload",
+        "bids arrive ascending, so a best-first consumer must reverse them",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_BOOK_SNAPSHOT",
+      "source_bytes": {
+        "bytes": 44651,
+        "retained_path": "C:\\tmp\\b5r2\\raw\\CAP-KRAKEN-BOOK-BTC-INVERSE-001.json",
+        "sha256": "0083fdbfb79681e1b9a003dd52f1420eb92b9dc3b5413f7b1944db7778b3560b",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"bids/asks[0]\": \"USD_PRICE\", \"bids/asks[1]\": \"CONTRACT_COUNT (inverse: USD face)\"}"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Market Data - GET /api/v5/market/trades)",
+      "instrument": "BTC-USDT-SWAP",
+      "knowledge_time_semantics": "NOT_RECORDED",
+      "native_field_semantics": "Each fill publishes tradeId, px, sz, side and a millisecond ts; the side is the aggressor side as labelled by the venue.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "one snapshot window; proves field shape, not revision behaviour",
+        "sz is in contracts for a SWAP; the contract multiplier is not in the payload"
+      ],
+      "sensor_family": "MECHANICAL_TRADE",
+      "source_bytes": {
+        "bytes": 646,
+        "retained_path": "C:\\tmp\\b5-wave3-i20\\raw\\CAP-OKX-TRADE-BTC-LINEAR-001.json",
+        "sha256": "3882edf92c544f0b5c272ff3f3df784316fa17c2a32c0ce297ba9ae8412b6b46",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "NOT_RECORDED"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "the grouped bucket shape is measured, but no notional field and no per-fill contract size means the unit interpretation of the bucket size is unresolved",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Public Data - GET /api/v5/public/liquidation-orders)",
+      "instrument": "BTC-USDT-SWAP family",
+      "knowledge_time_semantics": "NOT_RECORDED",
+      "native_field_semantics": "Realized liquidations publish posSide, side, sz, bkPx (bankruptcy price) and ts; the payload is grouped by instId, so one row is an aggregate bucket, not necessarily a single fill.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "grouped response: details[] is a bucket for one instrument",
+        "no notional field; sz is contracts and the multiplier is absent",
+        "history depth is venue-limited"
+      ],
+      "sensor_family": "MECHANICAL_LIQUIDATION",
+      "source_bytes": {
+        "bytes": 770,
+        "retained_path": "C:\\tmp\\b5-wave3-i20\\raw\\CAP-OKX-LIQUIDATION-BTC-LINEAR-001.json",
+        "sha256": "a168e71734aeae2958880fdbecd1805c1c44d02abb055090cd4eabd26942f4a0",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "NOT_RECORDED"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "no native-unit interpretation is recorded for this fixture",
+      "contract_type": "LINEAR_PERPETUAL",
+      "first_party_documentation": "https://www.okx.com/docs-v5/en/ (Rubik - long/short account ratio)",
+      "instrument": "BTC-USDT-SWAP family",
+      "knowledge_time_semantics": "NOT_RECORDED",
+      "native_field_semantics": "A native account long/short ratio time series is published as [ts, ratio] pairs at a declared 5-minute period.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "OKX_SWAP",
+      "remaining_uncertainty": [
+        "all-account ratio, not a top-trader/position ratio",
+        "the denominator and the account population are not published in the payload",
+        "a ratio is not a position size and cannot be converted to notional"
+      ],
+      "sensor_family": "MECHANICAL_POSITIONING",
+      "source_bytes": {
+        "bytes": 14358,
+        "retained_path": "C:\\tmp\\b5-wave3-i20\\raw\\CAP-OKX-POSITIONING-BTC-LINEAR-001.json",
+        "sha256": "05aeb8e3cd8ea5737dd600d805c46ccc52fe8fbda2e433bc7a836c69c19dcf9e",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "NOT_RECORDED"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "LINEAR_DELIVERY",
+      "first_party_documentation": "https://www.gate.io/docs/developers/apiv4/ (Delivery - GET /delivery/{settle}/contracts/{contract})",
+      "instrument": "BTC_USDT_20261225",
+      "knowledge_time_semantics": "NOT_RECORDED",
+      "native_field_semantics": "The delivery contract publishes basis_rate and basis_value as native fields alongside index_price and mark_price.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "GATE_DELIVERY",
+      "remaining_uncertainty": [
+        "delivery futures, not a perpetual",
+        "the payload does not state the basis_rate formula or annualization window; the measured ratio is recorded but not interpreted",
+        "one sample"
+      ],
+      "sensor_family": "MECHANICAL_BASIS",
+      "source_bytes": {
+        "bytes": 950,
+        "retained_path": "C:\\tmp\\b5-wave3-i20\\raw\\CAP-GATE-BASIS-BTC-DELIVERY-001.json",
+        "sha256": "f2bf287bc40277b46d6ab3f3f9d82322b38ef48b6ca09d282050541cc4aad5f8",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "NOT_RECORDED"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://docs.deribit.com/ (public/get_last_trades_by_instrument)",
+      "instrument": "BTC-PERPETUAL",
+      "knowledge_time_semantics": "NOT_RECORDED",
+      "native_field_semantics": "Fills publish trade_id, price, amount, contracts, direction, index_price, mark_price and trade_seq.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "DERIBIT",
+      "remaining_uncertainty": [
+        "one window",
+        "amount and contracts are both present; the inverse contract's USD notional is not published per fill"
+      ],
+      "sensor_family": "MECHANICAL_TRADE",
+      "source_bytes": {
+        "bytes": 1722,
+        "retained_path": "C:\\tmp\\b5-wave3-i20\\raw\\CAP-DERIBIT-TRADE-BTC-INVERSE-001.json",
+        "sha256": "9f2200ec2854ac803cfb4ade3acbf743e4298704d158db17780331d59b1a081e",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "NOT_RECORDED"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no adapter applied",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "classification": "UNSUPPORTED",
+      "classification_reason": "futures-board summary metadata is not a depth-derived book metric; it cannot stand in for MECHANICAL_BOOK_METRIC",
+      "contract_type": "INVERSE_FUTURES",
+      "first_party_documentation": "https://docs.deribit.com/ (public/get_book_summary_by_currency)",
+      "instrument": "BTC futures board",
+      "knowledge_time_semantics": "NOT_RECORDED",
+      "native_field_semantics": "Per-instrument summary metadata publishes open_interest, volume, mark_price, mid_price and estimated_delivery_price.",
+      "production_execution": "NOT_EXECUTED: no production parse path from these raw bytes to a normalizer was exercised by this audit",
+      "provider": "DERIBIT",
+      "remaining_uncertainty": [
+        "summary metadata, NOT a depth-derived book metric; the frozen MECHANICAL_BOOK_METRIC family remains uncaptured",
+        "open_interest is a USD notional for these contracts, a different native unit from a contract count"
+      ],
+      "sensor_family": "CONTRACT_SUMMARY_METADATA",
+      "source_bytes": {
+        "bytes": 8110,
+        "retained_path": "C:\\tmp\\b5-wave3-i20\\raw\\CAP-DERIBIT-SUMMARY-BTC-INVERSE-001.json",
+        "sha256": "04d44a67f93dae44701b6cdc483cb2384513153790839a89ac4c48ed4c60e30b",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "NOT_RECORDED"
+    },
+    {
+      "applicable_transformation": "none: raw bytes retained; no derived metric is synthesised",
+      "approval_status": "NOT_REVIEWED",
+      "asset": "BTC",
+      "capture_id": "CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001",
+      "classification": "DOCUMENTATION_INCOMPLETE",
+      "classification_reason": "capture, documentation and units are recorded; a production execution over these bytes is still missing, so operator review would be evidence review only",
+      "contract_type": "INVERSE_PERPETUAL",
+      "first_party_documentation": "https://futures.kraken.com/api/charts/v1/analytics/{symbol}/orderbook (Market Analytics orderbook series; documented in bloc_03/BLOC_03_I10_NETWORK_SMOKE_EVIDENCE.md and src/crypto_sensor_fabric/providers/kraken/capabilities.py)",
+      "instrument": "pi_xbtusd",
+      "knowledge_time_semantics": "bucket timestamp in epoch seconds; the bucket is only complete after its interval elapses, so the earliest lawful knowledge instant is the bucket end, not the bucket start -- the payload does not state it",
+      "native_field_semantics": "Each bucket publishes provider-computed depth metrics per side: bestPrice, liquidity at 0.05/0.1/0.25/0.5/1/100 percent bands and slippage for 1k/10k/100k/1m notional. The provider computes them from its own book; they are not levels and this fabric does not derive them.",
+      "production_execution": "NOT_EXECUTED: MECHANICAL_BOOK_METRIC has no production normalizer path over these aggregated metrics",
+      "provider": "KRAKEN_FUTURES",
+      "remaining_uncertainty": [
+        "the payload does not state the size or currency units of liquidity and slippage",
+        "a bucket is not a point observation: the knowledge instant is the bucket end",
+        "one capture proves the field shape, not revision or backfill behaviour"
+      ],
+      "sensor_family": "MECHANICAL_BOOK_METRIC",
+      "source_bytes": {
+        "bytes": 362335,
+        "retained_path": "fixtures\\CAP-KRAKEN-BOOK-METRIC-BTC-INVERSE-001.json",
+        "sha256": "d7432c5c277b3e27f732a76f5e228aa8555f27e9120ffe37a1e3947126a40028",
+        "sha256_matches_retained_file": true
+      },
+      "unit_interpretation": "{\"bestPrice\": \"QUOTE per BASE (USD per XBT) as published\", \"liquidity*\": \"NOT STATED in the payload; band width is a percentage of price, the size unit must be confirmed from first-party documentation before use\", \"slippage*\": \"NOT STATED in the payload; notional labels are 1k/10k/100k/1m, the currency must be confirmed\"}"
+    }
+  ],
+  "mechanical_families_represented": [
+    "MECHANICAL_BASIS",
+    "MECHANICAL_BOOK_METRIC",
+    "MECHANICAL_BOOK_SNAPSHOT",
+    "MECHANICAL_FUNDING",
+    "MECHANICAL_LIQUIDATION",
+    "MECHANICAL_OPEN_INTEREST",
+    "MECHANICAL_POSITIONING",
+    "MECHANICAL_TRADE"
+  ],
+  "non_claims": [
+    "A capture proves what a provider returned at one instant, not what a field means.",
+    "No approval_status in this package is REVIEWED.",
+    "No provider's own metric is relabelled as this fabric's derivation, and no derived metric is presented as provider-native."
+  ],
+  "preservation": {
+    "digest_mismatches": [],
+    "missing": [],
+    "new_book_metric": 1,
+    "prior_manifest": "C:\\tmp\\b5r2\\captured_manifest.json",
+    "prior_records": 13,
+    "total": 20,
+    "wave3_records": 6
+  },
+  "section": "7-8 I20 coverage and golden-fixture matrix",
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

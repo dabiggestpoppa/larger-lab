@@ -1,0 +1,253 @@
+{
+  "blocking_flag_used": "IDENTITY_AMBIGUOUS",
+  "candidate": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+  "controls": [
+    {
+      "check_id": "W4-F3-01",
+      "expected": "2 rows",
+      "note": "",
+      "observed": "2 rows",
+      "status": "PASS",
+      "title": "actual selected rows are reported as rows"
+    },
+    {
+      "check_id": "W4-F3-02",
+      "expected": "a typed entry naming t1:3063434791b89",
+      "note": "",
+      "observed": [
+        [
+          "REVISION_NOT_YET_KNOWN",
+          [
+            "t1:3063434791b89"
+          ]
+        ]
+      ],
+      "status": "PASS",
+      "title": "the withheld record is reported as an individually excluded record"
+    },
+    {
+      "check_id": "W4-F3-03",
+      "expected": "no record-less SCOPE_NOT_OBSERVED for OKX/OKX",
+      "note": "",
+      "observed": [],
+      "status": "PASS",
+      "title": "the observed scope is not also reported as an entirely absent scope"
+    },
+    {
+      "check_id": "W4-F3-04",
+      "expected": "no '250' anywhere in the serialised result",
+      "note": "",
+      "observed": 0,
+      "status": "PASS",
+      "title": "the future economic value never enters the research output"
+    },
+    {
+      "check_id": "W4-F3-05",
+      "expected": "t1:3063434791b89fd41fd365ef9a196a5ae2c230410e15a354df9a1b7e0d1f2afa",
+      "note": "",
+      "observed": [
+        "t1:3063434791b89"
+      ],
+      "status": "PASS",
+      "title": "the withheld record is additionally listed in deferred_record_ids"
+    },
+    {
+      "check_id": "W4-F3-06",
+      "expected": "exclusion entries carry ids; scope entries do not",
+      "note": "",
+      "observed": {
+        "with_ids": 1,
+        "without_ids": 0
+      },
+      "status": "PASS",
+      "title": "the excluded record is distinguishable from a missing scope by its ids"
+    },
+    {
+      "check_id": "W4-F3-07",
+      "expected": "reported explicitly",
+      "note": "the research-facing result names the future record id, the number of rows examined and the number of partitions examined; whether the frozen PIT policy permits that is an operator question, reported as a finding",
+      "observed": {
+        "deferred_record_ids": 1,
+        "excluded_record_ids_exposed": 1,
+        "partitions_examined": 1,
+        "rows_examined": 3
+      },
+      "status": "PASS",
+      "title": "future identifiers and counts are measured, not assumed absent"
+    },
+    {
+      "check_id": "W4-F3-08",
+      "expected": "the withheld exclusion names the inverse instrument only",
+      "note": "",
+      "observed": {
+        "BTC-USD-SWAP": "REVISION_NOT_YET_KNOWN"
+      },
+      "status": "PASS",
+      "title": "one provider/venue with two instruments keeps its scopes distinct"
+    },
+    {
+      "check_id": "W4-F3-09",
+      "expected": "2 rows, one per instrument, none carrying the withheld record id",
+      "note": "",
+      "observed": {
+        "instruments": [
+          "BTC-USD-SWAP",
+          "BTC-USDT-SWAP"
+        ],
+        "withheld_id_returned": false
+      },
+      "status": "PASS",
+      "title": "each instrument contributes its eligible row and never its withheld one"
+    },
+    {
+      "check_id": "W4-F3-10",
+      "expected": "both reasons and both ids (IDENTITY_AMBIGUOUS + REVISION_NOT_YET_KNOWN)",
+      "note": "the scope report keeps one reason per (provider, venue, instrument) and drops the other excluded record, so a consumer still cannot enumerate exclusions",
+      "observed": {
+        "ids": [
+          "t1:71be768edafed"
+        ],
+        "missing_ids": [
+          "t1:b555f4f477ef2"
+        ],
+        "reasons": [
+          "REVISION_NOT_YET_KNOWN"
+        ]
+      },
+      "status": "FAIL",
+      "title": "every excluded record in a scope is named, whatever its reason"
+    },
+    {
+      "check_id": "W4-F3-11",
+      "expected": "two reasons",
+      "note": "only the largest reason group survives the collapse",
+      "observed": [
+        "REVISION_NOT_YET_KNOWN"
+      ],
+      "status": "FAIL",
+      "title": "a second exclusion reason is reported at all"
+    },
+    {
+      "check_id": "W4-F3-12",
+      "expected": "one SCOPE_NOT_OBSERVED with no record ids",
+      "note": "",
+      "observed": [
+        [
+          "SCOPE_NOT_OBSERVED",
+          []
+        ]
+      ],
+      "status": "PASS",
+      "title": "an entirely absent requested scope is typed SCOPE_NOT_OBSERVED"
+    },
+    {
+      "check_id": "W4-F4-01",
+      "expected": "0 absences",
+      "note": "published tuples: [('BINANCE', ('BINANCE',)), ('OKX', ('OKX',))]",
+      "observed": [],
+      "status": "PASS",
+      "title": "no absence is invented for a combination no partition published"
+    },
+    {
+      "check_id": "W4-F4-02",
+      "expected": "2 partition(s) examined",
+      "note": "",
+      "observed": {
+        "partitions_examined": 2,
+        "published_partitions": 2
+      },
+      "status": "PASS",
+      "title": "the completeness denominator is the partitions examined"
+    },
+    {
+      "check_id": "W4-F4-03",
+      "expected": "absences subset of {BINANCE} x published venues",
+      "note": "",
+      "observed": {
+        "allowed": [
+          [
+            "BINANCE",
+            "BINANCE"
+          ],
+          [
+            "BINANCE",
+            "OKX"
+          ]
+        ],
+        "reported": [
+          [
+            "BINANCE",
+            "OKX"
+          ]
+        ]
+      },
+      "status": "PASS",
+      "title": "a partial provider filter reports only requested combinations"
+    },
+    {
+      "check_id": "W4-F4-04",
+      "expected": "absences subset of published providers x {DERIBIT}",
+      "note": "",
+      "observed": [
+        [
+          "BINANCE",
+          "DERIBIT",
+          "SCOPE_NOT_OBSERVED"
+        ],
+        [
+          "OKX",
+          "DERIBIT",
+          "SCOPE_NOT_OBSERVED"
+        ]
+      ],
+      "status": "PASS",
+      "title": "a partial venue filter reports only the requested venue"
+    },
+    {
+      "check_id": "W4-F4-05",
+      "expected": "one (BINANCE, OKX) SCOPE_NOT_OBSERVED",
+      "note": "",
+      "observed": [
+        [
+          "BINANCE",
+          "OKX",
+          "SCOPE_NOT_OBSERVED",
+          []
+        ]
+      ],
+      "status": "PASS",
+      "title": "an explicitly requested cross pair is typed, not fabricated silently"
+    }
+  ],
+  "controls_failed": 2,
+  "controls_passed": 15,
+  "controls_total": 17,
+  "findings": [
+    {
+      "consequence": "A consumer enumerating exclusions for a scope still loses every excluded record that is not in the largest reason group; the original defect narrowed from 'no row-level trace' to 'one row-level trace per scope'.",
+      "id": "W4-F3-F1",
+      "observed": {
+        "mechanism": "query/boundary.py::_scope_absences keeps max(typed.items(), key=(len(ids), reason)) -- one reason per scope",
+        "multi_reason_case": [
+          "W4-F3-10",
+          "W4-F3-11"
+        ],
+        "single_record_case": "PASS - the withheld record is named with its typed reason"
+      },
+      "severity": "material",
+      "statement": "W2-F3 is closed for a single excluded record per scope and remains open for several exclusion reasons in one scope."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "non_claims": [
+    "No gate is advanced; a passing control is mechanism evidence, not acceptance.",
+    "Synthetic fixtures only; no provider record is admitted."
+  ],
+  "original_counterexample": {
+    "probe": "b5_wave2_closure_r3/probes/probe_w2_reattack.py re-executed at this candidate",
+    "result": "results/repair_ba714deb/04_w2_reattack.json",
+    "summary": "27/28 controls; W2-F1/F2/F4 closed; W2-F3-03 (row-level typed exclusion) now passes; W2-F3-04 fails only because the row-level exclusion is carried inside a QueryAbsence entry for an observed scope"
+  },
+  "section": "3 W2-F3/F4 targeted closure",
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

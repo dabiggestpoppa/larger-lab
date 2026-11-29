@@ -1,0 +1,182 @@
+{
+  "acceptance": {
+    "mechanism": "MEASURED_ONLY",
+    "positive_branch": "NOT_EXERCISED - no operator record exists and none may be synthesised",
+    "status": "NOT_ACCEPTED_AT_PINNED_CANDIDATE"
+  },
+  "admitted_source_record_digests": [],
+  "controls": [
+    {
+      "check_id": "W4-CU-01",
+      "expected": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654",
+      "note": "",
+      "observed": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654",
+      "status": "PASS",
+      "title": "the shipped manifest is the reviewed production root"
+    },
+    {
+      "check_id": "W4-CU-02",
+      "expected": "0 artifacts",
+      "note": "",
+      "observed": 0,
+      "status": "PASS",
+      "title": "the shipped root approves no artifact"
+    },
+    {
+      "check_id": "W4-CU-03",
+      "expected": "INTEGRATION_REQUIRED",
+      "note": "",
+      "observed": "INTEGRATION_REQUIRED",
+      "status": "PASS",
+      "title": "the shipped root yields INTEGRATION_REQUIRED, never AUTHORIZED"
+    },
+    {
+      "check_id": "W4-CU-04",
+      "expected": "OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1",
+      "note": "",
+      "observed": "OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1 is unresolved: the reviewed Approval",
+      "status": "PASS",
+      "title": "the absent contract is named rather than invented"
+    },
+    {
+      "check_id": "W4-CU-05",
+      "expected": "INTEGRATION_REQUIRED with no admission",
+      "note": "",
+      "observed": "INTEGRATION_REQUIRED",
+      "status": "PASS",
+      "title": "a complete-looking source record still cannot authorize"
+    },
+    {
+      "check_id": "W4-CU-06",
+      "expected": "INTEGRATION_REQUIRED",
+      "note": "the checker cannot tell an operator signature from a look-alike; the empty admission set is the only discriminator and it is what keeps this honest",
+      "observed": "INTEGRATION_REQUIRED",
+      "status": "PASS",
+      "title": "fabricated but well-formed authority metadata is not a grant"
+    },
+    {
+      "check_id": "W4-CU-07",
+      "expected": {
+        "expired": "EXPIRED",
+        "identity digest": "IDENTITY_DIGEST_MISMATCH",
+        "kind": "RECORD_KIND_NOT_GRANTED",
+        "manifest root": "MANIFEST_ROOT_MISMATCH",
+        "not yet valid": "NOT_YET_VALID",
+        "other source": "UNLISTED_SOURCE",
+        "provider": "PROVIDER_NOT_GRANTED",
+        "revoked": "REVOKED"
+      },
+      "note": "",
+      "observed": {
+        "expired": "EXPIRED",
+        "identity digest": "IDENTITY_DIGEST_MISMATCH",
+        "kind": "RECORD_KIND_NOT_GRANTED",
+        "manifest root": "MANIFEST_ROOT_MISMATCH",
+        "not yet valid": "NOT_YET_VALID",
+        "other source": "UNLISTED_SOURCE",
+        "provider": "PROVIDER_NOT_GRANTED",
+        "revoked": "REVOKED"
+      },
+      "status": "PASS",
+      "title": "every negative branch is measured and each names its own cause"
+    },
+    {
+      "check_id": "W4-CU-08",
+      "expected": "a verdict that distinguishes them, or an explicit statement that they are metadata",
+      "note": "the consumption identity carries no store or entity, so both values produce the same verdict; the record binds them but the checker can never compare them",
+      "observed": {
+        "operating_entity": "INTEGRATION_REQUIRED",
+        "store_id": "INTEGRATION_REQUIRED"
+      },
+      "status": "FAIL",
+      "title": "store and operating entity are authorization axes, not decoration"
+    },
+    {
+      "check_id": "W4-CU-09",
+      "expected": "UNAUTHORIZED/REVOKED in both record orders",
+      "note": "the checker reads records.for_source(source_id)[0] only, so a revocation listed after a valid grant is never seen: revocation can be bypassed by append order",
+      "observed": {
+        "revoked then valid": {
+          "basis": "UNAUTHORIZED",
+          "refusal": "REVOKED"
+        },
+        "valid then revoked": {
+          "basis": "INTEGRATION_REQUIRED",
+          "refusal": null
+        }
+      },
+      "status": "FAIL",
+      "title": "a revoked grant dominates a valid one for the same source"
+    },
+    {
+      "check_id": "W4-CU-10",
+      "expected": "ValidationError",
+      "note": "",
+      "observed": "ValidationError",
+      "status": "PASS",
+      "title": "a wildcard record kind cannot be constructed"
+    },
+    {
+      "check_id": "W4-CU-11",
+      "expected": [
+        "LIQUIDATION",
+        "TRADE"
+      ],
+      "note": "",
+      "observed": [
+        "LIQUIDATION",
+        "TRADE"
+      ],
+      "status": "PASS",
+      "title": "the supported kinds are the frozen two"
+    }
+  ],
+  "controls_failed": 2,
+  "controls_total": 11,
+  "findings": [
+    {
+      "consequence": "Revocation is order-dependent. A source whose grant was revoked can still be reported INTEGRATION_REQUIRED (not UNAUTHORIZED), which is the wrong denial direction for an authority check.",
+      "id": "W4-CU-F1",
+      "observed": {
+        "revoked then valid": {
+          "basis": "UNAUTHORIZED",
+          "refusal": "REVOKED"
+        },
+        "valid then revoked": {
+          "basis": "INTEGRATION_REQUIRED",
+          "refusal": null
+        }
+      },
+      "severity": "actual implementation defect",
+      "statement": "The custody-source checker evaluates only the first record for a source, so a revocation appended after a valid grant is ignored."
+    },
+    {
+      "consequence": "The mission's exact source/store/entity binding is only half measured: source, kind, provider, manifest root, validity and revocation are enforced; store and entity are carried metadata.",
+      "id": "W4-CU-F2",
+      "observed": {
+        "operating_entity": "INTEGRATION_REQUIRED",
+        "store_id": "INTEGRATION_REQUIRED"
+      },
+      "severity": "missing evidence",
+      "statement": "store_id and operating_entity are bound in the record but never compared."
+    }
+  ],
+  "lab": "C:\\tmp\\b5-wave4-audit\\candidate-ba714deb",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "manifest": {
+    "artifacts": 0,
+    "path": "C:\\tmp\\b5-wave3-audit\\approval_manifest.json",
+    "sha256": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654",
+    "trusted_pin": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654"
+  },
+  "non_claims": [
+    "No source is authorized; no manifest is activated.",
+    "Synthetic mechanism tests are not source authorization."
+  ],
+  "section": "6 candidate custody authority",
+  "supported_record_kinds": [
+    "LIQUIDATION",
+    "TRADE"
+  ],
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

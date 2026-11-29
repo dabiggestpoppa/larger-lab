@@ -1,0 +1,299 @@
+{
+  "acceptance": "NOT_ACCEPTED_AT_PINNED_CANDIDATE",
+  "controls": [
+    {
+      "check_id": "W4-RB-01",
+      "expected": "False",
+      "note": "",
+      "observed": "False",
+      "status": "PASS",
+      "title": "[pinned candidate] replay eligibility is declared unestablished"
+    },
+    {
+      "check_id": "W4-RB-02",
+      "expected": "record_id / provider / record_kind / artifact_id / artifact digest",
+      "note": "",
+      "observed": [
+        "artifact_evidence_digest",
+        "artifact_id",
+        "provider",
+        "record_id",
+        "record_kind",
+        "schema_version"
+      ],
+      "status": "PASS",
+      "title": "[pinned candidate] the binding carries every identity axis"
+    },
+    {
+      "check_id": "W4-RB-03",
+      "expected": "a knowledge cutoff or availability instant",
+      "note": "without one, a binding minted for a later cutoff is accepted at an earlier one",
+      "observed": [],
+      "status": "FAIL",
+      "title": "[pinned candidate] the binding carries a temporal axis"
+    },
+    {
+      "check_id": "W4-RB-04",
+      "expected": "a revision field, or a record id that provably commits to the revision",
+      "note": "revision is bound indirectly here: the identity key includes source_revision_id, so a different revision cannot present the same record id",
+      "observed": {
+        "explicit_field": [],
+        "identity_changes_with_revision": true,
+        "r1": "t1:07f557a0f38c597227f72",
+        "r2": "t1:435d5e03ef129684e3332"
+      },
+      "status": "PASS",
+      "title": "[pinned candidate] the revision is bound, explicitly or through the record id"
+    },
+    {
+      "check_id": "W4-RB-05",
+      "expected": "no failures",
+      "note": "",
+      "observed": [],
+      "status": "PASS",
+      "title": "[pinned candidate] a fully matching binding reports no failures"
+    },
+    {
+      "check_id": "W4-RB-06",
+      "expected": "CANDIDATE_IMPLEMENTED_NOT_ADMITTED / bound False",
+      "note": "",
+      "observed": {
+        "admitted": [],
+        "bound": false,
+        "state": "CANDIDATE_IMPLEMENTED_NOT_ADMITTED"
+      },
+      "status": "PASS",
+      "title": "[pinned candidate] a fully matching binding is still not admitted"
+    },
+    {
+      "check_id": "W4-RB-07",
+      "expected": {
+        "artifact": "ARTIFACT_ID_MISMATCH",
+        "kind": "RECORD_KIND_MISMATCH",
+        "provider": "PROVIDER_MISMATCH",
+        "record": "RECORD_ID_MISMATCH"
+      },
+      "note": "",
+      "observed": {
+        "artifact": "ARTIFACT_ID_MISMATCH",
+        "kind": "RECORD_KIND_MISMATCH",
+        "provider": "PROVIDER_MISMATCH",
+        "record": "RECORD_ID_MISMATCH"
+      },
+      "status": "PASS",
+      "title": "[pinned candidate] record, provider, kind and artifact each refuse"
+    },
+    {
+      "check_id": "W4-RB-08",
+      "expected": "ARTIFACT_ID_MISMATCH: the record's OWN artifact, not any listed artifact",
+      "note": "the binding names the artifact and the caller's map confirms it, so any artifact present in the inventory can be claimed by the binding itself",
+      "observed": "accepted with no failure",
+      "status": "FAIL",
+      "title": "[pinned candidate] a foreign artifact whose digest is in the inventory is refused"
+    },
+    {
+      "check_id": "W4-RB-09",
+      "expected": "ARTIFACT_DIGEST_MISMATCH",
+      "note": "",
+      "observed": "ARTIFACT_DIGEST_MISMATCH",
+      "status": "PASS",
+      "title": "[pinned candidate] a matching id with another digest refuses"
+    },
+    {
+      "check_id": "W4-RB-10",
+      "expected": "consistency with the caller's inventory only",
+      "note": "self-declared producer provenance is not checked: there is no producer field and no independent artifact verification inside this mechanism",
+      "observed": "a caller-supplied digest map makes any matching binding pass",
+      "status": "PASS",
+      "title": "[pinned candidate] the mechanism establishes no provenance of its own"
+    },
+    {
+      "check_id": "W4-RB-11",
+      "expected": "0 rows / REPLAY_BINDING_UNRESOLVED / INTEGRATION_REQUIRED",
+      "note": "",
+      "observed": {
+        "integration_state": "INTEGRATION_REQUIRED",
+        "refusals": [
+          "REPLAY_BINDING_UNRESOLVED"
+        ],
+        "rows": 0
+      },
+      "status": "PASS",
+      "title": "[pinned candidate] the query terminates in a typed refusal, not rows"
+    },
+    {
+      "check_id": "W4-RB-12",
+      "expected": "no row may be returned without per-record binding evidence",
+      "note": "the boundary reads the global Boolean; only an explicit per-record binding list gates the rows",
+      "observed": "1 row(s) returned by flipping one module Boolean; per-record verdicts=0",
+      "status": "FAIL",
+      "title": "[pinned candidate] the global Boolean alone cannot authorize replay"
+    },
+    {
+      "check_id": "W4P-RB-01",
+      "expected": "False",
+      "note": "",
+      "observed": "False",
+      "status": "PASS",
+      "title": "[PREVIEW uncommitted] replay eligibility is declared unestablished"
+    },
+    {
+      "check_id": "W4P-RB-02",
+      "expected": "record_id / provider / record_kind / artifact_id / artifact digest",
+      "note": "",
+      "observed": [
+        "artifact_evidence_digest",
+        "artifact_id",
+        "evidence_available_at",
+        "knowledge_cutoff",
+        "producer",
+        "provider",
+        "record_id",
+        "record_kind",
+        "schema_version",
+        "source_revision_id"
+      ],
+      "status": "PASS",
+      "title": "[PREVIEW uncommitted] the binding carries every identity axis"
+    },
+    {
+      "check_id": "W4P-RB-03",
+      "expected": "a knowledge cutoff or availability instant",
+      "note": "without one, a binding minted for a later cutoff is accepted at an earlier one",
+      "observed": [
+        "evidence_available_at",
+        "knowledge_cutoff"
+      ],
+      "status": "PASS",
+      "title": "[PREVIEW uncommitted] the binding carries a temporal axis"
+    },
+    {
+      "check_id": "W4P-RB-04",
+      "expected": "a revision field, or a record id that provably commits to the revision",
+      "note": "revision is bound indirectly here: the identity key includes source_revision_id, so a different revision cannot present the same record id",
+      "observed": {
+        "explicit_field": [
+          "source_revision_id"
+        ],
+        "identity_changes_with_revision": true,
+        "r1": "t1:07f557a0f38c597227f72",
+        "r2": "t1:435d5e03ef129684e3332"
+      },
+      "status": "PASS",
+      "title": "[PREVIEW uncommitted] the revision is bound, explicitly or through the record id"
+    },
+    {
+      "check_id": "W4P-RB-05",
+      "expected": "not generically measurable",
+      "note": "this version derives its artifact evidence and expectations from caller-supplied objects; the audit does not synthesize them, so the per-axis schedule is measured from the producer's own tests rather than re-derived here",
+      "observed": {
+        "binder_parameters": [
+          "artifacts",
+          "binding",
+          "expected_cutoff",
+          "expected_revision_id",
+          "record"
+        ]
+      },
+      "status": "NOT_MEASURED",
+      "title": "[PREVIEW uncommitted] per-axis refusal schedule"
+    },
+    {
+      "check_id": "W4P-RB-10",
+      "expected": "consistency with caller-supplied evidence only",
+      "note": "the binding now carries a producer provenance object, but it is still supplied by the caller: a self-declared producer is not independent provenance",
+      "observed": {
+        "binder_parameters": [
+          "artifacts",
+          "binding",
+          "expected_cutoff",
+          "expected_revision_id",
+          "record"
+        ],
+        "producer_field": true
+      },
+      "status": "PASS",
+      "title": "[PREVIEW uncommitted] the mechanism establishes no provenance of its own"
+    },
+    {
+      "check_id": "W4P-RB-11",
+      "expected": "0 rows / REPLAY_BINDING_UNRESOLVED / INTEGRATION_REQUIRED",
+      "note": "",
+      "observed": {
+        "integration_state": "INTEGRATION_REQUIRED",
+        "refusals": [
+          "REPLAY_BINDING_UNRESOLVED"
+        ],
+        "rows": 0
+      },
+      "status": "PASS",
+      "title": "[PREVIEW uncommitted] the query terminates in a typed refusal, not rows"
+    },
+    {
+      "check_id": "W4P-RB-12",
+      "expected": "no row may be returned without per-record binding evidence",
+      "note": "the boundary reads the global Boolean; only an explicit per-record binding list gates the rows",
+      "observed": "1 row(s) returned by flipping one module Boolean; per-record verdicts=0",
+      "status": "FAIL",
+      "title": "[PREVIEW uncommitted] the global Boolean alone cannot authorize replay"
+    }
+  ],
+  "findings": [
+    {
+      "consequence": "Any code holding the process can grant replay eligibility to every row by setting REPLAY_RECORD_BINDING_ESTABLISHED = True. The binding mechanism exists beside the boundary but is not wired into it at this candidate.",
+      "id": "W4-RB-F1",
+      "observed": {
+        "failing_controls": [
+          "W4-RB-03",
+          "W4-RB-08",
+          "W4-RB-12"
+        ],
+        "rows_granted_by_flipping_one_boolean": 1
+      },
+      "severity": "actual implementation defect",
+      "statement": "At the pinned candidate the query boundary authorizes replay eligibility from one module-level Boolean and never consults a per-record binding."
+    },
+    {
+      "consequence": "A binding minted for one knowledge cutoff is indistinguishable at an earlier one: 'matching artifact, wrong cutoff' cannot be refused.",
+      "id": "W4-RB-F2",
+      "observed": "fields: record_id, provider, record_kind, artifact_id, artifact_evidence_digest, schema_version",
+      "severity": "missing evidence",
+      "statement": "The pinned binding record has identity and artifact axes but no temporal axis."
+    },
+    {
+      "consequence": "This is not acceptance evidence: it is uncommitted, uncovered by any canonical run, and must be re-audited after publication.",
+      "id": "W4-RB-P1",
+      "observed": {
+        "failing_preview_controls": [
+          "W4P-RB-12"
+        ],
+        "rows_granted_by_boolean": 1
+      },
+      "severity": "informational (preview only)",
+      "statement": "The producer's uncommitted snapshot adds revision, cutoff, availability and producer provenance to the binding and gates the query on an explicit per-record binding list."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "non_claims": [
+    "No real operator admission is expected or simulated.",
+    "A PREVIEW measurement is not acceptance evidence."
+  ],
+  "pinned_candidate": {
+    "failing_controls": [
+      "W4-RB-03",
+      "W4-RB-08",
+      "W4-RB-12"
+    ],
+    "lab": "C:\\tmp\\b5-wave4-audit\\candidate-ba714deb",
+    "rows_granted_by_boolean": 1
+  },
+  "preview_uncommitted": {
+    "failing_controls": [
+      "W4P-RB-12"
+    ],
+    "lab": "C:\\tmp\\b5-wave4-audit\\preview-worktree",
+    "rows_granted_by_boolean": 1
+  },
+  "section": "5 candidate replay binding",
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

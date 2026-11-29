@@ -1,0 +1,301 @@
+{
+  "controls": [
+    {
+      "check_id": "W4-I22-01",
+      "expected": "b5-i22-golden-replay-1",
+      "note": "",
+      "observed": "b5-i22-golden-replay-1",
+      "status": "PASS",
+      "title": "an I22 surface exists and names its version"
+    },
+    {
+      "check_id": "W4-I22-02",
+      "expected": "identical digest and generation digest",
+      "note": "",
+      "observed": {
+        "generation": "6aaae16ad481658c",
+        "left": "8a9015f44af35afd",
+        "right": "8a9015f44af35afd"
+      },
+      "status": "PASS",
+      "title": "two separate roots produce one replay digest"
+    },
+    {
+      "check_id": "W4-I22-03",
+      "expected": "identical digest",
+      "note": "",
+      "observed": "8a9015f44af35afd",
+      "status": "PASS",
+      "title": "repeated execution in one root is deterministic"
+    },
+    {
+      "check_id": "W4-I22-04",
+      "expected": "assembled ids == query row ids, no refusals",
+      "note": "",
+      "observed": {
+        "assembled": 2,
+        "queried": 2,
+        "refusals": []
+      },
+      "status": "PASS",
+      "title": "the chain covers T0 resolution, normalization, identity, publication and the canonical query"
+    },
+    {
+      "check_id": "W4-I22-05",
+      "expected": "ids derived from the identity key, not from random or wall-clock input",
+      "note": "",
+      "observed": [
+        "t1:3161a49811f1a",
+        "t1:b7dd8ba70c548"
+      ],
+      "status": "PASS",
+      "title": "the identity is content-addressed and generator independent"
+    },
+    {
+      "check_id": "W4-I22-06",
+      "expected": "identical digest for a permuted input list",
+      "note": "assembled_record_ids are kept in input order and enter the digest, so the same slice presented in another order reproduces a different digest",
+      "observed": {
+        "ordered": "8a9015f44af35afd",
+        "permuted": "4c581bfa2a1c7a88"
+      },
+      "status": "FAIL",
+      "title": "the reproduction digest is invariant to input order"
+    },
+    {
+      "check_id": "W4-I22-07",
+      "expected": "a different digest from the verified chain",
+      "note": "the substitution is visible only as a digest difference: the factory runs after lineage verification and nothing re-verifies the assembled content against it",
+      "observed": {
+        "baseline": "8a9015f44af35afd",
+        "substituted": "32202bbfc6f17806"
+      },
+      "status": "PASS",
+      "title": "a record-factory substitution after lineage verification moves the digest"
+    },
+    {
+      "check_id": "W4-I22-08",
+      "expected": "GENERATION_NOT_PUBLISHED and no rows",
+      "note": "the mismatch is captured in the digest rather than raised; a consumer that compares only the digest sees a different value, not a cause",
+      "observed": {
+        "digest": "288dd28ab364b04b",
+        "refusals": [
+          "GENERATION_NOT_PUBLISHED"
+        ],
+        "rows": 0
+      },
+      "status": "PASS",
+      "title": "a query naming another generation is recorded as a refusal"
+    },
+    {
+      "check_id": "W4-I22-09",
+      "expected": "refused (GenerationPublicationError / DUPLICATE_RECORD_ID)",
+      "note": "",
+      "observed": "GenerationPublicationError",
+      "status": "PASS",
+      "title": "a duplicated record identity cannot enter one generation"
+    },
+    {
+      "check_id": "W4-I22-10",
+      "expected": "GenerationPublicationError / GENERATION_IDENTITY_CONFLICT",
+      "note": "",
+      "observed": "GenerationPublicationError",
+      "status": "PASS",
+      "title": "an already published generation cannot be rewritten"
+    },
+    {
+      "check_id": "W4-I22-11",
+      "expected": "GoldenReplayError",
+      "note": "",
+      "observed": "GoldenReplayError",
+      "status": "PASS",
+      "title": "a tampered evidence chain cannot produce a golden result"
+    },
+    {
+      "check_id": "W4-I22-12",
+      "expected": "2 rows, one per record",
+      "note": "",
+      "observed": 2,
+      "status": "PASS",
+      "title": "the published generation is queryable through the canonical boundary"
+    },
+    {
+      "check_id": "W4-I08-01",
+      "expected": "NOT_ADMITTED",
+      "note": "",
+      "observed": true,
+      "status": "PASS",
+      "title": "the units decision package exists and is explicitly unadmitted"
+    },
+    {
+      "check_id": "W4-I08-02",
+      "expected": "A / B / C and operator ownership",
+      "note": "",
+      "observed": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "owner": true
+      },
+      "status": "PASS",
+      "title": "the package offers the three options and names the owner"
+    },
+    {
+      "check_id": "W4-I08-03",
+      "expected": "every field left as a placeholder",
+      "note": "",
+      "observed": true,
+      "status": "PASS",
+      "title": "the decision record is unsigned"
+    },
+    {
+      "check_id": "W4-I08-04",
+      "expected": "Option C now, Option B after a ratified I20 corpus",
+      "note": "",
+      "observed": true,
+      "status": "PASS",
+      "title": "engineering points to the acknowledged deferral"
+    },
+    {
+      "check_id": "W4-I08-05",
+      "expected": "a named version that the provisional registry does not contain",
+      "note": "the package states the entry is absent, so every derived USD field stays blocked",
+      "observed": "B5_I08_UNITS_V1",
+      "status": "PASS",
+      "title": "the methodology version exists and is unadmitted by construction"
+    },
+    {
+      "check_id": "W4-I08-06",
+      "expected": "five matrices present",
+      "note": "",
+      "observed": {
+        "BLOC_05_I04B_ADVERSARIAL_MATRIX.json": true,
+        "BLOC_05_I04B_BLOCKED_CONVERSION_MATRIX.json": true,
+        "BLOC_05_I04B_DIMENSIONAL_AUTHORITY_MATRIX.json": true,
+        "BLOC_05_I04B_INVERSE_MATRIX.json": true,
+        "BLOC_05_I04B_LINEAR_MATRIX.json": true
+      },
+      "status": "PASS",
+      "title": "the provider semantic matrices that would carry unit evidence are present"
+    }
+  ],
+  "controls_failed": 1,
+  "controls_total": 18,
+  "findings": [
+    {
+      "consequence": "The same slice presented in another order reproduces a different golden digest, so a golden expectation must pin the order as well as the content. Determinism holds for a fixed order only.",
+      "id": "W4-I22-F1",
+      "observed": "assembled_record_ids are recorded in the caller's list order and hashed verbatim in the replay payload",
+      "severity": "frozen scope limitation",
+      "statement": "The I22 reproduction digest is input-order sensitive."
+    },
+    {
+      "consequence": "The chain verifies lineage of one record and publishes another. A consumer comparing digests sees a mismatch; a consumer that publishes the first digest as the expectation would accept the substituted content. The factory is a caller seam with no re-verification.",
+      "id": "W4-I22-F2",
+      "observed": "a factory returning oi_native_value=999 produces a valid golden result whose only difference is the digest",
+      "severity": "actual implementation defect",
+      "statement": "record_factory may replace the verified record's economic content after lineage verification, and the replay does not refuse it."
+    },
+    {
+      "consequence": "Scalar native units are documented per provider in the semantic matrices (contracts, base asset, quote asset); every USD-derived interpretation (oi_usd, rate-based notionals) remains unresolved and blocked by design. That is a decision gap for the operator, not an implementation defect.",
+      "id": "W4-I08-F1",
+      "observed": {
+        "matrices": {
+          "BLOC_05_I04B_ADVERSARIAL_MATRIX.json": {
+            "pass": 10,
+            "present": true,
+            "rows": 10,
+            "sha256": "0e6516a7e81c2163f2d3c245cb87f21d86daaad7d6eb737418568afd2c580a71"
+          },
+          "BLOC_05_I04B_BLOCKED_CONVERSION_MATRIX.json": {
+            "pass": 11,
+            "present": true,
+            "rows": 11,
+            "sha256": "cde6e4ceffa8a5c22ae71b98d1e1a8c8a3a179d286aea33488df12ae0cec62a6"
+          },
+          "BLOC_05_I04B_DIMENSIONAL_AUTHORITY_MATRIX.json": {
+            "pass": 5,
+            "present": true,
+            "rows": 5,
+            "sha256": "029280ca1a51d13f6fbc646047f9385e5d73971fa7c334b0d071a5e087bb640c"
+          },
+          "BLOC_05_I04B_INVERSE_MATRIX.json": {
+            "pass": 17,
+            "present": true,
+            "rows": 17,
+            "sha256": "7aa3fc21da6b7519b29193f775a1fa5fb211b51a9a7c3fcada00725b90c015f1"
+          },
+          "BLOC_05_I04B_LINEAR_MATRIX.json": {
+            "pass": 7,
+            "present": true,
+            "rows": 7,
+            "sha256": "b675d95c7785d7cbdfd2a9d3b59388bc7a340ed1913a4f3b1b9af72c71bb6f29"
+          }
+        },
+        "methodology_version": "B5_I08_UNITS_V1",
+        "package_sha256": "7f99f0fcfc09499d79d64a64bb5e93e48a586b79f473b2ddd0fd8abac42f8437"
+      },
+      "severity": "missing operator authority",
+      "statement": "B5_I08_UNITS_V1 has documentation and options but no admission, so no native-unit interpretation may be treated as decided."
+    }
+  ],
+  "i08": {
+    "status": "NOT_ADMITTED_NO_DECISION",
+    "summary": {
+      "matrices": {
+        "BLOC_05_I04B_ADVERSARIAL_MATRIX.json": {
+          "pass": 10,
+          "present": true,
+          "rows": 10,
+          "sha256": "0e6516a7e81c2163f2d3c245cb87f21d86daaad7d6eb737418568afd2c580a71"
+        },
+        "BLOC_05_I04B_BLOCKED_CONVERSION_MATRIX.json": {
+          "pass": 11,
+          "present": true,
+          "rows": 11,
+          "sha256": "cde6e4ceffa8a5c22ae71b98d1e1a8c8a3a179d286aea33488df12ae0cec62a6"
+        },
+        "BLOC_05_I04B_DIMENSIONAL_AUTHORITY_MATRIX.json": {
+          "pass": 5,
+          "present": true,
+          "rows": 5,
+          "sha256": "029280ca1a51d13f6fbc646047f9385e5d73971fa7c334b0d071a5e087bb640c"
+        },
+        "BLOC_05_I04B_INVERSE_MATRIX.json": {
+          "pass": 17,
+          "present": true,
+          "rows": 17,
+          "sha256": "7aa3fc21da6b7519b29193f775a1fa5fb211b51a9a7c3fcada00725b90c015f1"
+        },
+        "BLOC_05_I04B_LINEAR_MATRIX.json": {
+          "pass": 7,
+          "present": true,
+          "rows": 7,
+          "sha256": "b675d95c7785d7cbdfd2a9d3b59388bc7a340ed1913a4f3b1b9af72c71bb6f29"
+        }
+      },
+      "methodology_version": "B5_I08_UNITS_V1",
+      "package_sha256": "7f99f0fcfc09499d79d64a64bb5e93e48a586b79f473b2ddd0fd8abac42f8437"
+    }
+  },
+  "i22": {
+    "status": "REPRODUCED_WITH_FINDINGS",
+    "summary": {
+      "digest": "8a9015f44af35afdad8ff1aac02097ba5fb2b409c6cb01a0e142812a8d3608ce",
+      "generation_digest": "6aaae16ad481658c3ad18f0e87e05749080813102a60e6a5b44870cde05c7b29",
+      "records": 2
+    }
+  },
+  "lab": "C:\\tmp\\b5-wave4-audit\\candidate-ba714deb",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "Both I22 runs use two independent temporary roots on ONE host; no second host was available, so cross-host reproducibility is not demonstrated.",
+    "The I22 chain exercises the audit's own evidence source; no provider row is used."
+  ],
+  "non_claims": [
+    "No methodology is admitted and no UNIT_GATE movement is claimed.",
+    "A reproducible blanket refusal would not count as acceptance; the runs above produced rows, so they are not blanket refusals."
+  ],
+  "section": "9-10 I22 reproduction and I08 review",
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

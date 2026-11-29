@@ -1,0 +1,447 @@
+{
+  "accounting": {
+    "collected": 5315,
+    "collection_digest": "32c18aea3b9aa4aeb6717f2950f01074d55e989d063ccbc92bceb40d8c50cb21",
+    "duplicates": 0,
+    "errored": 0,
+    "executed": 5315,
+    "extra": 0,
+    "failed": 0,
+    "guard_files_verified": 508,
+    "junit_cases": 5315,
+    "junit_identities_equal_collection": true,
+    "missing": 0,
+    "passed": 5304,
+    "restored_paths": 11,
+    "skipped": 11,
+    "verdict": "ANCHORED_COMPLETE / GREEN"
+  },
+  "artifact_hashes": {
+    "observed": {
+      "collection_anchor_sha256": "353f1547edfc18c50dd19a1ae272f33cffae7e893420934a2908dcf79576d429",
+      "evidence_bundle_sha256": "b28da2c90da941c2e8fef4af1d0fd2b34b71dd7e385331d15b86cc1f1e6e17c1",
+      "guard_baseline_sha256": "159f1fd6c03b7534d39ea833051f53db8e9b850f778271f34120d3ebd1bf820f",
+      "junit_sha256": "c91119014cc7155428573b24a6cbe4f1172d1f13ddb825494b5d00d95046b3bf",
+      "partition_manifest_sha256": "bd6742514b939793e788bafe667f5b8acaeb418f63eea0c49a3c3b5c2a9973fe",
+      "records_sha256": "6c2e02d339c8813a44b0f0f04b5f25b0f3376d7fdae536110830b6c8926cc2a3"
+    },
+    "recorded": {
+      "collection_anchor_sha256": "353f1547edfc18c50dd19a1ae272f33cffae7e893420934a2908dcf79576d429",
+      "evidence_bundle_sha256": "b28da2c90da941c2e8fef4af1d0fd2b34b71dd7e385331d15b86cc1f1e6e17c1",
+      "guard_baseline_sha256": "159f1fd6c03b7534d39ea833051f53db8e9b850f778271f34120d3ebd1bf820f",
+      "junit_sha256": "c91119014cc7155428573b24a6cbe4f1172d1f13ddb825494b5d00d95046b3bf",
+      "partition_manifest_sha256": "bd6742514b939793e788bafe667f5b8acaeb418f63eea0c49a3c3b5c2a9973fe",
+      "records_sha256": "6c2e02d339c8813a44b0f0f04b5f25b0f3376d7fdae536110830b6c8926cc2a3"
+    }
+  },
+  "bundle": {
+    "finished_at": "2026-11-29T01:29:03+00:00",
+    "package_dir": "C:\\tmp\\b5-wave4-audit\\canon-8744ae6",
+    "raw_dir": "C:\\tmp\\b5-wave3-canonical\\raw",
+    "run_id": "b5-wave3-r1",
+    "started_at": "2026-11-29T01:13:22+00:00",
+    "tested_candidate": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+  },
+  "checks": [
+    {
+      "check_id": "W3C-01",
+      "claim": "PACKAGE.sha256 hashes match the retained bytes",
+      "expected": {
+        "B5_WAVE3_CANONICAL_R1.json": "ed7437e860c94fa0",
+        "B5_WAVE3_CANONICAL_R1_COLLECTION_ANCHOR.json": "353f1547edfc18c5",
+        "B5_WAVE3_CANONICAL_R1_EVIDENCE.json": "b28da2c90da941c2",
+        "B5_WAVE3_CANONICAL_R1_RECORDS.jsonl": "6c2e02d339c8813a",
+        "B5_WAVE3_R1_SCOPE_ADMISSION.json": "29042480b573e5f4",
+        "B5_WAVE3_R1_TEST_ACCOUNTING.json": "3a0e93554fad8764"
+      },
+      "note": "manifest covers 6 of 11 retained files",
+      "observed": {
+        "B5_WAVE3_CANONICAL_R1.json": "ed7437e860c94fa0",
+        "B5_WAVE3_CANONICAL_R1_COLLECTION_ANCHOR.json": "353f1547edfc18c5",
+        "B5_WAVE3_CANONICAL_R1_EVIDENCE.json": "b28da2c90da941c2",
+        "B5_WAVE3_CANONICAL_R1_RECORDS.jsonl": "6c2e02d339c8813a",
+        "B5_WAVE3_R1_SCOPE_ADMISSION.json": "29042480b573e5f4",
+        "B5_WAVE3_R1_TEST_ACCOUNTING.json": "3a0e93554fad8764"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-02",
+      "claim": "the package hash manifest pins the machine-readable artifacts",
+      "expected": "every JSON/JSONL artifact pinned",
+      "note": "the four uncovered files are prose: ['B5_I08_UNITS_V1_DECISION_PACKAGE.md', 'B5_WAVE1_CANONICAL_R1_HANDOFF_AND_RECONCILIATION.md', 'B5_WAVE3_R1_IMPLEMENTATION_EVIDENCE.md', 'README.md']",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-03",
+      "claim": "every recorded artifact hash re-derives from the retained bytes",
+      "expected": "6/6 hashes match",
+      "note": "",
+      "observed": "6/6 hashes match",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-04",
+      "claim": "the retained raw bundle is the bundle the runner produced",
+      "expected": "b28da2c90da941c2",
+      "note": "the external raw/ copy and the committed bundle are the same bytes",
+      "observed": "b28da2c90da941c2",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-05",
+      "claim": "the collection count recomputes from the retained node list",
+      "expected": 5315,
+      "note": "",
+      "observed": 5315,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-06",
+      "claim": "the collection digest recomputes to the expected value",
+      "expected": "32c18aea3b9aa4ae",
+      "note": "",
+      "observed": "32c18aea3b9aa4ae",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-07",
+      "claim": "no duplicate or malformed node id is collected",
+      "expected": "0 duplicates / 0 malformed / no errors",
+      "note": "",
+      "observed": "0 dup / 0 malformed / 0 errors",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-08",
+      "claim": "the collection exited 0",
+      "expected": 0,
+      "note": "",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-09",
+      "claim": "the external anchor recomputes to the same count and digest",
+      "expected": "5315 / 32c18aea3b9aa4ae",
+      "note": "",
+      "observed": "5315 / 32c18aea3b9aa4ae",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-09b",
+      "claim": "the external anchor is the same node set, not merely the same size",
+      "expected": "identical node sets",
+      "note": "",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-09c",
+      "claim": "the raw collection file agrees with the committed anchor",
+      "expected": "5315 / 32c18aea3b9aa4ae",
+      "note": "",
+      "observed": "5315 / 32c18aea3b9aa4ae",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-10",
+      "claim": "the stream carries exactly one session_end sentinel",
+      "expected": "1 sentinel / 5315 nodes / 15943 reports",
+      "note": "",
+      "observed": "1 sentinel / 5315 nodes / 15943 reports",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-11",
+      "claim": "the sentinel exit status is 0",
+      "expected": 0,
+      "note": "",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-12",
+      "claim": "stream outcome totals recompute to 5304 / 0 / 0 / 11",
+      "expected": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5304,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5304,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-13",
+      "claim": "no node executed twice",
+      "expected": "one call report per node",
+      "note": "",
+      "observed": "0 duplicate call id(s)",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-14",
+      "claim": "zero missing and zero extra nodes",
+      "expected": "0 missing / 0 extra",
+      "note": "",
+      "observed": "0 missing / 0 extra",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-15",
+      "claim": "the JUnit case count equals the collected universe",
+      "expected": 5315,
+      "note": "",
+      "observed": 5315,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-16",
+      "claim": "JUnit carries 0 failure/error elements and 11 skips",
+      "expected": "0 failed / 11 skipped",
+      "note": "",
+      "observed": "0 failed / 11 skipped",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-17",
+      "claim": "every JUnit case maps to exactly one collected node and the map is total",
+      "expected": "bijection over 5315 cases",
+      "note": "a JUnit case whose classname carries a test CLASS needs the split point recovered from the collection; 2423 of 5315 cases are of that shape",
+      "observed": {
+        "ambiguous": 0,
+        "duplicates": [],
+        "mapped": 5315,
+        "unresolved": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-18",
+      "claim": "the JUnit suite totals match the stream",
+      "expected": "tests=5315 failures=0 errors=0 skipped=11",
+      "note": "",
+      "observed": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "11",
+        "tests": "5315"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-19",
+      "claim": "exactly one partition executed the whole universe",
+      "expected": 1,
+      "note": "",
+      "observed": 1,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-20",
+      "claim": "the partition manifest's intended nodes equal the collection",
+      "expected": 5315,
+      "note": "",
+      "observed": 5315,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-21",
+      "claim": "the partition executed exactly its intended nodes",
+      "expected": "5315 executed / 5315 outcomes / identical set",
+      "note": "",
+      "observed": "5315 executed / 5315 outcomes",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-22",
+      "claim": "the partition exited 0, status ok, not timed out",
+      "expected": "exit 0 / ok / no timeout / no infra error",
+      "note": "",
+      "observed": "exit 0 / ok / timed_out=False",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-23",
+      "claim": "the partition's JUnit figures match the retained JUnit file",
+      "expected": "hash / bytes / case count agree",
+      "note": "",
+      "observed": "c91119014cc71554 / 920608 / 5315",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-24",
+      "claim": "the partition's record count matches the retained stream",
+      "expected": 15943,
+      "note": "",
+      "observed": 15943,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-25",
+      "claim": "every guarded evidence file is present at the tested commit",
+      "expected": "508 guarded files present",
+      "note": "",
+      "observed": "508 present",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-26",
+      "claim": "every guarded evidence file re-derives to its pre-run baseline hash",
+      "expected": "508/508 equal",
+      "note": "the baseline was retained this time, so 'restoration verified' is an audit measurement rather than a producer claim",
+      "observed": "508/508 equal",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-27",
+      "claim": "the restoration block names the modified paths it restored",
+      "expected": "11 named paths / attempted / verified / 0 failed",
+      "note": "",
+      "observed": "11 paths / failed=[]",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-28",
+      "claim": "each restored path is in the guard baseline and differs from baseline at HEAD^",
+      "expected": "11 paths, all guarded",
+      "note": "",
+      "observed": {
+        "count": 11,
+        "unguarded": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-29",
+      "claim": "the eleven skipped nodes are the eleven named skips",
+      "expected": "identical sets under the (file, class, test) key",
+      "note": "the skip register writes 'test_x/TestY::test_y' where the collection writes 'test_x.py::TestY::test_y', so the register cannot be joined on the node id as printed",
+      "observed": {
+        "named": 11,
+        "raw_ids_match_collection": false,
+        "stream": 11,
+        "unmatched": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-30",
+      "claim": "every skipped node has a reason and none is a behaviour suppression",
+      "expected": "11 reasons / 0 behaviour suppressions",
+      "note": "",
+      "observed": "11 reasons / 0 suppressions",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-31",
+      "claim": "the skip grouping recomputes to 3 runtime / 8 platform",
+      "expected": {
+        "optional_runtime_not_provisioned": 3,
+        "platform_or_privilege": 8
+      },
+      "note": "the package headline says 3 runtime / 7 platform; the eleven reasons classify as 3 / 8 when the symlink-privilege skip is counted as platform",
+      "observed": {
+        "optional_runtime_not_provisioned": 3,
+        "platform_or_privilege": 8
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-32",
+      "claim": "the producer verdict is ANCHORED_COMPLETE / GREEN with no reasons",
+      "expected": "COMPLETE / ANCHORED_COMPLETE / GREEN",
+      "note": "",
+      "observed": "COMPLETE / ANCHORED_COMPLETE / GREEN",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-33",
+      "claim": "the bundle's own counts equal the recomputed counts",
+      "expected": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5304,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5304,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W3C-34",
+      "claim": "the Wave 1 external artifacts needed for its JUnit/partition/restoration checks are still absent",
+      "expected": "supplied or absent reported explicitly",
+      "note": "the producer did not supply them; the Wave 1 limitation from R3 therefore persists and is not converted into a pass",
+      "observed": {
+        "guard_baseline.json": false,
+        "junit_0.xml": false,
+        "partition_0.json": false
+      },
+      "status": "PASS"
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 36,
+  "checks_total": 36,
+  "findings": [
+    {
+      "consequence": "ANCHORED_COMPLETE / GREEN is reproducible from the retained bytes for the tested candidate. It remains a regression result, not gate evidence.",
+      "id": "W3C-F1",
+      "observed": {
+        "collection": "5315 / 32c18aea3b9aa4aeb6717f2950f01074d55e989d063ccbc92bceb40d8c50cb21",
+        "counts": {
+          "errored": 0,
+          "failed": 0,
+          "passed": 5304,
+          "skipped": 11
+        },
+        "guard_files_reverified": 508,
+        "junit_identities_equal_nodes": true
+      },
+      "severity": "informational",
+      "statement": "The Wave 3 bundle is internally consistent and the restoration claim is now independently verifiable."
+    },
+    {
+      "consequence": "The uncovered prose and JSON files could be edited without breaking the package's own hash manifest; their content is verified here only against git, not against the manifest.",
+      "id": "W3C-F2",
+      "observed": [
+        "B5_I08_UNITS_V1_DECISION_PACKAGE.md",
+        "B5_WAVE1_CANONICAL_R1_HANDOFF_AND_RECONCILIATION.md",
+        "B5_WAVE3_R1_IMPLEMENTATION_EVIDENCE.md",
+        "README.md"
+      ],
+      "severity": "minor",
+      "statement": "PACKAGE.sha256 does not cover every committed artifact."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "The external collection anchor was taken in the same worktree and interpreter 21 seconds before the run: it proves collection reproducibility, not host independence.",
+    "The JUnit/partition/restoration verification is a recomputation over one retained run, not a second execution of the suite."
+  ],
+  "section": "2 Wave 3 canonical reconciliation",
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23",
+  "wave1_residual": {
+    "artifacts_present": {
+      "guard_baseline.json": false,
+      "junit_0.xml": false,
+      "partition_0.json": false
+    },
+    "external_dir": "C:\\tmp\\b5-wave1-canonical-r1",
+    "status": "UNVERIFIED_LIMITATION_PERSISTS"
+  }
+}

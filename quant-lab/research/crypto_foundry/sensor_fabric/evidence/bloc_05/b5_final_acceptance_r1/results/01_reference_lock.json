@@ -1,0 +1,196 @@
+{
+  "audit_lineage": {
+    "branch": "agent/crypto-sensor-fabric-b5-wave1-audit-r2",
+    "head": "3f3cda8d572debc87f4cdfe6237801440b2b64e3",
+    "parent": "b2e3e481c5c0f6dbc69272d1b1d39398f86991ad",
+    "previous_remote_tip": "f5828b92df05b607bc31774be6c2ff2e0f234e04",
+    "remote_equals_local": true,
+    "remote_head": "3f3cda8d572debc87f4cdfe6237801440b2b64e3",
+    "rewritten": false
+  },
+  "checks": [
+    {
+      "check_id": "RL-01",
+      "claim": "the audit branch was pushed without rewriting history",
+      "expected": "3f3cda8d572debc87f4cdfe6237801440b2b64e3",
+      "note": "the previously published tip was f5828b92df05b607bc31774be6c2ff2e0f234e04; the push was a fast-forward that adds the Wave 3 commits",
+      "observed": "3f3cda8d572debc87f4cdfe6237801440b2b64e3",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-02",
+      "claim": "the reported audit tip and its parent are the pushed commits",
+      "expected": "3f3cda8d5 whose parent is b2e3e481c",
+      "note": "",
+      "observed": "3f3cda8d5 parent b2e3e481c",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-03",
+      "claim": "only additive audit commits follow the previously published tip",
+      "expected": "2 commits",
+      "note": "",
+      "observed": [
+        "3f3cda8d572debc87f4cdfe6237801440b2b64e3 B5-WAVE3-R3: pin th",
+        "b2e3e481c5c0f6dbc69272d1b1d39398f86991ad B5-WAVE3-R3: reconc"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-04-publication",
+      "claim": "the publication resolves to a commit",
+      "expected": "commit",
+      "note": "",
+      "observed": "commit",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-04-candidate",
+      "claim": "the candidate resolves to a commit",
+      "expected": "commit",
+      "note": "",
+      "observed": "commit",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-04-prior-repair",
+      "claim": "the prior repair resolves to a commit",
+      "expected": "commit",
+      "note": "",
+      "observed": "commit",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-05",
+      "claim": "the tested candidate precedes the evidence publication",
+      "expected": "ba714debd is an ancestor of 8744ae6fd",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-06",
+      "claim": "the previous localized repair precedes the Wave 3 candidate",
+      "expected": "9aaeedbe5 is an ancestor of ba714debd",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-07",
+      "claim": "production and test bytes are identical between tested candidate and publication",
+      "expected": "no src/tests difference",
+      "note": "",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-08",
+      "claim": "the publication adds only evidence bytes",
+      "expected": "evidence paths only",
+      "note": "7 path(s) differ between the candidate and the publication",
+      "observed": [
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1_COLLECTION_ANCHOR.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1_EVIDENCE.json",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1_RECORDS.jsonl",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_R1_IMPLEMENTATION_EVIDENCE.md",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/PACKAGE.sha256",
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/README.md"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-09",
+      "claim": "the two clean exports are byte-identical",
+      "expected": "182 identical files",
+      "note": "",
+      "observed": "182 vs 182 files, equal=True",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-10",
+      "claim": "the Wave 3 implementation scope over the prior repair is five product paths",
+      "expected": "5 changed product files",
+      "note": "three additions and two modifications; the three new test files are not product bytes and are accounted for by the canonical collection",
+      "observed": [
+        "crypto_sensor_fabric/normalization/consumer/custody_source_authority.py",
+        "crypto_sensor_fabric/normalization/consumer/replay_binding.py",
+        "crypto_sensor_fabric/normalization/query/boundary.py",
+        "crypto_sensor_fabric/normalization/query/golden_replay.py",
+        "crypto_sensor_fabric/normalization/query/models.py"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-11",
+      "claim": "the canonical bundle is bound to the tested candidate",
+      "expected": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+      "note": "",
+      "observed": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-12",
+      "claim": "the canonical bundle names the branch and worktree it ran in",
+      "expected": "agent/crypto-sensor-fabric-b5-wave2-r1",
+      "note": "",
+      "observed": "agent/crypto-sensor-fabric-b5-wave2-r1",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-13",
+      "claim": "the tested tree was clean before and after",
+      "expected": "clean / no dirty / no untracked",
+      "note": "",
+      "observed": "{\"clean_after\": true, \"dirty_paths\": [], \"untracked_added\": []}",
+      "status": "PASS"
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 15,
+  "checks_total": 15,
+  "findings": [
+    {
+      "consequence": "The publication adds evidence bytes only, so the canonical result may be cited for the publication commit as well -- but only because the product bytes are identical, which this audit measured rather than assumed.",
+      "id": "RL-F1",
+      "observed": {
+        "evidence_publication": "8744ae6fd48a2a027ad8401191659c36c8794bd7",
+        "export_digest_equality": true,
+        "src_and_test_diff": "empty",
+        "tested_candidate": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+      },
+      "severity": "informational",
+      "statement": "The Wave 3 canonical run was executed at the tested candidate, not at the publication commit."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "product_equivalence": {
+    "export_file_count": 182,
+    "export_hashes_equal": true,
+    "publication_only_paths": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1_COLLECTION_ANCHOR.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1_EVIDENCE.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_CANONICAL_R1_RECORDS.jsonl",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/B5_WAVE3_R1_IMPLEMENTATION_EVIDENCE.md",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/PACKAGE.sha256",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/README.md"
+    ],
+    "src_test_diff_lines": 0,
+    "wave3_scope_over_prior_repair": [
+      "crypto_sensor_fabric/normalization/consumer/custody_source_authority.py",
+      "crypto_sensor_fabric/normalization/consumer/replay_binding.py",
+      "crypto_sensor_fabric/normalization/query/boundary.py",
+      "crypto_sensor_fabric/normalization/query/golden_replay.py",
+      "crypto_sensor_fabric/normalization/query/models.py"
+    ]
+  },
+  "section": "0-1 reference lock",
+  "shas": {
+    "prior_localized_repair": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+    "wave3_publication": "8744ae6fd48a2a027ad8401191659c36c8794bd7",
+    "wave3_tested_candidate": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+  },
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}
