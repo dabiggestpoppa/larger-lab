@@ -137,7 +137,6 @@ from qcae.core.external_egress.admission import (
 from qcae.core.external_egress.budget import (
     BudgetDimension,
     ReserveError,
-    allocate_quota,
 )
 from qcae.core.serialization import sha256_of
 
@@ -273,14 +272,10 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         self._acting_principal = str(acting_principal)
         self._cost_usd_per_call = cost_usd_per_call
 
-        # Run budget accounting instrumentation (mirrors the shared owner).
-
-        self._source_calls = 0
-        self._results_inspected = 0
-        self._queries_executed = 0
-        # Per-surface call quota for the surface currently executing; set by
-        # _run_search before any page can be admitted.
-        self._call_quota = 0
+        # No adapter-local budget accounting: every ceiling and source quota is
+        # enforced by the shared run budget owner. This flag records only
+        # whether the logical query reached page dispatch at all.
+        self._page_dispatched = False
 
     # -- DiscoverySourceAdapter port ---------------------------------------
 
@@ -587,13 +582,12 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             )
         envelope = repository_authorization.envelope
 
-        # C05: per-source quotas from the approved floor(share × ceiling).
-        # Zero allocation means zero external capacity — no minimum of one.
-        call_quota = allocate_quota(float(allocation.budget_share), budget_plan.max_source_calls)
-        result_quota = allocate_quota(
-            float(allocation.budget_share), budget_plan.max_results_inspected
-        )
-        monetary_quota: Optional[float] = None
+        # C03: source quotas and global ceilings are enforced by the shared run
+        # budget owner from its own authoritative ledger. No adapter-local
+        # counter participates in admission, so a new adapter instance in the
+        # same run cannot replenish capacity. The adapter only has to bound a
+        # per-call cost when the monetary dimension is finite.
+        monetary_per_call: Optional[float] = None
         if budget_plan.max_cost_usd is not None:
             # A finite monetary ceiling with an unknown per-call cost cannot
             # be bounded: fail closed with zero transport calls.
@@ -603,23 +597,10 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     "finite monetary ceiling with unknown per-call cost; "
                     "zero transport calls",
                 )
-            monetary_quota = float(self._cost_usd_per_call)
-        if call_quota < 1:
-            return self.rate_limited(
-                query, "per-source call quota is zero; zero transport calls"
-            )
+            monetary_per_call = float(self._cost_usd_per_call)
 
-        # C02 gate 6: remaining per-query and whole-run plan budgets.
-        if self._queries_executed >= budget_plan.max_queries:
-            return self.rate_limited(query, "plan query budget exhausted")
-        if self._source_calls >= budget_plan.max_source_calls:
-            return self.rate_limited(query, "plan source-call budget exhausted")
-        remaining_results = budget_plan.max_results_inspected - self._results_inspected
-        if remaining_results < 1:
-            return self.rate_limited(query, "plan results-inspected budget exhausted")
-
-        # C04 step 3: reserve the logical query execution once.
-        self._queries_executed += 1
+        # C03: reserve the logical query execution once. The owner enforces the
+        # global query ceiling and the per-source query quota.
         try:
             query_reservation_id = self._budget_owner.reserve(
                 run_id=self._run_id,
@@ -630,12 +611,15 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 execution_id=envelope.execution_id,
                 attempt_id="query-" + query.query_id,
             )
-        except ReserveError:
+        except ReserveError as exc:
             return self.rate_limited(
-                query, "run budget admission refused for logical query; zero transport calls"
+                query,
+                "run budget admission refused for logical query ("
+                + str(exc)
+                + "); zero transport calls",
             )
 
-        calls_before = self._source_calls
+        self._page_dispatched = False
         outcome = None
         try:
             outcome = self._run_search(
@@ -645,14 +629,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 budget_plan,
                 repository_authorization,
                 query_reservation_id,
-                call_quota,
-                result_quota,
-                monetary_quota,
+                monetary_per_call,
             )
         finally:
-            actual_calls = self._source_calls - calls_before
             try:
-                if outcome is not None and actual_calls > 0:
+                if outcome is not None and self._page_dispatched:
                     # The logical query was executed: mark it dispatched and
                     # settle the consumed query. A consumed logical query
                     # remains spent.
@@ -884,8 +865,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         query: DiscoveryQuery,
         page_size: int,
         page: int,
-        monetary_quota: Optional[float] = None,
-    ) -> Tuple[Tuple[str, str], ExternalEgressAdmission]:
+        monetary_per_call: Optional[float] = None,
+    ) -> Tuple[Tuple[str, str, float], ExternalEgressAdmission]:
         """Reserve one attempted call and consume the one-use page admission.
 
         Returns ``((reservation_id, dispatch_id, timeout_seconds),
@@ -897,8 +878,6 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         the transport is given for its local wait — not a fixed one-second
         guess.
         """
-        if self._source_calls >= self._call_quota:
-            raise ReserveError("per-source call quota exhausted")
         remaining = self._budget_owner.remaining_seconds()
         if remaining is None or remaining <= 0:
             raise ReserveError(
@@ -910,8 +889,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             BudgetDimension.RESULTS.value: float(page_size),
             BudgetDimension.WALL_CLOCK_SECONDS.value: timeout_seconds,
         }
-        if monetary_quota is not None:
-            quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
+        if monetary_per_call is not None:
+            quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_per_call
         reservation_id = self._budget_owner.reserve(
             run_id=self._run_id,
             budget_id=self._budget_id,
@@ -927,7 +906,10 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             raise RuntimeError(
                 "page admission not DISPATCHED before transport: " + reservation_id
             )
-        self._source_calls += 1
+        # One page admission per transport call; the shared owner holds the
+        # authoritative call spend. This flag only records that the logical
+        # query reached dispatch at all.
+        self._page_dispatched = True
         admission = build_page_admission(
             authorization,
             attempt_id=attempt_id,
@@ -944,7 +926,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         ticket: Tuple[str, str, float],
         status: AdapterStatus,
         actual_results: int,
-        monetary_quota: Optional[float],
+        monetary_per_call: Optional[float],
         elapsed_seconds: float = 0.0,
     ) -> None:
         """Settle one page's dispatch and attribute the actual outcome.
@@ -961,14 +943,15 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 0.0, min(float(elapsed_seconds), float(timeout_seconds))
             ),
         }
-        if monetary_quota is not None:
-            actual_quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
+        if monetary_per_call is not None:
+            actual_quantities[BudgetDimension.MONETARY_COST_USD.value] = (
+                monetary_per_call
+            )
         self._budget_owner.settle(
             dispatch_id=dispatch_id,
             outcome=status.value,
             actual_quantities=actual_quantities,
         )
-        self._results_inspected += actual_results
 
     # -- search execution --------------------------------------------------
 
@@ -980,9 +963,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         budget,
         repository_authorization: SurfaceEgressAuthorization,
         query_reservation_id: str,
-        call_quota: int,
-        result_quota: int,
-        monetary_quota: Optional[float],
+        monetary_per_call: Optional[float],
     ) -> AdapterOutcome:
         """Perform the bounded repository/code search once egress is authorized.
 
@@ -992,7 +973,25 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         admission, and each surface is admitted only under its own
         authorization.
         """
-        self._call_quota = call_quota
+        # C03: zero per-source capacity means zero external capacity. This is
+        # read from the shared owner's ledger before any page is admitted, so
+        # a zero floor(share x ceiling) quota refuses up front (no minimum of
+        # one) rather than discovering it mid-surface.
+        for dimension, label in (
+            (BudgetDimension.CALLS, "source-call"),
+            (BudgetDimension.RESULTS, "results-inspected"),
+        ):
+            available = self._budget_owner.source_remaining(
+                query.source_class.value, dimension
+            )
+            if available is not None and available < 1:
+                return self.rate_limited(
+                    query,
+                    "per-source "
+                    + label
+                    + " budget is zero; zero transport calls",
+                )
+
         # C06: refuse invalid pagination cursors instead of silently restarting
         # at page 1.
         start_page = self._parse_cursor(query.cursor)
@@ -1003,11 +1002,18 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 + "; zero transport calls",
             )
 
-        max_results = min(
-            query.max_results,
-            budget.max_results_inspected - self._results_inspected,
-            result_quota - self._results_inspected,
-        )
+        # C03: capacity comes from the shared owner's ledger, never from an
+        # adapter-local inspected counter.
+        limits = [query.max_results]
+        for available in (
+            self._budget_owner.remaining(BudgetDimension.RESULTS),
+            self._budget_owner.source_remaining(
+                query.source_class.value, BudgetDimension.RESULTS
+            ),
+        ):
+            if available is not None:
+                limits.append(int(available))
+        max_results = max(0, min(limits))
         if self._max_results_cap is not None:
             max_results = min(max_results, self._max_results_cap)
         if max_results < 1:
@@ -1060,7 +1066,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             start_page=start_page,
             max_results=max_results,
             items=leads,
-            monetary_quota=monetary_quota,
+            monetary_per_call=monetary_per_call,
         )
         pages_inspected += repo_pages
         results_inspected += repo_results
@@ -1125,7 +1131,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     start_page=start_page,
                     max_results=max_results - results_inspected,
                     items=leads,
-                    monetary_quota=monetary_quota,
+                    monetary_per_call=monetary_per_call,
                 )
                 pages_inspected += code_pages
                 results_inspected += code_results
@@ -1295,7 +1301,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         start_page: int,
         max_results: int,
         items: list,
-        monetary_quota: Optional[float] = None,
+        monetary_per_call: Optional[float] = None,
     ) -> Tuple[AdapterStatus, int, int, list, str, Optional[int]]:
         """Fetch one authorized surface page by page.
 
@@ -1339,7 +1345,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         def settle(ticket: Tuple[str, str, float], status: AdapterStatus, actual_results: int) -> None:
             elapsed = max(0.0, self._monotonic_now() - timing["started"])
             self._settle_page(
-                ticket, status, actual_results, monetary_quota, elapsed
+                ticket, status, actual_results, monetary_per_call, elapsed
             )
 
         pages_inspected = 0
@@ -1371,9 +1377,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     note,
                     retry_after,
                 )
-            # Call budget: refuse to exceed the declared source-call ceiling.
-            budget = self._plan.budget if self._plan is not None else None
-            if budget is not None and self._source_calls >= budget.max_source_calls:
+            # Call capacity: read from the shared owner's authoritative ledger.
+            source_calls_left = self._budget_owner.source_remaining(
+                query.source_class.value, BudgetDimension.CALLS
+            )
+            if source_calls_left is not None and source_calls_left < 1:
                 note = "source-call budget exhausted before search completed"
                 return (
                     AdapterStatus.PARTIAL_RESULTS,
@@ -1396,10 +1404,38 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     retry_after,
                 )
 
+            # C03: never reserve or request more inspection capacity than the
+            # shared ledger still allows. The admitted page size is also the
+            # transport page size, so no page can process entries beyond its
+            # admitted allowance.
+            page_size = per_page
+            for available in (
+                self._budget_owner.remaining(BudgetDimension.RESULTS),
+                self._budget_owner.source_remaining(
+                    query.source_class.value, BudgetDimension.RESULTS
+                ),
+            ):
+                if available is not None:
+                    page_size = min(page_size, int(available))
+            if page_size < 1:
+                note = (
+                    "results-inspected budget exhausted before page "
+                    + str(page)
+                    + "; no further calls"
+                )
+                return (
+                    AdapterStatus.PARTIAL_RESULTS,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    note,
+                    retry_after,
+                )
+
             # Reserve one attempted call and consume admission before transport.
             try:
                 ticket, admission = self._admit_page(
-                    authorization, query, per_page, page, monetary_quota
+                    authorization, query, page_size, page, monetary_per_call
                 )
             except ReserveError:
                 note = "page admission refused by run budget; zero new calls"
@@ -1418,7 +1454,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 response = self._page_request(
                     kind,
                     query=query,
-                    per_page=per_page,
+                    per_page=page_size,
                     page=page,
                     admission=admission,
                     authorization=authorization,

@@ -68,6 +68,7 @@ from qcae.core.external_egress.budget import (
     BudgetDimension,
     InMemoryRunBudgetOwner,
     ReserveError,
+    RunBudgetPlan,
     allocate_quota,
 )
 
@@ -249,8 +250,50 @@ def default_ceilings() -> dict:
 
 
 def budget_owner(ceilings=None, clock=NOW):
+    """Global-only owner (no per-source allocation policy)."""
     return InMemoryRunBudgetOwner(
         ceilings=ceilings or default_ceilings(), clock=lambda: clock
+    )
+
+
+def run_budget_plan(plan_obj, *, run_id=RUN_ID, budget_id=BUDGET_ID, created_at=NOW):
+    """The immutable run budget derived from a discovery plan.
+
+    A-002 §7.1: the run is bound to one plan identity, budget identity,
+    ceiling vector and allocation policy. The ceiling vector is the plan's
+    own spend envelope, so a fixture cannot silently admit more than the plan
+    declared.
+    """
+    return RunBudgetPlan(
+        run_id=run_id,
+        plan_id=plan_obj.discovery_plan_id,
+        budget_id=budget_id,
+        ceilings={
+            BudgetDimension.QUERIES.value: plan_obj.budget.max_queries,
+            BudgetDimension.CALLS.value: plan_obj.budget.max_source_calls,
+            BudgetDimension.RESULTS.value: plan_obj.budget.max_results_inspected,
+            BudgetDimension.WALL_CLOCK_SECONDS.value: (
+                plan_obj.budget.max_wall_clock_seconds
+            ),
+            BudgetDimension.MONETARY_COST_USD.value: plan_obj.budget.max_cost_usd,
+        },
+        source_shares={
+            allocation.source_class.value: float(allocation.budget_share)
+            for allocation in plan_obj.source_allocations
+            if allocation.enabled
+        },
+        allocation_policy="floor_share_times_ceiling",
+        wall_clock_seconds=float(plan_obj.budget.max_wall_clock_seconds),
+        created_at=created_at,
+    )
+
+
+def plan_bound_owner(plan_obj, *, clock=lambda: NOW, monotonic=None):
+    """Shared run budget owner bound to the plan's immutable budget."""
+    return InMemoryRunBudgetOwner(
+        plan=run_budget_plan(plan_obj),
+        clock=clock,
+        monotonic=monotonic,
     )
 
 
@@ -375,6 +418,12 @@ class RecordingOwner:
     def elapsed_seconds(self) -> float:
         return self._owner.elapsed_seconds()
 
+    def remaining(self, dimension):
+        return self._owner.remaining(dimension)
+
+    def source_remaining(self, source_class, dimension):
+        return self._owner.source_remaining(source_class, dimension)
+
 
 def wired_adapter(
     *,
@@ -389,6 +438,7 @@ def wired_adapter(
     grant_issuer=TRUSTED_ISSUER,
     grant_digest=None,
     ceilings=None,
+    shared_owner=None,
 ):
     """Fully A-002-wired adapter: authentic issuer, exact grant, scoped budget.
 
@@ -399,7 +449,6 @@ def wired_adapter(
     query_ = query_ or query()
     plan_obj = plan_obj or plan()
     baseline = baseline or baseline_partially()
-    ceilings = ceilings or default_ceilings()
 
     probe = GitHubDiscoveryAdapter(
         transport=transport,
@@ -432,7 +481,18 @@ def wired_adapter(
         )
 
     auth = authority_with(store=store, trusted_issuer=TRUSTED_ISSUER, clock=clock)
-    owner = budget_owner(ceilings=ceilings, clock=clock)
+    if shared_owner is not None:
+        # Share one run budget owner across adapters (same run identity).
+        owner = shared_owner
+    elif ceilings is not None:
+        # An explicit ceiling vector is a global-only owner: no per-source
+        # allocation policy, used by cases that exercise global ceilings only.
+        owner = budget_owner(ceilings=ceilings, clock=clock)
+    else:
+        # C03: the run budget is the plan's own immutable ceiling vector, so
+        # the per-source floor(share x ceiling) quotas are the ones the plan
+        # declared.
+        owner = plan_bound_owner(plan_obj, clock=lambda: clock)
     return GitHubDiscoveryAdapter(
         transport=transport,
         authority_provider=FakeAuthorityProvider(),

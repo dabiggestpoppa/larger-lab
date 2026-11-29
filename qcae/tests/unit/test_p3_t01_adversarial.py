@@ -44,7 +44,11 @@ from qcae.core.external_egress.budget import (
     BudgetDimension,
     InMemoryRunBudgetOwner,
 )
-from qcae.tests.unit.test_a002_adversarial import authority_with, make_grant
+from qcae.tests.unit.test_a002_adversarial import (
+    authority_with,
+    make_grant,
+    plan_bound_owner,
+)
 
 TRUSTED_ISSUER = "id-operator-local"
 ACTING_PRINCIPAL = "operator-alice"
@@ -253,9 +257,7 @@ def make_adapter(
                     clock=clock,
                 )
             if budget_owner is None:
-                budget_owner = InMemoryRunBudgetOwner(
-                    ceilings=STANDARD_CEILINGS, clock=lambda: clock
-                )
+                budget_owner = plan_bound_owner(plan_obj, clock=lambda: clock)
 
     return GitHubDiscoveryAdapter(
         transport=transport,
@@ -389,7 +391,7 @@ class TestEgressDenialAttacks:
             ).digest()
             store.save(make_grant(envelope_digest=digest, envelope_id="envelope-" + qobj.query_id + "-repository", surface="repository", principal=ACTING_PRINCIPAL, grant_id="grant-" + qobj.query_id, valid_from=clock))
         auth = authority_with(store=store, trusted_issuer=TRUSTED_ISSUER, clock=clock)
-        owner = InMemoryRunBudgetOwner(ceilings=STANDARD_CEILINGS, clock=lambda: clock)
+        owner = plan_bound_owner(plan_b, clock=lambda: clock)
         adapter = GitHubDiscoveryAdapter(
             transport=transport,
             authority_provider=FakeAuthorityProvider(),

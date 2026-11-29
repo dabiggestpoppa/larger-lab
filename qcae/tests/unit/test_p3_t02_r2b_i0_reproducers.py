@@ -77,6 +77,7 @@ from qcae.core.discovery.plan import (
 )
 from qcae.core.external_egress.budget import (
     BudgetDimension,
+    InMemoryRunBudgetOwner,
     ReserveError,
 )
 from qcae.core.ports.external_egress import RunBudgetOwner
@@ -101,6 +102,7 @@ from qcae.tests.unit.test_a002_adversarial import (
     github_allocation,
     item,
     plan,
+    plan_bound_owner,
     query,
     seeded_transport,
     wired_adapter,
@@ -288,12 +290,16 @@ class TestF13SurfaceAdmissionBinding:
 class TestF14ImmutableRunDeadline:
     def test_building_a_later_envelope_does_not_extend_the_deadline(self):
         clock = {"now": NOW}
+        owner = InMemoryRunBudgetOwner(
+            ceilings=default_ceilings(), clock=lambda: clock["now"]
+        )
         adapter = GitHubDiscoveryAdapter(
             transport=SpyTransport(),
             authority_provider=FakeAuthorityProvider(),
             baseline=baseline_partially(),
             plan=plan(),
             clock=lambda: clock["now"],
+            budget_owner=owner,
             acting_principal=ACTING_PRINCIPAL,
             run_id=RUN_ID,
             budget_id=BUDGET_ID,
@@ -357,9 +363,7 @@ class TestF14ImmutableRunDeadline:
 class TestF15SharedSourceBudget:
     def test_second_adapter_instance_cannot_replenish_source_quota(self):
         # Global ceiling 2 calls, share 0.5 -> floor(0.5 * 2) = 1 call for the
-        # GitHub source. Two adapter instances share one run.
-        ceilings = default_ceilings()
-        ceilings[BudgetDimension.CALLS] = 2
+        # GitHub source. Two adapter instances share one run budget owner.
         plan_obj = plan(
             budget=DiscoveryBudget(
                 max_queries=10,
@@ -368,16 +372,24 @@ class TestF15SharedSourceBudget:
                 max_wall_clock_seconds=300,
             )
         )
+        owner = plan_bound_owner(plan_obj, clock=lambda: NOW)
         first_transport = seeded_transport([item("a/one")])
         second_transport = seeded_transport([item("b/two")])
 
-        first = wired_adapter(transport=first_transport, plan_obj=plan_obj, ceilings=ceilings)
-        assert first.search(query()).status in (AdapterStatus.OK, AdapterStatus.NO_RESULTS)
+        first = wired_adapter(
+            transport=first_transport, plan_obj=plan_obj, shared_owner=owner
+        )
+        assert first.search(query()).status in (
+            AdapterStatus.OK,
+            AdapterStatus.NO_RESULTS,
+        )
         assert len(first_transport.repository_calls) == 1
 
         # A brand-new adapter over the same run/budget must not get a fresh
         # per-source allowance.
-        second = wired_adapter(transport=second_transport, plan_obj=plan_obj, ceilings=ceilings)
+        second = wired_adapter(
+            transport=second_transport, plan_obj=plan_obj, shared_owner=owner
+        )
         second.search(query())
         assert len(second_transport.repository_calls) == 0, (
             "reinstantiating the adapter replenished source-call capacity"
@@ -399,14 +411,23 @@ class TestF15SharedSourceBudget:
                 )
 
     def test_wrong_plan_or_budget_identity_is_refused(self):
-        owner = budget_owner()
+        plan_obj = plan()
+        owner = plan_bound_owner(plan_obj, clock=lambda: NOW)
         q = {BudgetDimension.CALLS.value: 1.0}
         with pytest.raises(ReserveError):
             owner.reserve(
                 RUN_ID,
                 "budget-other",
                 q,
-                plan_id="plan-001",
+                plan_id=plan_obj.discovery_plan_id,
+                source_class=SourceClass.GITHUB_REPOSITORY_CODE.value,
+            )
+        with pytest.raises(ReserveError):
+            owner.reserve(
+                RUN_ID,
+                BUDGET_ID,
+                q,
+                plan_id="plan-other",
                 source_class=SourceClass.GITHUB_REPOSITORY_CODE.value,
             )
 

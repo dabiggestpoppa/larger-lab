@@ -59,7 +59,11 @@ from qcae.core.external_egress.budget import (
     BudgetDimension,
     InMemoryRunBudgetOwner,
 )
-from qcae.tests.unit.test_a002_adversarial import authority_with, make_grant
+from qcae.tests.unit.test_a002_adversarial import (
+    authority_with,
+    make_grant,
+    plan_bound_owner,
+)
 
 TRUSTED_ISSUER = "id-operator-local"
 ACTING_PRINCIPAL = "operator-alice"
@@ -295,9 +299,9 @@ def make_adapter(
                     clock=clock,
                 )
             if budget_owner is None:
-                budget_owner = InMemoryRunBudgetOwner(
-                    ceilings=STANDARD_CEILINGS, clock=lambda: clock
-                )
+                # C03: bind the run to the plan's immutable ceiling vector and
+                # allocation policy, not to a global-only stand-in.
+                budget_owner = plan_bound_owner(plan_obj, clock=lambda: clock)
 
     return GitHubDiscoveryAdapter(
         transport=transport,
@@ -504,10 +508,14 @@ class TestEgressGates:
             transport=transport,
             authority=FakeAuthorityProvider(),
             baseline=partially_satisfied(),
-            plan_obj=plan(budget=DiscoveryBudget(max_queries=1, max_results_inspected=50,
+            # C03: the query dimension is allocated per source too, so a
+            # plan with one global query and a 0.5 share yields
+            # floor(0.5 x 1) = 0 query capacity. Two globals give this
+            # surface exactly one admitted query.
+            plan_obj=plan(budget=DiscoveryBudget(max_queries=2, max_results_inspected=50,
                                                 max_source_calls=10, max_wall_clock_seconds=300)),
         )
-        # First search consumes the query budget.
+        # First search consumes the per-source query budget.
         first = adapter.search(query())
         assert first.status is not AdapterStatus.RATE_LIMITED
         calls_before = self._transport_calls(adapter)

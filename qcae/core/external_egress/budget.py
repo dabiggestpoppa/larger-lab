@@ -114,6 +114,94 @@ class BudgetCeiling(SerializableRecord):
 
 
 @dataclass(frozen=True)
+class RunBudgetPlan(SerializableRecord):
+    """Immutable run budget identity, ceiling vector and allocation policy.
+
+    A-002 §7.1: the run is bound at admission to one plan identity, budget
+    identity, ceiling vector and allocation policy. A caller cannot change the
+    admitted run by supplying a different id, and no adapter instance can
+    re-derive a more generous one.
+    """
+
+    SCHEMA_VERSION = 1
+
+    run_id: str
+    plan_id: str
+    budget_id: str
+    ceilings: dict  # dimension value -> ceiling (None = uncapped)
+    source_shares: dict  # source_class value -> declared share in [0, 1]
+    allocation_policy: str
+    wall_clock_seconds: float
+    created_at: str
+
+    def validate(self) -> None:
+        require_identifier(self.run_id, "run_id")
+        require_identifier(self.plan_id, "plan_id")
+        require_identifier(self.budget_id, "budget_id")
+        require_non_empty_str(self.allocation_policy, "allocation_policy")
+        require_rfc3339_utc(self.created_at, "created_at")
+        if not isinstance(self.ceilings, (dict, MappingProxyType)):
+            raise QcaeValidationError("ceilings must be a mapping")
+        for key, ceiling in self.ceilings.items():
+            BudgetDimension(key)
+            if ceiling is not None:
+                BudgetCeiling(
+                    dimension=BudgetDimension(key), ceiling=ceiling, unit="scalar"
+                ).validate()
+        if not isinstance(self.source_shares, (dict, MappingProxyType)):
+            raise QcaeValidationError("source_shares must be a mapping")
+        for key, share in self.source_shares.items():
+            require_non_empty_str(key, "source_class")
+            if not isinstance(share, (int, float)) or isinstance(share, bool):
+                raise QcaeValidationError(
+                    f"source share for {key} must be a number"
+                )
+            if not math.isfinite(float(share)) or not (0.0 <= float(share) <= 1.0):
+                raise QcaeValidationError(
+                    f"source share for {key} must be within [0, 1], got {share!r}"
+                )
+        if (
+            not isinstance(self.wall_clock_seconds, (int, float))
+            or isinstance(self.wall_clock_seconds, bool)
+            or not math.isfinite(float(self.wall_clock_seconds))
+            or float(self.wall_clock_seconds) < 0
+        ):
+            raise QcaeValidationError(
+                "wall_clock_seconds must be a finite non-negative duration"
+            )
+
+    def ceiling(self, dimension: BudgetDimension) -> Optional[float]:
+        return self.ceilings.get(dimension.value)
+
+    def source_quota(self, source_class: str, dimension: BudgetDimension) -> Optional[float]:
+        """Enforceable quota for one source and dimension.
+
+        ``floor(share x global_ceiling)`` for discrete dimensions and exact
+        micro-USD for money. Wall clock is a shared run deadline, not a
+        per-source allocation. A source with no declared share has zero
+        capacity; there is no minimum of one and no borrowing.
+        """
+        if dimension in _METER_DIMENSIONS:
+            return None  # shared run deadline, not a per-source quota
+        ceiling = self.ceiling(dimension)
+        if ceiling is None:
+            return None
+        share = self.source_shares.get(source_class)
+        if share is None:
+            return 0.0
+        allocated = float(share) * float(ceiling)
+        if dimension is BudgetDimension.MONETARY_COST_USD:
+            from decimal import ROUND_FLOOR, Decimal
+
+            return float(
+                Decimal(str(allocated)).quantize(
+                    Decimal("0.000001"), rounding=ROUND_FLOOR
+                )
+            )
+        return float(math.floor(allocated))
+
+
+@dataclass(frozen=True)
 class RunBudgetReservation(SerializableRecord):
     """One atomic reservation: bound quantities, state and outcome custody.
 
@@ -166,6 +254,34 @@ class RunBudgetReservation(SerializableRecord):
             raise QcaeValidationError("actual_quantities must be a dict")
 
 
+def _exact_money(value: float) -> float:
+    """Normalize a monetary quantity to exact micro-USD units.
+
+    A-002 §7.1: monetary capacity is reserved in exact units when a finite
+    ceiling applies. A value that is not exactly representable at 1e-6 USD is
+    refused rather than silently rounded, and non-finite values are refused
+    outright.
+    """
+    from decimal import Decimal, InvalidOperation
+
+    try:
+        decimal_value = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        raise ReserveError(f"monetary quantity {value!r} is not a decimal number")
+    if not decimal_value.is_finite():
+        raise ReserveError(
+            f"monetary quantity {value!r} must be finite; NaN and infinity are refused"
+        )
+    quantum = Decimal("0.000001")
+    quantized = decimal_value.quantize(quantum)
+    if quantized != decimal_value:
+        raise ReserveError(
+            f"monetary quantity {value!r} is not exact at 1e-6 USD; exact monetary "
+            "units are required"
+        )
+    return float(quantized)
+
+
 def allocate_quota(share: float, global_ceiling: int) -> int:
     """Conservative source-share quota: floor(share × global_ceiling).
 
@@ -198,14 +314,38 @@ class InMemoryRunBudgetOwner:
     def __init__(
         self,
         *,
-        ceilings: dict[BudgetDimension, Optional[float]],
+        ceilings: Optional[dict[BudgetDimension, Optional[float]]] = None,
         clock: Callable[[], str],
         monotonic: Optional[Callable[[], float]] = None,
         wall_clock_seconds: Optional[float] = None,
         run_id: str = "",
         plan_id: str = "",
         budget_id: str = "",
+        plan: Optional[RunBudgetPlan] = None,
     ) -> None:
+        if plan is not None:
+            plan.validate()
+            if ceilings is not None:
+                raise ReserveError(
+                    "pass either an immutable RunBudgetPlan or ceilings, not both"
+                )
+            ceilings = {
+                BudgetDimension(key): value for key, value in plan.ceilings.items()
+            }
+            run_id = plan.run_id
+            plan_id = plan.plan_id
+            budget_id = plan.budget_id
+            wall_clock_seconds = plan.wall_clock_seconds
+            self._source_shares = dict(plan.source_shares)
+            self._allocation_policy = plan.allocation_policy
+        else:
+            ceilings = dict(ceilings or {})
+            # A legacy/global-only owner has no declared source shares: it
+            # enforces the global ceiling vector but has no per-source
+            # allocation policy to enforce. Adapters are wired with a plan.
+            self._source_shares = {}
+            self._allocation_policy = "global_only"
+        self._plan = plan
         self._ceilings = dict(ceilings)
         self._clock = clock
         self._monotonic = monotonic or time.monotonic
@@ -245,6 +385,14 @@ class InMemoryRunBudgetOwner:
         self._spent: dict[str, dict[BudgetDimension, float]] = {}
         # run_id -> outstanding reserved (not yet settled) quantities
         self._outstanding: dict[str, dict[BudgetDimension, float]] = {}
+        # (run_id, source_class) -> settled / outstanding quantities. Source
+        # accounting is authoritative here, not in an adapter instance, so a
+        # new adapter in the same run cannot replenish it.
+        self._source_spent: dict[tuple, dict[BudgetDimension, float]] = {}
+        self._source_outstanding: dict[tuple, dict[BudgetDimension, float]] = {}
+        # (run_id, attempt_id) values already reserved: a replay cannot create
+        # an independent dispatch reservation.
+        self._attempts: set = set()
         self._counter = 0
 
     # -- internal helpers ------------------------------------------------
@@ -258,6 +406,65 @@ class InMemoryRunBudgetOwner:
 
     def _outstanding_for(self, run_id: str) -> dict[BudgetDimension, float]:
         return dict(self._outstanding.get(run_id, {}))
+
+    def _source_used(
+        self, run_id: str, source_class: str, dimension: BudgetDimension
+    ) -> float:
+        key = (run_id, source_class)
+        settled = float(self._source_spent.get(key, {}).get(dimension, 0.0))
+        if dimension in _METER_DIMENSIONS:
+            return settled
+        return settled + float(
+            self._source_outstanding.get(key, {}).get(dimension, 0.0)
+        )
+
+    def source_remaining(
+        self, source_class: str, dimension: BudgetDimension
+    ) -> Optional[float]:
+        """Authoritative remaining capacity for one source and dimension.
+
+        ``None`` means uncapped (or a shared meter with no per-source quota).
+        Callers read capacity; they never hold their own counter.
+        """
+        with self._lock:
+            dim = (
+                dimension
+                if isinstance(dimension, BudgetDimension)
+                else BudgetDimension(dimension)
+            )
+            quota = self._quota_for(source_class, dim)
+            if quota is None:
+                return None
+            used = self._source_used(self._run_id, source_class, dim)
+            return max(0.0, quota - used)
+
+    def remaining(
+        self, dimension: BudgetDimension
+    ) -> Optional[float]:
+        """Global remaining capacity for one dimension (``None`` = uncapped)."""
+        with self._lock:
+            dim = (
+                dimension
+                if isinstance(dimension, BudgetDimension)
+                else BudgetDimension(dimension)
+            )
+            return self._remaining(self._run_id).get(dim)
+
+    def _quota_for(
+        self, source_class: str, dimension: BudgetDimension
+    ) -> Optional[float]:
+        if not self._source_shares:
+            # Global-only owner: no per-source allocation policy to enforce.
+            return None
+        if self._plan is not None:
+            return self._plan.source_quota(source_class, dimension)
+        ceiling = self._ceilings.get(dimension)
+        if ceiling is None or dimension in _METER_DIMENSIONS:
+            return None
+        share = self._source_shares.get(source_class)
+        if share is None:
+            return 0.0
+        return float(math.floor(float(share) * float(ceiling)))
 
     def _remaining(self, run_id: str) -> dict[BudgetDimension, Optional[float]]:
         spent = self._spent_for(run_id)
@@ -359,6 +566,26 @@ class InMemoryRunBudgetOwner:
             raise ReserveError("quantities must be a non-empty dict")
         if plan_id:
             require_identifier(plan_id, "plan_id")
+        # The admitted run cannot be changed by a caller-selected id. A
+        # plan-bound owner refuses any other identity; a global-only owner
+        # binds to its first caller and thereafter refuses mismatches, so a
+        # different id can never silently select a different run.
+        if self._run_id and run_id != self._run_id:
+            raise ReserveError(
+                f"run {run_id} is not the admitted run {self._run_id}"
+            )
+        if self._budget_id and budget_id != self._budget_id:
+            raise ReserveError(
+                f"budget {budget_id} is not the admitted budget {self._budget_id}"
+            )
+        if self._plan_id and not plan_id:
+            raise ReserveError(
+                "this run is bound to plan " + self._plan_id + "; plan_id is required"
+            )
+        if self._plan_id and plan_id != self._plan_id:
+            raise ReserveError(
+                f"plan {plan_id} is not the admitted plan {self._plan_id}"
+            )
         if source_class is not None:
             require_non_empty_str(source_class, "source_class")
         if execution_id:
@@ -374,9 +601,21 @@ class InMemoryRunBudgetOwner:
             dim = key if isinstance(key, BudgetDimension) else BudgetDimension(key)
             if not isinstance(amount, (int, float)) or isinstance(amount, bool):
                 raise ReserveError(f"quantity for {dim.value} must be a number")
+            if not math.isfinite(float(amount)):
+                raise ReserveError(
+                    f"quantity for {dim.value} must be finite; NaN and infinity "
+                    "are refused"
+                )
             if amount < 0:
                 raise ReserveError(f"quantity for {dim.value} must be >= 0")
+            if dim is BudgetDimension.MONETARY_COST_USD:
+                amount = _exact_money(amount)
             normalized[dim] = float(amount)
+        if self._source_shares and not source_class:
+            raise ReserveError(
+                "a plan-bound run requires the source_class the reservation is "
+                "charged against"
+            )
         # Every reserved dimension must have a configured ceiling (or be
         # explicitly uncapped): an unavailable required meter prevents dispatch.
         for dim in normalized:
@@ -391,11 +630,43 @@ class InMemoryRunBudgetOwner:
                 raise ReserveError(
                     "run wall-clock deadline exhausted; no dispatch admitted"
                 )
+            # Per-source quota in addition to the global ceiling, enforced
+            # from the owner's own ledger: no adapter-local counter can
+            # replenish it.
+            if self._source_shares and source_class:
+                for dim, amount in normalized.items():
+                    quota = self._quota_for(source_class, dim)
+                    if quota is None:
+                        continue
+                    used = self._source_used(run_id, source_class, dim)
+                    if used + amount > quota + 1e-9:
+                        raise ReserveError(
+                            f"reservation of {amount} {dim.value} exceeds the "
+                            f"remaining source quota {max(0.0, quota - used)} for "
+                            f"{source_class}"
+                        )
             self._check_admissible(run_id, normalized)
+            # Bind the run on first use for a global-only owner, so a later
+            # caller cannot silently select a different run.
+            if not self._run_id:
+                self._run_id = run_id
+            if not self._budget_id:
+                self._budget_id = budget_id
+            if not self._plan_id and plan_id:
+                self._plan_id = plan_id
             reservation_id = self._next_id("resv")
             now = self._clock()
             if attempt_id is None:
                 attempt_id = reservation_id
+            if attempt_id is not None:
+                attempt_key = (run_id, attempt_id)
+                if attempt_key in self._attempts:
+                    raise ReserveError(
+                        f"attempt {attempt_id} already holds a reservation in run "
+                        f"{run_id}; a replay cannot create another dispatch "
+                        "reservation"
+                    )
+                self._attempts.add(attempt_key)
             reservation = RunBudgetReservation(
                 reservation_id=reservation_id,
                 run_id=run_id,
@@ -417,6 +688,13 @@ class InMemoryRunBudgetOwner:
                     continue
                 out[dim] = out.get(dim, 0.0) + amt
             self._outstanding[run_id] = out
+            if source_class:
+                source_key = (run_id, source_class)
+                source_out = self._source_outstanding.setdefault(source_key, {})
+                for dim, amt in normalized.items():
+                    if dim in _METER_DIMENSIONS:
+                        continue
+                    source_out[dim] = source_out.get(dim, 0.0) + amt
             return reservation_id
 
     def dispatch(self, reservation_id: str, attempt_id: str) -> str:
@@ -517,11 +795,14 @@ class InMemoryRunBudgetOwner:
                 )
             }
 
-            # Move spent for actuals consumed and return only provably
-            # unused reserved capacity to the outstanding pool.
+            # Charge the actual and release the *whole* reservation from the
+            # outstanding pool: only the actual is spent, and every unused unit
+            # is returned. Charging the actual while releasing only the actual
+            # would leak the remainder as permanently outstanding capacity.
             spent = self._spent_for(run_id)
             out = self._outstanding_for(run_id)
-            for dim, actual in normalized.items():
+            for dim, reserved_amt in reserved.items():
+                actual = normalized.get(dim, 0.0)
                 if dim in _METER_DIMENSIONS:
                     # Wall clock is measured, not handed out: the owner records
                     # its own monotonic elapsed time so no caller can report
@@ -529,9 +810,27 @@ class InMemoryRunBudgetOwner:
                     spent[dim] = max(spent.get(dim, 0.0), self.elapsed_seconds())
                     continue
                 spent[dim] = spent.get(dim, 0.0) + actual
-                out[dim] = max(0.0, out.get(dim, 0.0) - actual)
+                out[dim] = max(0.0, out.get(dim, 0.0) - reserved_amt)
             self._spent[run_id] = spent
             self._outstanding[run_id] = out
+            # The same closure applies to the authoritative per-source ledger.
+            if reservation.source_class:
+                source_key = (run_id, reservation.source_class)
+                source_spent = dict(self._source_spent.get(source_key, {}))
+                source_out = dict(self._source_outstanding.get(source_key, {}))
+                for dim, reserved_amt in reserved.items():
+                    actual = normalized.get(dim, 0.0)
+                    if dim in _METER_DIMENSIONS:
+                        source_spent[dim] = max(
+                            source_spent.get(dim, 0.0), self.elapsed_seconds()
+                        )
+                        continue
+                    source_spent[dim] = source_spent.get(dim, 0.0) + actual
+                    source_out[dim] = max(
+                        0.0, source_out.get(dim, 0.0) - reserved_amt
+                    )
+                self._source_spent[source_key] = source_spent
+                self._source_outstanding[source_key] = source_out
 
             # Unused reserved capacity, dimension by dimension.
             unused: dict[str, float] = {}
@@ -582,6 +881,14 @@ class InMemoryRunBudgetOwner:
                     continue
                 out[dim] = max(0.0, out.get(dim, 0.0) - float(amt))
             self._outstanding[run_id] = out
+            if reservation.source_class:
+                source_key = (run_id, reservation.source_class)
+                source_out = dict(self._source_outstanding.get(source_key, {}))
+                for dim, amt in reservation.quantities.items():
+                    if BudgetDimension(dim) in _METER_DIMENSIONS:
+                        continue
+                    source_out[dim] = max(0.0, source_out.get(dim, 0.0) - float(amt))
+                self._source_outstanding[source_key] = source_out
 
             payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
             cancelled = RunBudgetReservation(
