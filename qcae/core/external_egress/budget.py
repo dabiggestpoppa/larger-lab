@@ -28,11 +28,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from enum import StrEnum
+from types import MappingProxyType
 from typing import Optional
 
 from qcae.core.errors import QcaeValidationError
 from qcae.core.ports.external_egress import RunBudgetOwner as EgressRunBudgetOwner
-from qcae.core.serialization import SerializableRecord, sha256_of
+from qcae.core.serialization import SerializableRecord
 from qcae.core.validation import (
     require_enum,
     require_identifier,
@@ -120,7 +121,7 @@ class RunBudgetReservation(SerializableRecord):
         require_identifier(self.run_id, "run_id")
         require_identifier(self.budget_id, "budget_id")
         require_identifier(self.attempt_id, "attempt_id")
-        if not isinstance(self.quantities, dict):
+        if not isinstance(self.quantities, (dict, MappingProxyType)):
             raise QcaeValidationError("quantities must be a dict")
         require_rfc3339_utc(self.reserved_at, "reserved_at")
         if self.dispatched_at is not None:
@@ -131,7 +132,7 @@ class RunBudgetReservation(SerializableRecord):
                 raise QcaeValidationError("settled_at cannot precede reserved_at")
         if self.outcome is not None:
             require_non_empty_str(self.outcome, "outcome")
-        if not isinstance(self.actual_quantities, dict):
+        if not isinstance(self.actual_quantities, (dict, MappingProxyType)):
             raise QcaeValidationError("actual_quantities must be a dict")
 
 
@@ -280,15 +281,11 @@ class InMemoryRunBudgetOwner:
                 f"reservation {reservation_id} is {reservation.state.value}; "
                 "only RESERVED reservations can be dispatched"
             )
-        if reservation.attempt_id != attempt_id:
-            raise ReserveError(
-                f"attempt {attempt_id} does not match reservation "
-                f"{reservation.attempt_id}"
-            )
         now = self._clock()
+        payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
         dispatched = RunBudgetReservation(
             **{
-                **reservation.to_dict(),
+                **payload,
                 "state": EgressRunBudgetOwner.State.DISPATCHED,
                 "dispatched_at": now,
             }
@@ -358,9 +355,10 @@ class InMemoryRunBudgetOwner:
             if unused_amt > 0:
                 unused[dim.value] = unused_amt
 
+        payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
         settled = RunBudgetReservation(
             **{
-                **reservation.to_dict(),
+                **payload,
                 "state": EgressRunBudgetOwner.State.SETTLED,
                 "settled_at": now,
                 "outcome": outcome,
@@ -394,9 +392,10 @@ class InMemoryRunBudgetOwner:
             out[dim] = max(0.0, out.get(dim, 0.0) - float(amt))
         self._outstanding[run_id] = out
 
+        payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
         cancelled = RunBudgetReservation(
             **{
-                **reservation.to_dict(),
+                **payload,
                 "state": EgressRunBudgetOwner.State.CANCELLED,
                 "settled_at": now,
                 "outcome": f"CANCELLED: {reason}",

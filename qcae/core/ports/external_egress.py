@@ -46,7 +46,6 @@ from qcae.core.validation import (
     require_identifier,
     require_non_empty_str,
     require_rfc3339_utc,
-    require_str_list,
 )
 
 __all__ = [

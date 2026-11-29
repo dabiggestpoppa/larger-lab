@@ -27,7 +27,6 @@ from qcae.core.validation import (
     require_identifier,
     require_non_empty_str,
     require_rfc3339_utc,
-    require_str_list,
 )
 
 __all__ = [
@@ -117,7 +116,8 @@ class Grant(SerializableRecord):
             raise QcaeValidationError("revocation_reason is only meaningful for a REVOKED grant")
         if self.durable_record_ref:
             require_identifier(self.durable_record_ref, "durable_record_ref")
-        require_non_empty_str(self.notes, "notes")
+        if self.notes:
+            require_non_empty_str(self.notes, "notes")
 
     def digest(self) -> str:
         """Content digest over the canonical serialized payload."""

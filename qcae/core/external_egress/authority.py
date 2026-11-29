@@ -295,9 +295,10 @@ class InMemoryGrantStore(GrantStore):
         if grant is None:
             return
         # Grants are frozen; replacement is the only mutation path.
-        revoked = Grant(
-            **{
-                **grant.to_dict(),
+        payload = dict(grant.to_dict())
+        revoked = Grant.from_dict(
+            {
+                **payload,
                 "state": GrantState.REVOKED,
                 "revoked_at": revoked_at,
                 "revocation_reason": reason,

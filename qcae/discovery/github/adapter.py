@@ -103,7 +103,6 @@ from qcae.core.ports.discovery import (
 )
 from qcae.core.ports.external_egress import (
     EgressOutcome,
-    ExternalEgressAdmission,
     ExternalEgressAuthority,
     ExternalEgressEnvelope,
     RunBudgetOwner,
@@ -476,6 +475,9 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             return self.rate_limited(query, "plan results-inspected budget exhausted")
 
         # A-002 step 5: obtain explicit surface-specific authorization.
+        # When an ExternalEgressAuthority is wired, require GRANT + standing
+        # (fail closed). When not wired, the existing P2 MAY_DISCOVER gate
+        # above is the authority boundary (additive; P2 behavior preserved).
         egress_decision = None
         if self._egress_authority is not None:
             envelope = self._build_envelope(query, plan, allocation, budget)
@@ -1046,22 +1048,6 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             incomplete = _incomplete_from(body)
             page_items = _items_from(body)
 
-            # C06: consume X-RateLimit-Remaining — if the provider signals
-            # exhaustion after a successful page, report partial (results from
-            # this page are valid, but no more calls should be issued).
-            remaining = self._transport.rate_limit_remaining(response)
-            if remaining is not None and remaining <= 0:
-                note = "provider rate-limit remaining exhausted after this page"
-                retry_after = self._retry_after_seconds(response)
-                return (
-                    AdapterStatus.PARTIAL_RESULTS,
-                    pages_inspected,
-                    results_inspected,
-                    raw_refs,
-                    note,
-                    retry_after,
-                )
-
             for item in page_items:
                 if results_inspected >= max_results:
                     note = "result limit reached before the surface was exhausted"
@@ -1075,6 +1061,23 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     )
                 items.append((item, kind))
                 results_inspected += 1
+
+            # C06: consume X-RateLimit-Remaining — if the provider signals
+            # exhaustion after a successful page, report partial (results from
+            # this page are valid and retained, but no more calls should be
+            # issued). R2-A: valid results are accounted before stopping.
+            remaining = self._transport.rate_limit_remaining(response)
+            if remaining is not None and remaining <= 0:
+                note = "provider rate-limit remaining exhausted after this page"
+                retry_after = self._retry_after_seconds(response)
+                return (
+                    AdapterStatus.PARTIAL_RESULTS,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    note,
+                    retry_after,
+                )
 
             # Pagination honesty: stop when the surface is exhausted.
             if not page_items:
