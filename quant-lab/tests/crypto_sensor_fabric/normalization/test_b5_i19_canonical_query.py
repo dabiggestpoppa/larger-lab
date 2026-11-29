@@ -340,7 +340,12 @@ def test_a_row_without_market_availability_cannot_enter_a_cutoff_query(wave2) ->
         generations=writer,
     )
     assert result.row_count == 0
-    assert {absence.reason for absence in result.absences} == {"TIME_BLOCKED"}
+    # W2-F3: the scope produced a row, so its exclusion is a RECORD fact and
+    # the scope itself is never reported absent.
+    assert result.absences == ()
+    assert result.exclusion_for(
+        reason="TIME_BLOCKED", provider="BINANCE_USDM", venue="BINANCE"
+    ).contains_future_records is False
 
 
 def test_a_stale_row_is_excluded_by_the_freshness_bound(wave2) -> None:
@@ -355,7 +360,10 @@ def test_a_stale_row_is_excluded_by_the_freshness_bound(wave2) -> None:
         generations=writer,
     )
     assert result.row_count == 0
-    assert "STALE_OBSERVATION" in {absence.reason for absence in result.absences}
+    assert result.absences == ()
+    assert result.exclusion_for(
+        reason="STALE_OBSERVATION", provider="BINANCE_USDM", venue="BINANCE"
+    ).record_count == 1
 
 
 # ---------------------------------------------------------------------------
@@ -389,9 +397,10 @@ def test_native_only_rows_are_excluded_on_request(wave2) -> None:
     assert included.row_count == 1
     excluded = query_t1(_query(include_native_only=False), generations=writer)
     assert excluded.row_count == 0
-    assert "NATIVE_ONLY_EXCLUDED" in {
-        absence.reason for absence in excluded.absences
-    }
+    assert excluded.absences == ()
+    assert excluded.exclusion_for(
+        reason="NATIVE_ONLY_EXCLUDED", provider="BINANCE_USDM", venue="BINANCE"
+    ).record_count == 1
 
 
 def test_a_blocking_flag_fails_the_default_quality_minimum(wave2) -> None:
@@ -408,9 +417,10 @@ def test_a_blocking_flag_fails_the_default_quality_minimum(wave2) -> None:
         generations=writer,
     )
     assert strict.row_count == 0
-    assert "QUALITY_BELOW_MINIMUM" in {
-        absence.reason for absence in strict.absences
-    }
+    assert strict.absences == ()
+    assert strict.exclusion_for(
+        reason="QUALITY_BELOW_MINIMUM", provider="BINANCE_USDM", venue="BINANCE"
+    ).record_count == 1
     permissive = query_t1(
         _query(
             minimum_quality=QualityMinimum.ANY_RECORDED,
@@ -439,9 +449,10 @@ def test_incomplete_coverage_is_excluded(wave2) -> None:
         generations=writer,
     )
     assert result.row_count == 0
-    assert "COVERAGE_BELOW_MINIMUM" in {
-        absence.reason for absence in result.absences
-    }
+    assert result.absences == ()
+    assert result.exclusion_for(
+        reason="COVERAGE_BELOW_MINIMUM", provider="BINANCE_USDM", venue="BINANCE"
+    ).record_count == 1
 
 
 def test_unverified_lineage_is_excluded(wave2) -> None:
@@ -457,9 +468,10 @@ def test_unverified_lineage_is_excluded(wave2) -> None:
     writer, _ = _publish(wave2, [broken])
     result = query_t1(_query(require_lineage_verified=True), generations=writer)
     assert result.row_count == 0
-    assert "LINEAGE_NOT_VERIFIED" in {
-        absence.reason for absence in result.absences
-    }
+    assert result.absences == ()
+    assert result.exclusion_for(
+        reason="LINEAGE_NOT_VERIFIED", provider="BINANCE_USDM", venue="BINANCE"
+    ).record_count == 1
 
 
 # ---------------------------------------------------------------------------
@@ -499,9 +511,12 @@ def test_replay_eligibility_cannot_be_granted_while_the_binding_is_deferred(
     assert result.refusals == (QueryRefusal.REPLAY_BINDING_UNRESOLVED,)
     assert result.integration_state == "INTEGRATION_REQUIRED"
     assert result.row_count == 0
-    assert "REPLAY_BINDING_UNRESOLVED" in {
-        absence.reason for absence in result.absences
-    }
+    assert result.absences == ()
+    assert result.exclusion_for(
+        reason="REPLAY_BINDING_UNRESOLVED",
+        provider="BINANCE_USDM",
+        venue="BINANCE",
+    ).record_count == 1
 
 
 def test_the_binding_flag_is_still_false() -> None:

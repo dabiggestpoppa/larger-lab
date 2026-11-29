@@ -465,6 +465,22 @@ WAVE3_EVIDENCE_PREFIX = (
     "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/"
 )
 
+WAVE4_EXACT_PATHS = frozenset(
+    {
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_wave4_query_exclusions.py",
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_wave4_book_sequence.py",
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_wave4_bindings.py",
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_wave4_golden_chain.py",
+    }
+)
+WAVE4_EVIDENCE_PREFIX = (
+    "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave4_r1/"
+)
+
 #: Historical admission samples: paths the pre-existing prefixes already admit.
 #: The counterexample audit proves the amendment did not narrow them.
 HISTORICAL_ADMISSION_SAMPLES = (
@@ -492,6 +508,8 @@ def _authorized(path: str) -> bool:
         or path.startswith(WAVE2_EVIDENCE_PREFIX)
         or path in WAVE3_REPAIR_EXACT_PATHS
         or path.startswith(WAVE3_EVIDENCE_PREFIX)
+        or path in WAVE4_EXACT_PATHS
+        or path.startswith(WAVE4_EVIDENCE_PREFIX)
     )
 
 

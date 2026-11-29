@@ -32,9 +32,11 @@ from ..models import NormalizationModelBase, OpaqueIdentifier, T1BaseEnvelope
 
 __all__ = [
     "ABSENCE_REASONS",
+    "EXCLUSION_REASONS",
     "CoverageRequirement",
     "QualityMinimum",
     "QueryAbsence",
+    "QueryRecordExclusion",
     "QueryRefusal",
     "QueryRevisionMode",
     "T1Query",
@@ -208,8 +210,75 @@ class QueryAbsence(NormalizationModelBase):
         return self
 
 
+#: Reasons a RECORD can be excluded from a result.  A superset of the scope
+#: absence vocabulary, because an individual record can also be superseded by
+#: the selected revision of its own identity, or ambiguous.
+EXCLUSION_REASONS = ABSENCE_REASONS + (
+    "SUPERSEDED_BY_SELECTED_REVISION",
+    "AMBIGUOUS_REVISION",
+)
+
+
+class QueryRecordExclusion(NormalizationModelBase):
+    """One excluded RECORD, named in the scope it was observed in.
+
+    A record exclusion is NOT an absence.  The scope produced rows; this record
+    in it did not become a selected observation, and this says why with the
+    record's own identifier instead of borrowing another scope's or an
+    aggregate's.
+
+    ``audit_only`` marks the entry as diagnostic: a consumer may not present it
+    as a row, and it never substitutes for an observation.  ``contains_future_records``
+    is derived from the reason, so a point-in-time reader can tell a withheld
+    later revision from a record that was merely of insufficient quality.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    provider: OpaqueIdentifier | None = None
+    venue: OpaqueIdentifier | None = None
+    native_instrument: OpaqueIdentifier | None = None
+    reason: OpaqueIdentifier
+    record_ids: tuple[OpaqueIdentifier, ...] = ()
+    record_count: int = Field(default=0, ge=0)
+    audit_only: bool = True
+
+    @property
+    def contains_future_records(self) -> bool:
+        return self.reason == "REVISION_NOT_YET_KNOWN"
+
+    @model_validator(mode="after")
+    def _law(self) -> QueryRecordExclusion:
+        if self.reason not in EXCLUSION_REASONS:
+            raise ValueError(
+                f"{self.reason!r} is not a declared exclusion reason: an "
+                "exclusion is typed, never free text"
+            )
+        if self.record_count and self.record_count < len(self.record_ids):
+            raise ValueError(
+                "record_count cannot be smaller than the identifiers reported"
+            )
+        return self
+
+
+class ReplayBindingSummary(NormalizationModelBase):
+    """One row's per-record replay-binding verdict, as the boundary measured it.
+
+    The global ``REPLAY_RECORD_BINDING_ESTABLISHED`` boolean describes whether
+    the contract is integrated at all; it is never evidence that THIS row's
+    evidence belongs to it.  This summary is that evidence, per record.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    record_id: OpaqueIdentifier
+    state: OpaqueIdentifier
+    bound: bool
+    failures: tuple[OpaqueIdentifier, ...] = ()
+
+
 class T1QueryResult(NormalizationModelBase):
-    """Rows, typed absences, refusals and the state of the deferred contracts."""
+    """Rows, typed absences, record exclusions, refusals and contract state."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -220,6 +289,11 @@ class T1QueryResult(NormalizationModelBase):
     knowledge_cutoff: datetime | None = None
     rows: tuple[T1QueryRow, ...] = ()
     absences: tuple[QueryAbsence, ...] = ()
+    #: Records that were IN an observed scope but did not become rows.  Kept
+    #: apart from ``absences``: an observed scope is never reported absent.
+    record_exclusions: tuple[QueryRecordExclusion, ...] = ()
+    #: Per-record replay-binding verdicts, when bindings were supplied.
+    replay_binding_verdicts: tuple[ReplayBindingSummary, ...] = ()
     refusals: tuple[QueryRefusal, ...] = ()
     partitions_examined: int = 0
     rows_examined: int = 0
@@ -252,6 +326,42 @@ class T1QueryResult(NormalizationModelBase):
             if absence.provider == provider and absence.venue == venue:
                 return absence
         raise KeyError(f"no absence recorded for {provider!r}/{venue!r}")
+
+    def exclusion_for(
+        self,
+        *,
+        reason: str,
+        provider: str | None = None,
+        venue: str | None = None,
+        native_instrument: str | None = None,
+    ) -> QueryRecordExclusion:
+        for exclusion in self.record_exclusions:
+            if (
+                exclusion.reason == reason
+                and exclusion.provider == provider
+                and exclusion.venue == venue
+                and (
+                    native_instrument is None
+                    or exclusion.native_instrument == native_instrument
+                )
+            ):
+                return exclusion
+        raise KeyError(
+            f"no {reason} exclusion recorded for "
+            f"{provider!r}/{venue!r}/{native_instrument!r}"
+        )
+
+    def exclusion_reasons(self) -> tuple[str, ...]:
+        return tuple(sorted({entry.reason for entry in self.record_exclusions}))
+
+    def exclusions_in(
+        self, *, provider: str, venue: str
+    ) -> tuple[QueryRecordExclusion, ...]:
+        return tuple(
+            entry
+            for entry in self.record_exclusions
+            if entry.provider == provider and entry.venue == venue
+        )
 
 
 #: Statuses whose rows are canonical-ish (used when filtering native-only).

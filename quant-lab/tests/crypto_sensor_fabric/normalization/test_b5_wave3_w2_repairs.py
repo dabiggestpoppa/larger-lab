@@ -321,9 +321,17 @@ def test_f3_a_later_revision_is_withheld_with_its_typed_reason(wave2) -> None:
     )
     assert result.record_ids() == (original.t1_record_id,)
     assert later.t1_record_id in result.deferred_record_ids
-    absence = result.absence_for(provider="BINANCE_USDM", venue="BINANCE")
-    assert absence.reason == "REVISION_NOT_YET_KNOWN"
-    assert absence.record_ids == (later.t1_record_id,)
+    # An OBSERVED scope with one eligible row is never absent: the withheld
+    # revision is a record-level exclusion inside it.
+    assert result.absences == ()
+    withheld = result.exclusion_for(
+        reason="REVISION_NOT_YET_KNOWN",
+        provider="BINANCE_USDM",
+        venue="BINANCE",
+    )
+    assert withheld.record_ids == (later.t1_record_id,)
+    assert withheld.contains_future_records is True
+    assert withheld.audit_only is True
 
 
 def test_f3_an_entire_scope_withheld_is_typed_not_absent(wave2) -> None:
@@ -337,9 +345,14 @@ def test_f3_an_entire_scope_withheld_is_typed_not_absent(wave2) -> None:
         generations=writer,
     )
     assert result.row_count == 0
-    absence = result.absence_for(provider="BINANCE_USDM", venue="BINANCE")
-    assert absence.reason == "REVISION_NOT_YET_KNOWN"
-    assert absence.record_ids == (row.t1_record_id,)
+    # The scope is observed (a record exists) but produced no eligible row.
+    assert result.absences == ()
+    withheld = result.exclusion_for(
+        reason="REVISION_NOT_YET_KNOWN",
+        provider="BINANCE_USDM",
+        venue="BINANCE",
+    )
+    assert withheld.record_ids == (row.t1_record_id,)
 
 
 def test_f3_cutoff_equality_is_visible(wave2) -> None:
@@ -369,8 +382,12 @@ def test_f3_missing_availability_is_time_blocked_not_withheld(wave2) -> None:
         generations=writer,
     )
     assert result.row_count == 0
-    absence = result.absence_for(provider="BINANCE_USDM", venue="BINANCE")
-    assert absence.reason == "TIME_BLOCKED"
+    assert result.absences == ()
+    blocked = result.exclusion_for(
+        reason="TIME_BLOCKED", provider="BINANCE_USDM", venue="BINANCE"
+    )
+    assert blocked.record_ids == (row.t1_record_id,)
+    assert blocked.contains_future_records is False
 
 
 def test_f3_typed_accounting_is_deterministic(wave2) -> None:
@@ -383,7 +400,8 @@ def test_f3_typed_accounting_is_deterministic(wave2) -> None:
     )
     first = query_t1(query, generations=writer)
     second = query_t1(query, generations=writer)
-    assert first.absences == second.absences
+    assert first.absences == second.absences == ()
+    assert first.record_exclusions == second.record_exclusions
     assert first.refusals == second.refusals
 
 
@@ -469,9 +487,11 @@ def test_f4_mixed_eligible_and_withheld_records_keep_both_facts(wave2) -> None:
         generations=writer,
     )
     assert result.record_ids() == (eligible.t1_record_id,)
-    absence = result.absence_for(provider="OKX", venue="OKX")
-    assert absence.reason == "REVISION_NOT_YET_KNOWN"
-    assert absence.record_ids == (withheld.t1_record_id,)
+    assert result.absences == ()
+    exclusion = result.exclusion_for(
+        reason="REVISION_NOT_YET_KNOWN", provider="OKX", venue="OKX"
+    )
+    assert exclusion.record_ids == (withheld.t1_record_id,)
 
 
 def test_f4_permuted_partition_order_gives_the_same_scopes(wave2) -> None:

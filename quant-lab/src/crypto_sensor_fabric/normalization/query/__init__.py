@@ -34,9 +34,11 @@ from __future__ import annotations
 from .boundary import CANONICAL_QUERY_VERSION, query_t1
 from .models import (
     ABSENCE_REASONS,
+    EXCLUSION_REASONS,
     CoverageRequirement,
     QualityMinimum,
     QueryAbsence,
+    QueryRecordExclusion,
     QueryRefusal,
     QueryRevisionMode,
     T1Query,
@@ -47,9 +49,11 @@ from .models import (
 __all__ = [
     "ABSENCE_REASONS",
     "CANONICAL_QUERY_VERSION",
+    "EXCLUSION_REASONS",
     "CoverageRequirement",
     "QualityMinimum",
     "QueryAbsence",
+    "QueryRecordExclusion",
     "QueryRefusal",
     "QueryRevisionMode",
     "T1Query",

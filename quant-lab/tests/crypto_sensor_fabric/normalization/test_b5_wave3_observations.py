@@ -172,8 +172,10 @@ def test_o3_a_duplicate_candidate_is_excluded_by_the_strict_default(wave2) -> No
     writer, _ = _publish(wave2, [row])
     strict = query_t1(_query(), generations=writer)
     assert strict.row_count == 0
-    absence = strict.absence_for(provider="BINANCE_USDM", venue="BINANCE")
-    assert absence.reason == "QUALITY_BELOW_MINIMUM"
+    assert strict.absences == ()
+    assert strict.exclusion_for(
+        reason="QUALITY_BELOW_MINIMUM", provider="BINANCE_USDM", venue="BINANCE"
+    ).record_count == 1
 
     relaxed = query_t1(
         _query(minimum_quality=QualityMinimum.ANY_RECORDED), generations=writer
@@ -191,8 +193,10 @@ def test_o5_a_native_only_row_is_not_returned_by_default(wave2) -> None:
     writer, _ = _publish(wave2, [row])
     default = query_t1(_query(), generations=writer)
     assert default.row_count == 0
-    absence = default.absence_for(provider="BINANCE_USDM", venue="BINANCE")
-    assert absence.reason == "NATIVE_ONLY_EXCLUDED"
+    assert default.absences == ()
+    assert default.exclusion_for(
+        reason="NATIVE_ONLY_EXCLUDED", provider="BINANCE_USDM", venue="BINANCE"
+    ).record_count == 1
 
     explicit = query_t1(_query(include_native_only=True), generations=writer)
     assert explicit.record_ids() == (row.t1_record_id,)

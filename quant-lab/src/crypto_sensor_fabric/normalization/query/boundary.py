@@ -31,12 +31,18 @@ No network, no wall clock, no filesystem write.
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Iterable
 
 from ...contracts.enums import SensorFamily
 from ...storage import CoverageState, StorageEncoding
 from ..consumer import policy
+from ..consumer.replay_binding import (
+    ReplayEvidenceRecordBinding,
+    VerifiedArtifactEvidence,
+    bind_replay_evidence,
+    unbound_evidence_verdict,
+)
 from ..enums import (
     BLOCKING_QUALITY_FLAGS,
     LineageState,
@@ -60,7 +66,9 @@ from .models import (
     CoverageRequirement,
     QualityMinimum,
     QueryAbsence,
+    QueryRecordExclusion,
     QueryRefusal,
+    ReplayBindingSummary,
     QueryRevisionMode,
     T1Query,
     T1QueryResult,
@@ -121,8 +129,21 @@ def _authorized_fields(family: SensorFamily) -> frozenset[str]:
     return frozenset(names)
 
 
-def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResult:
-    """Resolve one canonical T1 query.  Every refusal is named, none is silent."""
+def query_t1(
+    query: T1Query,
+    *,
+    generations: T1GenerationWriter,
+    replay_bindings: Iterable[ReplayEvidenceRecordBinding] = (),
+    replay_artifacts: VerifiedArtifactEvidence | None = None,
+    replay_cutoff: datetime | None = None,
+) -> T1QueryResult:
+    """Resolve one canonical T1 query.  Every refusal is named, none is silent.
+
+    ``replay_bindings`` are the per-record bindings a consumer already holds;
+    when any are supplied, each selected row's OWN binding decides, and the
+    global ``REPLAY_RECORD_BINDING_ESTABLISHED`` boolean is not consulted.  With
+    no bindings the documented unresolved-contract path is unchanged.
+    """
     report = generations.verify(query.generation_id)
     if not report.verified:
         refusal = (
@@ -184,33 +205,37 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
             source_revision_mode=record.descriptor.source_revision_mode,
         )
 
-    # Each excluded row is recorded with its typed reason AND its record id: an
-    # absence that names no row cannot distinguish a withheld revision from a
-    # scope that never produced one (W2-F3).
+    # A scope filter and a record exclusion are different facts.  A row outside
+    # the requested scope was never observed IN that scope, so it may not
+    # describe the scope's records (W2-F3).
+    scope_rows = [row for row in rows if _scope_matches(row, query)]
+
+    # Each excluded RECORD is recorded with its typed reason AND its own
+    # identifier, inside the scope it was observed in.  An absence that names no
+    # row cannot distinguish a withheld revision from a scope that never
+    # produced one, and a scope that produced rows is never absent.
     exclusions: dict[tuple[str, str, str | None], dict[str, list[str]]] = {}
     visible: list[T1BaseEnvelope] = []
     deferred: list[str] = []
-    for row in rows:
+    for row in scope_rows:
         reason = _exclusion_reason(row, query)
         if reason is None:
             visible.append(row)
             continue
         if reason == "REVISION_NOT_YET_KNOWN" and row.t1_record_id:
             deferred.append(row.t1_record_id)
-        key = (
-            row.provider,
-            row.venue,
-            row.native_instrument,
-        )
-        exclusions.setdefault(key, {}).setdefault(reason, []).append(
-            row.t1_record_id or ""
+        _record_exclusion(
+            exclusions,
+            row,
+            reason,
+            row.t1_record_id,
         )
 
-    selected, selection_refusals, selection_absences = _select_revisions(
+    selected, selection_refusals, selection_exclusions = _select_revisions(
         visible, query
     )
     refusals: list[QueryRefusal] = list(selection_refusals)
-    absences: list[QueryAbsence] = list(selection_absences)
+    _merge_exclusions(exclusions, selection_exclusions)
 
     doubles = [
         row
@@ -221,24 +246,63 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
     ]
     if doubles:
         refusals.append(QueryRefusal.SUPERSESSION_DOUBLE_COUNT)
+        for row in doubles:
+            _record_exclusion(
+                exclusions, row, "SUPERSEDED_BY_SELECTED_REVISION", row.t1_record_id
+            )
         selected = [
             row for row in selected if row not in doubles
         ]
 
     integration_state: str | None = None
-    if query.require_replay_eligibility and not policy.REPLAY_RECORD_BINDING_ESTABLISHED:
+    binding_summaries: list[ReplayBindingSummary] = []
+    if query.require_replay_eligibility and replay_bindings:
+        # A per-record verdict decides, and the global boolean never substitutes
+        # for one: an admitted contract is a capability, not evidence that THIS
+        # row's evidence is its own.
+        index = {binding.record_id: binding for binding in replay_bindings}
+        cutoff = replay_cutoff or query.knowledge_cutoff
+        kept: list[T1BaseEnvelope] = []
+        for row in selected:
+            binding = index.get(row.t1_record_id or "")
+            if binding is None or replay_artifacts is None or cutoff is None:
+                verdict = unbound_evidence_verdict()
+            else:
+                verdict = bind_replay_evidence(
+                    binding,
+                    record=row,
+                    artifacts=replay_artifacts,
+                    expected_cutoff=cutoff,
+                    expected_revision_id=row.source_revision_id,
+                )
+            binding_summaries.append(
+                ReplayBindingSummary(
+                    record_id=row.t1_record_id or "",
+                    state=verdict.state.value,
+                    bound=verdict.bound,
+                    failures=tuple(failure.value for failure in verdict.failures),
+                )
+            )
+            if verdict.bound:
+                kept.append(row)
+            else:
+                _record_exclusion(
+                    exclusions, row, "REPLAY_BINDING_UNRESOLVED", row.t1_record_id
+                )
+        if len(kept) != len(selected):
+            refusals.append(QueryRefusal.REPLAY_BINDING_UNRESOLVED)
+            integration_state = "INTEGRATION_REQUIRED"
+        selected = kept
+    elif query.require_replay_eligibility and not policy.REPLAY_RECORD_BINDING_ESTABLISHED:
         refusals.append(QueryRefusal.REPLAY_BINDING_UNRESOLVED)
         integration_state = "INTEGRATION_REQUIRED"
         for row in selected:
-            key = (row.provider, row.venue, row.native_instrument)
-            exclusions.setdefault(key, {}).setdefault(
-                "REPLAY_BINDING_UNRESOLVED", []
-            ).append(row.t1_record_id or "")
+            _record_exclusion(
+                exclusions, row, "REPLAY_BINDING_UNRESOLVED", row.t1_record_id
+            )
         selected = []
 
-    absences.extend(
-        _scope_absences(partitions, query, selected, exclusions, rows, deferred)
-    )
+    absences = _scope_absences(partitions, query, scope_rows)
 
     query_rows = tuple(
         _query_row(row, query)
@@ -252,6 +316,8 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
         knowledge_cutoff=query.knowledge_cutoff,
         rows=query_rows,
         absences=tuple(absences),
+        record_exclusions=_exclusion_models(exclusions),
+        replay_binding_verdicts=tuple(binding_summaries),
         refusals=_refusal_order(refusals),
         partitions_examined=len(partitions),
         rows_examined=len(rows),
@@ -300,18 +366,23 @@ def _load_rows(
 # ---------------------------------------------------------------------------
 
 
-def _exclusion_reason(row: T1BaseEnvelope, query: T1Query) -> str | None:
+def _scope_matches(row: T1BaseEnvelope, query: T1Query) -> bool:
+    """Whether the row was observed in the scope the caller asked about."""
     if query.providers and row.provider not in query.providers:
-        return "SCOPE_NOT_OBSERVED"
+        return False
     if query.venues and row.venue not in query.venues:
-        return "SCOPE_NOT_OBSERVED"
+        return False
     if query.instruments and row.native_instrument not in query.instruments:
-        return "SCOPE_NOT_OBSERVED"
+        return False
     if (
         query.contract_instance_id is not None
         and row.contract_instance_id != query.contract_instance_id
     ):
-        return "SCOPE_NOT_OBSERVED"
+        return False
+    return True
+
+
+def _exclusion_reason(row: T1BaseEnvelope, query: T1Query) -> str | None:
     if query.require_lineage_verified and row.lineage_state is not (
         LineageState.LINEAGE_COMPLETE
     ):
@@ -367,14 +438,18 @@ def _exclusion_reason(row: T1BaseEnvelope, query: T1Query) -> str | None:
 
 def _select_revisions(
     rows: list[T1BaseEnvelope], query: T1Query
-) -> tuple[list[T1BaseEnvelope], list[QueryRefusal], list[QueryAbsence]]:
+) -> tuple[
+    list[T1BaseEnvelope],
+    list[QueryRefusal],
+    dict[tuple[str, str, str | None], dict[str, list[str]]],
+]:
     buckets: dict[tuple[str, ...], list[T1BaseEnvelope]] = {}
     for row in rows:
         buckets.setdefault(_identity_key(row), []).append(row)
 
     selected: list[T1BaseEnvelope] = []
     refusals: list[QueryRefusal] = []
-    absences: list[QueryAbsence] = []
+    excluded: dict[tuple[str, str, str | None], dict[str, list[str]]] = {}
     for key in sorted(buckets):
         members = sorted(
             buckets[key], key=lambda item: (item.source_revision_id or "", item.t1_record_id or "")
@@ -387,45 +462,15 @@ def _select_revisions(
             # Two rows claim ONE revision.  Nothing available to a query can
             # tell which is the observation, so nothing is chosen.
             refusals.append(QueryRefusal.AMBIGUOUS_REVISION)
-            absences.append(
-                QueryAbsence(
-                    provider=members[0].provider,
-                    venue=members[0].venue,
-                    native_instrument=members[0].native_instrument,
-                    reason="REVISION_NOT_YET_KNOWN",
-                    record_ids=tuple(
-                        member.t1_record_id or "" for member in members
-                    ),
-                )
-            )
+            _exclude_members(excluded, members, "AMBIGUOUS_REVISION")
             continue
         if query.revision_mode is QueryRevisionMode.ERROR_ON_AMBIGUITY:
             refusals.append(QueryRefusal.AMBIGUOUS_REVISION)
-            absences.append(
-                QueryAbsence(
-                    provider=members[0].provider,
-                    venue=members[0].venue,
-                    native_instrument=members[0].native_instrument,
-                    reason="REVISION_NOT_YET_KNOWN",
-                    record_ids=tuple(
-                        member.t1_record_id or "" for member in members
-                    ),
-                )
-            )
+            _exclude_members(excluded, members, "AMBIGUOUS_REVISION")
             continue
         if any(member.time.market_available_at is None for member in members):
             refusals.append(QueryRefusal.KNOWLEDGE_TIME_MISSING)
-            absences.append(
-                QueryAbsence(
-                    provider=members[0].provider,
-                    venue=members[0].venue,
-                    native_instrument=members[0].native_instrument,
-                    reason="TIME_BLOCKED",
-                    record_ids=tuple(
-                        member.t1_record_id or "" for member in members
-                    ),
-                )
-            )
+            _exclude_members(excluded, members, "TIME_BLOCKED")
             continue
         chosen = max(
             members,
@@ -435,26 +480,13 @@ def _select_revisions(
             ),
         )
         selected.append(chosen)
-        older = [
-            member
-            for member in members
-            if member is not chosen and member.time.market_available_at
-            and chosen.time.market_available_at
-            and member.time.market_available_at <= chosen.time.market_available_at
-        ]
+        older = [member for member in members if member is not chosen]
         if older:
-            absences.append(
-                QueryAbsence(
-                    provider=chosen.provider,
-                    venue=chosen.venue,
-                    native_instrument=chosen.native_instrument,
-                    reason="REVISION_NOT_YET_KNOWN",
-                    record_ids=tuple(
-                        member.t1_record_id or "" for member in older
-                    ),
-                )
-            )
-    return selected, refusals, absences
+            # An older revision of the SAME observation was not withheld: it was
+            # superseded.  Withholding describes evidence not yet knowable, and
+            # conflating the two would call a visible fact future evidence.
+            _exclude_members(excluded, older, "SUPERSEDED_BY_SELECTED_REVISION")
+    return selected, refusals, excluded
 
 
 # ---------------------------------------------------------------------------
@@ -481,76 +513,64 @@ def _published_scope_pairs(partitions: list) -> set[tuple[str, str]]:
 def _scope_absences(
     partitions: list,
     query: T1Query,
-    selected: list,
-    exclusions: dict,
-    rows: list,
-    deferred: list,
+    scope_rows: list,
 ) -> list[QueryAbsence]:
-    published = _published_scope_pairs(partitions)
-    requested_providers = set(query.providers)
-    requested_venues = set(query.venues)
-    explicitly_requested = bool(requested_providers or requested_venues)
+    """Absences for scopes that produced NO row at all.
 
-    if explicitly_requested:
-        # A requested dimension is combined with the OTHER published values:
-        # that combination is what the caller asked for, so an unobserved one is
-        # a typed absence rather than an invention.
-        providers = query.providers or tuple(
-            sorted({provider for provider, _ in published})
-        )
-        venues = query.venues or tuple(sorted({venue for _, venue in published}))
-        pairs = [(provider, venue) for provider in providers for venue in venues]
+    A scope that produced rows is OBSERVED, however many of its records were
+    excluded: that story belongs to ``record_exclusions``, never to an absence
+    (W2-F3).  Scopes are never invented by crossing two independently observed
+    sets (W2-F4): only a dimension the CALLER named is combined with published
+    evidence, and an instrument axis is only ever taken from what the caller
+    requested or from rows actually present.
+    """
+    published = _published_scope_pairs(partitions)
+    published_providers = {provider for provider, _ in published}
+    published_venues = {venue for _, venue in published}
+
+    if query.providers and query.venues:
+        pairs = [
+            (provider, venue)
+            for provider in query.providers
+            for venue in query.venues
+        ]
+    elif query.providers:
+        pairs = [
+            (provider, venue)
+            for provider in query.providers
+            for venue in sorted(published_venues)
+        ]
+    elif query.venues:
+        pairs = [
+            (provider, venue)
+            for provider in sorted(published_providers)
+            for venue in query.venues
+        ]
     else:
         pairs = sorted(published)
 
-    produced_scopes = {(row.provider, row.venue) for row in selected}
-
-    if query.instruments:
-        instrument_axes: dict[tuple[str, str], tuple[str, ...]] = {
-            pair: tuple(query.instruments) for pair in pairs
-        }
-    else:
-        seen: dict[tuple[str, str], set[str]] = {}
-        for row in rows:
-            seen.setdefault((row.provider, row.venue), set()).add(
-                row.native_instrument
-            )
-        instrument_axes = {
-            pair: tuple(sorted(seen.get(pair, ()))) or (None,) for pair in pairs
-        }
+    observed_pairs = {(row.provider, row.venue) for row in scope_rows}
+    observed_tuples = {
+        (row.provider, row.venue, row.native_instrument) for row in scope_rows
+    }
+    instruments_by_pair: dict[tuple[str, str], set[str]] = {}
+    for row in scope_rows:
+        instruments_by_pair.setdefault((row.provider, row.venue), set()).add(
+            row.native_instrument
+        )
 
     absent: list[QueryAbsence] = []
-    for pair in pairs:
+    for pair in sorted(set(pairs)):
         provider, venue = pair
-        for instrument in instrument_axes[pair]:
-            reasons = exclusions.get((provider, venue, instrument), {})
-            # SCOPE_NOT_OBSERVED says the scope itself produced nothing, so it is
-            # never used to describe a scope that DID produce a row.
-            typed = {
-                reason: ids
-                for reason, ids in reasons.items()
-                if reason != "SCOPE_NOT_OBSERVED"
-            }
-            if typed:
-                reason, ids = max(
-                    typed.items(), key=lambda item: (len(item[1]), item[0])
-                )
-                named = tuple(sorted(set(ids)))
-                if reason == "REVISION_NOT_YET_KNOWN" and not named:
-                    named = tuple(sorted(set(deferred)))
-                absent.append(
-                    QueryAbsence(
-                        provider=provider,
-                        venue=venue,
-                        native_instrument=instrument,
-                        reason=reason,
-                        record_ids=named,
-                    )
-                )
-                continue
-            if pair in produced_scopes:
-                continue
-            if pair not in published and not explicitly_requested:
+        if query.instruments:
+            instruments: tuple[str | None, ...] = tuple(query.instruments)
+        else:
+            instruments = tuple(sorted(instruments_by_pair.get(pair, ()))) or (None,)
+        for instrument in instruments:
+            if instrument is None:
+                if pair in observed_pairs:
+                    continue
+            elif (provider, venue, instrument) in observed_tuples:
                 continue
             absent.append(
                 QueryAbsence(
@@ -561,6 +581,67 @@ def _scope_absences(
                 )
             )
     return absent
+
+
+# ---------------------------------------------------------------------------
+# Exclusion accounting
+# ---------------------------------------------------------------------------
+
+
+def _record_exclusion(
+    store: dict[tuple[str, str, str | None], dict[str, list[str]]],
+    row: T1BaseEnvelope,
+    reason: str,
+    record_id: str | None,
+) -> None:
+    store.setdefault(
+        (row.provider, row.venue, row.native_instrument), {}
+    ).setdefault(reason, []).append(record_id or "")
+
+
+def _exclude_members(
+    store: dict[tuple[str, str, str | None], dict[str, list[str]]],
+    members: list[T1BaseEnvelope],
+    reason: str,
+) -> None:
+    for member in members:
+        _record_exclusion(store, member, reason, member.t1_record_id)
+
+
+def _merge_exclusions(
+    target: dict[tuple[str, str, str | None], dict[str, list[str]]],
+    source: dict[tuple[str, str, str | None], dict[str, list[str]]],
+) -> None:
+    for scope, reasons in source.items():
+        for reason, ids in reasons.items():
+            target.setdefault(scope, {}).setdefault(reason, []).extend(ids)
+
+
+def _exclusion_models(
+    store: dict[tuple[str, str, str | None], dict[str, list[str]]],
+) -> tuple[QueryRecordExclusion, ...]:
+    """Deterministic record exclusions: one entry per scope and reason.
+
+    Distinct reasons are NEVER collapsed into the most frequent one: a scope
+    where one row is stale and another withheld has both facts, and picking one
+    would silently discard the other.
+    """
+    entries: list[QueryRecordExclusion] = []
+    for scope in sorted(store, key=lambda item: (item[0], item[1], item[2] or "")):
+        provider, venue, instrument = scope
+        for reason in sorted(store[scope]):
+            ids = tuple(sorted({value for value in store[scope][reason] if value}))
+            entries.append(
+                QueryRecordExclusion(
+                    provider=provider,
+                    venue=venue,
+                    native_instrument=instrument,
+                    reason=reason,
+                    record_ids=ids,
+                    record_count=len(store[scope][reason]),
+                )
+            )
+    return tuple(entries)
 
 
 # ---------------------------------------------------------------------------
