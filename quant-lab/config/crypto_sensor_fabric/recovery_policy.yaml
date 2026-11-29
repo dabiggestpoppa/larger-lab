@@ -1,0 +1,13 @@
+# RECOVERY POLICY — Bloc 6 anti-flap recovery (I14).
+#
+# Doctrine: a single successful observation never restores a source (F23).  The
+# run must satisfy BOTH the consecutive-success count and the good-run duration,
+# and any failure inside the run discards it.
+version: rcv-1
+synthetic: true
+required_consecutive_successes: 3
+# Seconds of continuous good behaviour before HEALTHY is claimable.
+required_good_seconds: 1800
+# Consecutive failures before a healthy source is declared FAILED outright; a
+# single failure is suppressed into RECOVERING instead of flapping.
+failure_threshold: 2

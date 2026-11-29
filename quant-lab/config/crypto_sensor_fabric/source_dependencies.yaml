@@ -1,0 +1,46 @@
+# SOURCE DEPENDENCY GRAPH — Bloc 6 independence evidence (I05).
+#
+# Doctrine: an edge means "this source DERIVES FROM that source".  The graph is
+# synthetic and offline: it describes the fixture sources used by the test tree,
+# not any real provider lineage claim.  Edges are point-in-time (`known_from`),
+# so a replay uses the dependency understanding of its own as-of moment.
+version: dg-1
+synthetic: true
+nodes:
+  - source_id: KRAKEN_LIQ
+    provider_id: KRAKEN_FUTURES
+    venue_id: KRAKEN_FUTURES
+    independence_group_id: kraken
+    evidence_class: FIRST_PARTY_EXCHANGE
+  - source_id: GATE_LIQ
+    provider_id: GATE_FUTURES
+    venue_id: GATE_FUTURES
+    independence_group_id: gate
+    evidence_class: FIRST_PARTY_EXCHANGE
+  - source_id: BYBIT_LIQ
+    provider_id: BYBIT_LINEAR
+    venue_id: BYBIT_LINEAR
+    independence_group_id: bybit
+    evidence_class: FIRST_PARTY_EXCHANGE
+  - source_id: COINALYZE_LIQ
+    provider_id: COINALYZE
+    venue_id: AGGREGATED_UNKNOWN
+    independence_group_id: coinalyze
+    evidence_class: THIRD_PARTY_AGGREGATOR
+  - source_id: KRAKEN_LIQ_MIRROR
+    provider_id: ARCHIVE_MIRROR
+    venue_id: KRAKEN_FUTURES
+    independence_group_id: kraken
+    evidence_class: COMMUNITY_ARCHIVE
+edges:
+  # The aggregator depends on the two direct venues; both stay independent.
+  - source: COINALYZE_LIQ
+    depends_on: KRAKEN_LIQ
+    known_from: "2026-01-01T00:00:00Z"
+  - source: COINALYZE_LIQ
+    depends_on: GATE_LIQ
+    known_from: "2026-01-01T00:00:00Z"
+  # A mirror shares its venue's origin.
+  - source: KRAKEN_LIQ_MIRROR
+    depends_on: KRAKEN_LIQ
+    known_from: "2026-01-01T00:00:00Z"

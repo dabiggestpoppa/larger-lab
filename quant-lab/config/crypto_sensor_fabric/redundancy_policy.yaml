@@ -1,0 +1,22 @@
+# REDUNDANCY POLICY — Bloc 6 independence collapse (I05/I07).
+#
+# Doctrine: redundancy is counted in ORIGIN units, so an aggregator over two
+# venues never becomes a third venue (F4).  Ambiguous lineage is RX, not R1: an
+# unknown graph is evidence that the independence claim cannot be made, not
+# evidence of a single source (F5).
+version: rp-1
+synthetic: true
+# Independent ORIGIN units required for each class, weakest first.
+class_floor:
+  R0_NONE: 0
+  R1_SINGLE_INDEPENDENT: 1
+  R2_TWO_INDEPENDENT: 2
+  R3_THREE_PLUS_INDEPENDENT: 3
+ambiguous_class: RX_DEPENDENCY_AMBIGUOUS
+# Same provider, same venue, or declared mirroring collapse to one unit.
+collapse_rules:
+  - SAME_PROVIDER_SAME_VENUE
+  - DECLARED_MIRROR
+  - AGGREGATOR_OVER_DIRECT_VENUES
+# Unknown lineage corroborates but never raises strict independent quorum.
+unknown_lineage_counts_as_independent: false

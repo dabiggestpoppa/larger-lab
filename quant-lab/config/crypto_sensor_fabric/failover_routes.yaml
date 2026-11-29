@@ -1,0 +1,49 @@
+# FAILOVER ROUTES — Bloc 6 historical and live route tables (I13).
+#
+# Doctrine: historical and live tables are separate objects sharing one source
+# inventory.  A source may be primary for history and secondary live.  A route
+# never substitutes an instrument universe and never lowers resolution without the
+# caller's explicit permission.  Synthetic and offline: no endpoint is contacted.
+version: rt-1
+synthetic: true
+historical:
+  - route_id: r-liq-u0-hist
+    sensor_family: MECHANICAL_LIQUIDATION
+    historical_or_live: HISTORICAL
+    universe_tier: U0
+    granularity: 5m
+    instrument_family: BTC_LINEAR_PERP
+    preferred_sources: [KRAKEN_LIQ, GATE_LIQ]
+    fallback_sources: [BYBIT_LIQ]
+    specialist_sources: [COINALYZE_LIQ]
+    minimum_semantic_class: EXACT_EQUIVALENT
+    minimum_evidence_class: FIRST_PARTY_EXCHANGE
+    minimum_independent_sources: 2
+    allowed_operating_modes: [FULL, DEGRADED_REDUNDANT, DEGRADED_PARTIAL, DATA_BLOCKED]
+  - route_id: r-oi-u0-hist
+    sensor_family: MECHANICAL_OPEN_INTEREST
+    historical_or_live: HISTORICAL
+    universe_tier: U0
+    granularity: 5m
+    instrument_family: BTC_LINEAR_PERP
+    preferred_sources: [KRAKEN_OI, GATE_OI]
+    fallback_sources: [BYBIT_OI]
+    specialist_sources: [COINALYZE_OI]
+    minimum_semantic_class: EXACT_EQUIVALENT
+    minimum_evidence_class: FIRST_PARTY_EXCHANGE
+    minimum_independent_sources: 2
+    allowed_operating_modes: [FULL, DEGRADED_REDUNDANT, DEGRADED_PARTIAL, DATA_BLOCKED]
+live:
+  - route_id: r-liq-u0-live
+    sensor_family: MECHANICAL_LIQUIDATION
+    historical_or_live: LIVE
+    universe_tier: U0
+    granularity: 5m
+    instrument_family: BTC_LINEAR_PERP
+    preferred_sources: [GATE_LIQ, KRAKEN_LIQ]
+    fallback_sources: [BYBIT_LIQ]
+    specialist_sources: []
+    minimum_semantic_class: EXACT_EQUIVALENT
+    minimum_evidence_class: FIRST_PARTY_EXCHANGE
+    minimum_independent_sources: 2
+    allowed_operating_modes: [FULL, DEGRADED_REDUNDANT, DEGRADED_PARTIAL, DATA_BLOCKED]

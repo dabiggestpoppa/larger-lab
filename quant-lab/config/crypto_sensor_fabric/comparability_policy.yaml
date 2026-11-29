@@ -1,0 +1,22 @@
+# COMPARABILITY POLICY — Bloc 6 semantic eligibility (I06).
+#
+# Doctrine: the four classes are accepted Bloc 1 classes, and each USE has its own
+# requirement.  Summation is at least as strict as comparison (F20), so pooling can
+# never be easier to earn than comparing.
+version: cp-1
+synthetic: true
+# Allowed classes per use, strongest requirement first; membership is the test.
+uses:
+  corroboration:
+    - EXACT_EQUIVALENT
+    - NORMALIZABLE_COMPARABLE
+    - CORROBORATION_ONLY
+  comparison:
+    - EXACT_EQUIVALENT
+    - NORMALIZABLE_COMPARABLE
+  pooling:
+    - EXACT_EQUIVALENT
+# Distinct dependency groups are mandatory for numeric use.
+require_distinct_dependency_groups: true
+# Unregistered semantics fail closed rather than defaulting to comparable.
+unregistered_semantics: NOT_COMPARABLE

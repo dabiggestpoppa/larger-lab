@@ -1,0 +1,27 @@
+# QUALITY POLICY — Bloc 6 sensor-fabric quality plane (I15).
+#
+# Doctrine: every number here is POLICY DATA with a version, because a quality
+# decision must be reproducible from (policy, graph, comparability registry, T1
+# generation) alone (F22, G12).  Nothing in this file was inferred from a real
+# provider: the fabric is offline and the values are declared, not measured.
+version: qp-1
+synthetic: true
+status_thresholds:
+  high: 0.90
+  good: 0.75
+  fair: 0.50
+# The six hard gates are non-compensatory and are evaluated in this order.
+hard_gates:
+  - ACCESS
+  - INTEGRITY
+  - PIT_VALIDITY
+  - IDENTITY_CONFIDENCE
+  - SEMANTIC_CONFIDENCE
+  - REVISION_STATE
+# Coverage is never compressed into one number; all five coordinates are reported.
+coverage_coordinates:
+  - time_coverage
+  - instrument_coverage
+  - venue_coverage
+  - sensor_field_coverage
+  - granularity_coverage

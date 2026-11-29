@@ -1,0 +1,57 @@
+# QUORUM POLICY — Bloc 6 use-case-specific quorum (I07).
+#
+# Doctrine: there is no global quorum (F15).  Every row is keyed by sensor family,
+# universe tier, use case, historical/live and granularity, and a request that does
+# not match a row is refused rather than served by a default.  The U0 strict-replay
+# row demands two INDEPENDENT origins; the descriptive row accepts one.
+version: qup-1
+synthetic: true
+policies:
+  - policy_id: q-liq-u0-strict
+    version: "1"
+    sensor_family: MECHANICAL_LIQUIDATION
+    universe_tier: U0
+    use_case: STRICT_HISTORICAL_REPLAY
+    historical_or_live: HISTORICAL
+    granularity: 5m
+    instrument_family: BTC_LINEAR_PERP
+    minimum_eligible_sources: 2
+    minimum_independent_sources: 2
+    minimum_first_party_sources: 1
+    allowed_modes: [FULL, DEGRADED_REDUNDANT, DEGRADED_PARTIAL, RESEARCH_ONLY, DATA_BLOCKED]
+  - policy_id: q-oi-u0-strict
+    version: "1"
+    sensor_family: MECHANICAL_OPEN_INTEREST
+    universe_tier: U0
+    use_case: STRICT_HISTORICAL_REPLAY
+    historical_or_live: HISTORICAL
+    granularity: 5m
+    instrument_family: BTC_LINEAR_PERP
+    minimum_eligible_sources: 2
+    minimum_independent_sources: 2
+    minimum_first_party_sources: 1
+    allowed_modes: [FULL, DEGRADED_REDUNDANT, DEGRADED_PARTIAL, RESEARCH_ONLY, DATA_BLOCKED]
+  - policy_id: q-funding-u1-descriptive
+    version: "1"
+    sensor_family: MECHANICAL_FUNDING
+    universe_tier: U1
+    use_case: DESCRIPTIVE_RESEARCH
+    historical_or_live: HISTORICAL
+    granularity: 1h
+    instrument_family: BTC_LINEAR_PERP
+    minimum_eligible_sources: 1
+    minimum_independent_sources: 1
+    minimum_first_party_sources: 0
+    allowed_modes: [FULL, DEGRADED_REDUNDANT, DEGRADED_PARTIAL, RESEARCH_ONLY, DATA_BLOCKED]
+  - policy_id: q-liq-u0-shadow
+    version: "1"
+    sensor_family: MECHANICAL_LIQUIDATION
+    universe_tier: U0
+    use_case: SHADOW_LIVE_RUNTIME
+    historical_or_live: LIVE
+    granularity: 5m
+    instrument_family: BTC_LINEAR_PERP
+    minimum_eligible_sources: 2
+    minimum_independent_sources: 1
+    minimum_first_party_sources: 1
+    allowed_modes: [FULL, DEGRADED_REDUNDANT, DEGRADED_PARTIAL, RESEARCH_ONLY, DATA_BLOCKED]
