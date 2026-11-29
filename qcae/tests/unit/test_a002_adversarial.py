@@ -1956,7 +1956,11 @@ class TestProviderP02R2BMalformedCounts:
         )
         adapter = wired_adapter(transport=transport)
         outcome = adapter.search(query())
-        assert outcome.status is AdapterStatus.NO_RESULTS
+        # C05: the entry was inspected but carried no usable identity. No lead
+        # is fabricated, and because inspection happened this is not an
+        # exhaustive empty search.
+        assert outcome.results_inspected == 1
+        assert outcome.status is AdapterStatus.PARTIAL_RESULTS
         assert len(outcome.leads) == 0
 
     def test_duplicate_entries_consume_inspection_budget(self):

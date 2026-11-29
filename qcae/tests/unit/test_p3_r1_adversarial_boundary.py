@@ -1212,11 +1212,14 @@ class TestC05TwoSurfaceAggregation:
             plan_obj=plan(),
         )
         outcome = adapter.search(query(max_tier=CostTier.TIER_3_SOURCE_TREE))
-        # C05 rule 1: repository failure terminates that surface truthfully.
-        # A later-page failure makes the whole repo search a provider failure;
-        # no secondary code-search call is issued, and no leads are retained.
-        assert outcome.status is AdapterStatus.PROVIDER_FAILURE
-        assert outcome.leads == ()
+        # C05 rule 1: repository failure terminates that surface truthfully —
+        # no secondary code-search call is issued. R2B closes the accounting
+        # edge: a failed later page does not erase findings already obtained
+        # and paid for, so the outcome is partial with the leads retained and
+        # the failure recorded in the completeness note.
+        assert outcome.status is AdapterStatus.PARTIAL_RESULTS
+        assert len(outcome.leads) == 1
+        assert "findings retained" in outcome.completeness_note
         assert len(transport.code_calls) == 0
 
     def test_first_page_ok_call_budget_exhausted_partial(self) -> None:

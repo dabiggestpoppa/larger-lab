@@ -172,14 +172,20 @@ def _add_seconds(timestamp: str, seconds: int) -> str:
     return (dt + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _items_from(body: object) -> Tuple[dict, ...]:
-    """Extract the result items from a GitHub search response body."""
+def _items_from(body: object) -> Tuple[object, ...]:
+    """Extract the result entries from a GitHub search response body.
+
+    C05: every entry the provider returned is preserved, including malformed
+    ones. Silently dropping non-object entries would hide inspection that
+    actually occurred and could turn a page of unusable entries into an
+    apparent exhaustive empty search.
+    """
     if not isinstance(body, dict):
         return ()
     items = body.get("items")
     if not isinstance(items, list):
         return ()
-    return tuple(item for item in items if isinstance(item, dict))
+    return tuple(items)
 
 
 def _total_count_from(body: object) -> Optional[int]:
@@ -1105,21 +1111,35 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         pages_inspected += repo_pages
         results_inspected += repo_results
         raw_refs.extend(repo_refs)
-        if repo_note:
+        if repo_note and repo_status not in FAILURE_STATUSES:
             completeness_note_parts.append("repository: " + repo_note)
 
         # C05 rule 2: a repository surface failure is terminal — no secondary
-        # code-search request after a terminal provider/authority failure.
-        if repo_status in FAILURE_STATUSES:
-            return self._failure_outcome(
-                query,
-                repo_status,
-                pages_inspected,
-                results_inspected,
-                raw_refs,
-                repo_note or "repository surface failed",
-                repo_retry_after,
-            )
+        # code-search request after a terminal provider/authority failure. A
+        # failure on a later page must not erase findings already obtained and
+        # paid for: those are retained and the outcome is partial, not empty.
+        terminal_failure = repo_status in FAILURE_STATUSES
+        if terminal_failure:
+            if results_inspected > 0:
+                completeness_note_parts.append(
+                    "repository: "
+                    + (repo_note or "surface failed")
+                    + " after "
+                    + str(results_inspected)
+                    + " inspected result(s); findings retained, coverage "
+                    "incomplete"
+                )
+                repo_status = AdapterStatus.PARTIAL_RESULTS
+            else:
+                return self._failure_outcome(
+                    query,
+                    repo_status,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    repo_note or "repository surface failed",
+                    repo_retry_after,
+                )
 
         # Code search (deeper source surface) only when the effective tier
         # ceiling permits TIER_2+ work and result capacity remains.
@@ -1127,7 +1147,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         code_note = ""
         code_retry_after: Optional[int] = None
         code_eligible = (
-            effective_tier >= CostTier.TIER_2_DOCS_PACKAGE_METADATA
+            not terminal_failure
+            and effective_tier >= CostTier.TIER_2_DOCS_PACKAGE_METADATA
             and results_inspected < max_results
         )
         if code_eligible:
@@ -1214,7 +1235,17 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         lead_tuple: Tuple[CandidateLead, ...] = tuple(normalized)
 
         if status == AdapterStatus.OK and not lead_tuple:
-            status = AdapterStatus.NO_RESULTS
+            if results_inspected > 0:
+                # C05: entries were examined but none carried a usable
+                # provider identity. Inspection happened, so this is not an
+                # exhaustive empty search and completeness cannot be claimed.
+                status = AdapterStatus.PARTIAL_RESULTS
+                completeness_note_parts.append(
+                    "inspected entries yielded no usable provider identity; "
+                    "completeness not established"
+                )
+            else:
+                status = AdapterStatus.NO_RESULTS
         completeness_note = "; ".join(part for part in completeness_note_parts if part)
 
         # Failure statuses require a non-empty message (port validation law);
@@ -1625,7 +1656,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             page_items = _items_from(body)
 
             page_results = 0
-            for item in page_items:
+            # C05: the admitted page allowance bounds inspection. A provider
+            # that returns more entries than the admitted page size cannot
+            # make the adapter inspect (or account for) more than it admitted.
+            admitted_items = page_items[: min(len(page_items), page_size)]
+            for item in admitted_items:
                 if results_inspected >= max_results:
                     note = "result limit reached before the surface was exhausted"
                     settle(ticket, AdapterStatus.PARTIAL_RESULTS, page_results)
@@ -1649,6 +1684,26 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             if remaining is not None and remaining <= 0:
                 note = "provider rate-limit remaining exhausted after this page"
                 retry_after = self._retry_after_seconds(response)
+                settle(ticket, AdapterStatus.PARTIAL_RESULTS, page_results)
+                return (
+                    AdapterStatus.PARTIAL_RESULTS,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    note,
+                    retry_after,
+                )
+
+            # C05: a provider that returned more entries than the admitted page
+            # allowance was clipped; the surface cannot be claimed exhausted
+            # and the limit that stopped inspection is recorded.
+            if len(page_items) > len(admitted_items):
+                note = (
+                    "result limit reached: provider returned more entries than "
+                    "the admitted page allowance of "
+                    + str(len(admitted_items))
+                    + "; completeness not established"
+                )
                 settle(ticket, AdapterStatus.PARTIAL_RESULTS, page_results)
                 return (
                     AdapterStatus.PARTIAL_RESULTS,
@@ -1763,6 +1818,10 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         lead was exhaustive (C07): a lead from a partial surface is PARTIAL,
         never COMPLETE.
         """
+        if not isinstance(item, dict):
+            # Inspected but unusable: it is counted against the inspection
+            # budget by the caller and yields no lead.
+            return None
         if item.get("full_name"):
             full_name = str(item["full_name"])
             owner_repo = full_name
