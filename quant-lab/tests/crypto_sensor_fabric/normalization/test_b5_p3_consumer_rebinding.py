@@ -512,15 +512,17 @@ def test_the_accept_row_requires_every_prerequisite(monkeypatch: pytest.MonkeyPa
         held.custody_authorization_detail or ""
     )
 
+    # W4 R2: the guard flip is not a minted contract.  With the integration
+    # acknowledged and the schema unable to carry a per-record binding, the row
+    # refuses instead of accepting -- the fourth claim cannot be supplied by a
+    # boolean, so the accepting row stays unreachable in this build.
     monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
     verdict = _policy(
         manifest, source=_RecordingSource(CustodyAuthorityBasis.AUTHORIZED)
     ).evaluate(_request(record))
-    assert verdict.decision is ConsumerDecision.ACCEPT_FIELD_BINDING
-    assert verdict.custody_status == "VERIFIED"
-    assert verdict.pit_status == "ADMISSIBLE"
-    assert verdict.replay_status == "ELIGIBLE"
-    assert verdict.custody_source_authorized is True
+    assert verdict.decision is ConsumerDecision.REFUSE
+    assert verdict.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
+    assert "no per-record binding" in (verdict.refusal_detail or "")
 
 
 def test_the_integration_row_is_not_a_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -973,11 +975,14 @@ def test_f1_the_unresolved_binding_guard_is_executable_and_off(
     assert policy_module.REPLAY_EVIDENCE_RECORD_BINDING_CONTRACT in detail
     assert "met:" in detail  # the claims that DID hold are named, not collapsed
 
-    # M-BIND: flipping the guard alone makes the unsupported acceptance
-    # reachable again, which is what makes it a guard rather than prose.
+    # M-BIND: after W4 R2, flipping the guard alone does NOT make an acceptance
+    # reachable.  It converts the integration row into a refusal that names the
+    # missing per-record binding, which is what makes the fourth claim a claim
+    # about evidence rather than about a constant.
     monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
     unsupported = _policy(_manifest(), source=source).evaluate(_request(record))
-    assert unsupported.decision is ConsumerDecision.ACCEPT_FIELD_BINDING
+    assert unsupported.decision is ConsumerDecision.REFUSE
+    assert unsupported.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
 
 
 # ---------------------------------------------------------------------------

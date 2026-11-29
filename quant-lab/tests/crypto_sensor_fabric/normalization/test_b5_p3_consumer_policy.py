@@ -514,12 +514,15 @@ def test_the_accepting_branch_requires_the_record_binding_contract(
     assert held.custody_source_authorized is False
     assert source.seen and source.seen[0].record_kind == "TRADE"
 
+    # W4 R2: flipping the guard no longer reaches an acceptance.  The frozen
+    # evidence schema cannot carry a per-record binding, so once the integration
+    # is acknowledged the absence of that binding is a REFUSAL, not a pass: the
+    # fourth claim is evidence, and a capability flag is not evidence.
     monkeypatch.setattr(policy_module, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
     verdict = _policy(authority_source=source).evaluate(_request(record))
-    assert verdict.decision is ConsumerDecision.ACCEPT_FIELD_BINDING
-    assert verdict.custody_source_authorized is True
-    assert verdict.custody_source_authorization_status is CustodyAuthorityBasis.AUTHORIZED
-    assert verdict.unverified_dimensions  # an acceptance still enumerates its gaps
+    assert verdict.decision is ConsumerDecision.REFUSE
+    assert verdict.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
+    assert "no per-record binding" in (verdict.refusal_detail or "")
 
 
 def test_the_production_source_never_authorizes(monkeypatch: pytest.MonkeyPatch) -> None:

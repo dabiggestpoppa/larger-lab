@@ -403,6 +403,7 @@ def test_d_two_offline_replays_produce_one_digest(wave2, tmp_path) -> None:
         query=_query(),
         generations=T1GenerationWriter(tmp_path / "left"),
         record_factory=_factory,
+        family_evidence={"*": _POSITIONING},
         input_manifests=[SimpleNamespace(partition_manifest_id="manifest-1")],
     )
     right = run_golden_replay(
@@ -411,6 +412,7 @@ def test_d_two_offline_replays_produce_one_digest(wave2, tmp_path) -> None:
         query=_query(),
         generations=T1GenerationWriter(tmp_path / "right"),
         record_factory=_factory,
+        family_evidence={"*": _POSITIONING},
         input_manifests=[SimpleNamespace(partition_manifest_id="manifest-1")],
     )
     assert left.replay_digest == right.replay_digest
@@ -437,4 +439,5 @@ def test_d_a_tampered_chain_cannot_produce_a_golden_result(wave2, tmp_path) -> N
             query=_query(),
             generations=T1GenerationWriter(tmp_path / "bad"),
             record_factory=_factory,
+        family_evidence={"*": _POSITIONING},
         )

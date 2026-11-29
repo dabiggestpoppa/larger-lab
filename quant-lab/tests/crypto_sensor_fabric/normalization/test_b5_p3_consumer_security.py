@@ -1004,7 +1004,10 @@ class TestMutationControls:
             custody=FlipCustody(DOC_BYTES, TAMPERED_BYTES),
             source=_Source(CustodyAuthorityBasis.AUTHORIZED),
         ).evaluate(_request(record))
-        assert mutated.decision is ConsumerDecision.ACCEPT_FIELD_BINDING  # forbidden
+        # W4 R2: removing the rebinding step no longer opens the door, because
+        # the missing per-record binding refuses independently of the flag.
+        assert mutated.decision is ConsumerDecision.REFUSE  # forbidden
+        assert mutated.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
 
     def test_removing_the_replay_gate_lets_a_blocked_record_through(
         self, monkeypatch: pytest.MonkeyPatch
@@ -1032,7 +1035,10 @@ class TestMutationControls:
         mutated = _policy(manifest, source=source).evaluate(
             _request(record, replay_evidence=blocked)
         )
-        assert mutated.decision is ConsumerDecision.ACCEPT_FIELD_BINDING  # forbidden
+        # W4 R2: the flag no longer converts a blocked record into a pass; the
+        # binding refusal holds even with the replay gate forced open.
+        assert mutated.decision is ConsumerDecision.REFUSE  # forbidden
+        assert mutated.refusal_reason is ConsumerRefusalReason.REPLAY_BLOCKED
 
     def test_removing_the_pit_mapping_misreports_a_time_violation(
         self, monkeypatch: pytest.MonkeyPatch

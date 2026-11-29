@@ -120,7 +120,7 @@
       "invariant_source": "PRODUCTION_MEASURED",
       "measured": {
         "outside_file_untouched": true,
-        "refusal": "UnsafeObjectKey"
+        "refusal": "NotADirectoryError"
       },
       "result": "OK"
     },
