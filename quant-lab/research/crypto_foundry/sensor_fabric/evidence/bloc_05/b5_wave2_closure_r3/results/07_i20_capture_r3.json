@@ -1,0 +1,232 @@
+{
+  "access_policy": {
+    "authenticated_endpoints": "never used",
+    "circumvention": "prohibited and not attempted",
+    "endpoints": "documented, free, unauthenticated public market-data endpoints only",
+    "paid_subscriptions": "never used",
+    "trading_endpoints": "never used",
+    "user_agent": "b5-wave3-second-agent-audit/1.0 (research; public market data only)"
+  },
+  "attempts": 6,
+  "captured": 6,
+  "coverage": {
+    "MECHANICAL_BASIS": "CAPTURED (Gate delivery contract native basis_rate/basis_value)",
+    "MECHANICAL_BOOK_METRIC": "NOT CAPTURED (no documented free native depth-derived metric; Deribit summary metadata is not one)",
+    "MECHANICAL_BOOK_SNAPSHOT": "preserved from the prior 13-capture slice",
+    "MECHANICAL_FUNDING": "preserved from the prior 13-capture slice",
+    "MECHANICAL_LIQUIDATION": "CAPTURED (OKX realized liquidation orders; grouped buckets)",
+    "MECHANICAL_OPEN_INTEREST": "preserved from the prior 13-capture slice",
+    "MECHANICAL_POSITIONING": "CAPTURED (OKX all-account long/short ratio)",
+    "MECHANICAL_TRADE": "CAPTURED (OKX linear SWAP, Deribit inverse perpetual)"
+  },
+  "families_captured": [
+    "CONTRACT_SUMMARY_METADATA",
+    "MECHANICAL_BASIS",
+    "MECHANICAL_LIQUIDATION",
+    "MECHANICAL_POSITIONING",
+    "MECHANICAL_TRADE"
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "non_claims": [
+    "A capture proves what a provider returned at one instant; it does not prove what a field means, nor that the field is stable across revisions.",
+    "No fixture is promoted; Tier A remains unratified.",
+    "Nothing here authorises provider approval or custody-source authority."
+  ],
+  "prior_captures": {
+    "all_preserved": true,
+    "digest_mismatches": [],
+    "manifest_digest_recorded": "9d3027a7721519f52e016f85cffae30434d00f434002982b14f9ef71455e85b5",
+    "missing": [],
+    "present": true,
+    "records": 13
+  },
+  "raw_storage": {
+    "kind": "EXTERNAL_APPROVED_EVIDENCE_STORAGE",
+    "path": "C:\\tmp\\b5-wave3-i20\\raw",
+    "repo_policy": "raw bytes are not committed; this manifest and its checksums are"
+  },
+  "records": [
+    {
+      "asset": "BTC",
+      "bytes": 646,
+      "capture_id": "CAP-OKX-TRADE-BTC-LINEAR-001",
+      "contract_type": "LINEAR_PERPETUAL",
+      "docs": "https://www.okx.com/docs-v5/en/ (Market Data - GET /api/v5/market/trades)",
+      "family": "MECHANICAL_TRADE",
+      "http_status": 200,
+      "instrument": "BTC-USDT-SWAP",
+      "limitations": [
+        "one snapshot window; proves field shape, not revision behaviour",
+        "sz is in contracts for a SWAP; the contract multiplier is not in the payload"
+      ],
+      "measured": {
+        "rows": 5,
+        "sides": [
+          "buy",
+          "sell"
+        ],
+        "trade_ids": [
+          "3146404342",
+          "3146404341",
+          "3146404340",
+          "3146404339",
+          "3146404338"
+        ]
+      },
+      "outcome": "CAPTURED",
+      "provider": "OKX_SWAP",
+      "raw_sha256": "3882edf92c544f0b5c272ff3f3df784316fa17c2a32c0ce297ba9ae8412b6b46",
+      "semantic_claim": "Each fill publishes tradeId, px, sz, side and a millisecond ts; the side is the aggressor side as labelled by the venue.",
+      "url": "https://www.okx.com/api/v5/market/trades?instId=BTC-USDT-SWAP&limit=5",
+      "validation": "OK"
+    },
+    {
+      "asset": "BTC",
+      "bytes": 770,
+      "capture_id": "CAP-OKX-LIQUIDATION-BTC-LINEAR-001",
+      "contract_type": "LINEAR_PERPETUAL",
+      "docs": "https://www.okx.com/docs-v5/en/ (Public Data - GET /api/v5/public/liquidation-orders)",
+      "family": "MECHANICAL_LIQUIDATION",
+      "http_status": 200,
+      "instrument": "BTC-USDT-SWAP family",
+      "limitations": [
+        "grouped response: details[] is a bucket for one instrument",
+        "no notional field; sz is contracts and the multiplier is absent",
+        "history depth is venue-limited"
+      ],
+      "measured": {
+        "events": 5,
+        "groups": 1,
+        "pos_sides": [
+          "long",
+          "short"
+        ],
+        "sizes": [
+          "5.36",
+          "3.52",
+          "0.99",
+          "0.54",
+          "7.07"
+        ]
+      },
+      "outcome": "CAPTURED",
+      "provider": "OKX_SWAP",
+      "raw_sha256": "a168e71734aeae2958880fdbecd1805c1c44d02abb055090cd4eabd26942f4a0",
+      "semantic_claim": "Realized liquidations publish posSide, side, sz, bkPx (bankruptcy price) and ts; the payload is grouped by instId, so one row is an aggregate bucket, not necessarily a single fill.",
+      "url": "https://www.okx.com/api/v5/public/liquidation-orders?instType=SWAP&uly=BTC-USDT&state=filled&limit=5",
+      "validation": "OK"
+    },
+    {
+      "asset": "BTC",
+      "bytes": 14358,
+      "capture_id": "CAP-OKX-POSITIONING-BTC-LINEAR-001",
+      "contract_type": "LINEAR_PERPETUAL",
+      "docs": "https://www.okx.com/docs-v5/en/ (Rubik - long/short account ratio)",
+      "family": "MECHANICAL_POSITIONING",
+      "http_status": 200,
+      "instrument": "BTC-USDT-SWAP family",
+      "limitations": [
+        "all-account ratio, not a top-trader/position ratio",
+        "the denominator and the account population are not published in the payload",
+        "a ratio is not a position size and cannot be converted to notional"
+      ],
+      "measured": {
+        "first": [
+          "1795913700000",
+          "3.1"
+        ],
+        "last": [
+          "1795741200000",
+          "2.47"
+        ],
+        "points": 576
+      },
+      "outcome": "CAPTURED",
+      "provider": "OKX_SWAP",
+      "raw_sha256": "05aeb8e3cd8ea5737dd600d805c46ccc52fe8fbda2e433bc7a836c69c19dcf9e",
+      "semantic_claim": "A native account long/short ratio time series is published as [ts, ratio] pairs at a declared 5-minute period.",
+      "url": "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=BTC&period=5m",
+      "validation": "OK"
+    },
+    {
+      "asset": "BTC",
+      "bytes": 950,
+      "capture_id": "CAP-GATE-BASIS-BTC-DELIVERY-001",
+      "contract_type": "LINEAR_DELIVERY",
+      "docs": "https://www.gate.io/docs/developers/apiv4/ (Delivery - GET /delivery/{settle}/contracts/{contract})",
+      "family": "MECHANICAL_BASIS",
+      "http_status": 200,
+      "instrument": "BTC_USDT_20261225",
+      "limitations": [
+        "delivery futures, not a perpetual",
+        "the payload does not state the basis_rate formula or annualization window; the measured ratio is recorded but not interpreted",
+        "one sample"
+      ],
+      "measured": {
+        "basis_rate": "0.082225",
+        "basis_rate_over_basis_value_ratio": 0.00022818,
+        "basis_value": "360.35",
+        "basis_value_equals_mark_minus_index": true,
+        "mark_minus_index": 360.35
+      },
+      "outcome": "CAPTURED",
+      "provider": "GATE_DELIVERY",
+      "raw_sha256": "f2bf287bc40277b46d6ab3f3f9d82322b38ef48b6ca09d282050541cc4aad5f8",
+      "semantic_claim": "The delivery contract publishes basis_rate and basis_value as native fields alongside index_price and mark_price.",
+      "url": "https://api.gateio.ws/api/v4/delivery/usdt/contracts/BTC_USDT_20261225",
+      "validation": "OK"
+    },
+    {
+      "asset": "BTC",
+      "bytes": 1722,
+      "capture_id": "CAP-DERIBIT-TRADE-BTC-INVERSE-001",
+      "contract_type": "INVERSE_PERPETUAL",
+      "docs": "https://docs.deribit.com/ (public/get_last_trades_by_instrument)",
+      "family": "MECHANICAL_TRADE",
+      "http_status": 200,
+      "instrument": "BTC-PERPETUAL",
+      "limitations": [
+        "one window",
+        "amount and contracts are both present; the inverse contract's USD notional is not published per fill"
+      ],
+      "measured": {
+        "directions": [
+          "buy",
+          "sell"
+        ],
+        "trades": 5
+      },
+      "outcome": "CAPTURED",
+      "provider": "DERIBIT",
+      "raw_sha256": "9f2200ec2854ac803cfb4ade3acbf743e4298704d158db17780331d59b1a081e",
+      "semantic_claim": "Fills publish trade_id, price, amount, contracts, direction, index_price, mark_price and trade_seq.",
+      "url": "https://www.deribit.com/api/v2/public/get_last_trades_by_instrument?instrument_name=BTC-PERPETUAL&count=5",
+      "validation": "OK"
+    },
+    {
+      "asset": "BTC",
+      "bytes": 8110,
+      "capture_id": "CAP-DERIBIT-SUMMARY-BTC-INVERSE-001",
+      "contract_type": "INVERSE_FUTURES",
+      "docs": "https://docs.deribit.com/ (public/get_book_summary_by_currency)",
+      "family": "CONTRACT_SUMMARY_METADATA",
+      "http_status": 200,
+      "instrument": "BTC futures board",
+      "limitations": [
+        "summary metadata, NOT a depth-derived book metric; the frozen MECHANICAL_BOOK_METRIC family remains uncaptured",
+        "open_interest is a USD notional for these contracts, a different native unit from a contract count"
+      ],
+      "measured": {
+        "instruments": 14,
+        "open_interest_sample": 36353100
+      },
+      "outcome": "CAPTURED",
+      "provider": "DERIBIT",
+      "raw_sha256": "04d44a67f93dae44701b6cdc483cb2384513153790839a89ac4c48ed4c60e30b",
+      "semantic_claim": "Per-instrument summary metadata publishes open_interest, volume, mark_price, mid_price and estimated_delivery_price.",
+      "url": "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=future",
+      "validation": "OK"
+    }
+  ],
+  "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS"
+}

@@ -1,0 +1,345 @@
+{
+  "accounting": {
+    "collected": 5096,
+    "collection_digest": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c",
+    "duplicates": 0,
+    "errored": 0,
+    "executed": 5096,
+    "extra": 0,
+    "failed": 0,
+    "missing": 0,
+    "passed": 5085,
+    "skipped": 11,
+    "verdict": "ANCHORED_COMPLETE / GREEN on the retained copies"
+  },
+  "bundle": {
+    "external_dir": "C:\\tmp\\b5-wave1-canonical-r1",
+    "package_commit": "3cb0c6677 (docs/evidence only on e72895ae8)",
+    "package_dir": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\b5_wave1_canonical_r1",
+    "tested_tree": "bc53ada805b8309e6aaf4d31684afb27a2b0e370"
+  },
+  "checks": [
+    {
+      "check_id": "W1-01",
+      "claim": "PACKAGE.sha256 hashes match the retained bytes",
+      "expected": {
+        "B5_WAVE1_CANONICAL_R1_COLLECTION_ANCHOR.json": "c1bc26f2a962c807",
+        "B5_WAVE1_CANONICAL_R1_EVIDENCE.json": "3947a28e7b49c5a3",
+        "B5_WAVE1_CANONICAL_R1_RECORDS.jsonl": "fd6e9ad59a50b3c8"
+      },
+      "note": "manifest covers 3 file(s); PACKAGE.sha256 itself and the record/README are not listed",
+      "observed": {
+        "B5_WAVE1_CANONICAL_R1_COLLECTION_ANCHOR.json": "c1bc26f2a962c807",
+        "B5_WAVE1_CANONICAL_R1_EVIDENCE.json": "3947a28e7b49c5a3",
+        "B5_WAVE1_CANONICAL_R1_RECORDS.jsonl": "fd6e9ad59a50b3c8"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-01b",
+      "claim": "the main record's own file is hash-pinned",
+      "expected": true,
+      "note": "the machine-readable record is not covered by PACKAGE.sha256",
+      "observed": false,
+      "status": "FAIL"
+    },
+    {
+      "check_id": "W1-02",
+      "claim": "every artifact hash recorded in the package matches retained bytes",
+      "expected": "6/6",
+      "note": "the three external artifacts (junit_0.xml, partition_0.json, guard_baseline.json) are not in C:/tmp/b5-wave1-canonical-r1, so their hashes cannot be checked",
+      "observed": "3/6",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "W1-03",
+      "claim": "collection count is recomputed from the retained node list",
+      "expected": 5096,
+      "note": "",
+      "observed": 5096,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-03b",
+      "claim": "collection digest recomputes over the sorted node ids",
+      "expected": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c",
+      "note": "",
+      "observed": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-03c",
+      "claim": "no duplicate node id is collected",
+      "expected": "0 duplicates",
+      "note": "",
+      "observed": "0 duplicates",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-03d",
+      "claim": "external collection anchor equals the executed collection",
+      "expected": "5096 / 33c374005beb663b",
+      "note": "",
+      "observed": "5096 / 33c374005beb663b",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-04",
+      "claim": "the stream carries one session_end sentinel",
+      "expected": "1 sentinel / 5096 nodes / 15286 reports",
+      "note": "",
+      "observed": "1 sentinel(s) / 5096 nodes / 15286 reports",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-04b",
+      "claim": "every collected node produced a call-or-setup report",
+      "expected": "5096",
+      "note": "",
+      "observed": 5096,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-04c",
+      "claim": "no node executed twice",
+      "expected": "one call report per executed node",
+      "note": "",
+      "observed": "0 duplicate call id(s); 5096 nodes with a call-or-setup report",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-04d",
+      "claim": "stream outcome totals recompute to 5085 passed / 0 failed / 0 error / 11 skipped",
+      "expected": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5085,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5085,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-04e",
+      "claim": "the sentinel exit status is 0",
+      "expected": 0,
+      "note": "",
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-05-0",
+      "claim": "partition 0 outcomes cover exactly its executed nodes",
+      "expected": 5096,
+      "note": "",
+      "observed": 5096,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-05b-0",
+      "claim": "partition 0 exited 0, status ok, not timed out",
+      "expected": "exit 0 / ok / no timeout",
+      "note": "",
+      "observed": "exit 0 / ok / timed_out=False",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-05c-0",
+      "claim": "partition 0 counted precisely its intended nodes",
+      "expected": "5096",
+      "note": "",
+      "observed": 5096,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-05d",
+      "claim": "partition union equals the collected universe with no overlap",
+      "expected": "5096 unique",
+      "note": "",
+      "observed": "5096 rows / 5096 unique",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-06",
+      "claim": "the only retained statement about JUnit is the producer's own hash/size/case count",
+      "expected": "5096 cases / 882072 bytes",
+      "note": "junit_0.xml is absent from the external directory, so the hash and the case identities cannot be re-derived by this audit",
+      "observed": "5096 cases / 882072 bytes",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-07",
+      "claim": "the bundle records an attempted, verified restoration of 11 paths",
+      "expected": "attempted / verified / 11 paths / 0 failed",
+      "note": "",
+      "observed": "attempted=True verified=True paths=11 failed=[]",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-07b",
+      "claim": "restoration is independently reproducible from the retained bundle",
+      "expected": "guard_baseline.json present and re-hashable",
+      "note": "the 11 modified paths are named in the bundle but the pre-run baseline is not retained, so 'verified' is a producer claim, not an audit measurement",
+      "observed": "guard_baseline.json absent from the external directory",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "W1-08",
+      "claim": "the bundle is bound to the Wave 1 candidate commit",
+      "expected": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+      "note": "",
+      "observed": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-08b",
+      "claim": "the tested tree was clean after the run",
+      "expected": "clean / no untracked",
+      "note": "",
+      "observed": "{\"clean_after\": true, \"dirty_paths\": [], \"untracked_added\": []}",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-09",
+      "claim": "the P3 anchor still recomputes to 4968 / 45c206d6",
+      "expected": "4968 / 45c206d6771cf9fb",
+      "note": "",
+      "observed": "4968 / 45c206d6771cf9fb",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-09b",
+      "claim": "the base universe measured on the Wave 1 host is 4967",
+      "expected": 4967,
+      "note": "",
+      "observed": 4967,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-09c",
+      "claim": "exactly one node id differs, and it is the [lineage] parametrization",
+      "expected": [
+        "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_no_unauthorized_normalization_subpackage_exists[lineage]"
+      ],
+      "note": "",
+      "observed": {
+        "added": [],
+        "removed": [
+          "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_no_unauthorized_normalization_subpackage_exists[lineage]"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-09d",
+      "claim": "the difference is a test-definition change, proven from git, not a host condition",
+      "expected": "git diff 66200f3cb..bc53ada80 removes '-        \"lineage\",'",
+      "note": "no collection condition suppressed this id; its definition changed when lineage/ became an authorized subpackage. The Wave 1 README's 'collection-environment difference' sentence is not supported by the bytes.",
+      "observed": "returncode=0 removed_line_present=True wave1_grant_present=True",
+      "status": "PASS"
+    }
+  ],
+  "checks_failed": 3,
+  "checks_passed": 22,
+  "checks_total": 25,
+  "findings": [
+    {
+      "consequence": "JUnit totals, partition membership and guarded-evidence restoration cannot be verified from the retained bundle; only the committed JSON/JSONL copies can be reconciled.",
+      "expected": "7 files retained (4 committed copies + 3 external artifacts)",
+      "id": "W1-R3-F1",
+      "observed": [
+        "collection_workers4.json",
+        "diff_nodes.py",
+        "reconcile.py",
+        "run.log"
+      ],
+      "severity": "material",
+      "statement": "The named external artifact directory does not retain the JUnit bundle, the partition manifest or the guard baseline the record hashes and the README says remain there."
+    },
+    {
+      "consequence": "The count reconciliation 4,967 + 129 = 5,096 is arithmetically correct, but its explanation is wrong. Any future audit that reuses the environment sentence would look for a platform cause that does not exist.",
+      "expected_according_to_wave1_package": "one host-dependent collection omission",
+      "id": "W1-R3-F2",
+      "observed": {
+        "anchor_minus_base": 1,
+        "base_minus_anchor": 0,
+        "change": "the forbidden-subpackage parametrize list dropped 'lineage' when lineage/ became an operator-authorized Wave 1 subpackage",
+        "differing_node": "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_no_unauthorized_normalization_subpackage_exists[lineage]",
+        "evidence": "git diff 66200f3cb bc53ada80 -- quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+        "kind": "test-definition change"
+      },
+      "severity": "material",
+      "statement": "The 4,968 -> 4,967 difference is not a collection-environment difference."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "The external artifact directory retains only collection_workers4.json, run.log, diff_nodes.py and reconcile.py; junit_0.xml, partition_0.json and guard_baseline.json are absent, so JUnit totals, the JUnit identity map and restoration cannot be recomputed from retained bytes.",
+    "Skip reason TEXT is only in the main record; the record stream carries the node ids and 'skipped' outcomes, not the reason strings. Identity is verified; wording is not.",
+    "This is a regression reconciliation of Agent 1's own run. It is not an independent execution and closes no gate."
+  ],
+  "one_node_difference": {
+    "added_node_ids": [],
+    "base_count": 4967,
+    "classification": "TEST_DEFINITION_CHANGED",
+    "differing_node_ids": [
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_no_unauthorized_normalization_subpackage_exists[lineage]"
+    ],
+    "p3_count": 4968,
+    "p3_digest": "45c206d6771cf9fbb8f49525fa9dafa263a18a432c981f1d8dbfb8febd6b00c9"
+  },
+  "skip_reasons": [
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/providers/test_network_smoke_live.py::test_live_production_network_smoke",
+      "reason": "SENSOR_NETWORK_SMOKE not set; live network smoke disabled"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_blob_store.py::TestPermissions::test_final_not_world_writable",
+      "reason": "POSIX mode bits do not apply on Windows"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_blob_store_namespace.py::TestNameMaxProbe::test_posix_probe_failure_fails_closed",
+      "reason": "platform has no os.pathconf"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i11_postgres_metadata.py::test_real_postgres_integration_is_explicitly_opt_in",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i11_postgres_metadata.py::test_real_postgres_failed_refresh_rolls_back_previous_snapshot",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i13_export_restore.py::TestSecurityAndResources::test_restore_symlinked_destination_component_refused",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i13_export_restore.py::TestSecurityAndResources::test_verify_symlinked_pack_object_refused",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i15r2_concurrent_publication.py::TestDirectoryCreateRace::test_race_onto_a_symlink_fails_closed",
+      "reason": "Windows cannot create symlinks without privilege (1314)"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_i15r2_path_canonicalization.py::TestCaseLaw::test_distinct_posix_directories_are_not_merged",
+      "reason": "Windows filesystem is case-insensitive here"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_json_catalog.py::TestCorruptionFailClosed::test_unreadable_fragment_fails_closed",
+      "reason": "POSIX permission semantics"
+    },
+    {
+      "node": "quant-lab/tests/crypto_sensor_fabric/storage/test_recovery.py::test_symlink_escape_rejected",
+      "reason": "POSIX symlink semantics required"
+    }
+  ],
+  "subject": "Wave 1 canonical bundle, reconciliation R3",
+  "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS"
+}

@@ -1,0 +1,149 @@
+{
+  "corpus": {
+    "adaptation_required": 23,
+    "assertions": "114/114",
+    "classification_taxonomy": {
+      "audit_side_mismatch": "a defect in this audit's own expectations, corrected and disclosed",
+      "candidate_defect": "published code that does not do what its own contract says",
+      "candidate_interface_gap": "a defect or an unresolvable ambiguity in the published production interface",
+      "contract_gap": "the frozen contract cannot express a real evidence state",
+      "deferred_integration": "not yet published, so nothing to verify",
+      "missing_authority": "the correct outcome is blocked because no approval exists",
+      "resolved": "handled inside this audit",
+      "unavailable_data": "no lawful free access, or no such field exists"
+    },
+    "executed_failed": 0,
+    "executed_passed": 24,
+    "prior_findings": [
+      {
+        "id": "F1",
+        "title": "A contiguous U/u range update is classified as a gap"
+      },
+      {
+        "id": "F2",
+        "title": "Sequence contradictions are refused by exception, and a reset is indistinguishable from an out-of-order update"
+      },
+      {
+        "id": "F3",
+        "title": "No chain ingestion, reconstruction engine or epoch-recovery authorization exists"
+      },
+      {
+        "id": "F4",
+        "title": "Canonical book input requires best-first ordering while a documented provider returns bids worst-first"
+      },
+      {
+        "id": "F5",
+        "title": "The frozen OI scope vocabulary cannot express 'bucket aggregation unresolved'"
+      },
+      {
+        "id": "F6",
+        "title": "Lineage completeness proves reference presence, not resolvability"
+      },
+      {
+        "id": "F7",
+        "title": "Positioning is jurisdictionally blocked and basis has no provider-native field"
+      },
+      {
+        "id": "F8",
+        "title": "The shipped approval root is empty, so no semantic admission is possible today"
+      },
+      {
+        "id": "F9",
+        "title": "An admitted decision carries an unverified approval id and digest"
+      },
+      {
+        "id": "F10",
+        "title": "Canonical reconciliation has no bundle to verify"
+      },
+      {
+        "id": "F11",
+        "title": "Wave 2 has no published checkpoint to audit"
+      },
+      {
+        "id": "F12",
+        "title": "Evidence namespace collision resolved by an additive directory"
+      },
+      {
+        "id": "F13",
+        "title": "Five r1 expectation tokens are not members of the frozen enums"
+      },
+      {
+        "id": "F14",
+        "title": "An HTTP 200 is not a capture"
+      }
+    ],
+    "total": 58,
+    "unsupported_family": 11
+  },
+  "i20": {
+    "families": {
+      "MECHANICAL_BASIS": "CAPTURED (Gate delivery contract native basis_rate/basis_value)",
+      "MECHANICAL_BOOK_METRIC": "NOT CAPTURED (no documented free native depth-derived metric; Deribit summary metadata is not one)",
+      "MECHANICAL_BOOK_SNAPSHOT": "preserved from the prior 13-capture slice",
+      "MECHANICAL_FUNDING": "preserved from the prior 13-capture slice",
+      "MECHANICAL_LIQUIDATION": "CAPTURED (OKX realized liquidation orders; grouped buckets)",
+      "MECHANICAL_OPEN_INTEREST": "preserved from the prior 13-capture slice",
+      "MECHANICAL_POSITIONING": "CAPTURED (OKX all-account long/short ratio)",
+      "MECHANICAL_TRADE": "CAPTURED (OKX linear SWAP, Deribit inverse perpetual)"
+    },
+    "fixtures_promoted": 0,
+    "new_attempts": 6,
+    "new_captured": 6,
+    "prior_all_preserved": true,
+    "prior_captures": 13,
+    "tier_a_ratified": false
+  },
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS",
+  "totals": {
+    "defects_closed_this_round": [
+      "W1-CANONICAL-RECONCILIATION",
+      "W1-ONE-NODE-DIFFERENCE"
+    ],
+    "defects_open": [
+      "W2-F1",
+      "W2-F2",
+      "W2-F3",
+      "W2-F4",
+      "W3-I14-RANGE",
+      "W3-REPLAY-BINDING",
+      "W2-R3-F3-RESIDUAL"
+    ],
+    "independent_controls_passed": 45,
+    "independent_controls_this_round": 57
+  },
+  "wave2": {
+    "controls": 86,
+    "defects": {
+      "W2-F1": "OPEN_NO_REPAIR_PUBLISHED",
+      "W2-F2": "OPEN_NO_REPAIR_PUBLISHED",
+      "W2-F3": "OPEN_NO_REPAIR_PUBLISHED",
+      "W2-F4": "OPEN_NO_REPAIR_PUBLISHED"
+    },
+    "failed": 4,
+    "mutation_controls": {
+      "all_detected": true,
+      "detected": 4,
+      "total": 4
+    },
+    "passed": 82,
+    "targeted_reattack": {
+      "controls": 29,
+      "failed": 8,
+      "passed": 21,
+      "repair_published": false
+    }
+  },
+  "wave3": {
+    "controls": 24,
+    "failed": 4,
+    "passed": 20,
+    "readiness": {
+      "CUSTODY_SOURCE_AUTHORITY": "INTEGRATION_REQUIRED (contract unresolved)",
+      "I08_UNIT_METHODOLOGY": "versioned registry present; conversion evidence unchanged",
+      "I14_RANGE_CLASSIFICATION": "UNSUPPORTED (pairwise only)",
+      "I22": "NOT_IMPLEMENTED",
+      "REPLAY_RECORD_BINDING": "NOT_ESTABLISHED (one global Boolean substitutes)"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS",
+  "i23_readiness": {
+    "recommendation": "NOT_READY",
+    "one_line": "The Wave 1 regression reconciles, but Wave 2 has no published repair, Wave 3 range/replay gaps remain open, I22 does not exist, and no Wave 2 or Wave 3 canonical bundle has been published.",
+    "blocking_items": [
+      "W2-F1 no published repair: duplicate source_provider_set still accepted",
+      "W2-F2 no published repair: verify does not re-derive replay/retrospective counts from rows",
+      "W2-F3 no published repair: a point-in-time withheld revision leaves no typed row-level exclusion",
+      "W2-F4 no published repair: provider x venue Cartesian-product absences are fabricated",
+      "W3-I14 no range classification: one range update has two verdicts depending on the token",
+      "W3 replay binding: the query boundary keys on one global Boolean, not per-record evidence",
+      "I22 not implemented; nothing to reproduce",
+      "custody-source authority contract OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1 unresolved",
+      "provider approval root empty; no semantic admission is possible",
+      "no canonical Wave 2 or Wave 3 execution bundle exists to reconcile"
+    ],
+    "what_would_change_the_recommendation": [
+      "Agent 1 publishes a committed localized repair for W2-F1..F4 and this audit re-runs 04_w2_reattack.json against the pinned SHA with 0 failed controls",
+      "the pending-repair residual (an observed scope reported as a scope-level absence) is removed while the typed row-level exclusion is kept",
+      "I14 gains a range member or a frozen token convention, and the range update classifies identically under both tokens",
+      "the query boundary consumes per-record replay-binding evidence instead of REPLAY_RECORD_BINDING_ESTABLISHED alone",
+      "I22 is authorized and implemented, with a committed offline replay artifact",
+      "an operator resolves the custody-source contract and a Wave 2/3 canonical run is published and reconciled"
+    ]
+  },
+  "remaining_authority_dependencies": [
+    {
+      "dependency": "operator custody-source authority record",
+      "state": "UNRESOLVED_NOT_AUTHORIZED",
+      "evidence": "consumer/custody_authority.py::UNRESOLVED_AUTHORITY_CONTRACT; derive_custody_authority never returns AUTHORIZED under the shipped empty root"
+    },
+    {
+      "dependency": "provider approval manifest",
+      "state": "EMPTY_TRUST_ROOT",
+      "evidence": "approval_manifest.json sha256 3d707c59... has artifacts {}; approval_manifest_artifact_count 0"
+    },
+    {
+      "dependency": "I08 unit methodology approval",
+      "state": "NOT_APPROVED",
+      "evidence": "registry is versioned and fail-closed; METHODOLOGY_VERSION B5_I08_UNITS_V1 is declared, no operator methodology approval was requested or granted"
+    },
+    {
+      "dependency": "I22 authorization",
+      "state": "NOT_AUTHORIZED",
+      "evidence": "no I22 module, class or test exists at the audited candidate"
+    },
+    {
+      "dependency": "provider evidence ratification",
+      "state": "NOT_RATIFIED",
+      "evidence": "prior 13 captures preserved; 6 new public captures validated; Tier A remains unratified and no fixture was promoted"
+    }
+  ],
+  "remaining_evidence_dependencies": [
+    {
+      "dependency": "Wave 2 canonical execution bundle",
+      "state": "ABSENT",
+      "note": "the Wave 2 ladder is focused accounting, not an anchored canonical run"
+    },
+    {
+      "dependency": "Wave 3 canonical execution bundle",
+      "state": "ABSENT",
+      "note": "this round is targeted controls, not a full regression"
+    },
+    {
+      "dependency": "Wave 1 external JUnit/partition/guard artifacts",
+      "state": "ABSENT_FROM_THE_NAMED_EXTERNAL_DIRECTORY",
+      "note": "only the committed JSON/JSONL copies can be reconciled"
+    }
+  ],
+  "hard_stops_observed": {
+    "production_implementation_changes": false,
+    "p3_reopened": false,
+    "manifest_activated": false,
+    "provider_self_ratified": false,
+    "actual_custody_source_authorized": false,
+    "methodology_approved": false,
+    "production_merged": false,
+    "unsupported_gate_advanced": false,
+    "bloc_6_advanced": false,
+    "competing_full_regression_launched": false
+  }
+}

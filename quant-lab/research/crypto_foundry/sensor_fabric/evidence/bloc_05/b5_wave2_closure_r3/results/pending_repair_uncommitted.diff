@@ -1,0 +1,455 @@
+diff --git a/quant-lab/src/crypto_sensor_fabric/normalization/generation/models.py b/quant-lab/src/crypto_sensor_fabric/normalization/generation/models.py
+index a76632a21..a37e1c3d7 100644
+--- a/quant-lab/src/crypto_sensor_fabric/normalization/generation/models.py
++++ b/quant-lab/src/crypto_sensor_fabric/normalization/generation/models.py
+@@ -74,6 +74,11 @@ class GenerationRefusal(_StrEnum):
+     GENERATION_IDENTITY_CONFLICT = "GENERATION_IDENTITY_CONFLICT"
+     #: The publication step failed; nothing is visible and nothing is claimed.
+     PUBLICATION_FAILED = "PUBLICATION_FAILED"
++    #: A row is replay-eligible and retrospective-only at once.  The two counts
++    #: are mutually exclusive accounting buckets, so no manifest may count one
++    #: row in both (W2-F2); the aggregate fields cannot see an overlap, so the
++    #: law is enforced over the actual rows at staging.
++    CONTRADICTORY_REPLAY_CLASSIFICATION = "CONTRADICTORY_REPLAY_CLASSIFICATION"
+ 
+ 
+ class GenerationIntegrity(_StrEnum):
+@@ -86,6 +91,9 @@ class GenerationIntegrity(_StrEnum):
+     PARTITION_MISSING = "PARTITION_MISSING"
+     PARTITION_DIGEST_MISMATCH = "PARTITION_DIGEST_MISMATCH"
+     PARTITION_ROW_COUNT_MISMATCH = "PARTITION_ROW_COUNT_MISMATCH"
++    #: A partition's replay/retrospective counts do not re-derive from its rows,
++    #: or one row is classified into both buckets (W2-F2).
++    PARTITION_ACCOUNTING_MISMATCH = "PARTITION_ACCOUNTING_MISMATCH"
+ 
+ 
+ class T1PartitionManifest(NormalizationModelBase):
+@@ -94,6 +102,15 @@ class T1PartitionManifest(NormalizationModelBase):
+     ``quality_flag_counts`` is a mapping of flag NAME to count, and only flags
+     actually present appear: an absent flag means zero occurrences, which is
+     different from "not measured" only because the row set is fully known here.
++
++    ``replay_eligible_count`` and ``retrospective_only_count`` are aggregate
++    fields.  They are bounded against ``row_count`` here, but NO aggregate pair
++    can witness that the two sets are disjoint: ``2`` and ``2`` inside a
++    five-row partition is valid when four distinct rows carry the two labels and
++    invalid when two rows carry both.  Exclusivity is therefore enforced where
++    the rows actually exist -- :func:`..generation.writer.stage_generation`
++    refuses a row counted into both, and ``verify`` re-derives both counts from
++    the stored payload (W2-F2).
+     """
+ 
+     model_config = ConfigDict(extra="forbid", frozen=True)
+@@ -141,13 +158,21 @@ class T1PartitionManifest(NormalizationModelBase):
+                 "last_event_at must be >= first_event_at "
+                 f"({self.last_event_at.isoformat()} < {self.first_event_at.isoformat()})"
+             )
+-        if self.replay_eligible_count + self.retrospective_only_count > self.row_count:
++        if len(set(self.source_provider_set)) != len(self.source_provider_set):
++            raise ValueError(
++                "source_provider_set contains duplicates: the field is the set of "
++                "DISTINCT providers the partition's rows carried, and a repeated "
++                "entry would make every distinct-provider count read from it wrong"
++            )
++        if (
++            self.replay_eligible_count + self.retrospective_only_count
++            > self.row_count
++        ):
+             raise ValueError(
+-                "replay-eligible and retrospective-only counts exceed row_count: a "
+-                "row cannot be both, and neither can exceed the partition"
++                "replay-eligible and retrospective-only counts exceed row_count; "
++                "the two buckets are disjoint, so their union cannot exceed the "
++                "partition (exclusivity is enforced over the rows, not here)"
+             )
+-        if set(self.source_provider_set) != set(self.source_provider_set):
+-            raise ValueError("source_provider_set contains duplicates")
+         return self
+ 
+ 
+diff --git a/quant-lab/src/crypto_sensor_fabric/normalization/generation/writer.py b/quant-lab/src/crypto_sensor_fabric/normalization/generation/writer.py
+index fd2fb077e..b25ba0962 100644
+--- a/quant-lab/src/crypto_sensor_fabric/normalization/generation/writer.py
++++ b/quant-lab/src/crypto_sensor_fabric/normalization/generation/writer.py
+@@ -147,6 +147,63 @@ def canonical_partition_bytes(records: Sequence[T1BaseEnvelope]) -> bytes:
+     return b"".join(record.canonical_json() + b"\n" for record in ordered)
+ 
+ 
++def _family_record_model(family: SensorFamily) -> type:
++    """The frozen record model for one family, imported lazily (no cycle)."""
++    from .. import sensors
++
++    return {
++        SensorFamily.MECHANICAL_TRADE: sensors.T1TradeRecord,
++        SensorFamily.MECHANICAL_LIQUIDATION: sensors.T1LiquidationRecord,
++        SensorFamily.MECHANICAL_OPEN_INTEREST: sensors.T1OpenInterestRecord,
++        SensorFamily.MECHANICAL_FUNDING: sensors.T1FundingRecord,
++        SensorFamily.MECHANICAL_BOOK_SNAPSHOT: sensors.T1BookSnapshotRecord,
++        SensorFamily.MECHANICAL_BOOK_METRIC: sensors.T1BookMetricRecord,
++        SensorFamily.MECHANICAL_POSITIONING: sensors.T1PositioningRecord,
++        SensorFamily.MECHANICAL_BASIS: sensors.T1BasisRecord,
++    }[family]
++
++
++def _partition_accounting(
++    payload: bytes, family: SensorFamily
++) -> tuple[int, int, bool] | None:
++    """Re-derive the replay/retrospective counts from the stored rows.
++
++    Returns ``(replay_eligible, retrospective_only, overlapped)``, or ``None``
++    when the payload cannot be parsed as this family's records.  The third value
++    is True if any single row is classified into both buckets -- the overlap the
++    aggregate manifest fields cannot witness (W2-F2).
++    """
++    model = _family_record_model(family)
++    replayed = 0
++    retrospective = 0
++    overlapped = False
++    for line in payload.splitlines():
++        if not line.strip():
++            continue
++        # A partition may legitimately hold a family record (production) or a
++        # base envelope (an assembled row that carries no family fields yet).
++        # Staging accepts both, so verification must measure both, or it would
++        # call a row it just published unreadable.
++        row = None
++        for candidate in (model, T1BaseEnvelope):
++            try:
++                row = candidate.model_validate_json(line)
++                break
++            except ValueError:
++                continue
++        if row is None:
++            return None
++        is_replay = row.quality.replay_quality is QualityDimensionState.VERIFIED
++        is_retrospective = (
++            row.time.availability_basis
++            is AvailabilityBasis.HISTORICAL_ARCHIVE_RECONSTRUCTION
++        )
++        overlapped = overlapped or (is_replay and is_retrospective)
++        replayed += int(is_replay)
++        retrospective += int(is_retrospective)
++    return replayed, retrospective, overlapped
++
++
+ def _record_payload(record: T1GenerationRecord) -> dict[str, object]:
+     payload = json.loads(record.model_dump_json())
+     payload.pop("content_digest", None)
+@@ -192,17 +249,26 @@ def _manifest_for(
+         for flag in sorted(NormalizationQualityFlag, key=_FLAG_ORDER.__getitem__)
+         if flag_counts[flag.value]
+     }
+-    replay_eligible = sum(
+-        1
+-        for row in rows
+-        if row.quality.replay_quality is QualityDimensionState.VERIFIED
+-    )
+-    retrospective_only = sum(
+-        1
+-        for row in rows
+-        if row.time.availability_basis
+-        is AvailabilityBasis.HISTORICAL_ARCHIVE_RECONSTRUCTION
+-    )
++    # W2-F2: classify each row into EXACTLY one of the two buckets.  An overlap
++    # cannot be seen in the aggregate counts, so it is refused here, over the
++    # rows themselves, before a manifest can claim either figure.
++    replay_eligible = 0
++    retrospective_only = 0
++    for row in rows:
++        is_replay = row.quality.replay_quality is QualityDimensionState.VERIFIED
++        is_retrospective = (
++            row.time.availability_basis
++            is AvailabilityBasis.HISTORICAL_ARCHIVE_RECONSTRUCTION
++        )
++        if is_replay and is_retrospective:
++            raise GenerationPublicationError(
++                GenerationRefusal.CONTRADICTORY_REPLAY_CLASSIFICATION,
++                f"row {row.t1_record_id!r} is replay-eligible and "
++                "retrospective-only at once: the two counts are disjoint "
++                "accounting buckets and a row cannot be counted in both",
++            )
++        replay_eligible += int(is_replay)
++        retrospective_only += int(is_retrospective)
+     return T1PartitionManifest(
+         generation_id=descriptor.generation_id,
+         sensor_family=family,
+@@ -532,15 +598,12 @@ class T1GenerationWriter(PublishedGenerationReader):
+                     f"{partition.sensor_family.value} blob missing"
+                 )
+                 continue
+-            digest = hashlib.sha256()
+-            rows = 0
+-            with self.store.open_blob(partition.checksum, StorageEncoding.NONE) as handle:
+-                while True:
+-                    chunk = handle.read(64 * 1024)
+-                    if not chunk:
+-                        break
+-                    digest.update(chunk)
+-                    rows += chunk.count(b"\n")
++            with self.store.open_blob(
++                partition.checksum, StorageEncoding.NONE
++            ) as handle:
++                payload = handle.read()
++            digest = hashlib.sha256(payload)
++            rows = payload.count(b"\n")
+             if digest.hexdigest() != partition.checksum:
+                 failures.append(
+                     f"partition {partition.partition_boundary}/"
+@@ -553,12 +616,48 @@ class T1GenerationWriter(PublishedGenerationReader):
+                     f"{partition.sensor_family.value} row count {rows} != "
+                     f"manifest {partition.row_count}"
+                 )
++                continue
++            # W2-F2: the replay/retrospective accounting is re-derived from the
++            # stored rows.  A manifest is a claim; this is the measurement.
++            accounting = _partition_accounting(payload, partition.sensor_family)
++            if accounting is None:
++                failures.append(
++                    f"partition {partition.partition_boundary}/"
++                    f"{partition.sensor_family.value} rows do not parse, so its "
++                    "accounting cannot be re-derived"
++                )
++                continue
++            replayed, retrospective, overlapped = accounting
++            if overlapped:
++                failures.append(
++                    f"partition {partition.partition_boundary}/"
++                    f"{partition.sensor_family.value} counts a row as both "
++                    "replay-eligible and retrospective-only"
++                )
++                continue
++            if (
++                replayed != partition.replay_eligible_count
++                or retrospective != partition.retrospective_only_count
++            ):
++                failures.append(
++                    f"partition {partition.partition_boundary}/"
++                    f"{partition.sensor_family.value} accounting mismatch: rows "
++                    f"give replay={replayed} retrospective={retrospective}, "
++                    f"manifest states replay={partition.replay_eligible_count} "
++                    f"retrospective={partition.retrospective_only_count}"
++                )
+         if failures:
+-            state = (
+-                GenerationIntegrity.PARTITION_MISSING
+-                if any("missing" in failure for failure in failures)
+-                else GenerationIntegrity.PARTITION_DIGEST_MISMATCH
+-            )
++            if any("missing" in failure for failure in failures):
++                state = GenerationIntegrity.PARTITION_MISSING
++            elif any(
++                "accounting" in failure or "both replay-eligible" in failure
++                for failure in failures
++            ):
++                state = GenerationIntegrity.PARTITION_ACCOUNTING_MISMATCH
++            elif any("do not parse" in failure for failure in failures):
++                state = GenerationIntegrity.UNREADABLE
++            else:
++                state = GenerationIntegrity.PARTITION_DIGEST_MISMATCH
+             return GenerationIntegrityReport(
+                 generation_id=generation_id,
+                 state=state,
+diff --git a/quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py b/quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py
+index b9f00e044..feac578be 100644
+--- a/quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py
++++ b/quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py
+@@ -31,7 +31,6 @@ No network, no wall clock, no filesystem write.
+ 
+ from __future__ import annotations
+ 
+-from collections import Counter
+ from datetime import timedelta
+ from typing import Iterable
+ 
+@@ -176,7 +175,10 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
+             source_revision_mode=record.descriptor.source_revision_mode,
+         )
+ 
+-    exclusions: dict[tuple[str, str, str | None], Counter[str]] = {}
++    # Each excluded row is recorded with its typed reason AND its record id: an
++    # absence that names no row cannot distinguish a withheld revision from a
++    # scope that never produced one (W2-F3).
++    exclusions: dict[tuple[str, str, str | None], dict[str, list[str]]] = {}
+     visible: list[T1BaseEnvelope] = []
+     deferred: list[str] = []
+     for row in rows:
+@@ -191,7 +193,9 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
+             row.venue,
+             row.native_instrument,
+         )
+-        exclusions.setdefault(key, Counter())[reason] += 1
++        exclusions.setdefault(key, {}).setdefault(reason, []).append(
++            row.t1_record_id or ""
++        )
+ 
+     selected, selection_refusals, selection_absences = _select_revisions(
+         visible, query
+@@ -218,10 +222,14 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
+         integration_state = "INTEGRATION_REQUIRED"
+         for row in selected:
+             key = (row.provider, row.venue, row.native_instrument)
+-            exclusions.setdefault(key, Counter())["REPLAY_BINDING_UNRESOLVED"] += 1
++            exclusions.setdefault(key, {}).setdefault(
++                "REPLAY_BINDING_UNRESOLVED", []
++            ).append(row.t1_record_id or "")
+         selected = []
+ 
+-    absences.extend(_scope_absences(partitions, query, selected, exclusions))
++    absences.extend(
++        _scope_absences(partitions, query, selected, exclusions, rows, deferred)
++    )
+ 
+     query_rows = tuple(
+         _query_row(row, query)
+@@ -442,55 +450,105 @@ def _select_revisions(
+ # ---------------------------------------------------------------------------
+ 
+ 
+-def _scope_absences(partitions: list, query: T1Query, selected: list, exclusions: dict) -> list[QueryAbsence]:
+-    observed = {(row.provider, row.venue, row.native_instrument) for row in selected}
+-    providers = query.providers or tuple(
+-        sorted({name for partition in partitions for name in partition.source_provider_set})
+-    )
+-    venues = query.venues or tuple(sorted({partition.venue for partition in partitions}))
+-    instruments = query.instruments or ()
+-    absences: list[QueryAbsence] = []
+-    combos = (
+-        [
+-            (provider, venue, instrument)
+-            for provider in providers
+-            for venue in venues
+-            for instrument in instruments
+-        ]
+-        if instruments
+-        else [
+-            (provider, venue, None)
+-            for provider in providers
+-            for venue in venues
+-        ]
+-    )
+-    for provider, venue, instrument in combos:
+-        if any(
+-            scope[0] == provider and scope[1] == venue and (instrument is None or scope[2] == instrument)
+-            for scope in observed
+-        ):
+-            continue
+-        counts = Counter()
+-        for (row_provider, row_venue, row_instrument), reasons in exclusions.items():
+-            if row_provider != provider or row_venue != venue:
++def _published_scope_pairs(partitions: list) -> set[tuple[str, str]]:
++    """The (provider, venue) pairs the record's own partitions describe.
++
++    A partition names ONE venue and the provider set its rows actually carried,
++    so each such pair is published evidence.  The Cartesian product of every
++    provider with every venue is NOT published evidence: it invents combinations
++    no partition ever had (W2-F4), and a consumer building a completeness matrix
++    would read those inventions as genuine missing data.
++    """
++    return {
++        (provider, partition.venue)
++        for partition in partitions
++        for provider in partition.source_provider_set
++    }
++
++
++def _scope_absences(
++    partitions: list,
++    query: T1Query,
++    selected: list,
++    exclusions: dict,
++    rows: list,
++    deferred: list,
++) -> list[QueryAbsence]:
++    published = _published_scope_pairs(partitions)
++    requested_providers = set(query.providers)
++    requested_venues = set(query.venues)
++    explicitly_requested = bool(requested_providers or requested_venues)
++
++    if explicitly_requested:
++        # A requested dimension is combined with the OTHER published values:
++        # that combination is what the caller asked for, so an unobserved one is
++        # a typed absence rather than an invention.
++        providers = query.providers or tuple(
++            sorted({provider for provider, _ in published})
++        )
++        venues = query.venues or tuple(sorted({venue for _, venue in published}))
++        pairs = [(provider, venue) for provider in providers for venue in venues]
++    else:
++        pairs = sorted(published)
++
++    produced_scopes = {(row.provider, row.venue) for row in selected}
++
++    if query.instruments:
++        instrument_axes: dict[tuple[str, str], tuple[str, ...]] = {
++            pair: tuple(query.instruments) for pair in pairs
++        }
++    else:
++        seen: dict[tuple[str, str], set[str]] = {}
++        for row in rows:
++            seen.setdefault((row.provider, row.venue), set()).add(
++                row.native_instrument
++            )
++        instrument_axes = {
++            pair: tuple(sorted(seen.get(pair, ()))) or (None,) for pair in pairs
++        }
++
++    absent: list[QueryAbsence] = []
++    for pair in pairs:
++        provider, venue = pair
++        for instrument in instrument_axes[pair]:
++            reasons = exclusions.get((provider, venue, instrument), {})
++            # SCOPE_NOT_OBSERVED says the scope itself produced nothing, so it is
++            # never used to describe a scope that DID produce a row.
++            typed = {
++                reason: ids
++                for reason, ids in reasons.items()
++                if reason != "SCOPE_NOT_OBSERVED"
++            }
++            if typed:
++                reason, ids = max(
++                    typed.items(), key=lambda item: (len(item[1]), item[0])
++                )
++                named = tuple(sorted(set(ids)))
++                if reason == "REVISION_NOT_YET_KNOWN" and not named:
++                    named = tuple(sorted(set(deferred)))
++                absent.append(
++                    QueryAbsence(
++                        provider=provider,
++                        venue=venue,
++                        native_instrument=instrument,
++                        reason=reason,
++                        record_ids=named,
++                    )
++                )
+                 continue
+-            if instrument is not None and row_instrument != instrument:
++            if pair in produced_scopes:
+                 continue
+-            counts.update(reasons)
+-        reason = (
+-            sorted(counts.items(), key=lambda item: (-item[1], item[0]))[0][0]
+-            if counts
+-            else "SCOPE_NOT_OBSERVED"
+-        )
+-        absences.append(
+-            QueryAbsence(
+-                provider=provider,
+-                venue=venue,
+-                native_instrument=instrument,
+-                reason=reason,
++            if pair not in published and not explicitly_requested:
++                continue
++            absent.append(
++                QueryAbsence(
++                    provider=provider,
++                    venue=venue,
++                    native_instrument=instrument,
++                    reason="SCOPE_NOT_OBSERVED",
++                )
+             )
+-        )
+-    return absences
++    return absent
+ 
+ 
+ # ---------------------------------------------------------------------------

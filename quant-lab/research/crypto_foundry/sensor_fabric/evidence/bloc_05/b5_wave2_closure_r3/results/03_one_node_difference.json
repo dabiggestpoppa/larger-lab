@@ -1,0 +1,32 @@
+{
+  "added_node_ids": [],
+  "arithmetic": {
+    "base_plus_wave1_new": "4967 + 129 = 5096",
+    "delta_explained_by_definition_change": 1,
+    "delta_vs_anchor": 128
+  },
+  "base_nodes": 4967,
+  "conclusion": "The single-node difference is explained exactly: the [lineage] case no longer exists because lineage/ became authorized at Wave 1. It is not a collection-environment difference. The Wave 1 package's README sentence to that effect is corrected by this audit; its counts are correct.",
+  "condition": {
+    "change": "the 'lineage' entry was removed from the forbidden-subpackage parametrize list in the Wave 1 commit; the parametrization therefore has one fewer case",
+    "file": "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+    "node": "test_no_unauthorized_normalization_subpackage_exists[lineage]",
+    "not_the_cause": "pytest version, plugin, platform, marker or ignore rule",
+    "type": "TEST_DEFINITION_CHANGED"
+  },
+  "differing_node_ids": [
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_no_unauthorized_normalization_subpackage_exists[lineage]"
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "p3_anchor": {
+    "commit": "66200f3cb18ee5cea1483d986e64502f388eeb77",
+    "count": 4968,
+    "digest": "45c206d6771cf9fbb8f49525fa9dafa263a18a432c981f1d8dbfb8febd6b00c9"
+  },
+  "wave1_collection": {
+    "commit": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+    "count": 5096,
+    "digest": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c"
+  },
+  "wave1_new_file_nodes": 129
+}

@@ -1,0 +1,60 @@
+{
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS",
+  "reference_lock": {
+    "audit_carrier": {
+      "commit": "f5828b92df05b607bc31774be6c2ff2e0f234e04",
+      "branch": "agent/crypto-sensor-fabric-b5-wave1-audit-r2",
+      "origin_tracking": "refs/remotes/origin/agent/crypto-sensor-fabric-b5-wave1-audit-r2",
+      "origin_head_confirmed_by_ls_remote": "f5828b92df05b607bc31774be6c2ff2e0f234e04"
+    },
+    "wave2_candidate": {
+      "commit": "e72895ae8142e7d91242219dcdda563da2bae738",
+      "commit_subject": "B5-WAVE2: republish the governance binding count and record the ladder",
+      "product_diff_to_published_head": "empty for quant-lab/src, quant-lab/tests, quant-lab/config and oce; 3cb0c6677 changes documentation and evidence only"
+    },
+    "wave1_candidate": {
+      "commit": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+      "branch": "agent/crypto-sensor-fabric-b5-wave1-r1",
+      "origin_head_confirmed_by_ls_remote": "bc53ada805b8309e6aaf4d31684afb27a2b0e370"
+    },
+    "agent1_canonical_publication": {
+      "short": "3cb0c6677",
+      "commit": "3cb0c667740b0d4144cb2c2141565bb6704fed02",
+      "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+      "origin_tracking": "refs/remotes/origin/agent/crypto-sensor-fabric-b5-wave2-r1",
+      "origin_head_confirmed_by_ls_remote": "3cb0c667740b0d4144cb2c2141565bb6704fed02",
+      "contains_audited_candidate": true,
+      "parent": "e72895ae8142e7d91242219dcdda563da2bae738"
+    }
+  },
+  "candidate_provenance": {
+    "obtained_from": "shared local ref refs/heads/agent/crypto-sensor-fabric-b5-wave2-r1 in the main repository",
+    "at_audit_time_local_equals_origin_tracking": true,
+    "now_reachable_from_verified_origin_ref": true,
+    "is_current_origin_tip": false,
+    "origin_tip_now": "3cb0c667740b0d4144cb2c2141565bb6704fed02",
+    "remote_publication_of_e72895ae8_as_a_tip": "NOT PROVEN: the branch has advanced; e72895ae8 is an ancestor of the verified origin tip, not its head",
+    "supervisory_connector": "could not retrieve the Wave 2 branch; that retrieval failure is not evidence that the branch was unpublished",
+    "classification": "LOCALLY_ACCESSIBLE_AND_ORIGIN_REACHABLE_NOT_A_CONFIRMED_REMOTE_TIP"
+  },
+  "pending_localized_repair": {
+    "status": "UNCOMMITTED_WORKING_TREE_ONLY",
+    "commit": null,
+    "pinned_sha": null,
+    "worktree": "C:/Users/wifik/Desktop/larger-lab/.worktrees/b5-wave2-r1",
+    "base_commit": "3cb0c667740b0d4144cb2c2141565bb6704fed02",
+    "files": {
+      "quant-lab/src/crypto_sensor_fabric/normalization/generation/models.py": "63122d40303eface9be9b3e5ddc40ee1e1c3f9189b84c0c36aacb51a0d83e6f5",
+      "quant-lab/src/crypto_sensor_fabric/normalization/generation/writer.py": "34113d325a5b68114204293ffb2025b7d396b9a140aebf1bcf3c50ab632adc14",
+      "quant-lab/src/crypto_sensor_fabric/normalization/query/boundary.py": "4bf8b85f4f092450e1d848319f57b86af192b354234d295e160721d1a32fdd71",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_w2_repairs.py": "eb61447e7f90f5375d3587fbe4f877863bfa978108bf6cdaebca754562f5a364"
+    },
+    "diff_captured_in": "results/pending_repair_uncommitted.diff",
+    "rule_applied": "This audit did not ratify, commit, stage, push or modify the worktree. It copied the pending bytes into its own workspace for a labelled preview only."
+  },
+  "labels": {
+    "audit": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+    "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS"
+  }
+}

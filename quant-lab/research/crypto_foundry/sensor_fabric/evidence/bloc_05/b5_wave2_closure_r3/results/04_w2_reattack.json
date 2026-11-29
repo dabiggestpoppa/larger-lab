@@ -1,0 +1,266 @@
+{
+  "controls": [
+    {
+      "check_id": "W2-F1-00",
+      "expected": "accepted with 2 providers",
+      "note": "",
+      "observed": "('BINANCE', 'OKX')",
+      "status": "PASS",
+      "title": "positive control: two distinct providers construct"
+    },
+    {
+      "check_id": "W2-F1-01",
+      "expected": "ValidationError / ValueError",
+      "note": "the published guard compares set(...) with itself, so it can never fire",
+      "observed": "ACCEPTED",
+      "status": "FAIL",
+      "title": "a duplicate provider tuple is refused by the model"
+    },
+    {
+      "check_id": "W2-F1-02",
+      "expected": "identical model dump",
+      "note": "",
+      "observed": "identical",
+      "status": "PASS",
+      "title": "valid manifest construction is deterministic"
+    },
+    {
+      "check_id": "W2-F1-03",
+      "expected": "set size 2",
+      "note": "the model accepted a tuple that claims one provider twice",
+      "observed": "declared tuple ('OKX', 'OKX'), set size 1",
+      "status": "FAIL",
+      "title": "a partition consumer reading the provider set as distinct is misled"
+    },
+    {
+      "check_id": "W2-F2-00",
+      "expected": "[f2c]",
+      "note": "four real rows: 1 replay-only, 1 retrospective-only, 1 both, 1 neither",
+      "observed": "['f2c']",
+      "status": "PASS",
+      "title": "the audit fixtures genuinely overlap"
+    },
+    {
+      "check_id": "W2-F2-00b",
+      "expected": "membership lists are needed",
+      "note": "",
+      "observed": "replay=['f2a', 'f2c'] retro=['f2b', 'f2c']",
+      "status": "PASS",
+      "title": "aggregate counts alone do not prove overlap"
+    },
+    {
+      "check_id": "W2-F2-01",
+      "expected": "replay_eligible=2, retrospective_only=2, row_count=4, overlap=1",
+      "note": "a representable row is counted as both a replay row and a retrospective row",
+      "observed": "replay_eligible=2, retrospective_only=2, row_count=4",
+      "status": "PASS",
+      "title": "the persisted manifest counts the same row in both groups"
+    },
+    {
+      "check_id": "W2-F2-02",
+      "expected": "ValidationError / generation refusal",
+      "note": "the model's docstring says a row cannot be both; nothing enforces it",
+      "observed": "ACCEPTED (sum 4 <= row_count 4, so the aggregate bound is satisfied)",
+      "status": "FAIL",
+      "title": "the model refuses an overlapping classification"
+    },
+    {
+      "check_id": "W2-F2-03",
+      "expected": "replay=2, retro=2, rows=5",
+      "note": "",
+      "observed": "replay=2, retro=2, rows=5",
+      "status": "PASS",
+      "title": "a valid disjoint 2/2/1 partition is accepted (positive control)"
+    },
+    {
+      "check_id": "W2-F2-03b",
+      "expected": "accepted",
+      "note": "the prior attack's aggregate-only formulation was wrong; it is corrected here",
+      "observed": "accepted",
+      "status": "PASS",
+      "title": "the valid 5/2/2 example is NOT required to refuse"
+    },
+    {
+      "check_id": "W2-F2-04",
+      "expected": "refused (manifest counts disagree with row-derived membership)",
+      "note": "verify checks the partition digest and row COUNT only; it never re-derives the replay/retrospective split, so a persisted accounting defect verifies clean",
+      "observed": "state=VERIFIED, failures=[]",
+      "status": "FAIL",
+      "title": "verify recomputes the accounting from stored rows"
+    },
+    {
+      "check_id": "W2-F2-05",
+      "expected": "tamper is internally plausible",
+      "note": "",
+      "observed": "row_count=5, sum=5",
+      "status": "PASS",
+      "title": "the tampered record still parses and names a plausible row_count"
+    },
+    {
+      "check_id": "W2-F2-06",
+      "expected": "not VERIFIED",
+      "note": "",
+      "observed": "state=PARTITION_DIGEST_MISMATCH",
+      "status": "PASS",
+      "title": "positive control: a mutated partition payload is refused"
+    },
+    {
+      "check_id": "W2-F2-07",
+      "expected": "not VERIFIED",
+      "note": "",
+      "observed": "state=DIGEST_MISMATCH",
+      "status": "PASS",
+      "title": "positive control: a record whose own digest does not re-derive is refused"
+    },
+    {
+      "check_id": "W2-F3-00",
+      "expected": "2 rows",
+      "note": "",
+      "observed": "2 rows",
+      "status": "PASS",
+      "title": "positive control: earlier eligible rows are returned"
+    },
+    {
+      "check_id": "W2-F3-01",
+      "expected": "no row carries 250",
+      "note": "",
+      "observed": "[Decimal('200'), Decimal('100')]",
+      "status": "PASS",
+      "title": "the later revision does not leak its value backward"
+    },
+    {
+      "check_id": "W2-F3-02",
+      "expected": "t1:26725c4a30b024476b7ad64cccc9ad99878f26e9618938b7a1b2f7aaa785f10b",
+      "note": "",
+      "observed": "('t1:26725c4a30b024476b7ad64cccc9ad99878f26e9618938b7a1b2f7aaa785f10b',)",
+      "status": "PASS",
+      "title": "the withheld row is named in deferred_record_ids"
+    },
+    {
+      "check_id": "W2-F3-03",
+      "expected": "an absence/exclusion carrying the record id and REVISION_NOT_YET_KNOWN",
+      "note": "the reason is computed into exclusions, but _scope_absences skips any scope that produced a selected row, so the withheld record leaves no typed trace",
+      "observed": "absences=[]",
+      "status": "FAIL",
+      "title": "a typed row-level exclusion identifies why the record is unavailable"
+    },
+    {
+      "check_id": "W2-F3-04",
+      "expected": "no scope-level absence for OKX/OKX",
+      "note": "correct here; the distinction between row-level exclusion and missing scope coverage must be preserved when F3 is repaired",
+      "observed": "0 scope absence(s)",
+      "status": "PASS",
+      "title": "an observed scope is not turned into a scope-level absence"
+    },
+    {
+      "check_id": "W2-F3-05",
+      "expected": "REVISION_NOT_YET_KNOWN",
+      "note": "",
+      "observed": "[('REVISION_NOT_YET_KNOWN', ())]",
+      "status": "PASS",
+      "title": "an entirely withheld scope is a typed absence"
+    },
+    {
+      "check_id": "W2-F3-06",
+      "expected": "0 rows",
+      "note": "",
+      "observed": "0 rows",
+      "status": "PASS",
+      "title": "the entirely withheld scope returns no row"
+    },
+    {
+      "check_id": "W2-F3-07",
+      "expected": "t1:64adebf7b47366b7b70bde7b18a71b7f781461192d7fc1ee57829735e5c15b93",
+      "note": "",
+      "observed": "('t1:64adebf7b47366b7b70bde7b18a71b7f781461192d7fc1ee57829735e5c15b93',)",
+      "status": "PASS",
+      "title": "the entirely withheld record is still named"
+    },
+    {
+      "check_id": "W2-F3-08",
+      "expected": "1 row",
+      "note": "",
+      "observed": "1 rows",
+      "status": "PASS",
+      "title": "a record available exactly at the cutoff is visible"
+    },
+    {
+      "check_id": "W2-F4-00",
+      "expected": "{(OKX,(OKX,)), (BINANCE,(BINANCE,))}",
+      "note": "",
+      "observed": "[('BINANCE', ('BINANCE',)), ('OKX', ('OKX',))]",
+      "status": "PASS",
+      "title": "the generation publishes exactly two provider/venue partitions"
+    },
+    {
+      "check_id": "W2-F4-01",
+      "expected": "0 absences",
+      "note": "the boundary crosses providers x venues into the full Cartesian product",
+      "observed": "[('BINANCE', 'OKX'), ('OKX', 'BINANCE')]",
+      "status": "FAIL",
+      "title": "no absence is invented for a combination no partition had"
+    },
+    {
+      "check_id": "W2-F4-02",
+      "expected": "0 reported absences for 2 published / 2 observed tuples",
+      "note": "each reported pair costs the completeness denominator one fabricated miss",
+      "observed": "2 published, 2 observed, 2 reported absent",
+      "status": "FAIL",
+      "title": "exact published scope tuples, not products, define the denominator"
+    },
+    {
+      "check_id": "W2-F4-03",
+      "expected": "no fabricated tuple",
+      "note": "the cross terms are [('BINANCE', 'OKX'), ('OKX', 'BINANCE')]",
+      "observed": "[('BINANCE', 'OKX'), ('OKX', 'BINANCE')]",
+      "status": "FAIL",
+      "title": "every reported absence is a published or explicitly requested scope"
+    },
+    {
+      "check_id": "W2-F4-04",
+      "expected": "all absences have provider BYBIT",
+      "note": "",
+      "observed": "[('BYBIT', 'BINANCE'), ('BYBIT', 'OKX')]",
+      "status": "PASS",
+      "title": "an explicitly requested unobserved provider is absent, and only it"
+    },
+    {
+      "check_id": "W2-F4-05",
+      "expected": "0 rows, typed SCOPE_NOT_OBSERVED absences",
+      "note": "",
+      "observed": "0 rows, reasons=['SCOPE_NOT_OBSERVED']",
+      "status": "PASS",
+      "title": "requested-but-unobserved coverage is positive evidence, not zero rows"
+    }
+  ],
+  "controls_failed": 8,
+  "controls_passed": 21,
+  "controls_total": 29,
+  "defects": {
+    "W2-F1": {
+      "cause": "T1PartitionManifest._partition_laws: set(x) != set(x)",
+      "effect": "declaring ('OKX','OKX') is accepted; the stated law is dead code",
+      "status": "OPEN_NO_REPAIR_PUBLISHED"
+    },
+    "W2-F2": {
+      "cause": "aggregate sum bound only; T1GenerationWriter.verify never re-derives replay/retrospective membership from rows",
+      "effect": "a representable row is counted in both groups; persisted counts can be rewritten to a plausible but false 3/2 split and still verify",
+      "status": "OPEN_NO_REPAIR_PUBLISHED"
+    },
+    "W2-F3": {
+      "cause": "query/boundary.py::_scope_absences skips scopes that produced a row",
+      "effect": "a point-in-time withheld revision leaves no typed exclusion; only deferred_record_ids names it, with no reason",
+      "status": "OPEN_NO_REPAIR_PUBLISHED"
+    },
+    "W2-F4": {
+      "cause": "query/boundary.py::_scope_absences crosses providers and venues",
+      "effect": "two fabricated provider/venue absences are reported for a two-partition generation",
+      "status": "OPEN_NO_REPAIR_PUBLISHED"
+    }
+  },
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "note": "Because no repair is published, these controls cannot certify closure. They re-measure the published candidate with corrected formulations and define the acceptance tests a localized repair must satisfy.",
+  "repair_published": false,
+  "target_candidate": "e72895ae8142e7d91242219dcdda563da2bae738",
+  "wave2_branch_head": "3cb0c667740b0d4144cb2c2141565bb6704fed02 (docs/evidence only; product bytes equal e72895ae8)"
+}
