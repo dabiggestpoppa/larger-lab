@@ -33,13 +33,24 @@
     "at_audit_time_local_equals_origin_tracking": true,
     "now_reachable_from_verified_origin_ref": true,
     "is_current_origin_tip": false,
-    "origin_tip_now": "3cb0c667740b0d4144cb2c2141565bb6704fed02",
-    "remote_publication_of_e72895ae8_as_a_tip": "NOT PROVEN: the branch has advanced; e72895ae8 is an ancestor of the verified origin tip, not its head",
+    "origin_tip_now": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+    "remote_publication_of_e72895ae8_as_a_tip": "NOT PROVEN: the branch advanced twice during this session; e72895ae8 is an ancestor of the verified origin tip, not its head",
     "supervisory_connector": "could not retrieve the Wave 2 branch; that retrieval failure is not evidence that the branch was unpublished",
     "classification": "LOCALLY_ACCESSIBLE_AND_ORIGIN_REACHABLE_NOT_A_CONFIRMED_REMOTE_TIP"
   },
+  "published_localized_repair": {
+    "status": "PUBLISHED_AND_ORIGIN_CONFIRMED",
+    "commit": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+    "commit_subject": "B5-W3-REPAIR: close W2-F1..F4 at the row and partition boundaries",
+    "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+    "origin_tracking": "refs/remotes/origin/agent/crypto-sensor-fabric-b5-wave2-r1",
+    "origin_head_confirmed_by_ls_remote": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+    "parent": "3cb0c667740b0d4144cb2c2141565bb6704fed02",
+    "product_bytes_equal_to_the_earlier_uncommitted_snapshot": true,
+    "evidence_scope": "11 files: models/writer/boundary, one new repair test, two scope-audit tests, one replay-safety script, one replay-safety test, three evidence JSONs; no path outside src/tests/research"
+  },
   "pending_localized_repair": {
-    "status": "UNCOMMITTED_WORKING_TREE_ONLY",
+    "status": "SUPERSEDED_BY_PUBLISHED_COMMIT_9AAEEDBE5",
     "commit": null,
     "pinned_sha": null,
     "worktree": "C:/Users/wifik/Desktop/larger-lab/.worktrees/b5-wave2-r1",
@@ -51,7 +62,9 @@
       "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave3_w2_repairs.py": "eb61447e7f90f5375d3587fbe4f877863bfa978108bf6cdaebca754562f5a364"
     },
     "diff_captured_in": "results/pending_repair_uncommitted.diff",
-    "rule_applied": "This audit did not ratify, commit, stage, push or modify the worktree. It copied the pending bytes into its own workspace for a labelled preview only."
+    "rule_applied": "This audit did not ratify, commit, stage, push or modify Agent 1's worktree. It copied the pending bytes into its own workspace for a labelled preview, then pinned the later published SHA and measured a clean export of it.",
+    "superseded_by": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+    "official_measurement": "results/repair_9aaeedbe5/04_w2_reattack.json"
   },
   "labels": {
     "audit": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",

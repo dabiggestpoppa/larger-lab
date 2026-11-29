@@ -1,0 +1,214 @@
+{
+  "candidate": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+  "controls": [
+    {
+      "check_id": "W3-I14-01",
+      "expected": "CONTIGUOUS",
+      "note": "",
+      "observed": "CONTIGUOUS",
+      "status": "PASS",
+      "title": "positive control: an adjacent successor classifies contiguous"
+    },
+    {
+      "check_id": "W3-I14-02",
+      "expected": "GAP_DETECTED",
+      "note": "the update spans 1001..1005 and covers every id after 1000",
+      "observed": "GAP_DETECTED",
+      "status": "PASS",
+      "title": "a true multi-id range update tails past the predecessor"
+    },
+    {
+      "check_id": "W3-I14-03",
+      "expected": "no RANGE/CONTIGUOUS_RANGE member",
+      "note": "",
+      "observed": "['CONTIGUOUS', 'GAP_DETECTED', 'UNKNOWN_SEQUENCE']",
+      "status": "PASS",
+      "title": "the classifier exposes no range member"
+    },
+    {
+      "check_id": "W3-I14-04",
+      "expected": "same verdict for the same update",
+      "note": "a caller passing the range head certifies, a caller passing the tail detects a gap; the frozen contract defines no token convention",
+      "observed": "head token -> CONTIGUOUS; tail token -> GAP_DETECTED",
+      "status": "FAIL",
+      "title": "one update has one range verdict independent of token choice"
+    },
+    {
+      "check_id": "W3-I14-05",
+      "expected": "UNKNOWN_SEQUENCE",
+      "note": "",
+      "observed": "UNKNOWN_SEQUENCE",
+      "status": "PASS",
+      "title": "unprovable sequences fail closed"
+    },
+    {
+      "check_id": "W3-RB-01",
+      "expected": "False",
+      "note": "",
+      "observed": "False",
+      "status": "PASS",
+      "title": "the global replay-binding law is declared unestablished"
+    },
+    {
+      "check_id": "W3-RB-02",
+      "expected": "a per-record binding verdict/claims object",
+      "note": "the consumer policy names four claims and marks RECORD_PROVIDER_ARTIFACT_BINDING unresolved, but the T1 query boundary never reads them: it keys on one global ",
+      "observed": "boundary references record-binding evidence: False",
+      "status": "FAIL",
+      "title": "the query boundary consults record-specific replay-binding evidence"
+    },
+    {
+      "check_id": "W3-RB-03",
+      "expected": "0 rows, REPLAY_BINDING_UNRESOLVED, INTEGRATION_REQUIRED",
+      "note": "",
+      "observed": "0 rows, ['REPLAY_BINDING_UNRESOLVED'], INTEGRATION_REQUIRED",
+      "status": "PASS",
+      "title": "replay eligibility terminates in INTEGRATION_REQUIRED"
+    },
+    {
+      "check_id": "W3-RB-04",
+      "expected": "a per-record binding is consulted; a global Boolean alone is insufficient",
+      "note": "the boundary reads exactly one global Boolean; no record-level evidence is consulted, so the global Boolean substitutes for the individual binding",
+      "observed": "flipping one module Boolean returned 1 row(s) with no per-record binding, refusals=[]",
+      "status": "FAIL",
+      "title": "granting replay eligibility requires per-record binding evidence"
+    },
+    {
+      "check_id": "W3-CU-01",
+      "expected": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654",
+      "note": "",
+      "observed": "3d707c59fbf1fe96f28b2080811a0da189d2ad5c2859c97faa01a367c7042654",
+      "status": "PASS",
+      "title": "the shipped manifest is the reviewed production root"
+    },
+    {
+      "check_id": "W3-CU-02",
+      "expected": "0 artifacts",
+      "note": "",
+      "observed": "0 artifacts",
+      "status": "PASS",
+      "title": "the shipped root approves no artifact"
+    },
+    {
+      "check_id": "W3-CU-03",
+      "expected": "INTEGRATION_REQUIRED",
+      "note": "",
+      "observed": "INTEGRATION_REQUIRED",
+      "status": "PASS",
+      "title": "the shipped root yields INTEGRATION_REQUIRED, never AUTHORIZED"
+    },
+    {
+      "check_id": "W3-CU-04",
+      "expected": "OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1",
+      "note": "",
+      "observed": "OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1 is unresolved: the reviewed ApprovalManifest can approve a registry artifact",
+      "status": "PASS",
+      "title": "the missing contract is named, not invented"
+    },
+    {
+      "check_id": "W3-CU-05",
+      "expected": "UNAUTHORIZED",
+      "note": "",
+      "observed": "UNAUTHORIZED",
+      "status": "PASS",
+      "title": "a foreign manifest is UNAUTHORIZED"
+    },
+    {
+      "check_id": "W3-CU-06",
+      "expected": "INTEGRATION_REQUIRED / UNAUTHORIZED, never AUTHORIZED",
+      "note": "the mechanism cannot be talked into a grant by adding an artifact row",
+      "observed": "INTEGRATION_REQUIRED",
+      "status": "PASS",
+      "title": "an artifact approval is not custody-source authorization"
+    },
+    {
+      "check_id": "W3-I08-01",
+      "expected": "1.0",
+      "note": "",
+      "observed": "1.0",
+      "status": "PASS",
+      "title": "a registered (id, version) resolves"
+    },
+    {
+      "check_id": "W3-I08-02",
+      "expected": "UnknownNormalizationMethodology",
+      "note": "",
+      "observed": "UnknownNormalizationMethodology",
+      "status": "PASS",
+      "title": "an unknown version is refused, never defaulted"
+    },
+    {
+      "check_id": "W3-I08-03",
+      "expected": "UnknownNormalizationMethodology",
+      "note": "",
+      "observed": "UnknownNormalizationMethodology",
+      "status": "PASS",
+      "title": "two live versions make an unversioned lookup fail closed"
+    },
+    {
+      "check_id": "W3-I08-04",
+      "expected": "resolve() needs an id and a version",
+      "note": "",
+      "observed": "resolve('W3-METH-1') -> None",
+      "status": "PASS",
+      "title": "a methodology cannot be inferred from the sensor family alone"
+    },
+    {
+      "check_id": "W3-I08-05",
+      "expected": "ValueError (pydantic ValidationError is a ValueError)",
+      "note": "",
+      "observed": "ValidationError",
+      "status": "PASS",
+      "title": "a silent formula change under one identity is refused"
+    },
+    {
+      "check_id": "W3-I08-06",
+      "expected": "B5_I08_UNITS_V1",
+      "note": "",
+      "observed": "B5_I08_UNITS_V1",
+      "status": "PASS",
+      "title": "the unit methodology version is declared"
+    },
+    {
+      "check_id": "W3-I22-01",
+      "expected": "an I22 module or named law",
+      "note": "I22 is not implemented; the mission's I22 reproduction cannot be run against a surface that does not exist",
+      "observed": "0 file(s) mention I22",
+      "status": "FAIL",
+      "title": "an I22 surface exists to reproduce"
+    },
+    {
+      "check_id": "W3-I22-02",
+      "expected": "identical record bytes and digest",
+      "note": "this is the I18 determinism property, NOT an I22 replay",
+      "observed": "digest=75039689d4d1453f, equal=True",
+      "status": "PASS",
+      "title": "partial reproduction: publication is byte-deterministic across roots"
+    },
+    {
+      "check_id": "W3-I22-03",
+      "expected": "identical dumps",
+      "note": "",
+      "observed": "True",
+      "status": "PASS",
+      "title": "partial reproduction: repeated queries are identical"
+    }
+  ],
+  "controls_failed": 4,
+  "controls_passed": 20,
+  "controls_total": 24,
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "non_claims": [
+    "No authority is activated; synthetic positive controls stay synthetic.",
+    "No provider evidence is promoted.",
+    "No gate is advanced by this file."
+  ],
+  "readiness": {
+    "CUSTODY_SOURCE_AUTHORITY": "INTEGRATION_REQUIRED (contract unresolved)",
+    "I08_UNIT_METHODOLOGY": "versioned registry present; conversion evidence unchanged",
+    "I14_RANGE_CLASSIFICATION": "UNSUPPORTED (pairwise only)",
+    "I22": "NOT_IMPLEMENTED",
+    "REPLAY_RECORD_BINDING": "NOT_ESTABLISHED (one global Boolean substitutes)"
+  },
+  "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS"
+}

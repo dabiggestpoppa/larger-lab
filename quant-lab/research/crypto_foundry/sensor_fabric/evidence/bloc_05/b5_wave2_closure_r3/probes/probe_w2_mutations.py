@@ -161,10 +161,14 @@ def main() -> int:
     payload = {
         "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
         "baseline": {
-            "kind": "UNCOMMITTED_WORKING_TREE_SNAPSHOT",
-            "published_sha": None,
-            "note": "candidate e72895ae8 + Agent 1's pending localized repair, copied read-only "
-                    "into this audit's workspace; not a published commit",
+            "kind": ("PUBLISHED_REPAIR_CLEAN_EXPORT" if os.environ.get("B5_BASELINE_SHA")
+                     else "UNCOMMITTED_WORKING_TREE_SNAPSHOT"),
+            "published_sha": os.environ.get("B5_BASELINE_SHA") or None,
+            "note": ("clean git-archive export of the published repair commit; the four product "
+                     "modules are byte-identical to the earlier pinned snapshot"
+                     if os.environ.get("B5_BASELINE_SHA") else
+                     "candidate e72895ae8 + Agent 1's pending localized repair, copied read-only "
+                     "into this audit's workspace; not a published commit"),
             "base_lab": str(BASE),
         },
         "law": "each weakening must make its named detector FAIL; a green detector under a "

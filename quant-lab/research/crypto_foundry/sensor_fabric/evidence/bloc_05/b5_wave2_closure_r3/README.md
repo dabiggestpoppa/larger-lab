@@ -34,34 +34,43 @@ inventory; it links to them by digest and adds one directory:
 | Audit carrier | `f5828b92df05b607bc31774be6c2ff2e0f234e04` (`agent/crypto-sensor-fabric-b5-wave1-audit-r2`; origin confirmed) |
 | Wave 2 candidate audited | `e72895ae8142e7d91242219dcdda563da2bae738` |
 | Wave 1 implementation | `bc53ada805b8309e6aaf4d31684afb27a2b0e370` |
-| Agent 1 canonical publication | `3cb0c667740b0d4144cb2c2141565bb6704fed02` |
-| Current origin tip of the Wave 2 branch | `3cb0c667740b0d4144cb2c2141565bb6704fed02` (confirmed by `git ls-remote`) |
+| Agent 1 Wave 1 canonical publication | `3cb0c667740b0d4144cb2c2141565bb6704fed02` |
+| **Published localized Wave 2 repair** | **`9aaeedbe58f3818edbf350e4492c3679e61871f6`** (origin confirmed) |
+| Current origin tip of the Wave 2 branch | `9aaeedbe58f3818edbf350e4492c3679e61871f6` (confirmed by `git ls-remote`) |
 | Product bytes `e72895ae8` → `3cb0c6677` | unchanged (`git diff` empty for `quant-lab/src`, `tests`, `config`, `oce`) |
+| Product bytes `3cb0c6677` → `9aaeedbe5` | the W2 repair: 3 product modules, 3 tests, 1 script, 3 evidence JSONs |
 
 ### How the audited candidate was obtained
 
 From the **shared local ref** `refs/heads/agent/crypto-sensor-fabric-b5-wave2-r1`
 in the main repository, at a time when that local ref equalled the
-remote-tracking ref. After the audit, Agent 1 added the Wave 1 canonical
-publication on top, so the branch head is now `3cb0c6677`.
+remote-tracking ref. The branch then advanced twice: `3cb0c6677` (Wave 1
+canonical publication) and `9aaeedbe5` (the localized repair). The origin head
+is confirmed as `9aaeedbe5` by `git ls-remote`.
 
-`e72895ae8` is therefore **reachable from a verified origin ref** (it is the
-parent of the confirmed origin tip) but is **not a confirmed remote tip**, and
+`e72895ae8` is therefore **reachable from a verified origin ref** (it is an
+ancestor two commits behind the confirmed origin tip) but is **not a confirmed
+remote tip**, and
 its historical remote-tip status cannot be proven from local data now. The
 supervisory connector's failure to retrieve the branch is recorded as a
 retrieval failure, not as evidence of non-publication. Classification:
 `LOCALLY_ACCESSIBLE_AND_ORIGIN_REACHABLE_NOT_A_CONFIRMED_REMOTE_TIP`.
 
-### The localized repair is unpublished
+### The localized repair was published mid-session
 
-Agent 1's W2 repair exists **only as uncommitted working-tree changes** in
-`.worktrees/b5-wave2-r1` (`models.py`, `writer.py`, `boundary.py`, plus an
-untracked test). There is **no commit and no SHA to pin**. This audit copied the
-pending bytes into its own workspace, recorded their sha256, and ran a
-**labelled preview** against them. It did not stage, commit, push or modify
-that worktree.
+At the start of this round the W2 repair existed **only as uncommitted
+working-tree changes**. While the audit was running, Agent 1 committed and
+pushed it as **`9aaeedbe5`** (`B5-W3-REPAIR: close W2-F1..F4 at the row and
+partition boundaries`), and `git ls-remote` confirms that SHA is the origin
+head. This audit then pinned the published SHA, exported a clean tree of it,
+and re-ran the official controls against that export. The three product files
+are **byte-identical** to the snapshot this audit had already pinned, so the
+earlier preview and the official run agree.
 
-Pinned pending bytes:
+`9aaeedbe5` changes 11 files: `models.py`, `writer.py`, `boundary.py`, a new
+484-line repair test, two scope-audit tests, `b5_i06_replay_safety.py` and its
+test, and three evidence JSONs. No path outside `src`, `tests` and `research`
+changed. Repair bytes:
 
 | File | sha256 |
 |---|---|
@@ -125,46 +134,50 @@ host collection difference is not supported by the bytes; its arithmetic
 
 ## 3. W2-F1–F4 targeted reattack
 
-No repair is published, so these controls **cannot certify closure**. They
-re-measure the published candidate with corrected attack formulations
-(`results/04_w2_reattack.json`, 29 controls, 21 pass, 8 fail — every failure is
-one of the four known defects).
+Against the pre-repair candidate `e72895ae8` these controls **could not certify
+closure**: 29 controls, 21 pass, 8 fail, every failure one of the four known
+defects (`results/04_w2_reattack.json`). The same controls were then re-run
+against a clean export of the published repair `9aaeedbe5`
+(`results/repair_9aaeedbe5/04_w2_reattack.json`, 28 controls, 27 pass, 1 fail).
 
-| Defect | Status | Measured |
+| Defect | At `e72895ae8` | At published `9aaeedbe5` |
 |---|---|---|
-| W2-F1 duplicate providers | **OPEN** | `source_provider_set=('OKX','OKX')` constructs; `set(x) != set(x)` is dead code |
-| W2-F2 overlapping classification | **OPEN** | four real rows with replay=2, retro=2, row_count=4 (sum is valid) still count one row in both; tampering the persisted split to 3/2 verifies **VERIFIED** |
-| W2-F3 typed withholding | **OPEN** | withheld revision is in `deferred_record_ids`; no typed row-level exclusion carries it; an entirely withheld scope does type `REVISION_NOT_YET_KNOWN`, and an observed scope is not turned into a scope absence |
-| W2-F4 fabricated absences | **OPEN** | a two-partition `(OKX,OKX)/(BINANCE,BINANCE)` record reports `(BINANCE,OKX)` and `(OKX,BINANCE)` absent; the published denominator is 2, the reported absences are 2 |
+| W2-F1 duplicate providers | OPEN — `source_provider_set=('OKX','OKX')` constructs; `set(x) != set(x)` is dead code | **CLOSED** — duplicate refused, distinct accepted, deterministic manifest |
+| W2-F2 overlapping classification | OPEN — a row in both groups verifies; a persisted 3/2 split also verifies | **CLOSED** — the writer and verifier re-derive membership from rows and reject the overlap and the tamper |
+| W2-F3 typed withholding | OPEN — withheld revision only in `deferred_record_ids`, no typed exclusion | **OPEN (residual)** — typed `REVISION_NOT_YET_KNOWN` is delivered, but as a scope absence for a scope that produced rows |
+| W2-F4 fabricated absences | OPEN — `(BINANCE,OKX)` and `(OKX,BINANCE)` reported absent | **CLOSED** — exact scope tuples only; denominator equals observed partitions |
 
 The corrected F2 attack matters: the prior "2 + 2 > 5" formulation was weak.
 This round uses actual per-row membership (one row is both replay-eligible and
 retrospective-only) **and** a post-publication tamper of the persisted counts.
-Positive controls show the verifier does catch a mutated partition payload and
-a broken record digest; it simply never re-derives the replay/retrospective
-split.
+At `e72895ae8` the verifier catches a mutated partition payload and a broken
+record digest but never re-derives the replay/retrospective split. At
+`9aaeedbe5` it re-derives the split from rows and refuses both the overlapping
+row and the rewritten counts, which is why F2 closes.
 
-### Preview of the uncommitted repair (not a ratification)
+### At the published repair `9aaeedbe5` (official)
 
-Against the pinned pending bytes (`results/pending_repair_preview/`): **27 of 28
-controls pass**. F1, F2 and F4 behave as repaired. One residual appears:
+**27 of 28 controls pass.** F1, F2 and F4 are closed by measurement. One
+residual remains:
 
-* **W3-R3-R1** — with a mixed eligible+withheld scope, the repair reports a
-  scope-level absence for a scope that **did** produce a row (reason
-  `REVISION_NOT_YET_KNOWN`, with record ids). The mission requires that an
-  observed scope not become a scope-level absence merely because one later
-  revision was withheld. The typed reason is now present; its carrier
-  contradicts `QueryAbsence`'s own contract ("a scope that produced no row").
-
-This is a pre-publication observation about uncommitted bytes, not a finding
-against a published SHA.
+* **W2-F3-04** — with a mixed eligible+withheld scope, the query returns its
+  rows **and** one scope absence. The reason is now typed
+  (`REVISION_NOT_YET_KNOWN`, with the withheld record id), which satisfies the
+  typed-exclusion requirement in `W2-F3-03`; but the carrier is
+  `QueryAbsence`, whose contract is "a scope that produced no row". The mission
+  requires that an observed scope not become a scope-level absence merely
+  because one later revision was withheld. F3 is therefore **not closed**: the
+  semantics must move out of the scope-absence list while keeping the record
+  named and typed.
 
 ---
 
 ## 4. Mutation controls (§7)
 
-`results/05_w2_mutation_controls.json`: baseline is the pending repair snapshot,
-mutated four times in private copies.
+`results/repair_9aaeedbe5/05_w2_mutation_controls.json`: baseline is a clean
+export of the **published repair `9aaeedbe5`**, mutated four times in private
+copies. The identical run against the earlier snapshot is retained as
+`results/05_w2_mutation_controls.json`.
 
 | Mutation | Detector | Result |
 |---|---|---|
@@ -211,16 +224,19 @@ was promoted.
 |---|---|
 | Wave 1 corpus | 58 fixtures: 24 executed-passed, 0 failed, 23 adaptation-required, 11 unsupported; 114/114 assertions |
 | Wave 2 rolling audit | 86 controls: 82 pass / 4 fail (W2-F1–F4) |
-| Wave 2 targeted reattack | 29 controls: 21 pass / 8 fail (the same four defects) |
+| Wave 2 targeted reattack (pre-repair) | 29 controls: 21 pass / 8 fail (the four defects) |
+| Wave 2 targeted reattack (published repair) | 28 controls: 27 pass / 1 fail (W2-F3 residual) |
 | Mutation controls | 4/4 detected |
-| Wave 3 controls | 24: 20 pass / 4 fail (I14 range, replay binding ×2, I22 absent) |
+| Wave 3 controls (both SHAs) | 24: 20 pass / 4 fail (I14 range, replay binding ×2, I22 absent) |
 | I20 | prior 13 preserved; 6 new validated |
 
 ---
 
 ## 7. Wave 3 independent verification
 
-`results/06_wave3_controls.json` (24 controls, 20 pass).
+`results/06_wave3_controls.json` and, at the published repair,
+`results/repair_9aaeedbe5/06_wave3_controls.json` — **24 controls, 20 pass at
+both SHAs**. The repair did not change any Wave 3 verdict.
 
 ### I14 — range classification (open gap)
 
@@ -275,10 +291,11 @@ Wave 3 canonical bundle exists.
 
 **NOT READY.**
 
-Wave 1 reconciles on its retained copies, but Wave 2 has no published repair,
-the four defects reproduce, Wave 3 has an open range-classification gap and an
-open replay-binding gap, I22 does not exist, and no canonical Wave 2/3 bundle
-has been published. No gate is earned by this package.
+Wave 1 reconciles on its retained copies and the published repair closes three
+of the four Wave 2 defects. But W2-F3 still turns an observed scope into a
+scope-level absence, Wave 3 still has an open range-classification gap and an
+open replay-binding gap, I22 does not exist, and no Wave 2 or Wave 3 canonical
+bundle has been published. No gate is earned by this package.
 
 ---
 
@@ -292,9 +309,15 @@ B5_P3_ANCHOR=<repo>/.p3-r6-evidence/final-canonical-r3/bundle/p3-r6-final-r3/col
 B5_W1_COLLECTION=<wave1 worktree>/…/canonical_runs/b5-wave1-r1/collection.json \
 B5_REPO=<repo> python probes/probe_w1_canonical.py
 
-# W2 reattack against a CLEAN export of the candidate (e72895ae8)
-B5_WAVE2_LAB=<export>/ B5_PRIOR=<prior probe.py.txt> \
+# W2 reattack against a CLEAN export of a pinned SHA (target or repair)
+B5_WAVE2_LAB=<export>/ B5_PRIOR=<prior probe.py.txt> B5_OUT=<dir> \
+B5_REPAIR_SHA=<sha> B5_TARGET_CANDIDATE=<sha> B5_BRANCH_HEAD=<sha> \
 python probes/probe_w2_reattack.py
+
+# Wave 3 at the same export
+B5_WAVE2_LAB=<export>/ B5_MANIFEST=<approval_manifest.json> \
+B5_PRIOR=<prior probe.py.txt> B5_OUT=<dir> B5_CANDIDATE=<sha> \
+python probes/probe_w3.py
 
 # mutation controls against the pinned pending-repair snapshot
 B5_BASE_LAB=<repair snapshot root> B5_PRIOR=<prior probe.py.txt> \
@@ -331,14 +354,17 @@ the capture script.
 | `results/01_reference_lock.json` | SHAs, refs, candidate provenance, pending-repair pins |
 | `results/02_wave1_canonical_reconciliation.json` | 25 reconciliation checks |
 | `results/03_one_node_difference.json` | the exact differing node and condition |
-| `results/04_w2_reattack.json` | 29 controls against the published candidate |
-| `results/05_w2_mutation_controls.json` | 4 mutations, 4 detections |
+| `results/04_w2_reattack.json` | 29 controls against pre-repair `e72895ae8` |
+| `results/repair_9aaeedbe5/04_w2_reattack.json` | 28 controls against published repair `9aaeedbe5` |
+| `results/repair_9aaeedbe5/06_wave3_controls.json` | 24 Wave 3 controls at `9aaeedbe5` |
+| `results/05_w2_mutation_controls.json` | 4 mutations, 4 detections (snapshot baseline) |
+| `results/repair_9aaeedbe5/05_w2_mutation_controls.json` | 4 mutations, 4 detections (published-repair baseline) |
 | `results/06_wave3_controls.json` | 24 Wave 3 controls |
 | `results/07_i20_capture_r3.json` | 6 new captures, prior 13 preserved |
 | `results/08_golden_fixture_matrix.json` | review matrix |
 | `results/09_dependencies_and_i23.json` | dependencies and NOT_READY recommendation |
-| `results/pending_repair_uncommitted.diff` / `.sha256` | the unpublished repair as captured |
-| `results/pending_repair_preview/04_w2_reattack.json` | preview against uncommitted bytes (not ratified) |
+| `results/pending_repair_uncommitted.diff` / `.sha256` | the repair bytes as first captured (later published as `9aaeedbe5`) |
+| `results/pending_repair_preview/04_w2_reattack.json` | preview against those bytes; superseded by the official run for content, retained for provenance |
 | `EVIDENCE_DIR.sha256` | digest manifest over this package |
 
 ---
@@ -349,9 +375,9 @@ the capture script.
 one-node difference is explained exactly — but its restoration and JUnit
 artifacts are not retained where the record says they are.**
 
-**Wave 2 is not closed.** The four defects reproduce under corrected attacks;
-the localized repair is still uncommitted, and its current form would create a
-scope-level absence for a scope that produced a row.
+**Wave 2 is closed except F3.** At the published `9aaeedbe5`, F1, F2 and F4
+pass every targeted control; F3 delivers a typed reason but still does so
+through a scope-level absence for a scope that produced a row.
 
 **Wave 3 narrows the readiness picture.** Custody refusal and I08 methodology
 behave correctly and fail closed. I14 range classification, record-specific

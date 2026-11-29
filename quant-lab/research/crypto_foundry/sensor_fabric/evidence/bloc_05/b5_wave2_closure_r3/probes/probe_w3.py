@@ -358,7 +358,7 @@ def main():
     payload = {
         "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
         "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS",
-        "candidate": "e72895ae8142e7d91242219dcdda563da2bae738",
+        "candidate": os.environ.get("B5_CANDIDATE", "e72895ae8142e7d91242219dcdda563da2bae738"),
         "controls_total": len(RESULTS),
         "controls_passed": passed,
         "controls_failed": len(RESULTS) - passed,

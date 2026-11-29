@@ -1,0 +1,81 @@
+{
+  "all_detected": true,
+  "baseline": {
+    "base_lab": "C:\\tmp\\b5-wave3-audit\\candidate-9aaeedbe5",
+    "kind": "PUBLISHED_REPAIR_CLEAN_EXPORT",
+    "note": "clean git-archive export of the published repair commit; the four product modules are byte-identical to the earlier pinned snapshot",
+    "published_sha": "9aaeedbe58f3818edbf350e4492c3679e61871f6"
+  },
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "law": "each weakening must make its named detector FAIL; a green detector under a mutation indicts the detector",
+  "mutations": [
+    {
+      "detected": true,
+      "detector": "W2-F1-01",
+      "detector_observed": "ACCEPTED",
+      "detector_status": "FAIL",
+      "expected_detector": "FAIL (duplicate tuple accepted)",
+      "file": "src/crypto_sensor_fabric/normalization/generation/models.py",
+      "id": "MUT-A",
+      "module_provenance": [
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-a-0tkb4gkl\\src\\crypto_sensor_fabric\\normalization\\generation\\__init__.py",
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-a-0tkb4gkl\\src\\crypto_sensor_fabric\\normalization\\query\\boundary.py"
+      ],
+      "module_provenance_ok": true,
+      "mutated_file_sha256": "c1a192d9beea614bdc625e231ed2447b2f9236eee0afc5eec08fe888a624308d",
+      "probe_exit": 1,
+      "title": "restore the duplicate-provider tautology"
+    },
+    {
+      "detected": true,
+      "detector": "W2-F2-04",
+      "detector_observed": "state=VERIFIED, failures=[]",
+      "detector_status": "FAIL",
+      "expected_detector": "FAIL (tampered counts verify clean)",
+      "file": "src/crypto_sensor_fabric/normalization/generation/writer.py",
+      "id": "MUT-B",
+      "module_provenance": [
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-b-6u6fmx34\\src\\crypto_sensor_fabric\\normalization\\generation\\__init__.py",
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-b-6u6fmx34\\src\\crypto_sensor_fabric\\normalization\\query\\boundary.py"
+      ],
+      "module_provenance_ok": true,
+      "mutated_file_sha256": "a4ba1c7cb62918f9cad65ac4a8d02286bfee02e25d2edb4c53433e4272b8ecfb",
+      "probe_exit": 1,
+      "title": "remove row-derived accounting verification"
+    },
+    {
+      "detected": true,
+      "detector": "W2-F3-03",
+      "detector_observed": "absences=[]",
+      "detector_status": "FAIL",
+      "expected_detector": "FAIL (no typed row-level exclusion)",
+      "file": "src/crypto_sensor_fabric/normalization/query/boundary.py",
+      "id": "MUT-C",
+      "module_provenance": [
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-c-85zt7noy\\src\\crypto_sensor_fabric\\normalization\\generation\\__init__.py",
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-c-85zt7noy\\src\\crypto_sensor_fabric\\normalization\\query\\boundary.py"
+      ],
+      "module_provenance_ok": true,
+      "mutated_file_sha256": "d5cb8067eb9863acc77c8a8211bf13900169e58c6b10268a6175d9c460c79ef0",
+      "probe_exit": 1,
+      "title": "suppress typed withholding"
+    },
+    {
+      "detected": true,
+      "detector": "W2-F4-01",
+      "detector_observed": "[('BINANCE', 'OKX'), ('OKX', 'BINANCE')]",
+      "detector_status": "FAIL",
+      "expected_detector": "FAIL (fabricated cross-term absences)",
+      "file": "src/crypto_sensor_fabric/normalization/query/boundary.py",
+      "id": "MUT-D",
+      "module_provenance": [
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-d-pi28qu8e\\src\\crypto_sensor_fabric\\normalization\\generation\\__init__.py",
+        "C:\\Users\\wifik\\AppData\\Local\\Temp\\b5audit-mut-d-pi28qu8e\\src\\crypto_sensor_fabric\\normalization\\query\\boundary.py"
+      ],
+      "module_provenance_ok": true,
+      "mutated_file_sha256": "1322b4c05cf8dff2c214842e3e367b11c6351a22512b70985b0d90d5fb12c139",
+      "probe_exit": 1,
+      "title": "restore Cartesian-product scope construction"
+    }
+  ]
+}

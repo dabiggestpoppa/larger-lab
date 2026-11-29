@@ -439,38 +439,44 @@ def main():
     f3()
     f4()
     passed = sum(1 for r in RESULTS if r["status"] == "PASS")
-    defects = {
-        "W2-F1": {"status": "OPEN_NO_REPAIR_PUBLISHED",
-                  "cause": "T1PartitionManifest._partition_laws: set(x) != set(x)",
-                  "effect": "declaring ('OKX','OKX') is accepted; the stated law is dead code"},
-        "W2-F2": {"status": "OPEN_NO_REPAIR_PUBLISHED",
-                  "cause": "aggregate sum bound only; T1GenerationWriter.verify never re-derives "
-                           "replay/retrospective membership from rows",
-                  "effect": "a representable row is counted in both groups; persisted counts can be "
-                            "rewritten to a plausible but false 3/2 split and still verify"},
-        "W2-F3": {"status": "OPEN_NO_REPAIR_PUBLISHED",
-                  "cause": "query/boundary.py::_scope_absences skips scopes that produced a row",
-                  "effect": "a point-in-time withheld revision leaves no typed exclusion; only "
-                            "deferred_record_ids names it, with no reason"},
-        "W2-F4": {"status": "OPEN_NO_REPAIR_PUBLISHED",
-                  "cause": "query/boundary.py::_scope_absences crosses providers and venues",
-                  "effect": "two fabricated provider/venue absences are reported for a two-partition "
-                            "generation"},
-    }
+    repair_sha = os.environ.get("B5_REPAIR_SHA") or None
+    status_open = "OPEN_AT_PINNED_REPAIR" if repair_sha else "OPEN_NO_REPAIR_PUBLISHED"
+    status_closed = "CLOSED_AT_PINNED_REPAIR"
+    defects = {}
+    for defect, cause in (
+        ("W2-F1", "T1PartitionManifest._partition_laws: set(x) != set(x)"),
+        ("W2-F2", "aggregate sum bound only; T1GenerationWriter.verify never re-derives "
+                   "replay/retrospective membership from rows"),
+        ("W2-F3", "query/boundary.py::_scope_absences skips scopes that produced a row"),
+        ("W2-F4", "query/boundary.py::_scope_absences crosses providers and venues"),
+    ):
+        mine = [r for r in RESULTS if r["check_id"].startswith(defect)]
+        failed = [r["check_id"] for r in mine if r["status"] != "PASS"]
+        defects[defect] = {
+            "status": status_closed if not failed else status_open,
+            "pre_repair_cause": cause,
+            "controls": len(mine), "failing_controls": failed,
+        }
     payload = {
         "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
-        "target_candidate": "e72895ae8142e7d91242219dcdda563da2bae738",
-        "wave2_branch_head": "3cb0c667740b0d4144cb2c2141565bb6704fed02 (docs/evidence only; "
-                            "product bytes equal e72895ae8)",
-        "repair_published": False,
+        "target_candidate": os.environ.get("B5_TARGET_CANDIDATE",
+                                           "e72895ae8142e7d91242219dcdda563da2bae738"),
+        "wave2_branch_head": os.environ.get(
+            "B5_BRANCH_HEAD",
+            "3cb0c667740b0d4144cb2c2141565bb6704fed02 (docs/evidence only; product bytes equal e72895ae8)"),
+        "repair_published": bool(repair_sha),
+        "pinned_repair": repair_sha,
         "controls_total": len(RESULTS),
         "controls_passed": passed,
         "controls_failed": len(RESULTS) - passed,
         "controls": RESULTS,
         "defects": defects,
-        "note": "Because no repair is published, these controls cannot certify closure. They "
-                "re-measure the published candidate with corrected formulations and define the "
-                "acceptance tests a localized repair must satisfy.",
+        "note": ("Controls run against a clean export of the pinned published repair; a passing "
+                 "control set is the closure evidence, and any failing control names the residual."
+                 if repair_sha else
+                 "Because no repair is published, these controls cannot certify closure. They "
+                 "re-measure the published candidate with corrected formulations and define the "
+                 "acceptance tests a localized repair must satisfy."),
     }
     (OUT / "04_w2_reattack.json").write_text(
         json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

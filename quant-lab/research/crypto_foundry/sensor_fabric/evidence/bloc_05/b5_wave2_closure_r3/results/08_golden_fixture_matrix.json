@@ -98,19 +98,19 @@
   "totals": {
     "defects_closed_this_round": [
       "W1-CANONICAL-RECONCILIATION",
-      "W1-ONE-NODE-DIFFERENCE"
-    ],
-    "defects_open": [
+      "W1-ONE-NODE-DIFFERENCE",
       "W2-F1",
       "W2-F2",
-      "W2-F3",
-      "W2-F4",
+      "W2-F4"
+    ],
+    "defects_open": [
+      "W2-F3-RESIDUAL",
       "W3-I14-RANGE",
       "W3-REPLAY-BINDING",
-      "W2-R3-F3-RESIDUAL"
+      "W3-I22"
     ],
-    "independent_controls_passed": 45,
-    "independent_controls_this_round": 57
+    "independent_controls_passed": 51,
+    "independent_controls_this_round": 56
   },
   "wave2": {
     "controls": 86,
@@ -127,6 +127,20 @@
       "total": 4
     },
     "passed": 82,
+    "published_repair": {
+      "controls": 28,
+      "defects": {
+        "W2-F1": "CLOSED_AT_PINNED_REPAIR",
+        "W2-F2": "CLOSED_AT_PINNED_REPAIR",
+        "W2-F3": "OPEN_AT_PINNED_REPAIR",
+        "W2-F4": "CLOSED_AT_PINNED_REPAIR"
+      },
+      "failed": 1,
+      "passed": 27,
+      "pinned_sha": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+      "wave3_controls": 24,
+      "wave3_passed": 20
+    },
     "targeted_reattack": {
       "controls": 29,
       "failed": 8,

@@ -3,22 +3,19 @@
   "target": "B5_WAVE2_TARGETED_ACCEPTANCE_AND_WAVE3_VERIFICATION_PROGRESS",
   "i23_readiness": {
     "recommendation": "NOT_READY",
-    "one_line": "The Wave 1 regression reconciles, but Wave 2 has no published repair, Wave 3 range/replay gaps remain open, I22 does not exist, and no Wave 2 or Wave 3 canonical bundle has been published.",
+    "one_line": "Wave 1 reconciles and the published repair closes W2-F1/F2/F4, but W2-F3 carries its typed reason in a scope-absence slot for an observed scope, the Wave 3 range and replay-binding gaps remain open, I22 does not exist, and no Wave 2 or Wave 3 canonical bundle has been published.",
     "blocking_items": [
-      "W2-F1 no published repair: duplicate source_provider_set still accepted",
-      "W2-F2 no published repair: verify does not re-derive replay/retrospective counts from rows",
-      "W2-F3 no published repair: a point-in-time withheld revision leaves no typed row-level exclusion",
-      "W2-F4 no published repair: provider x venue Cartesian-product absences are fabricated",
+      "W2-F3 residual at 9aaeedbe5: the typed REVISION_NOT_YET_KNOWN reason is delivered as a scope absence for a scope that produced rows",
       "W3-I14 no range classification: one range update has two verdicts depending on the token",
       "W3 replay binding: the query boundary keys on one global Boolean, not per-record evidence",
       "I22 not implemented; nothing to reproduce",
       "custody-source authority contract OPERATOR_CUSTODY_SOURCE_AUTHORITY_RECORD_V1 unresolved",
       "provider approval root empty; no semantic admission is possible",
-      "no canonical Wave 2 or Wave 3 execution bundle exists to reconcile"
+      "no canonical Wave 2 or Wave 3 execution bundle exists to reconcile",
+      "no published Wave 2 anchor run at 9aaeedbe5; the repair is covered by targeted controls only"
     ],
     "what_would_change_the_recommendation": [
-      "Agent 1 publishes a committed localized repair for W2-F1..F4 and this audit re-runs 04_w2_reattack.json against the pinned SHA with 0 failed controls",
-      "the pending-repair residual (an observed scope reported as a scope-level absence) is removed while the typed row-level exclusion is kept",
+      "the W2-F3 residual at 9aaeedbe5 is removed: the typed row-level exclusion must be carried outside the scope-absence list, so an observed scope never appears as an absence while the withheld record stays named",
       "I14 gains a range member or a frozen token convention, and the range update classifies identically under both tokens",
       "the query boundary consumes per-record replay-binding evidence instead of REPLAY_RECORD_BINDING_ESTABLISHED alone",
       "I22 is authorized and implemented, with a committed offline replay artifact",
