@@ -288,12 +288,13 @@ def run_budget_plan(plan_obj, *, run_id=RUN_ID, budget_id=BUDGET_ID, created_at=
     )
 
 
-def plan_bound_owner(plan_obj, *, clock=lambda: NOW, monotonic=None):
+def plan_bound_owner(plan_obj, *, clock=lambda: NOW, monotonic=None, witness=None):
     """Shared run budget owner bound to the plan's immutable budget."""
     return InMemoryRunBudgetOwner(
         plan=run_budget_plan(plan_obj),
         clock=clock,
         monotonic=monotonic,
+        witness=witness,
     )
 
 
@@ -347,7 +348,7 @@ def make_grant(
     )
 
 
-def authority_with(store=None, trusted_issuer=TRUSTED_ISSUER, clock=NOW):
+def authority_with(store=None, trusted_issuer=TRUSTED_ISSUER, clock=NOW, witness=None):
     return TrustedExternalEgressAuthority(
         grant_store=store,
         trusted_issuer=trusted_issuer,
@@ -355,6 +356,7 @@ def authority_with(store=None, trusted_issuer=TRUSTED_ISSUER, clock=NOW):
         authority_policy_id=AUTHORITY_POLICY_ID,
         authority_policy_version=AUTHORITY_POLICY_VERSION,
         clock=lambda: clock,
+        witness=witness,
     )
 
 
@@ -443,6 +445,7 @@ def wired_adapter(
     grant_digest=None,
     ceilings=None,
     shared_owner=None,
+    witness=None,
 ):
     """Fully A-002-wired adapter: authentic issuer, exact grant, scoped budget.
 
@@ -484,7 +487,9 @@ def wired_adapter(
             )
         )
 
-    auth = authority_with(store=store, trusted_issuer=TRUSTED_ISSUER, clock=clock)
+    auth = authority_with(
+        store=store, trusted_issuer=TRUSTED_ISSUER, clock=clock, witness=witness
+    )
     if shared_owner is not None:
         # Share one run budget owner across adapters (same run identity).
         owner = shared_owner
@@ -496,7 +501,7 @@ def wired_adapter(
         # C03: the run budget is the plan's own immutable ceiling vector, so
         # the per-source floor(share x ceiling) quotas are the ones the plan
         # declared.
-        owner = plan_bound_owner(plan_obj, clock=lambda: clock)
+        owner = plan_bound_owner(plan_obj, clock=lambda: clock, witness=witness)
     return GitHubDiscoveryAdapter(
         transport=transport,
         authority_provider=FakeAuthorityProvider(),
@@ -509,6 +514,7 @@ def wired_adapter(
         budget_id=BUDGET_ID,
         acting_principal=ACTING_PRINCIPAL,
         cost_usd_per_call=cost_usd_per_call,
+        witness=witness,
     )
 
 

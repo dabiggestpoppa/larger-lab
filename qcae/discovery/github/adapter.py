@@ -259,6 +259,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         authority_domain: str = "qcae-external-egress",
         acting_principal: Optional[str] = None,
         cost_usd_per_call: Optional[float] = None,
+        witness=None,
     ) -> None:
         if not acting_principal or not str(acting_principal).strip():
             raise QcaeValidationError(
@@ -278,6 +279,10 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         self._authority_domain = authority_domain
         self._acting_principal = str(acting_principal)
         self._cost_usd_per_call = cost_usd_per_call
+        # Optional shared execution witness (T01): the adapter records its own
+        # boundary events into the same recorder the authority, budget owner
+        # and admission boundary use.
+        self._witness = witness
 
         # No adapter-local budget accounting: every ceiling and source quota is
         # enforced by the shared run budget owner. This flag records only
@@ -941,6 +946,19 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             attempt_id=None,
         )
         attempt_id = reservation_id
+        # Order is normative: reserve -> consume the one-use page admission ->
+        # mark the reservation DISPATCHED -> enter transport.
+        admission = build_page_admission(
+            authorization,
+            attempt_id=attempt_id,
+            reservation_id=reservation_id,
+            page_cursor=str(page),
+            page_size=page_size,
+            created_at=self._clock(),
+        )
+        consumed = consume_admission(
+            admission, consumed_at=self._clock(), witness=self._witness
+        )
         dispatch_id = self._budget_owner.dispatch(reservation_id, attempt_id)
         if self._budget_owner.standing(reservation_id) is not RunBudgetOwner.State.DISPATCHED:  # type: ignore[attr-defined]
             raise RuntimeError(
@@ -950,15 +968,6 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         # authoritative call spend. This flag only records that the logical
         # query reached dispatch at all.
         self._page_dispatched = True
-        admission = build_page_admission(
-            authorization,
-            attempt_id=attempt_id,
-            reservation_id=reservation_id,
-            page_cursor=str(page),
-            page_size=page_size,
-            created_at=self._clock(),
-        )
-        consumed = consume_admission(admission, consumed_at=self._clock())
         return (reservation_id, dispatch_id, timeout_seconds), consumed
 
     def _settle_page(
@@ -1553,6 +1562,18 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
 
             pages_inspected += 1
             raw_refs.append(_sha_of_body(response.body))
+            from qcae.core.external_egress.witness import record as _record
+
+            _record(
+                self._witness,
+                "transport",
+                "outcome_recorded",
+                surface=kind,
+                status_code=response.status_code,
+                page_cursor=str(page),
+                reservation_id=admission.reservation_id,
+                attempt_id=admission.attempt_id,
+            )
 
             # C06: distinguish AUTH_FAILURE (access denial) from RATE_LIMITED
             # (exhausted provider allowance). 401 is always AUTH_FAILURE. 403 is
@@ -1785,6 +1806,20 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             page_size=per_page,
             attempt_id=admission.attempt_id,
             reservation_id=admission.reservation_id,
+        )
+        from qcae.core.external_egress.witness import record as _record
+
+        _record(
+            self._witness,
+            "transport",
+            "transport_entered",
+            surface=surface.value,
+            endpoint=admission.endpoint,
+            page_cursor=str(page),
+            page_size=per_page,
+            reservation_id=admission.reservation_id,
+            attempt_id=admission.attempt_id,
+            timeout_seconds=timeout_seconds,
         )
         if kind == "repository":
             return self._transport.repository_search(

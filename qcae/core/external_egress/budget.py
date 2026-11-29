@@ -322,7 +322,13 @@ class InMemoryRunBudgetOwner:
         plan_id: str = "",
         budget_id: str = "",
         plan: Optional[RunBudgetPlan] = None,
+        witness=None,
     ) -> None:
+        # Optional shared execution witness (T01). The owner records its own
+        # reserve/dispatch/settle events into the same recorder the authority,
+        # admission boundary and transport use, so chronology across
+        # components is observed rather than reconstructed.
+        self._witness = witness
         if plan is not None:
             plan.validate()
             if ceilings is not None:
@@ -695,6 +701,21 @@ class InMemoryRunBudgetOwner:
                     if dim in _METER_DIMENSIONS:
                         continue
                     source_out[dim] = source_out.get(dim, 0.0) + amt
+            from qcae.core.external_egress.witness import record as _record
+
+            _record(
+                self._witness,
+                "budget",
+                "page_reserved",
+                run_id=run_id,
+                plan_id=plan_id,
+                budget_id=budget_id,
+                source_class=source_class or "",
+                execution_id=execution_id or "",
+                reservation_id=reservation_id,
+                attempt_id=attempt_id,
+                quantities={k.value: v for k, v in normalized.items()},
+            )
             return reservation_id
 
     def dispatch(self, reservation_id: str, attempt_id: str) -> str:
@@ -736,6 +757,16 @@ class InMemoryRunBudgetOwner:
             )
             dispatched.validate()
             self._reservations[reservation_id] = dispatched
+            from qcae.core.external_egress.witness import record as _record
+
+            _record(
+                self._witness,
+                "budget",
+                "reservation_dispatched",
+                reservation_id=reservation_id,
+                attempt_id=attempt_id,
+                dispatch_id=f"disp-{reservation_id}",
+            )
             return f"disp-{reservation_id}"
 
     def settle(
@@ -852,6 +883,19 @@ class InMemoryRunBudgetOwner:
             )
             settled.validate()
             self._reservations[reservation_id] = settled
+            from qcae.core.external_egress.witness import record as _record
+
+            _record(
+                self._witness,
+                "budget",
+                "reservation_settled",
+                reservation_id=reservation_id,
+                dispatch_id=dispatch_id,
+                outcome=outcome,
+                actual_quantities={
+                    dim.value: amt for dim, amt in normalized.items()
+                },
+            )
             return f"settled-{reservation_id}"
 
     def cancel(self, reservation_id: str, reason: str) -> str:

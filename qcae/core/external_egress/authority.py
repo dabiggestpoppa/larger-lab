@@ -149,7 +149,11 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
         authority_policy_id: str,
         authority_policy_version: str,
         clock,
+        witness=None,
     ) -> None:
+        # Optional shared execution witness (T01): the authority records its
+        # own decide/validate/standing events into the run's single recorder.
+        self._witness = witness
         self._store = grant_store
         self._trusted_issuer = trusted_issuer
         self._authority_domain = authority_domain
@@ -188,6 +192,17 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
         """
         decision_id = "egrdec-" + sha256_of(envelope.digest())[:16]
         now = self._clock()
+        from qcae.core.external_egress.witness import record as _record
+
+        _record(
+            self._witness,
+            "authority",
+            "envelope_authorized",
+            envelope_id=envelope.envelope_id,
+            envelope_digest=envelope.digest(),
+            surface=envelope.search_surface.value,
+            run_id=envelope.execution_id,
+        )
 
         # Unconfigured -> deny (no trust root, no issuer).
         if not self._is_configured():
@@ -337,6 +352,19 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
             authority_policy_id=self._authority_policy_id,
             authority_policy_version=self._authority_policy_version,
         )
+        from qcae.core.external_egress.witness import record as _record
+
+        _record(
+            self._witness,
+            "authority",
+            "decision_validated",
+            envelope_id=envelope.envelope_id,
+            decision_id=getattr(decision, "decision_id", ""),
+            decision_digest=decision.digest(),
+            issued_at=decision.issued_at,
+            expiry=decision.expiry,
+            envelope_deadline=envelope.deadline_utc,
+        )
 
     def check_standing(
         self,
@@ -387,6 +415,16 @@ class TrustedExternalEgressAuthority(ExternalEgressAuthority):
             expected = self._grant_decision(envelope, grant)
             if expected.digest() != decision_digest:
                 return False
+        from qcae.core.external_egress.witness import record as _record
+
+        _record(
+            self._witness,
+            "authority",
+            "standing_verified",
+            envelope_id=envelope_id,
+            decision_id=decision_id,
+            decision_digest=decision_digest,
+        )
         now = self._clock()
         if not grant.is_standing(now):
             return False

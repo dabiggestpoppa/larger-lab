@@ -133,11 +133,35 @@ def build_page_admission(
 
 
 def consume_admission(
-    admission: ExternalEgressAdmission, *, consumed_at: str
+    admission: ExternalEgressAdmission,
+    *,
+    consumed_at: str,
+    witness=None,
 ) -> ExternalEgressAdmission:
-    """Consume a page admission exactly once, immediately before dispatch."""
+    """Consume a page admission exactly once, immediately before dispatch.
+
+    When a shared execution witness is configured the consumption is recorded
+    here, at the admission boundary itself, so the recorded order is observed
+    rather than reconstructed by a caller.
+    """
     admission.validate()
-    return admission.consume(consumed_at)
+    consumed = admission.consume(consumed_at)
+    if witness is not None:
+        witness.record(
+            "admission",
+            "admission_consumed",
+            envelope_id=admission.envelope_id,
+            envelope_digest=admission.envelope_digest,
+            decision_id=admission.decision_id,
+            decision_digest=admission.decision_digest,
+            surface=admission.search_surface.value,
+            page_cursor=admission.page_cursor,
+            page_size=admission.page_size,
+            reservation_id=admission.reservation_id,
+            attempt_id=admission.attempt_id,
+            consumed_at=consumed.consumed_at,
+        )
+    return consumed
 
 
 def assert_admission_authorizes(
