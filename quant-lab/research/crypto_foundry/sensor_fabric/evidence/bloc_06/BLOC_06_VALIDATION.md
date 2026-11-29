@@ -49,8 +49,8 @@ Every checkpoint is one commit; exact-path staging throughout.
 | I17 | `79d27724d` | recorded-state boundary with no provider I/O |
 | I18 | `4c8855d03` | deterministic evidence summaries and canonical sensor assembly |
 | I19 | `a64dfcb8d` | adversarial, property and determinism controls |
-| I20 | this document's commit | bounded acceptance evidence |
-| I21 | the following commit | bounded handoff and dependency inventory |
+| I20 | `16bd2f354` | bounded acceptance evidence |
+| I21 | branch tip (the commit adding §10) | bounded handoff and dependency inventory |
 
 **Ordering deviation, disclosed:** I10 was authored and committed before I09 because
 the quarantine mechanism depends only on I04/I05 and did not consume any I09 output.
@@ -239,3 +239,56 @@ Outstanding Bloc 5 authority and evidence dependencies:
 3. **`QualityVector.score()` maps dimension to field explicitly.** Two frozen
    dimension names (`PIT_VALIDITY`, `IDENTITY_CONFIDENCE`) do not follow the
    `*_score` pattern; a mechanical transform raised.
+
+---
+
+## 10. Bounded handoff (I21)
+
+### 10.1 Handoff contract
+
+Bloc 6 hands T2 exactly one object per window: `T2Eligibility`, and it carries the
+five F22 version carriers with it. A consumer may:
+
+- read `eligible_source_ids` / `eligible_independent_groups` to know **which**
+  evidence is usable and how much of it is independent;
+- read `allowed_operations` to know **what arithmetic** the set supports
+  (`VENUE_LOCAL_FEATURES`, `CROSS_VENUE_BREADTH`, `CROSS_VENUE_CONSENSUS`,
+  `CROSS_VENUE_DISPERSION`, `NOTIONAL_SUM`, `WEIGHTED_AGGREGATION`,
+  `CORROBORATION_ONLY`);
+- read `reconciliation_state`, `semantic_compatibility` and `quality_mode` to know
+  the reason for any restriction.
+
+A consumer may **not** recover a cross-venue value from Bloc 6: no numeric
+cross-venue field exists in `T2Eligibility`, `CrossProviderReconciliation` or any
+other Bloc 6 decision model. `NOTIONAL_SUM` is a permission, not a number.
+
+### 10.2 Remaining-dependency inventory
+
+| Dependency | Owner | State |
+| --- | --- | --- |
+| Bloc 5 scope seals re-based or superseded by a Bloc 6 audit | Bloc 5 owner | open — blocks a green full-suite run (§5.2) |
+| Independent acceptance of this ladder | Agent 2 / acceptance owner | pending — no package exists |
+| Real-data admission and provider-data approval | operator | not granted |
+| Real T1 corpus with verified PIT lineage | Bloc 5 | absent; all batches synthetic |
+| Bloc 5 real historical acceptance (`BLOCKED` gate) | Bloc 5 owner | unchanged |
+| Cache-warming / persistence of quality decisions | Bloc 6 follow-on | not authorised; decisions are pure and recomputable |
+
+### 10.3 Explicit non-authorisations
+
+This build does **not** authorise: Bloc 7 work, live trading or capital authority,
+economic composite construction, provider network access, credential use, data-source
+approval, admission activation, or any claim of real historical coverage. It also does
+not reopen accepted Bloc 5 mechanisms; no Bloc 1–5 production source changed.
+
+### 10.4 How to reproduce
+
+```bash
+cd quant-lab
+PYTHONPATH=src python -m pytest tests/crypto_sensor_fabric/quality -q          # 230 passed
+PYTHONPATH=src python tests/crypto_sensor_fabric/quality/generate_evidence.py   # rewrites the 9 CSVs
+python -m pytest tests/crypto_sensor_fabric/quality/test_end_to_end_quality.py -q -k evidence
+# canonical (external artifacts, one worker, thread caps at 1)
+PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  PYTHONPATH=src python -m pytest tests/crypto_sensor_fabric -q -p no:cacheprovider \
+  --junitxml=/c/tmp/b6-canonical/i20/junit.xml
+```
