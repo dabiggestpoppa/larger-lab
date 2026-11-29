@@ -1,0 +1,193 @@
+{
+  "A_bounded_implementation_acceptance": {
+    "granted": false,
+    "open": [
+      {
+        "control": "T-07",
+        "observed": {
+          "refusals": [],
+          "rows": 2,
+          "verdicts": 0
+        },
+        "title": "one module Boolean cannot grant replay eligibility without a verdict"
+      },
+      {
+        "control": "T-22",
+        "observed": "no refusal",
+        "title": "economic substitution under an unchanged record id is refused"
+      }
+    ],
+    "positive_controls": {
+      "book_ranges": "range law: contiguous, gap, tail-only, reset and reversed range (T-16..T-21)",
+      "custody_bindings": "store and operating entity are enforced (T-14, T-15)",
+      "custody_order": "grant and revocation refuse identically in both orders (T-11, T-12)",
+      "cutoff": "a binding minted for another cutoff is refused (T-10)",
+      "duplicates": "duplicate identity refused, revisions selected as known then (T-24, T-26)",
+      "exclusions": "every excluded record is named with its own reason in one scope (T-01)",
+      "foreign_artifact": "an artifact the record does not prove is refused (T-09)",
+      "i22": "11/13 controls passed; two roots reproduce one digest",
+      "scopes": "observed scopes are not repeated as absences and partial filters do not invent an observed scope as absent (T-02, T-04, T-05)"
+    },
+    "why": "two residual challenges still succeed at the published commit"
+  },
+  "B_remaining_provider_evidence": {
+    "captures": 20,
+    "classification": {
+      "CAPTURE_INCOMPLETE": 1,
+      "DOCUMENTATION_INCOMPLETE": 18,
+      "UNSUPPORTED": 1
+    },
+    "executed": 12,
+    "explicit_unit_questions": [
+      "Kraken book-metric liquidity series: the payload states no size unit. It was executed as CONTRACTS only as a labelled reading and the classification stays DOCUMENTATION_INCOMPLETE; the unit was not inferred.",
+      "Kraken book-metric slippage series: the payload states no currency and 1,857 of 2,000 slippage1m points are null.",
+      "Gate basis capture: the payload carries no basis field at all, so nothing can be executed (CAPTURE_INCOMPLETE).",
+      "Kraken funding capture: the retained payload is a tickers page with result='success' and no funding-rate series.",
+      "Kraken book capture: the levels are not a price-ordered book (bids ascend from price 1 with 140 units), so no transformation was inferred."
+    ],
+    "native_preserved": 12,
+    "what_would_close_it": "an operator-ratified native-unit reading (I08) per provider field, plus the six missing contract-multiplier / payload documents"
+  },
+  "C_remaining_operator_authority": {
+    "custody": "no operator source record is admitted; every valid-looking grant still ends at INTEGRATION_REQUIRED",
+    "i08": "B5_I08_UNITS_V1 remains NOT_ADMITTED; the decision record is unsigned",
+    "replay": "no operator binding version is admitted; the mechanism reports CANDIDATE_IMPLEMENTED_NOT_ADMITTED",
+    "why_it_blocks": "A and D cannot be completed by engineering: the unit reading and the binding/custody admissions are operator signatures."
+  },
+  "D_i23_certification": {
+    "eligible": false,
+    "environmental": [
+      "no second host was available for I22"
+    ],
+    "reasons": [
+      "implementation: the global-Boolean replay grant survives (R2-F1)",
+      "implementation: economic substitution survives the factory guard (R2-F2)",
+      "evidence: no canonical bundle measures the published commit; the only Wave 4 bundle is RED at its parent (R2-P-F1)",
+      "authority: I08 units remain unadmitted, so no canonical unit interpretation is decided"
+    ]
+  },
+  "canonical": {
+    "checks": "20/21",
+    "collected": 5373,
+    "digest": "d287fe28c4b262499ec61d28615ade32e4f8a61c806d0c15c8e4fc1f2dfc97fd",
+    "exit_status": 1,
+    "failed": 2,
+    "guard_drift": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json"
+    ],
+    "junit_bijection": true,
+    "passed": 5360,
+    "skipped": 11
+  },
+  "categories": {
+    "Evidence": [
+      "R2-P-F1",
+      "R2-P-F2"
+    ],
+    "Frozen scope limitation": [
+      "R2-I22-F1",
+      "R2-B-F1"
+    ],
+    "Implementation": [
+      "R2-F1",
+      "R2-F2"
+    ],
+    "Provider evidence": [
+      "R2-I20-F1"
+    ]
+  },
+  "checks": {
+    "passed": 69,
+    "total": 75
+  },
+  "findings": [
+    {
+      "category": "Implementation",
+      "consequence": "The directed residual repair is not in the publication; the no-binding fallback is reachable and sufficient.",
+      "id": "R2-F1",
+      "observed": "flipping REPLAY_RECORD_BINDING_ESTABLISHED returns both rows with zero verdicts (T-07)",
+      "severity": "material",
+      "statement": "A single module Boolean still grants replay eligibility with no per-record binding verdict."
+    },
+    {
+      "category": "Implementation",
+      "consequence": "Deterministic identity does not commit to economic values, so the challenge the mission names succeeds.",
+      "id": "R2-F2",
+      "observed": "same t1_record_id, oi_native_value replaced by 999, published as a valid golden result (T-22)",
+      "severity": "material",
+      "statement": "The golden-replay factory guard compares record identity only, so economic substitution under an unchanged identity is accepted."
+    },
+    {
+      "category": "Evidence",
+      "consequence": "The shipped bytes have never been through the suite; the two RED tests do pass at the publication, but that is two tests, not the universe.",
+      "id": "R2-P-F1",
+      "observed": {
+        "bundle_measured": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+        "bundle_outcome": "RED (2 failures)",
+        "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+        "red_tests_pass_here": "2 passed in 0.84s"
+      },
+      "severity": "material",
+      "statement": "No canonical bundle measures the published commit."
+    },
+    {
+      "category": "Evidence",
+      "consequence": "The restoration claim (clean_after, verified) describes the run's tree, not the shipped tree; a consumer re-checking the guard baseline against the publication sees one drift.",
+      "id": "R2-P-F2",
+      "observed": {
+        "drifted": [
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json"
+        ],
+        "why": "the publication republished the I11R2 governance audit count, which sits under evidence/bloc_04"
+      },
+      "severity": "minor",
+      "statement": "The publication edits a file inside the bundle's own guard prefix after the baseline was taken."
+    },
+    {
+      "category": "Provider evidence",
+      "consequence": "No capture is READY: every executed one leaves a canonical field blocked on an unadmitted unit reading, and the unexecuted ones need a documented contract multiplier or a payload that carries the field.",
+      "id": "R2-I20-F1",
+      "observed": {
+        "classification": {
+          "CAPTURE_INCOMPLETE": 1,
+          "DOCUMENTATION_INCOMPLETE": 18,
+          "UNSUPPORTED": 1
+        },
+        "executed": 12
+      },
+      "severity": "material",
+      "statement": "Twelve of twenty captures now execute through their production normalizer; eight have no executable path."
+    },
+    {
+      "category": "Frozen scope limitation",
+      "consequence": "A golden expectation must pin order as well as content.",
+      "id": "R2-I22-F1",
+      "observed": "a permuted input list reproduces a different digest (I22-06)",
+      "severity": "minor",
+      "statement": "The I22 reproduction digest remains input-order sensitive."
+    },
+    {
+      "category": "Frozen scope limitation",
+      "consequence": "OI, funding, positioning, basis and book records cannot carry a binding at all, so replay eligibility for those families has no mechanism.",
+      "id": "R2-B-F1",
+      "observed": "record kinds: MECHANICAL_LIQUIDATION, MECHANICAL_TRADE (T-06b)",
+      "severity": "minor",
+      "statement": "The replay-binding vocabulary covers only TRADE and LIQUIDATION."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "Wave 1's JUnit, partition manifest and guard baseline remain unavailable; that historic limitation is preserved and was not re-investigated.",
+    "The Wave 3 reconciliation is accepted and was not repeated.",
+    "One host only: I22 cross-host reproduction is not demonstrated."
+  ],
+  "measured_commit": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+  "mission": "SENSOR-B5-WAVE4-FINAL-PINNED-ACCEPTANCE-R2",
+  "non_claims": [
+    "No production change, provider approval, manifest activation, authority admission, gate promotion, merge or Bloc 6 advancement.",
+    "A PREVIEW measurement is not acceptance evidence."
+  ],
+  "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+  "target_reported": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_NOT_READY_FOR_I23",
+  "target_requested": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

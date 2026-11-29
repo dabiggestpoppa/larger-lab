@@ -1,0 +1,175 @@
+{
+  "bundles_present": {
+    "b5-wave3-r1": {
+      "has_junit": true,
+      "measured_commit": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+      "test_outcome": "GREEN"
+    },
+    "b5-wave4-r1": {
+      "has_junit": true,
+      "measured_commit": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+      "test_outcome": "RED"
+    },
+    "canonical-p3-r1": {
+      "has_junit": true,
+      "measured_commit": "725fa4d1526dc08d27a1cacbb20c8275d40c8d22",
+      "test_outcome": "GREEN"
+    }
+  },
+  "checks": [
+    {
+      "check_id": "P-01",
+      "claim": "the publication commit exists and is the Wave 4 publication",
+      "expected": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+      "note": "",
+      "observed": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P-02",
+      "claim": "exactly six commits follow the Wave 3 publication",
+      "expected": "6",
+      "note": "",
+      "observed": "6",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P-03",
+      "claim": "the Wave 3 candidate is an ancestor (the lineage was not rewritten)",
+      "expected": "ancestor / exit 0",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "P-04",
+      "claim": "the commit after the measured one changes no production or test file",
+      "expected": "empty",
+      "note": "",
+      "observed": "empty",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P-05",
+      "claim": "the only non-bundle change in the publication is the governance artifact",
+      "expected": [
+        ".../BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json"
+      ],
+      "note": "",
+      "observed": [
+        "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check_id": "P-06",
+      "claim": "that change is the single republished count line",
+      "expected": "1 insertion / 1 deletion",
+      "note": "",
+      "observed": "1\t1\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json",
+      "status": "PASS"
+    },
+    {
+      "check_id": "P-07",
+      "claim": "the two governance tests now pass at the publication",
+      "expected": "2 passed / exit 0",
+      "note": "",
+      "observed": {
+        "exit": 0,
+        "summary": "2 passed in 0.84s"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "P-08",
+      "claim": "a canonical bundle exists for the commit that was published",
+      "expected": "at least one bundle measured at the publication",
+      "note": "",
+      "observed": {
+        "at_publication": "none",
+        "bundles": {
+          "b5-wave3-r1": {
+            "has_junit": true,
+            "measured_commit": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+            "test_outcome": "GREEN"
+          },
+          "b5-wave4-r1": {
+            "has_junit": true,
+            "measured_commit": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+            "test_outcome": "RED"
+          },
+          "canonical-p3-r1": {
+            "has_junit": true,
+            "measured_commit": "725fa4d1526dc08d27a1cacbb20c8275d40c8d22",
+            "test_outcome": "GREEN"
+          }
+        }
+      },
+      "status": "FAIL"
+    }
+  ],
+  "checks_passed": 7,
+  "checks_total": 8,
+  "commits_since_wave3": [
+    "b9bb1dd73 B5-W4: republish the tracked-Python count after the new tests became tracked",
+    "98127bebd B5-W4: reconcile the governance inventories and publish the raw handoff",
+    "929b455a1 B5-W4: run the I22 reproduction over the whole chain",
+    "b458a9c32 B5-W4: complete the replay binding and custody source contracts",
+    "1b1f0ac44 B5-W4: state the book sequence law over ranges, not endpoints",
+    "5bfe454a3 B5-W4: make a record exclusion distinct from a scope absence",
+    "8744ae6fd B5-W3: publish the Wave 3 evidence package and its canonical run"
+  ],
+  "findings": [
+    {
+      "consequence": "The shipped tree is one governance line away from a RED run. The two failing tests do pass here, but the suite has never been executed over the bytes that were published, so 'the publication is green' is asserted, not measured.",
+      "id": "R2-P-F1",
+      "observed": {
+        "bundles": {
+          "b5-wave3-r1": {
+            "has_junit": true,
+            "measured_commit": "ba714debd6bfb454fdb6461232fcb9e2c5980235",
+            "test_outcome": "GREEN"
+          },
+          "b5-wave4-r1": {
+            "has_junit": true,
+            "measured_commit": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+            "test_outcome": "RED"
+          },
+          "canonical-p3-r1": {
+            "has_junit": true,
+            "measured_commit": "725fa4d1526dc08d27a1cacbb20c8275d40c8d22",
+            "test_outcome": "GREEN"
+          }
+        },
+        "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96"
+      },
+      "severity": "missing evidence",
+      "statement": "No canonical bundle measures the published commit."
+    }
+  ],
+  "known_good_before_publication": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "measured_by_the_published_bundle": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+  "non_bundle_delta": [
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json"
+  ],
+  "product_tree_delta": [],
+  "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+  "published_bundle": {
+    "covers_the_publication": false,
+    "measured_commit": "98127bebd15d0f6149f06426c59f2d2d5e9414e1",
+    "outcome": "RED (2 failures, 5,360 passed, 11 skipped, 5,373 collected)",
+    "run": "b5-wave4-r1",
+    "why": "the bundle was produced before the final commit; the publication changed one governance count line that the bundle's run had recorded as failing"
+  },
+  "red_tests_reexecuted": {
+    "exit": 0,
+    "nodes": [
+      "tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_the_governance_audit_republish_is_mechanical_only",
+      "tests/crypto_sensor_fabric/storage/test_i11r2_binding_audit.py::test_governance_binding_audit_is_measured_and_committed"
+    ],
+    "summary": "2 passed in 0.84s"
+  },
+  "section": "1 pin the Wave 4 candidate",
+  "wave3_candidate": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+}
