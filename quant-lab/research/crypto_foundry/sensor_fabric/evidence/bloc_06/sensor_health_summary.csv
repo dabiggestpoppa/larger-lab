@@ -1,0 +1,2 @@
+sensor_family,instrument_scope,universe_scope,granularity,historical_or_live,use_case,as_of,source_count_raw,source_count_eligible,source_count_independent,venue_count,redundancy_class,operating_mode,quality_status,health_status
+MECHANICAL_LIQUIDATION,BTCUSDT,U0,5m,HISTORICAL,STRICT_HISTORICAL_REPLAY,2026-01-01T00:05:00+00:00,3,3,2,3,R2_TWO_INDEPENDENT,FULL,HIGH,HEALTHY

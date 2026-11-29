@@ -1,0 +1,2 @@
+sensor_family,instrument_scope,window_start,window_end,mode,blockers
+MECHANICAL_LIQUIDATION,BTCUSDT,2026-01-01T00:00:00+00:00,2026-01-01T00:05:00+00:00,DATA_BLOCKED,QUORUM_NOT_MET

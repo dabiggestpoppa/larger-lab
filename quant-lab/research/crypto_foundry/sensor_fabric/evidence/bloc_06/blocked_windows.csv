@@ -1,0 +1,2 @@
+sensor_family,instrument_scope,window_start,window_end,missingness,reasons
+MECHANICAL_LIQUIDATION,BTCUSDT,2026-01-01T00:00:00+00:00,2026-01-01T00:05:00+00:00,OBSERVED,EXPECTED_OBSERVATION_PRESENT

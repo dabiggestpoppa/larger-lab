@@ -1,0 +1,2 @@
+requested_scope,failed_source,candidate_replacements,selected_sources,mode_before,mode_after,continuation_allowed,human_review_required
+MECHANICAL_LIQUIDATION:U0:5m,KRAKEN_LIQ,BYBIT_LIQ|COINALYZE_LIQ,BYBIT_LIQ,FULL,DEGRADED_PARTIAL,true,false

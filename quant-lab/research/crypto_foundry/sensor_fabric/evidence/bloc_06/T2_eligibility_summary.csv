@@ -1,0 +1,2 @@
+sensor_family,instrument_scope,window_start,window_end,reconciliation_state,eligible_sources,eligible_independent_groups,allowed_operations,quality_mode
+MECHANICAL_LIQUIDATION,BTCUSDT,2026-01-01T00:00:00+00:00,2026-01-01T00:05:00+00:00,ALIGNED,KRAKEN_LIQ|GATE_LIQ,kraken|gate,VENUE_LOCAL_FEATURES|CROSS_VENUE_BREADTH|CROSS_VENUE_CONSENSUS|CROSS_VENUE_DISPERSION|NOTIONAL_SUM|WEIGHTED_AGGREGATION,FULL

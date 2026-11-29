@@ -1,0 +1,3 @@
+provider_id,as_of,health_status,reachability_state,access_state,schema_state,rate_limit_state,latency_state,free_only_gate_state,observed_sensor_families,evidence_refs
+GATE_FUTURES,2026-01-01T00:05:00+00:00,UNVERIFIED,UNVERIFIED,HEALTHY,HEALTHY,HEALTHY,UNVERIFIED,PASS,MECHANICAL_LIQUIDATION,readiness_matrix
+KRAKEN_FUTURES,2026-01-01T00:05:00+00:00,UNVERIFIED,UNVERIFIED,HEALTHY,HEALTHY,HEALTHY,UNVERIFIED,PASS,MECHANICAL_LIQUIDATION,readiness_matrix

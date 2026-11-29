@@ -24,6 +24,7 @@ from crypto_sensor_fabric.quality.enums import (
     EmptySemantics,
     FreeOnlyState,
     FreshnessState,
+    HealthStatus,
     IndependenceClass,
     OperatingMode,
     QualityStatus,
@@ -340,3 +341,133 @@ def test_the_whole_quality_plane_runs_with_networking_disabled(build, monkeypatc
         generation_id="gen-synth-1",
     )
     assert result.row_count == 1
+
+
+# ---------------------------------------------------------------------------
+# I18 — deterministic evidence summaries
+# ---------------------------------------------------------------------------
+
+EVIDENCE_DIR = (
+    Path(__file__).resolve().parents[3]
+    / "research"
+    / "crypto_foundry"
+    / "sensor_fabric"
+    / "evidence"
+    / "bloc_06"
+)
+
+
+def _load_generator():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "b6_generate_evidence", Path(__file__).with_name("generate_evidence.py")
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_committed_evidence_matches_a_fresh_deterministic_run(tmp_path, monkeypatch) -> None:
+    """The committed summaries are reproducible from the decisions, byte for byte."""
+    from crypto_sensor_fabric.quality.evidence import CSV_SCHEMAS
+
+    generator = _load_generator()
+    target = tmp_path / "bloc_06"
+    monkeypatch.setattr(generator, "EVIDENCE_DIR", target)
+    generator.main()
+    for name in CSV_SCHEMAS:
+        committed = EVIDENCE_DIR / name
+        assert committed.is_file(), name
+        assert (target / name).read_bytes() == committed.read_bytes(), name
+
+
+def test_the_evidence_writer_refuses_a_misshaped_row(tmp_path) -> None:
+    from crypto_sensor_fabric.quality.evidence import write_evidence_bundle
+
+    with pytest.raises(ValueError):
+        write_evidence_bundle(
+            tmp_path, {"quorum_matrix.csv": [("only-one-cell",)]}
+        )
+    with pytest.raises(KeyError):
+        write_evidence_bundle(tmp_path, {"not_a_summary.csv": []})
+
+
+def test_canonical_sensor_health_is_healthy_only_at_full(build) -> None:
+    from crypto_sensor_fabric.quality.models import QuorumPolicy
+    from crypto_sensor_fabric.quality.operating_mode import (
+        assemble_canonical_sensor_health,
+    )
+
+    bundle = load_policy_bundle(CONFIG_DIR)
+    scope = build.scope()
+    versions = bundle.versions(
+        t1_generation="gen-synth-1", quorum_policy_id="q-liq-u0-strict"
+    )
+    candidates = (
+        _candidate("KRAKEN_LIQ", "KRAKEN_FUTURES", "KRAKEN_FUTURES", "kraken"),
+        _candidate("GATE_LIQ", "GATE_FUTURES", "GATE_FUTURES", "gate"),
+    )
+    quorum = evaluate_quorum(
+        bundle.quorum_policy("q-liq-u0-strict"), candidates, scope=scope, versions=versions
+    )
+    coverage = build.coverage()
+    quality = evaluate_quality(
+        QualityInputs(
+            t1_quality=build.t1_quality(),
+            semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+            free_only_state=FreeOnlyState.PASS,
+            revision_state=RevisionState.STABLE,
+            freshness=FreshnessState.FRESH,
+            coverage=coverage,
+            independence_units=2,
+            redundancy_class=RedundancyClass.R2_TWO_INDEPENDENT,
+            agreement=DisagreementClass.LOW_EXPECTED,
+        ),
+        scope=scope,
+        versions=versions,
+        policy=bundle.quality,
+    )
+    full = decide_operating_mode(
+        scope=scope,
+        versions=versions,
+        quality=quality,
+        quorum=quorum,
+        coverage=coverage,
+        permissions=ContinuationPermissions(),
+    )
+    healthy = assemble_canonical_sensor_health(
+        scope=scope,
+        versions=versions,
+        as_of=build.ts(5),
+        quorum=quorum,
+        quality=quality,
+        mode=full,
+        coverage=coverage,
+        semantic_compatibility=SemanticEquivalence.EXACT_EQUIVALENT,
+        eligible_sources=("KRAKEN_LIQ", "GATE_LIQ"),
+        independent_groups=("kraken", "gate"),
+    )
+    assert healthy.health_status is HealthStatus.HEALTHY
+    assert healthy.operating_mode is OperatingMode.FULL
+
+    blocked = decide_operating_mode(
+        scope=scope,
+        versions=versions,
+        quality=quality,
+        quorum=None,
+        coverage=coverage,
+        permissions=ContinuationPermissions(),
+    )
+    degraded = assemble_canonical_sensor_health(
+        scope=scope,
+        versions=versions,
+        as_of=build.ts(5),
+        quorum=quorum,
+        quality=quality,
+        mode=blocked,
+        coverage=coverage,
+        semantic_compatibility=SemanticEquivalence.EXACT_EQUIVALENT,
+    )
+    assert degraded.health_status is HealthStatus.DATA_BLOCKED

@@ -1,0 +1,2 @@
+window_start,window_end,eligible_sources,excluded_sources,disagreement_class,center,spread,normalized_dispersion,interpretation
+2026-01-01T00:00:00+00:00,2026-01-01T00:05:00+00:00,KRAKEN_FUNDING|GATE_FUNDING,,LOW_EXPECTED,0.0001005,0.000001,0.009950,EXPECTED_ECONOMIC

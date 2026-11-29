@@ -18,8 +18,18 @@ to disagree, so this module is the only producer of ``OperatingModeDecision``.
 from __future__ import annotations
 
 from ..storage.enums import CoverageState
-from .enums import DecisionReason, OperatingMode, QualityStatus
+from .enums import (
+    DecisionReason,
+    DisagreementClass,
+    HealthStatus,
+    OperatingMode,
+    QualityStatus,
+    RedundancyClass,
+)
+from ..contracts.base import coerce_utc
+from ..contracts.enums import SemanticEquivalence
 from .models import (
+    CanonicalSensorHealthSnapshot,
     ContinuationPermissions,
     CoverageSummary,
     DecisionScope,
@@ -30,7 +40,13 @@ from .models import (
 )
 from .scoring import coverage_is_complete
 
-__all__ = ["MODE_ORDER", "decide_operating_mode", "mode_rank", "weaker_mode"]
+__all__ = [
+    "MODE_ORDER",
+    "assemble_canonical_sensor_health",
+    "decide_operating_mode",
+    "mode_rank",
+    "weaker_mode",
+]
 
 
 #: Total order of the five modes, strongest first.  Written out rather than taken
@@ -146,4 +162,66 @@ def decide_operating_mode(
         permissions=permissions,
         blockers=tuple(dict.fromkeys(blockers)),
         inherited_from=inherited_from,
+    )
+
+
+def assemble_canonical_sensor_health(
+    *,
+    scope: DecisionScope,
+    versions: DecisionVersions,
+    as_of: object,
+    quorum: QuorumResult,
+    quality: QualityAssessment,
+    mode: OperatingModeDecision,
+    coverage: CoverageSummary,
+    semantic_compatibility: SemanticEquivalence,
+    eligible_sources: tuple[str, ...] = (),
+    independent_groups: tuple[str, ...] = (),
+    agreement: DisagreementClass | None = None,
+    disagreement_score: float | None = None,
+    freshness_score: float | None = None,
+    completeness_score: float | None = None,
+) -> CanonicalSensorHealthSnapshot:
+    """The canonical sensor statement: the first object allowed to say "usable".
+
+    It composes decisions that were made elsewhere and adds no new judgement of
+    its own.  ``HEALTHY`` is reachable only at ``FULL`` mode, so a degraded
+    coverage can never be reported as a healthy sensor (the model enforces it).
+    """
+    if mode.mode is OperatingMode.DATA_BLOCKED:
+        health = HealthStatus.DATA_BLOCKED
+    elif mode.mode is OperatingMode.RESEARCH_ONLY:
+        health = HealthStatus.UNVERIFIED
+    elif mode.mode is OperatingMode.FULL:
+        health = (
+            HealthStatus.HEALTHY
+            if quality.quality_status is QualityStatus.HIGH
+            else HealthStatus.PARTIAL
+        )
+    else:
+        health = HealthStatus.DEGRADED
+    if agreement is DisagreementClass.SUSPECT_DATA_DIVERGENCE:
+        health = HealthStatus.INTEGRITY_FAILURE
+
+    return CanonicalSensorHealthSnapshot(
+        scope=scope,
+        versions=versions,
+        as_of=coerce_utc(as_of),  # type: ignore[arg-type]
+        eligible_sources=eligible_sources,
+        independent_source_groups=independent_groups,
+        source_count_raw=quorum.raw_source_count,
+        source_count_eligible=quorum.eligible_source_count,
+        source_count_independent=quorum.independent_source_count,
+        venue_count=quorum.venue_count,
+        coverage_ratio=coverage.worst_measured,
+        freshness_score=freshness_score,
+        completeness_score=completeness_score,
+        independence_score=min(quorum.independent_source_count / 3.0, 1.0),
+        agreement_state=agreement,
+        disagreement_score=disagreement_score,
+        semantic_compatibility_state=semantic_compatibility,
+        redundancy_class=quorum.redundancy_class or RedundancyClass.R0_NONE,
+        operating_mode=mode.mode,
+        quality_status=quality.quality_status,
+        health_status=health,
     )
