@@ -101,6 +101,18 @@ from qcae.core.ports.discovery import (
     DiscoveryQuery,
     DiscoverySourceAdapter,
 )
+from qcae.core.ports.external_egress import (
+    EgressOutcome,
+    ExternalEgressAdmission,
+    ExternalEgressAuthority,
+    ExternalEgressEnvelope,
+    RunBudgetOwner,
+)
+from qcae.core.external_egress.budget import (
+    BudgetDimension,
+    ReserveError,
+    allocate_quota,
+)
 from qcae.core.serialization import sha256_of
 
 from .transport import FakeGitHubTransport, GitHubResponse, GitHubTransport
@@ -176,6 +188,13 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         plan: Optional[DiscoveryPlan] = None,
         clock=None,
         max_results_cap: Optional[int] = None,
+        # A-002 v1.1 §4/§7 boundaries (optional; when wired, every page and
+        # retry passes admission before transport).
+        egress_authority: Optional[ExternalEgressAuthority] = None,
+        budget_owner: Optional[RunBudgetOwner] = None,
+        run_id: str = "",
+        budget_id: str = "",
+        authority_domain: str = "qcae-external-egress",
     ) -> None:
         self._transport = transport
         self._authority_provider = authority_provider
@@ -183,6 +202,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         self._plan = plan
         self._clock = clock or _utc_now
         self._max_results_cap = max_results_cap
+        self._egress_authority = egress_authority
+        self._budget_owner = budget_owner
+        self._run_id = run_id
+        self._budget_id = budget_id
+        self._authority_domain = authority_domain
 
         # Run budget accounting (c02 gate 6 / c03).
         self._source_calls = 0
@@ -431,9 +455,175 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         if remaining_results < 1:
             return self.rate_limited(query, "plan results-inspected budget exhausted")
 
+        # A-002 step 5: obtain explicit surface-specific authorization.
+        egress_decision = None
+        if self._egress_authority is not None:
+            envelope = self._build_envelope(query, plan, allocation, budget)
+            try:
+                egress_decision = self._egress_authority.decide(envelope)
+            except Exception:
+                return self.not_configured(
+                    query,
+                    "external egress authority raised while deciding; zero transport calls",
+                )
+            if egress_decision.outcome is not EgressOutcome.GRANT:
+                return self.not_configured(
+                    query,
+                    "external egress not granted: "
+                    + egress_decision.reason
+                    + "; zero transport calls",
+                )
+            # A-002 step 6: check current grant standing (fail closed on
+            # unavailable revocation source).
+            try:
+                standing = self._egress_authority.check_standing(
+                    envelope.envelope_id, egress_decision.decision_id
+                )
+            except Exception:
+                standing = False
+            if not standing:
+                return self.not_configured(
+                    query,
+                    "external egress grant not standing; zero transport calls",
+                )
+
+        # A-002 step 7: atomically reserve applicable budgets.
+        reservation_id = None
+        attempt_id = None
+        dispatch_id = None
+        calls_before = self._source_calls
+        results_before = self._results_inspected
+        if self._budget_owner is not None:
+            call_quota = allocate_quota(
+                float(allocation.budget_share), budget.max_source_calls
+            )
+            result_quota = allocate_quota(
+                float(allocation.budget_share), budget.max_results_inspected
+            )
+            try:
+                reservation_id = self._budget_owner.reserve(
+                    run_id=self._run_id,
+                    budget_id=self._budget_id,
+                    quantities={
+                        BudgetDimension.QUERIES.value: 1,
+                        BudgetDimension.CALLS.value: float(
+                            max(1, call_quota)
+                        ),
+                        BudgetDimension.RESULTS.value: float(
+                            max(1, result_quota)
+                        ),
+                    },
+                )
+            except ReserveError:
+                return self.rate_limited(
+                    query, "run budget admission refused; zero transport calls"
+                )
+            attempt_id = reservation_id  # one attempt per reservation
+
         # All gates passed — execute the search.
         self._queries_executed += 1
-        return self._run_search(query, plan, allocation, budget, remaining_results)
+        outcome = self._run_search(query, plan, allocation, budget, remaining_results)
+
+        # A-002 steps 8-10: consume one-use page admission, then settle and
+        # attribute the actual outcome. A reservation with zero actual
+        # dispatches is cancelled (dispatch provably absent).
+        actual_calls = self._source_calls - calls_before
+        actual_results = self._results_inspected - results_before
+        if self._budget_owner is not None and reservation_id is not None:
+            if actual_calls > 0:
+                dispatch_id = self._budget_owner.dispatch(
+                    reservation_id=reservation_id, attempt_id=attempt_id or reservation_id
+                )
+                self._budget_owner.settle(
+                    dispatch_id=dispatch_id,
+                    outcome=outcome.status.value,
+                    actual_quantities={
+                        BudgetDimension.CALLS.value: float(actual_calls),
+                        BudgetDimension.RESULTS.value: float(actual_results),
+                    },
+                )
+            else:
+                # No transport call was made: release the reservation.
+                try:
+                    self._budget_owner.cancel(
+                        reservation_id=reservation_id,
+                        reason="no dispatch occurred for this page admission",
+                    )
+                except ReserveError:
+                    pass  # already terminal; nothing to release
+
+        return outcome
+
+    # -- A-002 envelope construction -------------------------------------
+
+    def _build_envelope(
+        self,
+        query: DiscoveryQuery,
+        plan: DiscoveryPlan,
+        allocation,
+        budget,
+    ) -> ExternalEgressEnvelope:
+        """Build the immutable external-egress envelope for one query.
+
+        Binds principal, plan, query, destination, tier, pagination, budget
+        and freshness fields. The digest is the full SHA-256 of the
+        canonical envelope (A-002 §4.3).
+        """
+        now = self._clock()
+        effective_tier = min(
+            query.max_tier,
+            plan.cost_tier_ceiling,
+            allocation.max_tier,
+        )
+        # Repository search is the TIER_1 metadata surface; code search is
+        # TIER_2+ and requires the effective ceiling to permit it.
+        minimum_required_tier = CostTier.TIER_1_METADATA_SNIPPETS
+        max_cost_usd = budget.max_cost_usd
+        monetary_policy = (
+            "uncapped" if max_cost_usd is None else "capped"
+        )
+        share = float(allocation.budget_share)
+        return ExternalEgressEnvelope(
+            envelope_id="envelope-" + query.query_id,
+            execution_id="exec-" + query.query_id,
+            run_id=self._run_id,
+            budget_id=self._budget_id,
+            authenticated_acting_principal="qcae-github-discovery-adapter",
+            authority_domain=self._authority_domain,
+            contract_id=plan.contract_id,
+            contract_version=plan.contract_version,
+            plan_id=plan.discovery_plan_id,
+            plan_digest=plan.digest(),
+            baseline_id=self._baseline.baseline_id,
+            baseline_digest=self._baseline.digest(),
+            plan_policy_version=plan.policy_version,
+            query_id=query.query_id,
+            family_id=query.family_id,
+            atom_id=query.atom_id,
+            semantic_concept=query.semantic_concept,
+            query_digest=query.digest(),
+            provider_id="github",
+            endpoint="https://api.github.com/search/repositories",
+            search_surface=query.source_class,
+            requested_tier=query.max_tier,
+            effective_tier=effective_tier,
+            minimum_required_tier=minimum_required_tier,
+            initial_cursor=query.cursor,
+            continuation_rule="next_page",
+            max_page_size=10,
+            max_page_count=_MAX_PAGES_PER_QUERY,
+            query_ceiling=budget.max_queries,
+            call_ceiling=budget.max_source_calls,
+            result_ceiling=budget.max_results_inspected,
+            deadline_utc=now,
+            max_cost_usd=max_cost_usd,
+            monetary_policy=monetary_policy,
+            source_allocation=str(share),
+            quota_policy="floor_share_times_ceiling",
+            created_at=now,
+            validity_deadline=now,
+            authority_policy_version="external-egress-policy-1.0",
+        )
 
     # -- search execution -------------------------------------------------
 
