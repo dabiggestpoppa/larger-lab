@@ -157,6 +157,13 @@ class ExternalEgressEnvelope(SerializableRecord):
     validity_deadline: str
     authority_policy_version: str
 
+    # -- run deadline ---------------------------------------------------
+    # The immutable absolute deadline fixed once at run admission. Every
+    # envelope in the run inherits it, so building a new envelope (or a new
+    # adapter instance) can never extend the run. Empty means "this envelope's
+    # own deadline is the run deadline".
+    run_deadline_utc: str = ""
+
     _COERCIONS = {
         "search_surface": lambda v: v
         if isinstance(v, EgressSearchSurface)
@@ -226,6 +233,13 @@ class ExternalEgressEnvelope(SerializableRecord):
                 "validity_deadline cannot exceed deadline_utc: a grant's validity "
                 "interval is bounded by the envelope deadline"
             )
+        if self.run_deadline_utc:
+            require_rfc3339_utc(self.run_deadline_utc, "run_deadline_utc")
+            if self.deadline_utc > self.run_deadline_utc:
+                raise QcaeValidationError(
+                    "deadline_utc cannot exceed run_deadline_utc: a new envelope "
+                    "may not extend the immutable run deadline"
+                )
         if self.max_cost_usd is not None:
             if not isinstance(self.max_cost_usd, (int, float)) or isinstance(
                 self.max_cost_usd, bool
@@ -501,6 +515,25 @@ class RunBudgetOwner(ABC):
         SETTLED = "SETTLED"
         CANCELLED = "CANCELLED"
         UNRESOLVED = "UNRESOLVED"
+
+    @abstractmethod
+    def deadline_utc(self) -> Optional[str]:
+        """Return the immutable absolute run deadline.
+
+        Fixed once at run admission. ``None`` means no wall-clock meter is
+        configured, which is an unavailable deadline meter: callers must
+        refuse dispatch rather than invent a deadline.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def remaining_seconds(self) -> Optional[float]:
+        """Return monotonic seconds remaining before the run deadline.
+
+        Negative once exhausted. Every adapter, query, surface, retry, page
+        and reinstantiated adapter in the run observes this same value.
+        """
+        raise NotImplementedError
 
     @abstractmethod
     def reserve(self, run_id: str, budget_id: str, quantities: dict) -> str:

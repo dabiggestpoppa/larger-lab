@@ -27,10 +27,12 @@ from __future__ import annotations
 
 import math
 import threading
+import time
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Optional
+from typing import Callable, Optional
 
 from qcae.core.errors import QcaeValidationError
 from qcae.core.ports.external_egress import RunBudgetOwner as EgressRunBudgetOwner
@@ -60,6 +62,19 @@ class BudgetDimension(StrEnum):
     RESULTS = "results_inspected"
     WALL_CLOCK_SECONDS = "wall_clock_seconds"
     MONETARY_COST_USD = "monetary_cost_usd"
+
+
+#: Dimensions measured as an elapsed meter rather than as consumable
+#: capacity. Wall-clock is shared wall time: two concurrent bounded waits do
+#: not each consume the whole remaining interval, and the absolute run deadline
+#: (not a reservation) is what actually limits it.
+_METER_DIMENSIONS: frozenset = frozenset({BudgetDimension.WALL_CLOCK_SECONDS})
+
+
+def _rfc3339_add_seconds(timestamp: str, seconds: float) -> str:
+    """Add a duration to an RFC3339 UTC instant, second resolution."""
+    dt = datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    return (dt + timedelta(seconds=float(seconds))).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class ReserveError(QcaeValidationError):
@@ -180,10 +195,50 @@ class InMemoryRunBudgetOwner:
     consistent across reserve, dispatch, settle and cancel.
     """
 
-    def __init__(self, *, ceilings: dict[BudgetDimension, Optional[float]], clock) -> None:
+    def __init__(
+        self,
+        *,
+        ceilings: dict[BudgetDimension, Optional[float]],
+        clock: Callable[[], str],
+        monotonic: Optional[Callable[[], float]] = None,
+        wall_clock_seconds: Optional[float] = None,
+        run_id: str = "",
+        plan_id: str = "",
+        budget_id: str = "",
+    ) -> None:
         self._ceilings = dict(ceilings)
         self._clock = clock
+        self._monotonic = monotonic or time.monotonic
         self._lock = threading.RLock()
+        # -- immutable run deadline (A-002 §7.1) --------------------------
+        # Established once, at run admission, from the injected monotonic and
+        # UTC clocks. No adapter, query, surface, retry, page or adapter
+        # reinstantiation can move it: it lives on the shared run owner.
+        self._run_id = run_id
+        self._plan_id = plan_id
+        self._budget_id = budget_id
+        configured = ceilings.get(BudgetDimension.WALL_CLOCK_SECONDS)
+        if wall_clock_seconds is None:
+            wall_clock_seconds = None if configured is None else float(configured)
+        if wall_clock_seconds is not None and (
+            not math.isfinite(float(wall_clock_seconds)) or float(wall_clock_seconds) < 0
+        ):
+            raise ReserveError(
+                "run wall-clock ceiling must be a finite non-negative duration"
+            )
+        self._wall_clock_seconds = wall_clock_seconds
+        self._started_monotonic = self._monotonic()
+        self._started_utc = self._clock()
+        if wall_clock_seconds is None:
+            self._deadline_monotonic: Optional[float] = None
+            self._deadline_utc: Optional[str] = None
+        else:
+            self._deadline_monotonic = self._started_monotonic + float(
+                wall_clock_seconds
+            )
+            self._deadline_utc = _rfc3339_add_seconds(
+                self._started_utc, float(wall_clock_seconds)
+            )
         # reservation_id -> RunBudgetReservation
         self._reservations: dict[str, RunBudgetReservation] = {}
         # run_id -> spent quantities (settled actuals)
@@ -211,7 +266,9 @@ class InMemoryRunBudgetOwner:
         remaining: dict[BudgetDimension, Optional[float]] = {}
         for dim in dims:
             ceiling = self._ceilings.get(dim)
-            used = float(spent.get(dim, 0)) + float(outstanding.get(dim, 0))
+            used = float(spent.get(dim, 0))
+            if dim not in _METER_DIMENSIONS:
+                used += float(outstanding.get(dim, 0))
             if ceiling is None:
                 remaining[dim] = None  # uncapped dimension
             else:
@@ -240,6 +297,39 @@ class InMemoryRunBudgetOwner:
                     f"reservation of {amount} {dim.value} exceeds remaining "
                     f"{rem} for run {run_id}"
                 )
+
+    # -- immutable run deadline --------------------------------------
+
+    def deadline_utc(self) -> Optional[str]:
+        """The absolute run deadline fixed at run admission.
+
+        ``None`` means no wall-clock meter was configured: the adapter must
+        refuse dispatch rather than invent one.
+        """
+        return self._deadline_utc
+
+    def remaining_seconds(self) -> Optional[float]:
+        """Monotonic time remaining before the run deadline.
+
+        Negative once the deadline has passed. ``None`` when no wall-clock
+        meter is configured. Every adapter, query, surface, retry and page in
+        the run reads this same value.
+        """
+        if self._deadline_monotonic is None:
+            return None
+        return self._deadline_monotonic - self._monotonic()
+
+    def elapsed_seconds(self) -> float:
+        """Monotonic wall time elapsed since run admission."""
+        return max(0.0, self._monotonic() - self._started_monotonic)
+
+    def monotonic_now(self) -> float:
+        """The injected monotonic reading, for per-operation elapsed time."""
+        return self._monotonic()
+
+    def run_deadline_exhausted(self) -> bool:
+        remaining = self.remaining_seconds()
+        return remaining is not None and remaining <= 0.0
 
     # -- RunBudgetOwner port -------------------------------------------
 
@@ -295,6 +385,12 @@ class InMemoryRunBudgetOwner:
                     f"unsupported budget meter {dim.value} has no configured ceiling"
                 )
         with self._lock:
+            # The deadline is re-checked on every reservation: no dispatch is
+            # admitted after the run deadline, whatever the caller believes.
+            if self.run_deadline_exhausted():
+                raise ReserveError(
+                    "run wall-clock deadline exhausted; no dispatch admitted"
+                )
             self._check_admissible(run_id, normalized)
             reservation_id = self._next_id("resv")
             now = self._clock()
@@ -316,6 +412,9 @@ class InMemoryRunBudgetOwner:
             # Record as outstanding immediately (atomic compare-and-reserve).
             out = self._outstanding_for(run_id)
             for dim, amt in normalized.items():
+                if dim in _METER_DIMENSIONS:
+                    # Meter dimensions are not consumable capacity.
+                    continue
                 out[dim] = out.get(dim, 0.0) + amt
             self._outstanding[run_id] = out
             return reservation_id
@@ -423,6 +522,12 @@ class InMemoryRunBudgetOwner:
             spent = self._spent_for(run_id)
             out = self._outstanding_for(run_id)
             for dim, actual in normalized.items():
+                if dim in _METER_DIMENSIONS:
+                    # Wall clock is measured, not handed out: the owner records
+                    # its own monotonic elapsed time so no caller can report
+                    # less time spent than actually elapsed.
+                    spent[dim] = max(spent.get(dim, 0.0), self.elapsed_seconds())
+                    continue
                 spent[dim] = spent.get(dim, 0.0) + actual
                 out[dim] = max(0.0, out.get(dim, 0.0) - actual)
             self._spent[run_id] = spent
@@ -473,6 +578,8 @@ class InMemoryRunBudgetOwner:
 
             out = self._outstanding_for(run_id)
             for dim, amt in reservation.quantities.items():
+                if BudgetDimension(dim) in _METER_DIMENSIONS:
+                    continue
                 out[dim] = max(0.0, out.get(dim, 0.0) - float(amt))
             self._outstanding[run_id] = out
 

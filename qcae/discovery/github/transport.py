@@ -39,12 +39,31 @@ class GitHubTransport(ABC):
     transport is an explicit, separate integration decision (P3-T03+).
     """
 
-    @abstractmethod
-    def repository_search(self, *, q: str, per_page: int, page: int) -> GitHubResponse:
-        """Search repositories; return the raw provider response."""
+    @property
+    def supports_bounded_wait(self) -> bool:
+        """Whether this transport can bound its own local wait.
+
+        Defaults to False: a transport that cannot bound local waiting cannot
+        honour the run deadline, so the adapter refuses to dispatch through it
+        (A-002 §7.1 / B03) instead of claiming a deadline it cannot enforce.
+        Declaring True is a conformance claim: every search call must honour
+        ``timeout_seconds`` by abandoning the local wait.
+        """
+        return False
 
     @abstractmethod
-    def code_search(self, *, q: str, per_page: int, page: int) -> GitHubResponse:
+    def repository_search(
+        self, *, q: str, per_page: int, page: int, timeout_seconds: Optional[float] = None
+    ) -> GitHubResponse:
+        """Search repositories; return the raw provider response.
+
+        ``timeout_seconds`` is the remaining run time, bounded by the caller.
+        """
+
+    @abstractmethod
+    def code_search(
+        self, *, q: str, per_page: int, page: int, timeout_seconds: Optional[float] = None
+    ) -> GitHubResponse:
         """Search code; return the raw provider response."""
 
     def rate_limit_remaining(self, response: GitHubResponse) -> Optional[int]:
@@ -87,14 +106,20 @@ class FakeGitHubTransport(GitHubTransport):
         self.repository_calls: list = []
         self.code_calls: list = []
 
-    def repository_search(self, *, q: str, per_page: int, page: int) -> GitHubResponse:
+    supports_bounded_wait = True
+
+    def repository_search(
+        self, *, q: str, per_page: int, page: int, timeout_seconds: Optional[float] = None
+    ) -> GitHubResponse:
         self.repository_calls.append((q, per_page, page))
         response = self._responses.get(("repository", q, page))
         if response is None:
             response = GitHubResponse(status_code=200, headers={}, body={"items": [], "total_count": 0})
         return response
 
-    def code_search(self, *, q: str, per_page: int, page: int) -> GitHubResponse:
+    def code_search(
+        self, *, q: str, per_page: int, page: int, timeout_seconds: Optional[float] = None
+    ) -> GitHubResponse:
         self.code_calls.append((q, per_page, page))
         response = self._responses.get(("code", q, page))
         if response is None:

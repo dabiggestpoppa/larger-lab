@@ -363,6 +363,18 @@ class RecordingOwner:
     def standing(self, reservation_id: str):
         return self._owner.standing(reservation_id)
 
+    def deadline_utc(self):
+        return self._owner.deadline_utc()
+
+    def remaining_seconds(self):
+        return self._owner.remaining_seconds()
+
+    def monotonic_now(self) -> float:
+        return self._owner.monotonic_now()
+
+    def elapsed_seconds(self) -> float:
+        return self._owner.elapsed_seconds()
+
 
 def wired_adapter(
     *,

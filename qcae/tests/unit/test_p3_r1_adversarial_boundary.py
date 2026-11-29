@@ -1017,28 +1017,70 @@ class TestC04CostTierBudget:
         assert len(outcome.leads) == 2
         assert "budget" in outcome.completeness_note.lower()
 
-    def test_wall_clock_and_cost_usd_not_claimed_enforced(self) -> None:
-        """If exact cost/wall-clock cannot be measured, the adapter must not
-        claim the ceiling is enforced. This test documents the gap."""
+    def test_wall_clock_deadline_enforced_from_injected_monotonic(self) -> None:
+        """R2B/C02: the run deadline is now enforced, not merely declared.
+
+        The R2A adapter had no injected wall-clock metering, so this case
+        documented a gap: an absurdly tight ceiling still proceeded. The
+        ratified contract (A-002 §7.1/B03) requires the opposite — an exhausted
+        deadline produces zero transport calls — so the expectation is updated
+        and the admitted case is kept as the positive control.
+        """
+        budget_kwargs = dict(
+            max_queries=10,
+            max_results_inspected=50,
+            max_source_calls=10,
+            max_wall_clock_seconds=1,
+            max_cost_usd=None,
+        )
+        def run_owner(monotonic_now):
+            return InMemoryRunBudgetOwner(
+                ceilings={
+                    BudgetDimension.QUERIES: 10,
+                    BudgetDimension.CALLS: 10,
+                    BudgetDimension.RESULTS: 50,
+                    BudgetDimension.WALL_CLOCK_SECONDS: 1,
+                    BudgetDimension.MONETARY_COST_USD: None,
+                },
+                clock=lambda: "2026-09-21T12:00:05Z",
+                monotonic=lambda: monotonic_now[0],
+                wall_clock_seconds=1,
+            )
+
+        # Positive control: the same tight plan, deadline not yet reached,
+        # admits the single page.
+        control_now = [0.0]
+        control_transport = FakeGitHubTransport()
+        control_transport._responses[("repository", CONCRETE_QUERY, 1)] = GitHubResponse(
+            status_code=200, headers={}, body={"items": [], "total_count": 0}
+        )
+        control = make_adapter(
+            transport=control_transport,
+            authority=GrantingAuthorityProvider(),
+            baseline_record=partially_satisfied(),
+            plan_obj=plan(budget=DiscoveryBudget(**budget_kwargs)),
+            budget_owner=run_owner(control_now),
+        )
+        assert control.search(query()).status is not AdapterStatus.NOT_CONFIGURED
+        assert len(control_transport.repository_calls) == 1
+
+        # Change one condition: the injected monotonic clock is already past
+        # the immutable run deadline.
+        expired_now = [0.0]
+        expired_owner = run_owner(expired_now)
         transport = FakeGitHubTransport()
         adapter = make_adapter(
             transport=transport,
             authority=GrantingAuthorityProvider(),
             baseline_record=partially_satisfied(),
-            plan_obj=plan(
-                budget=DiscoveryBudget(
-                    max_queries=10,
-                    max_results_inspected=50,
-                    max_source_calls=10,
-                    max_wall_clock_seconds=1,  # absurdly tight
-                    max_cost_usd=None,
-                )
-            ),
+            plan_obj=plan(budget=DiscoveryBudget(**budget_kwargs)),
+            budget_owner=expired_owner,
         )
+        # The deadline was fixed at run admission; run time then passes.
+        expired_now[0] = 60.0
         outcome = adapter.search(query())
-        # The adapter has no injected wall-clock or cost metering, so it cannot
-        # enforce these. It should still proceed (no false claim of enforcement).
-        assert outcome.status is not AdapterStatus.NOT_CONFIGURED
+        assert outcome.status is AdapterStatus.NOT_CONFIGURED
+        assert len(transport.repository_calls) == 0
 
 
 # ============================================================================

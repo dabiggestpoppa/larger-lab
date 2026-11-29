@@ -542,6 +542,32 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 "no run budget owner wired; zero transport calls",
             )
 
+        # C02: the run deadline is fixed once, at run admission, on the shared
+        # budget owner. An unavailable deadline meter or an exhausted deadline
+        # refuses before any reservation or dispatch.
+        remaining = self._budget_owner.remaining_seconds()
+        if remaining is None:
+            return self.not_configured(
+                query,
+                "run has no wall-clock deadline meter; refusing before dispatch; "
+                "zero transport calls",
+            )
+        if remaining <= 0:
+            return self.not_configured(
+                query,
+                "run wall-clock deadline exhausted before search; zero transport calls",
+            )
+        # C02: a transport that cannot bound its local wait cannot honour the
+        # deadline. Refuse before dispatch rather than promise an unenforceable
+        # deadline: this stops local waiting, and does not claim the remote
+        # provider stops processing.
+        if not getattr(self._transport, "supports_bounded_wait", False):
+            return self.not_configured(
+                query,
+                "transport cannot bound local waiting; refused before dispatch; "
+                "zero transport calls",
+            )
+
         budget_plan = plan.budget
         # C01: authorize the repository surface once, as one immutable
         # authorization (envelope + the exact decision that granted it). The
@@ -700,7 +726,21 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         else:
             surface_token = "repository"
             minimum_required_tier = CostTier.TIER_1_METADATA_SNIPPETS
-        deadline_utc = _add_seconds(now, budget.max_wall_clock_seconds)
+        # C02: inherit the immutable run deadline. A new envelope, a new
+        # surface or a reinstantiated adapter never recomputes it from "now".
+        run_deadline = (
+            self._budget_owner.deadline_utc()
+            if self._budget_owner is not None
+            else None
+        )
+        if run_deadline is None:
+            # Fixture-only path: no run owner is wired, so the envelope carries
+            # its own deadline. search() refuses this configuration earlier.
+            deadline_utc = _add_seconds(now, budget.max_wall_clock_seconds)
+            run_deadline_utc = deadline_utc
+        else:
+            deadline_utc = run_deadline
+            run_deadline_utc = run_deadline
         max_cost_usd = budget.max_cost_usd
         monetary_policy = (
             "uncapped" if max_cost_usd is None else "capped"
@@ -747,9 +787,19 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             created_at=now,
             validity_deadline=deadline_utc,
             authority_policy_version="external-egress-policy-1.0",
+            run_deadline_utc=run_deadline_utc,
         )
 
     # -- surface authorization and guarded dispatch ------------------------
+
+    def _monotonic_now(self) -> float:
+        """Read the run owner's injected monotonic clock (offline-deterministic)."""
+        reader = getattr(self._budget_owner, "monotonic_now", None)
+        if callable(reader):
+            return float(reader())
+        import time
+
+        return time.monotonic()
 
     def _verify_standing(self, authorization: SurfaceEgressAuthorization) -> bool:
         """Re-check current standing of the exact authorization (fail closed)."""
@@ -778,6 +828,15 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         authorization is never returned, so nothing downstream can admit a
         page against a surface that was not fully authorized.
         """
+        remaining = (
+            self._budget_owner.remaining_seconds()
+            if self._budget_owner is not None
+            else None
+        )
+        if remaining is not None and remaining <= 0:
+            raise EgressAdmissionError(
+                "run wall-clock deadline exhausted before " + surface.value
+            )
         envelope = self._build_envelope(
             query, plan, allocation, budget, surface=surface
         )
@@ -829,17 +888,27 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
     ) -> Tuple[Tuple[str, str], ExternalEgressAdmission]:
         """Reserve one attempted call and consume the one-use page admission.
 
-        Returns ``((reservation_id, dispatch_id), consumed_admission)``. The
-        reservation is DISPATCHED and the admission is consumed before the
-        caller may enter the transport; both are bound to this exact surface,
-        page, cursor and size.
+        Returns ``((reservation_id, dispatch_id, timeout_seconds),
+        consumed_admission)``. The reservation is DISPATCHED and the admission
+        is consumed before the caller may enter the transport; both are bound
+        to this exact surface, page, cursor and size.
+
+        The wall-clock reservation is the remaining run time — the exact bound
+        the transport is given for its local wait — not a fixed one-second
+        guess.
         """
         if self._source_calls >= self._call_quota:
             raise ReserveError("per-source call quota exhausted")
+        remaining = self._budget_owner.remaining_seconds()
+        if remaining is None or remaining <= 0:
+            raise ReserveError(
+                "run wall-clock deadline exhausted before page admission"
+            )
+        timeout_seconds = float(remaining)
         quantities: dict = {
             BudgetDimension.CALLS.value: 1.0,
             BudgetDimension.RESULTS.value: float(page_size),
-            BudgetDimension.WALL_CLOCK_SECONDS.value: 1.0,
+            BudgetDimension.WALL_CLOCK_SECONDS.value: timeout_seconds,
         }
         if monetary_quota is not None:
             quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
@@ -868,21 +937,29 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             created_at=self._clock(),
         )
         consumed = consume_admission(admission, consumed_at=self._clock())
-        return (reservation_id, dispatch_id), consumed
+        return (reservation_id, dispatch_id, timeout_seconds), consumed
 
     def _settle_page(
         self,
-        ticket: Tuple[str, str],
+        ticket: Tuple[str, str, float],
         status: AdapterStatus,
         actual_results: int,
         monetary_quota: Optional[float],
+        elapsed_seconds: float = 0.0,
     ) -> None:
-        """Settle one page's dispatch and attribute the actual outcome."""
-        reservation_id, dispatch_id = ticket
+        """Settle one page's dispatch and attribute the actual outcome.
+
+        Wall clock is settled as the *measured* elapsed time of the attempt,
+        capped by the reservation that was admitted (which is itself bounded by
+        the remaining run time), never a hard-coded zero.
+        """
+        reservation_id, dispatch_id, timeout_seconds = ticket
         actual_quantities: dict = {
             BudgetDimension.CALLS.value: 1.0,
             BudgetDimension.RESULTS.value: float(actual_results),
-            BudgetDimension.WALL_CLOCK_SECONDS.value: 0.0,
+            BudgetDimension.WALL_CLOCK_SECONDS.value: max(
+                0.0, min(float(elapsed_seconds), float(timeout_seconds))
+            ),
         }
         if monetary_quota is not None:
             actual_quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
@@ -1255,8 +1332,15 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         def verify_standing() -> bool:
             return self._verify_standing(authorization)
 
-        def settle(ticket: Tuple[str, str], status: AdapterStatus, actual_results: int) -> None:
-            self._settle_page(ticket, status, actual_results, monetary_quota)
+        # Measured per-attempt wall time, read from the run owner's injected
+        # monotonic clock, so settlement charges actual elapsed time.
+        timing = {"started": self._monotonic_now()}
+
+        def settle(ticket: Tuple[str, str, float], status: AdapterStatus, actual_results: int) -> None:
+            elapsed = max(0.0, self._monotonic_now() - timing["started"])
+            self._settle_page(
+                ticket, status, actual_results, monetary_quota, elapsed
+            )
 
         pages_inspected = 0
         results_inspected = 0
@@ -1269,6 +1353,24 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         incomplete = False
 
         while page - start_page < _MAX_PAGES_PER_QUERY:
+            # C02: the run deadline is checked before every page. An exhausted
+            # deadline stops the surface with no further reservation, admission
+            # or dispatch.
+            remaining = self._budget_owner.remaining_seconds()
+            if remaining is None or remaining <= 0:
+                note = (
+                    "run wall-clock deadline exhausted before page "
+                    + str(page)
+                    + "; no further calls"
+                )
+                return (
+                    AdapterStatus.PARTIAL_RESULTS,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    note,
+                    retry_after,
+                )
             # Call budget: refuse to exceed the declared source-call ceiling.
             budget = self._plan.budget if self._plan is not None else None
             if budget is not None and self._source_calls >= budget.max_source_calls:
@@ -1310,6 +1412,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     retry_after,
                 )
 
+            timeout_seconds = ticket[2]
+            timing["started"] = self._monotonic_now()
             try:
                 response = self._page_request(
                     kind,
@@ -1318,6 +1422,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     page=page,
                     admission=admission,
                     authorization=authorization,
+                    timeout_seconds=timeout_seconds,
                 )
             except EgressAdmissionError as exc:
                 # The guarded boundary refused: no transport was entered. The
@@ -1503,6 +1608,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     retry_after,
                 )
 
+            # A page that continues to the next page is still a completed
+            # dispatch: settle it now with its actual results. Leaving it
+            # DISPATCHED would strand a reservation and lose the accounting
+            # for results actually inspected.
+            settle(ticket, AdapterStatus.OK, page_results)
             page += 1
 
         # Loop ended without exhausting: cap hit or empty tail -> partial if we
@@ -1527,6 +1637,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         page: int,
         admission: ExternalEgressAdmission,
         authorization: SurfaceEgressAuthorization,
+        timeout_seconds: Optional[float] = None,
     ) -> GitHubResponse:
         """Issue one page request through the guarded transport boundary.
 
@@ -1552,10 +1663,16 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         )
         if kind == "repository":
             return self._transport.repository_search(
-                q=query.concrete_query, per_page=per_page, page=page
+                q=query.concrete_query,
+                per_page=per_page,
+                page=page,
+                timeout_seconds=timeout_seconds,
             )
         return self._transport.code_search(
-            q=query.concrete_query, per_page=per_page, page=page
+            q=query.concrete_query,
+            per_page=per_page,
+            page=page,
+            timeout_seconds=timeout_seconds,
         )
 
     def _normalize_item(
