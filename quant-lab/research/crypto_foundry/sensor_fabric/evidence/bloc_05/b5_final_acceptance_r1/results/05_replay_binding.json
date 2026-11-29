@@ -261,6 +261,13 @@
       "statement": "The pinned binding record has identity and artifact axes but no temporal axis."
     },
     {
+      "consequence": "The mission's foreign-artifact challenge succeeds at this candidate: the digest check confirms the caller's map, not the record's provenance, so two records sharing an artifact digest are interchangeable.",
+      "id": "W4-RB-F3",
+      "observed": "binding(artifact_id='artifact-foreign') passes with no failure when the inventory maps that id to the same digest",
+      "severity": "actual implementation defect",
+      "statement": "A binding may name ANY artifact whose digest the caller's inventory holds; the mechanism never establishes that the artifact is the record's own."
+    },
+    {
       "consequence": "This is not acceptance evidence: it is uncommitted, uncovered by any canonical run, and must be re-audited after publication.",
       "id": "W4-RB-P1",
       "observed": {

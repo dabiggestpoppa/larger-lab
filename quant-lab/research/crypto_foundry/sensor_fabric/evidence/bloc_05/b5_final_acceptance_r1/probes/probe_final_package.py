@@ -54,6 +54,7 @@ CATEGORY = {
     "W4-F3-F1": "Actual implementation defect",
     "W4-I14-F1": "Frozen scope limitation",
     "W4-RB-F1": "Actual implementation defect",
+    "W4-RB-F3": "Actual implementation defect",
     "W4-RB-F2": "Missing evidence",
     "W4-RB-F3": "Actual implementation defect",
     "W4-CU-F1": "Actual implementation defect",
@@ -161,10 +162,13 @@ def main() -> int:
                              ("i14", i14), ("binding", binding), ("custody", custody),
                              ("i22_i08", i22), ("i20", i20)):
         for finding in payload.get("findings") or []:
+            informational = str(finding.get("severity", "")).startswith("informational")
             findings.append({**finding,
                              "section": section,
-                             "category": CATEGORY.get(finding.get("id"),
-                                                      "Missing operator authority")})
+                             "category": (
+                                 "INFORMATIONAL (not a blocker)" if informational else
+                                 CATEGORY.get(finding.get("id"),
+                                              "Missing operator authority"))})
     findings.append({
         "id": "W4-W1-F1", "section": "wave1", "severity": "material",
         "category": "Environmental assurance limitation",
@@ -176,6 +180,8 @@ def main() -> int:
     })
     categories: dict[str, list[str]] = {}
     for finding in findings:
+        if finding["category"].startswith("INFORMATIONAL"):
+            continue
         categories.setdefault(finding["category"], []).append(finding["id"])
 
     wave1_checks = wave3.get("wave1_residual", {})

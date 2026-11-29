@@ -185,14 +185,14 @@ recommendation is acknowledged, not adopted.
 |---|---|
 | Actual implementation defect | `W4-RB-F1`, `W4-RB-F3`, `W4-F3-F1`, `W4-CU-F1`, `W4-I22-F2` |
 | Missing evidence | `W4-RB-F2`, `W4-CU-F2`, `W4-I20-F1`, `W4-I20-F2` |
-| Missing operator authority | `W4-I08-F1`, plus the PIT diagnostic-policy question |
-| Frozen scope limitation | `W4-I14-F1`, `W4-I22-F1`, `RL-F1`, `W3C-F2` |
+| Missing operator authority | `W4-I08-F1` (it also carries the open PIT diagnostic-policy question) |
+| Frozen scope limitation | `W4-I14-F1`, `W4-I22-F1`, `W3C-F2` |
 | Environmental assurance limitation | `W4-W1-F1` (Wave 1 artifacts never supplied; no second host) |
 
 ## I23 recommendation
 
 `NOT_READY`. Five actual implementation defects, four evidence gaps, one open
-operator decision, two frozen-scope limits and one environmental limit. The exact
+operator decision, three frozen-scope limits and one environmental limit. The exact
 closure condition for each is in `results/09_final_acceptance.json` →
 `blockers[].closure`.
 
