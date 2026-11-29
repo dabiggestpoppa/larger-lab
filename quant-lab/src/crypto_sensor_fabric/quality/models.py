@@ -28,8 +28,11 @@ bytes, which is what makes the G12 determinism gate checkable.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime, timedelta
 from decimal import Decimal
+from types import MappingProxyType
+from typing import ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -1225,8 +1228,29 @@ class QualityVector(FrozenQualityModel):
     blocking_dimensions: tuple[QualityDimension, ...] = ()
     warning_dimensions: tuple[QualityDimension, ...] = ()
 
+    #: Dimension → field.  Explicit because two frozen dimension names do not
+    #: follow the ``<name>_score`` pattern (``PIT_VALIDITY`` -> ``pit_score``,
+    #: ``IDENTITY_CONFIDENCE`` -> ``identity_score``); a mechanical transform would
+    #: raise on those and hide a real coordinate.
+    _SCORE_FIELDS: ClassVar[Mapping[QualityDimension, str]] = MappingProxyType(
+        {
+            QualityDimension.ACCESS: "access_score",
+            QualityDimension.INTEGRITY: "integrity_score",
+            QualityDimension.FRESHNESS: "freshness_score",
+            QualityDimension.COMPLETENESS: "completeness_score",
+            QualityDimension.PIT_VALIDITY: "pit_score",
+            QualityDimension.IDENTITY_CONFIDENCE: "identity_score",
+            QualityDimension.SEMANTIC_CONFIDENCE: "semantic_score",
+            QualityDimension.INDEPENDENCE: "independence_score",
+            QualityDimension.REDUNDANCY: "redundancy_score",
+            QualityDimension.AGREEMENT: "agreement_score",
+            QualityDimension.COVERAGE: "coverage_score",
+            QualityDimension.REPRODUCIBILITY: "reproducibility_score",
+        }
+    )
+
     def score(self, dimension: QualityDimension) -> float | None:
-        return getattr(self, f"{dimension.value.lower()}_score")
+        return getattr(self, self._SCORE_FIELDS[dimension])
 
     @model_validator(mode="after")
     def _law(self) -> QualityVector:
