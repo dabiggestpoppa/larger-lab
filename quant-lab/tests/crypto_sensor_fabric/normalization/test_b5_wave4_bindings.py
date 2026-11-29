@@ -341,7 +341,7 @@ def _query() -> T1Query:
     )
 
 
-def _binding_for(record):
+def _binding_for(record, *, kind="TRADE", revision=None, cutoff=_CUTOFF):
     # The record's own lineage references and blob hashes, discovered the way the
     # consumer discovers them: through the record, never through a caller map.
     probe = verified_artifacts_for(record, approved_artifacts={})
@@ -359,11 +359,11 @@ def _binding_for(record):
         ReplayEvidenceRecordBinding(
             record_id=record.t1_record_id,
             provider=record.provider,
-            record_kind="TRADE",
+            record_kind=kind,
             artifact_id=artifact_id,
             artifact_evidence_digest=artifacts.artifact_digests[artifact_id],
-            source_revision_id=record.source_revision_id,
-            knowledge_cutoff=_CUTOFF,
+            source_revision_id=revision or record.source_revision_id,
+            knowledge_cutoff=cutoff,
             evidence_available_at=record.time.market_available_at,
             producer=ProducerProvenance(
                 producer_id=artifacts.producer_id,
@@ -435,3 +435,178 @@ def test_a_missing_binding_for_a_selected_row_is_typed(wave2) -> None:
     assert any(
         "LEGACY_UNBOUND_EVIDENCE" in summary.failures for summary in unbound
     )
+
+
+# ---------------------------------------------------------------------------
+# W4 R2: the global boolean is a capability, never an authorization
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def positioning_kind(monkeypatch):
+    """Map the positioning family to a replay kind for THESE tests only.
+
+    The shipped map covers trade and liquidation; a positioning row therefore
+    cannot bind today, which is why the positive control below needs the local
+    mapping.  Nothing here changes the production map.
+    """
+    monkeypatch.setitem(binding_module._RECORD_KINDS, "MECHANICAL_POSITIONING", "POSITIONING")
+    yield
+
+
+def _run_query(writer, bindings=(), artifacts=None):
+    return query_t1(
+        _query(),
+        generations=writer,
+        replay_bindings=tuple(bindings),
+        replay_artifacts=artifacts,
+        replay_cutoff=_CUTOFF,
+    )
+
+
+def test_no_bindings_and_a_false_flag_refuse(wave2) -> None:
+    writer = _publish(wave2, [_row(wave2)])
+    result = _run_query(writer)
+    assert result.row_count == 0
+    assert result.integration_state == "INTEGRATION_REQUIRED"
+    assert any(
+        exclusion.reason == "REPLAY_BINDING_UNRESOLVED"
+        for exclusion in result.record_exclusions
+    )
+
+
+def test_no_bindings_and_a_true_flag_still_refuse(wave2, monkeypatch) -> None:
+    # THE BYPASS: before this closure a True flag skipped the requirement
+    # entirely, so a capability became an authorization.
+    writer = _publish(wave2, [_row(wave2)])
+    monkeypatch.setattr(policy, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
+    result = _run_query(writer)
+    assert result.row_count == 0
+    assert result.integration_state == "INTEGRATION_REQUIRED"
+
+
+def test_an_empty_binding_collection_with_a_true_flag_refuses(wave2, monkeypatch) -> None:
+    writer = _publish(wave2, [_row(wave2)])
+    monkeypatch.setattr(policy, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
+    result = _run_query(writer, bindings=())
+    assert result.row_count == 0
+    assert result.replay_binding_verdicts[0].bound is False
+
+
+def test_partial_coverage_returns_only_the_bound_rows(
+    wave2, synthetic_admission, positioning_kind
+) -> None:
+    first = _row(wave2, "p1")
+    second = _row(wave2, "p2")
+    writer = _publish(wave2, [first, second])
+    binding, artifacts = _binding_for(first, kind="POSITIONING")
+    result = _run_query(writer, bindings=(binding,), artifacts=artifacts)
+    assert result.row_count == 1
+    assert result.record_ids() == (first.t1_record_id,)
+    assert result.integration_state == "INTEGRATION_REQUIRED"
+
+
+def test_duplicate_bindings_for_one_record_refuse(
+    wave2, synthetic_admission, positioning_kind
+) -> None:
+    record = _row(wave2)
+    writer = _publish(wave2, [record])
+    binding, artifacts = _binding_for(record, kind="POSITIONING")
+    result = _run_query(writer, bindings=(binding, binding), artifacts=artifacts)
+    assert result.row_count == 0
+    summary = result.replay_binding_verdicts[0]
+    assert "DUPLICATE_BINDINGS" in summary.failures
+    assert summary.bound is False
+
+
+def test_a_valid_per_record_binding_is_returned(
+    wave2, synthetic_admission, positioning_kind
+) -> None:
+    record = _row(wave2)
+    writer = _publish(wave2, [record])
+    binding, artifacts = _binding_for(record, kind="POSITIONING")
+    result = _run_query(writer, bindings=(binding,), artifacts=artifacts)
+    assert result.row_count == 1
+    assert result.record_ids() == (record.t1_record_id,)
+    assert result.replay_binding_verdicts[0].bound is True
+    assert result.integration_state is None
+
+
+def test_a_binding_naming_another_records_artifact_refuses(
+    wave2, synthetic_admission, positioning_kind
+) -> None:
+    record = _row(wave2, "pa")
+    other = _row(wave2, "pb")
+    writer = _publish(wave2, [record, other])
+    stolen_binding, stolen_artifacts = _binding_for(other, kind="POSITIONING")
+    foreign = stolen_binding.model_copy(
+        update={
+            "record_id": record.t1_record_id,
+            "source_revision_id": record.source_revision_id,
+            "artifact_id": stolen_binding.artifact_id,
+        }
+    )
+    result = _run_query(writer, bindings=(foreign,), artifacts=stolen_artifacts)
+    assert result.row_count == 0
+    assert result.replay_binding_verdicts[0].bound is False
+    # The producer digest is derived from the artifact set, so a foreign
+    # artifact surfaces as a producer mismatch before the artifact axis is
+    # even reached.  The stronger statement is that the record cannot use that
+    # artifact at all: its own lineage does not reference it.
+    assert result.replay_binding_verdicts[0].failures
+    assert (
+        verified_artifacts_for(
+            record, approved_artifacts=dict(stolen_artifacts.artifact_digests)
+        ).artifact_digests
+        == {}
+    )
+
+
+def test_a_binding_with_a_wrong_revision_or_cutoff_refuses(
+    wave2, synthetic_admission, positioning_kind
+) -> None:
+    record = _row(wave2)
+    writer = _publish(wave2, [record])
+    wrong_revision, artifacts = _binding_for(
+        record, kind="POSITIONING", revision="rev-someone-else"
+    )
+    result = _run_query(writer, bindings=(wrong_revision,), artifacts=artifacts)
+    assert result.row_count == 0
+    assert "SOURCE_REVISION_MISMATCH" in result.replay_binding_verdicts[0].failures
+
+    wrong_cutoff, artifacts = _binding_for(
+        record, kind="POSITIONING", cutoff=_CUTOFF + timedelta(hours=1)
+    )
+    result = _run_query(writer, bindings=(wrong_cutoff,), artifacts=artifacts)
+    assert result.row_count == 0
+    assert "CUTOFF_MISMATCH" in result.replay_binding_verdicts[0].failures
+
+
+def test_the_consumer_entry_refuses_unbound_evidence_when_the_flag_is_true(
+    monkeypatch,
+) -> None:
+    # The H02 hook applies the same law: acknowledging the integration does not
+    # make evidence without a per-record binding belong to the record.
+    consumer = object.__new__(policy.TrustConsumerPolicy)
+    # A selection that passes every earlier axis, so the ONLY thing missing is
+    # the per-record binding: that is the axis the flag must not cover for.
+    evidence = SimpleNamespace(
+        record_binding=None,
+        revision=SimpleNamespace(
+            selected=[SimpleNamespace(source_revision_id="rev-1", known_from=_AT)],
+            excluded=[],
+        ),
+        market_available_at=_AT,
+    )
+    record = SimpleNamespace(
+        source_revision_id="rev-1",
+        provider="BINANCE_USDM",
+        sensor_family=SensorFamily.MECHANICAL_TRADE,
+        time=SimpleNamespace(market_available_at=_AT),
+    )
+    monkeypatch.setattr(policy, "REPLAY_RECORD_BINDING_ESTABLISHED", True)
+    refusal = consumer._bind_replay(evidence, record, _CUTOFF)
+    assert refusal is not None
+    reason, detail = refusal
+    assert reason is policy.ConsumerRefusalReason.REPLAY_BLOCKED
+    assert "no per-record binding" in detail

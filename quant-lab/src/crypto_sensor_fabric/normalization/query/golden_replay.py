@@ -29,6 +29,8 @@ from typing import Callable, Iterable, Mapping
 
 from pydantic import ConfigDict
 
+from ..duplicates import group_duplicates, registration_for, select_as_known_then
+from ..duplicates.enums import DedupeStrength
 from ..lineage import GenerationDescriptor, assemble_lineage
 from ..models import NormalizationModelBase, OpaqueIdentifier
 from ..generation import T1GenerationWriter, stage_generation
@@ -71,6 +73,10 @@ class GoldenReplayEvidence(NormalizationModelBase):
     input_evidence_digest: OpaqueIdentifier | None = None
     native_projection_digest: OpaqueIdentifier | None = None
     native_values_preserved: bool | None = None
+    envelope_preserved: bool = True
+    duplicate_group_count: int = 0
+    duplicate_classes: tuple[OpaqueIdentifier, ...] = ()
+    revision_selection_states: tuple[OpaqueIdentifier, ...] = ()
     assembled_record_ids: tuple[OpaqueIdentifier, ...]
     identity_digests: tuple[OpaqueIdentifier, ...] = ()
     duplicate_candidate_ids: tuple[OpaqueIdentifier, ...] = ()
@@ -96,6 +102,14 @@ def _bytes_digest(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _field_digest(value: object) -> str:
+    """Digest of one field's canonical form, for exact preservation checks."""
+    encoded = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def run_golden_replay(
     *,
     descriptor: GenerationDescriptor,
@@ -103,6 +117,7 @@ def run_golden_replay(
     query: T1Query,
     generations: T1GenerationWriter,
     record_factory: Callable[[object], object] | None = None,
+    family_evidence: Mapping[str, Mapping[str, object]] | None = None,
     input_manifests: Iterable[object] = (),
     t0_evidence: Iterable[tuple[str, bytes]] = (),
     t0_source: object = None,
@@ -120,7 +135,11 @@ def run_golden_replay(
     from the raw evidence must equal the projection taken from the normalized
     record.  ``record_factory`` is applied AFTER assembly, so the lineage verdict
     is always the chain's and a factory cannot substitute an envelope the chain
-    already validated: the assembled identities are compared before and after.
+    already validated: every validated field is compared before and after, not
+    only the identity, because the deterministic identity deliberately excludes
+    economic values.  Fields the factory adds for its family model are checked
+    against ``family_evidence`` (independently derived native values, keyed by
+    record id), so a legitimate adaptation is verified rather than assumed.
     """
     if outcome_class not in GOLDEN_OUTCOME_CLASSES:
         raise GoldenReplayError(f"unknown outcome class {outcome_class!r}")
@@ -155,23 +174,81 @@ def run_golden_replay(
         raise GoldenReplayError("a golden replay needs at least one assembled row")
 
     # A record factory may reshape the record for the boundary's family model,
-    # but it may not change WHICH record the chain validated.
-    fabricated = [
-        record.model_dump()
-        for record in assembled
-    ]
+    # but it may not change WHICH record the chain validated, nor WHAT the chain
+    # validated about it.  Identity alone is not enough: the deterministic
+    # identity excludes economic values, so a factory could keep the id and
+    # rewrite a price (Wave 4 R2).
+    fabricated = [record.model_dump(mode="json") for record in assembled]
     built_records = [
         record_factory(record) if record_factory is not None else record
         for record in assembled
     ]
-    for before, after in zip(fabricated, built_records):
-        if hasattr(after, "t1_record_id") and after.t1_record_id != before.get(
+    for index, (before, after) in enumerate(zip(fabricated, built_records)):
+        after_dump = (
+            after.model_dump(mode="json")
+            if hasattr(after, "model_dump")
+            else dict(getattr(after, "__dict__", {}))
+        )
+        if "t1_record_id" in after_dump and after_dump[
             "t1_record_id"
-        ):
+        ] != before.get("t1_record_id"):
             raise GoldenReplayError(
                 "the record factory substituted a different record identity; a "
                 "factory may reshape a record, never replace it"
             )
+        for field_name, expected in before.items():
+            if field_name not in after_dump:
+                raise GoldenReplayError(
+                    f"record {index}: the factory dropped the validated field "
+                    f"{field_name!r}; a reshaped record must carry every field "
+                    "the chain verified"
+                )
+            if _field_digest(after_dump[field_name]) != _field_digest(expected):
+                # Lineage, provider, source revision, timestamps and the native
+                # values all live here, so changing any of them is caught even
+                # though the identity would be unchanged.
+                raise GoldenReplayError(
+                    f"record {index}: the factory changed the validated field "
+                    f"{field_name!r}; the identity may be preserved while the "
+                    "economic or lineage content is rewritten, so content must "
+                    "be preserved too"
+                )
+        introduced = {
+            name: value
+            for name, value in after_dump.items()
+            if name not in before and value not in (None, "", [], {}, ())
+        }
+        if introduced:
+            expected_native = None
+            if family_evidence is not None:
+                record_id = before.get("t1_record_id") or ""
+                expected_native = family_evidence.get(record_id) or family_evidence.get(
+                    "*"
+                )
+            if expected_native is None:
+                raise GoldenReplayError(
+                    f"record {index}: the factory introduced the family fields "
+                    f"{sorted(introduced)} with no independently derived native "
+                    "evidence; a family adaptation is verified, not trusted"
+                )
+            unverified = sorted(
+                name for name in introduced if name not in expected_native
+            )
+            if unverified:
+                raise GoldenReplayError(
+                    f"record {index}: native evidence does not cover the family "
+                    f"fields {unverified}"
+                )
+            disagreements = sorted(
+                name
+                for name, value in introduced.items()
+                if _field_digest(value) != _field_digest(expected_native[name])
+            )
+            if disagreements:
+                raise GoldenReplayError(
+                    f"record {index}: the family fields {disagreements} disagree "
+                    "with the independently derived native evidence"
+                )
 
     if project_record is not None and native_pairs:
         preserved = [
@@ -199,6 +276,60 @@ def run_golden_replay(
         raise GoldenReplayError("the published generation id changed")
     integrity = generations.verify(receipt.generation_id)
 
+    # Duplicate and revision handling is EXECUTED on the replicated records, not
+    # summarized from their flags: the production engine groups them and the
+    # production selector resolves each identity at the cut-off.
+    try:
+        registrations = [
+            registration_for(
+                record, dedupe_strength=DedupeStrength.HARD_PROVIDER_ID
+            )
+            for record in built_records
+        ]
+        grouping = group_duplicates(registrations)
+        duplicate_group_count = len(grouping.groups)
+        duplicate_classes = tuple(
+            sorted({group.duplicate_class.value for group in grouping.groups})
+        )
+        contradictions = sorted(
+            group.group_key
+            for group in grouping.groups
+            if group.conflict.value == "CONTRADICTORY_VALUE"
+        )
+        if contradictions:
+            # Two acquisitions of one identity disagree about the value.  The
+            # taxonomy forbids resolving that silently, and a replay that picks
+            # one would be inventing an observation.
+            raise GoldenReplayError(
+                "the replicated records contain contradictory duplicates: "
+                f"{contradictions}"
+            )
+        selection_states: tuple[str, ...] = ()
+        selection_cutoff = query.knowledge_cutoff
+        if selection_cutoff is None:
+            known = [
+                record.market_available_at
+                for record in built_records
+                if record.market_available_at is not None
+            ]
+            selection_cutoff = max(known) if known else None
+        if selection_cutoff is not None:
+            selection_states = tuple(
+                sorted(
+                    {
+                        entry.state.value
+                        for entry in select_as_known_then(
+                            grouping, cutoff=selection_cutoff
+                        ).entries
+                    }
+                )
+            )
+    except ValueError as error:
+        raise GoldenReplayError(
+            "the duplicate/revision engine refused the replicated records: "
+            f"{error}"
+        ) from error
+
     result = query_t1(query, generations=generations)
     record_ids = tuple(record.t1_record_id or "" for record in built_records)
     duplicate_ids = tuple(
@@ -219,6 +350,16 @@ def run_golden_replay(
         identity_groups.setdefault(
             str(getattr(record, "native_event_id", record.t1_record_id)), set()
         ).add(record.source_revision_id or "")
+
+    if (
+        result.generation_id != receipt.generation_id
+        or result.generation_digest != receipt.content_digest
+    ):
+        raise GoldenReplayError(
+            "the query answered against a different generation than the one "
+            "reproduced: a replay that does not bind its own generation proves "
+            "nothing about it"
+        )
 
     exclusion_summary = tuple(
         f"{entry.reason}:{entry.provider}/{entry.venue}/"
@@ -246,16 +387,17 @@ def run_golden_replay(
             _canonical_digest(native_pairs) if native_pairs else None
         ),
         "native_values_preserved": native_values_preserved,
+        "envelope_preserved": True,
+        "duplicate_group_count": duplicate_group_count,
+        "duplicate_classes": list(duplicate_classes),
+        "revision_selection_states": list(selection_states),
         "assembled_record_ids": list(record_ids),
         "identity_digests": sorted(
             k + ":" + ",".join(sorted(v)) for k, v in identity_groups.items()
         ),
         "duplicate_candidate_ids": list(duplicate_ids),
         "revision_groups": len(identity_groups),
-        "query_targets_reproduced_generation": (
-            result.generation_id == receipt.generation_id
-            and result.generation_digest == receipt.content_digest
-        ),
+        "query_targets_reproduced_generation": True,
         "query_row_ids": list(result.record_ids()),
         "absence_reasons": [absence.reason for absence in result.absences],
         "exclusion_summary": list(exclusion_summary),
@@ -271,6 +413,10 @@ def run_golden_replay(
         input_evidence_digest=payload["input_evidence_digest"],
         native_projection_digest=payload["native_projection_digest"],
         native_values_preserved=native_values_preserved,
+        envelope_preserved=True,
+        duplicate_group_count=duplicate_group_count,
+        duplicate_classes=duplicate_classes,
+        revision_selection_states=selection_states,
         assembled_record_ids=record_ids,
         identity_digests=tuple(payload["identity_digests"]),
         duplicate_candidate_ids=duplicate_ids,

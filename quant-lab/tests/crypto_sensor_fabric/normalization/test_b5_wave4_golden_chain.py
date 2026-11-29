@@ -37,9 +37,18 @@ from crypto_sensor_fabric.normalization.enums import (
     QualityDimensionState,
     TimestampPrecision,
 )
-from crypto_sensor_fabric.normalization.generation import T1GenerationWriter
-from crypto_sensor_fabric.normalization.lineage import assemble_lineage
+from crypto_sensor_fabric.normalization.duplicates import (
+    RecordIdentityConflict,
+    group_duplicates,
+    registration_for,
+)
+from crypto_sensor_fabric.normalization.duplicates.enums import DedupeStrength
+from crypto_sensor_fabric.normalization.generation import (
+    GenerationPublicationError,
+    T1GenerationWriter,
+)
 from crypto_sensor_fabric.normalization.models import (
+    NativeQuantity,
     ObservationTimeEnvelope,
     T1Quality,
 )
@@ -133,12 +142,14 @@ def _evidence(tag: str, value: str = "1.1") -> tuple[str, bytes]:
 
 def _run(wave2, tmp_path, name: str, evidence, **overrides):
     flags = overrides.pop("flags", ())
+    record_factory = overrides.pop("record_factory", _factory)
+    family_evidence = overrides.pop("family_evidence", {"*": _POSITIONING})
     return run_golden_replay(
         descriptor=wave2.generation(),
         pairs=(),
         query=_query(),
         generations=T1GenerationWriter(tmp_path / name),
-        record_factory=_factory,
+        record_factory=record_factory,
         input_manifests=[SimpleNamespace(partition_manifest_id="manifest-1")],
         t0_evidence=evidence,
         t0_source=wave2.chain.source(),
@@ -146,6 +157,7 @@ def _run(wave2, tmp_path, name: str, evidence, **overrides):
         normalizer=_normalizer_for(wave2, flags),
         project=lambda decoded: {"value": decoded["value"]},
         project_record=lambda record: {"value": str(record.value_native)},
+        family_evidence=family_evidence,
         outcome_class="SYNTHETIC",
         **overrides,
     )
@@ -192,6 +204,7 @@ def test_a_factory_may_not_substitute_the_validated_identity(wave2, tmp_path) ->
             query=_query(),
             generations=T1GenerationWriter(tmp_path / "hostile"),
             record_factory=hostile,
+            family_evidence={"*": _POSITIONING},
             t0_evidence=[_evidence("g1")],
             t0_source=wave2.chain.source(),
             decode=json.loads,
@@ -231,6 +244,142 @@ def test_a_reproducible_refusal_is_not_a_golden_observation(wave2, tmp_path) -> 
 def test_revision_groups_are_reported(wave2, tmp_path) -> None:
     result = _run(wave2, tmp_path, "revs", [_evidence("g1"), _evidence("g2")])
     assert result.revision_groups == 2
+    # The production engine actually ran: the grouping and the selection states
+    # are its output, not a summary of the records' own flags.
+    assert result.duplicate_group_count == 2
+    assert result.duplicate_classes
+    assert result.revision_selection_states
+
+
+def test_a_factory_may_not_keep_the_identity_and_rewrite_the_value(
+    wave2, tmp_path
+) -> None:
+    # The deterministic identity excludes economic values, so preserving it is
+    # NOT preservation: a factory that keeps the id and moves the number must
+    # still be refused, and the native evidence is what catches it.
+    altered = dict(_POSITIONING, value_native=Decimal("9.9"))
+
+    def hostile(stamped):
+        payload = stamped.model_dump()
+        payload.update(_POSITIONING)
+        payload["value_native"] = Decimal("9.9")
+        return T1PositioningRecord(**payload)
+
+    with pytest.raises(GoldenReplayError, match="disagree"):
+        _run(
+            wave2,
+            tmp_path,
+            "value",
+            [_evidence("g1")],
+            record_factory=hostile,
+            # Evidence still says 1.1, the factory says 9.9.
+            family_evidence={"*": _POSITIONING},
+        )
+    assert altered["value_native"] != Decimal("1.1")
+
+
+def test_a_factory_may_not_change_the_lineage(wave2, tmp_path) -> None:
+    def hostile(stamped):
+        return _factory(stamped).model_copy(
+            update={
+                "lineage": stamped.lineage.model_copy(
+                    update={"config_version": "forged-config"}
+                )
+            }
+        )
+
+    with pytest.raises(GoldenReplayError, match="validated field 'lineage'"):
+        _run(wave2, tmp_path, "lineage", [_evidence("g1")], record_factory=hostile)
+
+
+def test_a_factory_may_not_change_the_provider(wave2, tmp_path) -> None:
+    def hostile(stamped):
+        return _factory(stamped).model_copy(update={"provider": "SOMEONE_ELSE"})
+
+    with pytest.raises(GoldenReplayError, match="validated field 'provider'"):
+        _run(wave2, tmp_path, "provider", [_evidence("g1")], record_factory=hostile)
+
+
+def test_a_factory_may_not_change_the_source_revision(wave2, tmp_path) -> None:
+    def hostile(stamped):
+        return _factory(stamped).model_copy(update={"source_revision_id": "rev-forged"})
+
+    with pytest.raises(GoldenReplayError, match="source_revision_id"):
+        _run(wave2, tmp_path, "revision", [_evidence("g1")], record_factory=hostile)
+
+
+def test_a_legitimate_family_adaptation_is_verified(wave2, tmp_path) -> None:
+    # The same factory is accepted when the fields it adds match the native
+    # evidence derived independently from the captured bytes.
+    result = _run(wave2, tmp_path, "adapt", [_evidence("g1")])
+    assert result.envelope_preserved is True
+    assert result.query_row_ids == result.assembled_record_ids
+
+
+def test_a_family_adaptation_without_evidence_is_refused(wave2, tmp_path) -> None:
+    with pytest.raises(GoldenReplayError, match="independently derived native"):
+        _run(wave2, tmp_path, "noevidence", [_evidence("g1")], family_evidence=None)
+
+
+def test_a_contradictory_duplicate_is_refused(wave2, tmp_path) -> None:
+    # One native event, two revisions, different values: the engine classifies
+    # CONTRADICTORY_VALUE, and a replay may not silently choose one.
+    point = wave2.chain.add(
+        acquisition_ref="acq-c1", projection_ref="proj-c1", revision_id="rev-c1"
+    )
+    one = wave2.envelope(point, native_event_id="POS-C", native_sequence_id="7")
+    two = wave2.envelope(
+        point,
+        native_event_id="POS-C",
+        native_sequence_id="7",
+        native_values=(
+            NativeQuantity(
+                native_field_name="positioning_ratio",
+                native_value=Decimal("2.2"),
+            ),
+        ),
+    )
+
+    # The chain refuses it before a replay can exist: one identity with two
+    # payloads is one row with a rewritten value, which the generation will not
+    # publish.  The duplicate engine names the same contradiction directly.
+    with pytest.raises(GenerationPublicationError, match="DUPLICATE_RECORD_ID"):
+        run_golden_replay(
+            descriptor=wave2.generation(),
+            pairs=[(one, wave2.chain.source()), (two, wave2.chain.source())],
+            query=_query(),
+            generations=T1GenerationWriter(tmp_path / "contradiction"),
+            record_factory=_factory,
+            input_manifests=[SimpleNamespace(partition_manifest_id="manifest-1")],
+            family_evidence={"*": _POSITIONING},
+        )
+
+    registrations = [
+        registration_for(
+            record, dedupe_strength=DedupeStrength.HARD_PROVIDER_ID
+        )
+        for record in (one, two)
+    ]
+    with pytest.raises(
+        RecordIdentityConflict, match="conflicting economic_value_digest"
+    ):
+        group_duplicates(registrations)
+
+
+def test_a_query_against_another_generation_is_refused(
+    wave2, tmp_path, monkeypatch
+) -> None:
+    from crypto_sensor_fabric.normalization.query import golden_replay as module
+
+    real = module.query_t1
+
+    def wrong(*args, **kwargs):
+        result = real(*args, **kwargs)
+        return result.model_copy(update={"generation_digest": "f" * 64})
+
+    monkeypatch.setattr(module, "query_t1", wrong)
+    with pytest.raises(GoldenReplayError, match="different generation"):
+        _run(wave2, tmp_path, "wronggen", [_evidence("g1")])
 
 
 # ---------------------------------------------------------------------------

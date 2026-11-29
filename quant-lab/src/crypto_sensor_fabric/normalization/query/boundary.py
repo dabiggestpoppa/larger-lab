@@ -36,11 +36,12 @@ from typing import Iterable
 
 from ...contracts.enums import SensorFamily
 from ...storage import CoverageState, StorageEncoding
-from ..consumer import policy
 from ..consumer.replay_binding import (
+    ReplayBindingRefusal,
     ReplayEvidenceRecordBinding,
     VerifiedArtifactEvidence,
     bind_replay_evidence,
+    replay_binding_state,
     unbound_evidence_verdict,
 )
 from ..enums import (
@@ -256,34 +257,53 @@ def query_t1(
 
     integration_state: str | None = None
     binding_summaries: list[ReplayBindingSummary] = []
-    if query.require_replay_eligibility and replay_bindings:
-        # A per-record verdict decides, and the global boolean never substitutes
-        # for one: an admitted contract is a capability, not evidence that THIS
-        # row's evidence is its own.
-        index = {binding.record_id: binding for binding in replay_bindings}
+    if query.require_replay_eligibility:
+        # The requirement is ABSOLUTE: every admitted record needs its own
+        # verdict.  The integration boolean describes a capability and can never
+        # stand in for a record's evidence, so a ``True`` flag with no bindings
+        # is still a refusal -- otherwise the flag itself would be an
+        # authorization, which is exactly what it may not be (Wave 4 R2).
+        by_record: dict[str, list[ReplayEvidenceRecordBinding]] = {}
+        for binding in replay_bindings:
+            by_record.setdefault(binding.record_id, []).append(binding)
         cutoff = replay_cutoff or query.knowledge_cutoff
         kept: list[T1BaseEnvelope] = []
         for row in selected:
-            binding = index.get(row.t1_record_id or "")
-            if binding is None or replay_artifacts is None or cutoff is None:
-                verdict = unbound_evidence_verdict()
-            else:
-                verdict = bind_replay_evidence(
-                    binding,
-                    record=row,
-                    artifacts=replay_artifacts,
-                    expected_cutoff=cutoff,
-                    expected_revision_id=row.source_revision_id,
+            candidates = by_record.get(row.t1_record_id or "", [])
+            if len(candidates) > 1:
+                # Two bindings for one record are a contradiction: whichever is
+                # read first would become the answer.
+                summary_state = replay_binding_state().value
+                failures: tuple[str, ...] = (
+                    ReplayBindingRefusal.DUPLICATE_BINDINGS.value,
                 )
+                bound = False
+            else:
+                binding = candidates[0] if candidates else None
+                if binding is None or replay_artifacts is None or cutoff is None:
+                    verdict = unbound_evidence_verdict()
+                else:
+                    verdict = bind_replay_evidence(
+                        binding,
+                        record=row,
+                        artifacts=replay_artifacts,
+                        expected_cutoff=cutoff,
+                        expected_revision_id=row.source_revision_id,
+                    )
+                summary_state = verdict.state.value
+                failures = tuple(
+                    failure.value for failure in verdict.failures
+                )
+                bound = verdict.bound
             binding_summaries.append(
                 ReplayBindingSummary(
                     record_id=row.t1_record_id or "",
-                    state=verdict.state.value,
-                    bound=verdict.bound,
-                    failures=tuple(failure.value for failure in verdict.failures),
+                    state=summary_state,
+                    bound=bound,
+                    failures=failures,
                 )
             )
-            if verdict.bound:
+            if bound:
                 kept.append(row)
             else:
                 _record_exclusion(
@@ -293,14 +313,6 @@ def query_t1(
             refusals.append(QueryRefusal.REPLAY_BINDING_UNRESOLVED)
             integration_state = "INTEGRATION_REQUIRED"
         selected = kept
-    elif query.require_replay_eligibility and not policy.REPLAY_RECORD_BINDING_ESTABLISHED:
-        refusals.append(QueryRefusal.REPLAY_BINDING_UNRESOLVED)
-        integration_state = "INTEGRATION_REQUIRED"
-        for row in selected:
-            _record_exclusion(
-                exclusions, row, "REPLAY_BINDING_UNRESOLVED", row.t1_record_id
-            )
-        selected = []
 
     absences = _scope_absences(partitions, query, scope_rows)
 

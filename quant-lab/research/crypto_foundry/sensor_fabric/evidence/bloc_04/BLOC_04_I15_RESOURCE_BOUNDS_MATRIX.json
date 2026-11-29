@@ -23,7 +23,7 @@
         "disposition": "COMMITTED_NEW",
         "logical_bytes": 67108864,
         "max_read_chunk": 262144,
-        "peak_python_memory_bytes": 555910,
+        "peak_python_memory_bytes": 557818,
         "source_sha_prefix": "281e519df3077b55"
       },
       "result": "OK"
@@ -36,7 +36,7 @@
       "measured": {
         "disposition": "REUSED_EXISTING",
         "max_read_chunk": 262144,
-        "peak_python_memory_bytes": 537623
+        "peak_python_memory_bytes": 538132
       },
       "result": "OK"
     },
@@ -57,9 +57,9 @@
       "invariant": "bounded production-API manifest appends complete with real per-append durability cost measured; informational, NOT a 10k-append claim (§19)",
       "invariant_source": "PRODUCTION_MEASURED",
       "measured": {
-        "append_seconds": 12.04,
+        "append_seconds": 10.22,
         "manifests_appended": 200,
-        "ms_per_append": 60.2,
+        "ms_per_append": 51.1,
         "protocol": "real append_partition_manifest (full durability re-proof per append)"
       },
       "result": "OK"
@@ -71,8 +71,8 @@
       "invariant_source": "PRODUCTION_MEASURED",
       "measured": {
         "projections_seeded": 150,
-        "rebuild_seconds": 3.61,
-        "seed_seconds": 35.17,
+        "rebuild_seconds": 2.61,
+        "seed_seconds": 29.61,
         "v_t0_projections_rows": 150,
         "view_row_counts": {
           "v_t0_acquisitions": 150,
@@ -137,7 +137,7 @@
         "all_count": 200,
         "resolve_ms": 0.2,
         "revisions": 200,
-        "seed_seconds": 30.27
+        "seed_seconds": 22.17
       },
       "result": "OK"
     },

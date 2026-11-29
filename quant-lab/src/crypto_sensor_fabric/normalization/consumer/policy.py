@@ -809,6 +809,17 @@ class TrustConsumerPolicy:
         # bind is refused, so no global acknowledgement of the schema can act as
         # a blanket override for a record whose evidence is someone else's.
         record_binding = getattr(evidence, "record_binding", None)
+        if record_binding is None and REPLAY_RECORD_BINDING_ESTABLISHED:
+            # The integration boolean says the schema is available; it does not
+            # make THIS evidence belong to THIS record.  Once the contract is
+            # acknowledged, evidence without a per-record binding is refused
+            # rather than waved through on the flag.
+            return (
+                ConsumerRefusalReason.REPLAY_BLOCKED,
+                "the replay integration is acknowledged but this evidence "
+                "carries no per-record binding; a capability flag cannot "
+                "authorize a record whose evidence is unidentified",
+            )
         if record_binding is not None:
             artifacts = getattr(evidence, "verified_artifacts", None)
             if artifacts is None:
