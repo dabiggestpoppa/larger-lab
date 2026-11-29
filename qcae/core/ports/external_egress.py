@@ -160,15 +160,15 @@ class ExternalEgressEnvelope(SerializableRecord):
         ) or self.contract_version < 1:
             raise QcaeValidationError("contract_version must be an integer >= 1")
         require_identifier(self.plan_id, "plan_id")
-        require_hex_hash(self.plan_digest, "plan_digest", min_length=16)
+        require_hex_hash(self.plan_digest, "plan_digest", min_length=64)
         require_identifier(self.baseline_id, "baseline_id")
-        require_hex_hash(self.baseline_digest, "baseline_digest", min_length=16)
+        require_hex_hash(self.baseline_digest, "baseline_digest", min_length=64)
         require_non_empty_str(self.plan_policy_version, "plan_policy_version")
         require_identifier(self.query_id, "query_id")
         require_identifier(self.family_id, "family_id")
         require_identifier(self.atom_id, "atom_id")
         require_non_empty_str(self.semantic_concept, "semantic_concept")
-        require_hex_hash(self.query_digest, "query_digest", min_length=16)
+        require_hex_hash(self.query_digest, "query_digest", min_length=64)
         require_non_empty_str(self.provider_id, "provider_id")
         require_non_empty_str(self.endpoint, "endpoint")
         require_enum(self.search_surface, SourceClass, "search_surface")
@@ -272,7 +272,7 @@ class ExternalEgressDecision(SerializableRecord):
     def validate(self) -> None:
         require_identifier(self.decision_id, "decision_id")
         require_identifier(self.envelope_id, "envelope_id")
-        require_hex_hash(self.envelope_digest, "envelope_digest", min_length=16)
+        require_hex_hash(self.envelope_digest, "envelope_digest", min_length=64)
         require_enum(self.outcome, EgressOutcome, "outcome")
         require_non_empty_str(self.authenticated_issuer, "authenticated_issuer")
         require_non_empty_str(self.authority_domain, "authority_domain")
@@ -311,6 +311,7 @@ class ExternalEgressAdmission(SerializableRecord):
     envelope_id: str
     decision_id: str
     envelope_digest: str
+    decision_digest: str
     attempt_id: str
     endpoint: str
     search_surface: SourceClass
@@ -329,7 +330,8 @@ class ExternalEgressAdmission(SerializableRecord):
         require_identifier(self.admission_id, "admission_id")
         require_identifier(self.envelope_id, "envelope_id")
         require_identifier(self.decision_id, "decision_id")
-        require_hex_hash(self.envelope_digest, "envelope_digest", min_length=16)
+        require_hex_hash(self.envelope_digest, "envelope_digest", min_length=64)
+        require_hex_hash(self.decision_digest, "decision_digest", min_length=64)
         require_identifier(self.attempt_id, "attempt_id")
         require_non_empty_str(self.endpoint, "endpoint")
         require_enum(self.search_surface, SourceClass, "search_surface")

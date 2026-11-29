@@ -58,6 +58,29 @@ from qcae.discovery.github.adapter import (
     FakeGitHubTransport,
     GitHubResponse,
 )
+from qcae.core.external_egress.authority import (
+    InMemoryGrantStore,
+)
+from qcae.core.external_egress.budget import (
+    BudgetDimension,
+    InMemoryRunBudgetOwner,
+)
+from qcae.tests.unit.test_a002_adversarial import authority_with, make_grant
+
+TRUSTED_ISSUER = "id-operator-local"
+ACTING_PRINCIPAL = "operator-alice"
+RUN_ID = "run-001"
+BUDGET_ID = "budget-001"
+AUTHORITY_DOMAIN = "qcae-external-egress"
+AUTHORITY_POLICY_ID = "pol-001"
+AUTHORITY_POLICY_VERSION = "external-egress-policy-1.0"
+STANDARD_CEILINGS = {
+    BudgetDimension.QUERIES: 10,
+    BudgetDimension.CALLS: 10,
+    BudgetDimension.RESULTS: 50,
+    BudgetDimension.WALL_CLOCK_SECONDS: 300,
+    BudgetDimension.MONETARY_COST_USD: None,
+}
 
 ATOM = "atom-causal-ordering"
 ATOM_B = "atom-second"
@@ -250,14 +273,122 @@ def make_adapter(
     plan_obj,
     clock="2026-09-21T12:00:05Z",
     max_results_cap=None,
+    # A-002 v1.1: wire explicit egress authorization and budget admission by
+    # default. Tests that assert denials at earlier gates (no baseline,
+    # unallocated source class, tier 0) pass egress_authority=None or
+    # budget_owner=None to exercise those gates directly.
+    egress_authority=None,
+    budget_owner=None,
+    acting_principal=ACTING_PRINCIPAL,
+    cost_usd_per_call=None,
+    query_obj=None,
+    code_grant=True,
 ) -> GitHubDiscoveryAdapter:
+    transport = transport or FakeGitHubTransport()
+    plan_obj = plan_obj or plan()
+    query_obj = query_obj or query()
+
+    adapter_authority = authority
+    adapter_baseline = baseline_record
+    wiring_authority = authority if authority is not None else GrantingAuthorityProvider()
+    wiring_baseline = baseline_record if baseline_record is not None else partially_satisfied()
+
+    if wiring_baseline is not None and (egress_authority is None or budget_owner is None):
+        alloc = next(
+            (
+                a
+                for a in plan_obj.source_allocations
+                if a.source_class == SourceClass.GITHUB_REPOSITORY_CODE
+            ),
+            None,
+        )
+        if alloc is not None:
+            probe = GitHubDiscoveryAdapter(
+                transport=transport,
+                authority_provider=wiring_authority,
+                baseline=wiring_baseline,
+                plan=plan_obj,
+                clock=lambda: clock,
+                acting_principal=acting_principal,
+                run_id=RUN_ID,
+                budget_id=BUDGET_ID,
+            )
+            store = InMemoryGrantStore()
+            # Provision grants for every query declared by the plan so any
+            # planned query can reach the egress gate.
+            # Build (query, tier) pairs covering every planned query at each
+            # cost tier. The envelope digest depends on the effective tier, so
+            # each combination needs its own grant. TIER_0 is refused before
+            # the egress gate, so it needs no grant.
+            query_tier_pairs: list[tuple] = [(query_obj, query_obj.max_tier)]
+            for family in plan_obj.query_families:
+                for term in family.terms:
+                    query_tier_pairs.append(
+                        (
+                            query(
+                                family_id=family.family_id,
+                                concrete_query=term,
+                                max_tier=query_obj.max_tier,
+                                source_class=query_obj.source_class,
+                            ),
+                            query_obj.max_tier,
+                        )
+                    )
+            for tier in CostTier:
+                if tier < CostTier.TIER_1_METADATA_SNIPPETS:
+                    continue
+                for pq, _base_tier in list(query_tier_pairs):
+                    query_tier_pairs.append(
+                        (
+                            query(
+                                family_id=pq.family_id,
+                                concrete_query=pq.concrete_query,
+                                max_tier=tier,
+                                source_class=pq.source_class,
+                                query_id=pq.query_id,
+                            ),
+                            tier,
+                        )
+                    )
+            for surface in (["repository", "code"] if code_grant else ["repository"]):
+                for pq, tier in query_tier_pairs:
+                    digest = probe._build_envelope(
+                        pq, plan_obj, alloc, plan_obj.budget, surface=surface
+                    ).digest()
+                    store.save(
+                        make_grant(
+                            envelope_digest=digest,
+                            envelope_id="envelope-" + pq.query_id,
+                            surface=surface,
+                            principal=acting_principal,
+                            grant_id="grant-" + surface + "-" + pq.query_id + "-" + tier.name,
+                            valid_from=clock,
+                        )
+                    )
+            if egress_authority is None:
+                egress_authority = authority_with(
+                    store=store,
+                    trusted_issuer=TRUSTED_ISSUER,
+                    clock=clock,
+                )
+            if budget_owner is None:
+                budget_owner = InMemoryRunBudgetOwner(
+                    ceilings=STANDARD_CEILINGS, clock=lambda: clock
+                )
+
     return GitHubDiscoveryAdapter(
         transport=transport,
-        authority_provider=authority,
-        baseline=baseline_record,
+        authority_provider=adapter_authority,
+        baseline=adapter_baseline,
         plan=plan_obj,
         clock=lambda: clock,
         max_results_cap=max_results_cap,
+        egress_authority=egress_authority,
+        budget_owner=budget_owner,
+        run_id=RUN_ID,
+        budget_id=BUDGET_ID,
+        acting_principal=acting_principal,
+        cost_usd_per_call=cost_usd_per_call,
     )
 
 
@@ -855,7 +986,7 @@ class TestC04CostTierBudget:
         adapter.search(query())
         calls_before = transport_calls(adapter)
         # Second planned query: same family, different term.
-        second = adapter.search(query(query_id="fam-behavioral:other-search-term"))
+        second = adapter.search(query(family_id=FAMILY, concrete_query="other search term"))
         assert second.status is AdapterStatus.RATE_LIMITED
         assert transport_calls(adapter) == calls_before
 
@@ -868,18 +999,20 @@ class TestC04CostTierBudget:
             transport=transport,
             authority=GrantingAuthorityProvider(),
             baseline_record=partially_satisfied(),
-            plan_obj=plan(
+                        plan_obj=plan(
                 budget=DiscoveryBudget(
                     max_queries=10,
                     max_results_inspected=50,
-                    max_source_calls=1,
+                    max_source_calls=2,
                     max_wall_clock_seconds=300,
                 )
+
             ),
         )
         outcome = adapter.search(query(max_tier=CostTier.TIER_3_SOURCE_TREE))
         # Repo search returns 2 of 10 results on page 1; page 2 would need a
-        # second source call but max_source_calls=1 -> partial with leads kept.
+        # second source call but max_source_calls=2 (call_quota=1) -> partial
+        # with leads kept after the one admitted call.
         assert outcome.status is AdapterStatus.PARTIAL_RESULTS
         assert len(outcome.leads) == 2
         assert "budget" in outcome.completeness_note.lower()
@@ -898,7 +1031,7 @@ class TestC04CostTierBudget:
                     max_results_inspected=50,
                     max_source_calls=10,
                     max_wall_clock_seconds=1,  # absurdly tight
-                    max_cost_usd=0.0,
+                    max_cost_usd=None,
                 )
             ),
         )
@@ -1055,7 +1188,7 @@ class TestC05TwoSurfaceAggregation:
                 budget=DiscoveryBudget(
                     max_queries=10,
                     max_results_inspected=50,
-                    max_source_calls=1,
+                    max_source_calls=2,
                     max_wall_clock_seconds=300,
                 )
             ),

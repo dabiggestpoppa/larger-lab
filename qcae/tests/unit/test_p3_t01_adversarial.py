@@ -37,6 +37,29 @@ from qcae.discovery.github.adapter import (
     FakeGitHubTransport,
     GitHubResponse,
 )
+from qcae.core.external_egress.authority import (
+    InMemoryGrantStore,
+)
+from qcae.core.external_egress.budget import (
+    BudgetDimension,
+    InMemoryRunBudgetOwner,
+)
+from qcae.tests.unit.test_a002_adversarial import authority_with, make_grant
+
+TRUSTED_ISSUER = "id-operator-local"
+ACTING_PRINCIPAL = "operator-alice"
+RUN_ID = "run-001"
+BUDGET_ID = "budget-001"
+AUTHORITY_DOMAIN = "qcae-external-egress"
+AUTHORITY_POLICY_ID = "pol-001"
+AUTHORITY_POLICY_VERSION = "external-egress-policy-1.0"
+STANDARD_CEILINGS = {
+    BudgetDimension.QUERIES: 10,
+    BudgetDimension.CALLS: 10,
+    BudgetDimension.RESULTS: 50,
+    BudgetDimension.WALL_CLOCK_SECONDS: 300,
+    BudgetDimension.MONETARY_COST_USD: None,
+}
 
 ATOM = "atom-causal-ordering"
 ATOM_B = "atom-second"
@@ -170,14 +193,83 @@ def partially_satisfied_two_atoms():
     )
 
 
-def make_adapter(*, transport, authority, baseline_record, plan_obj, max_results_cap=None):
+def make_adapter(
+    *,
+    transport,
+    authority,
+    baseline_record,
+    plan_obj,
+    max_results_cap=None,
+    # A-002 v1.1: wire explicit egress authorization and budget admission by
+    # default. Tests asserting denials may pass egress_authority=None or
+    # budget_owner=None so earlier gates fire first.
+    egress_authority=None,
+    budget_owner=None,
+    acting_principal=ACTING_PRINCIPAL,
+    cost_usd_per_call=None,
+    query_obj=None,
+    code_grant=True,
+) -> GitHubDiscoveryAdapter:
+    transport = transport or FakeGitHubTransport()
+    plan_obj = plan_obj or plan()
+    query_obj = query_obj or query()
+
+    adapter_authority = authority
+    adapter_baseline = baseline_record
+    wiring_authority = authority if authority is not None else FakeAuthorityProvider()
+    wiring_baseline = baseline_record if baseline_record is not None else partially_satisfied()
+
+    if wiring_baseline is not None and (egress_authority is None or budget_owner is None):
+        alloc = next(
+            (
+                a
+                for a in plan_obj.source_allocations
+                if a.source_class == SourceClass.GITHUB_REPOSITORY_CODE
+            ),
+            None,
+        )
+        if alloc is not None:
+            clock = "2026-09-21T12:00:05Z"
+            probe = GitHubDiscoveryAdapter(
+                transport=transport,
+                authority_provider=wiring_authority,
+                baseline=wiring_baseline,
+                plan=plan_obj,
+                clock=lambda: clock,
+                acting_principal=acting_principal,
+                run_id=RUN_ID,
+                budget_id=BUDGET_ID,
+            )
+            store = InMemoryGrantStore()
+            for surface in (["repository", "code"] if code_grant else ["repository"]):
+                digest = probe._build_envelope(
+                    query_obj, plan_obj, alloc, plan_obj.budget, surface=surface
+                ).digest()
+                store.save(make_grant(envelope_digest=digest, surface=surface, principal=acting_principal, grant_id="grant-" + surface, valid_from=clock))
+            if egress_authority is None:
+                egress_authority = authority_with(
+                    store=store,
+                    trusted_issuer=TRUSTED_ISSUER,
+                    clock=clock,
+                )
+            if budget_owner is None:
+                budget_owner = InMemoryRunBudgetOwner(
+                    ceilings=STANDARD_CEILINGS, clock=lambda: clock
+                )
+
     return GitHubDiscoveryAdapter(
         transport=transport,
-        authority_provider=authority,
-        baseline=baseline_record,
+        authority_provider=adapter_authority,
+        baseline=adapter_baseline,
         plan=plan_obj,
         clock=lambda: "2026-09-21T12:00:05Z",
         max_results_cap=max_results_cap,
+        egress_authority=egress_authority,
+        budget_owner=budget_owner,
+        run_id=RUN_ID,
+        budget_id=BUDGET_ID,
+        acting_principal=acting_principal,
+        cost_usd_per_call=cost_usd_per_call,
     )
 
 
@@ -270,9 +362,45 @@ class TestEgressDenialAttacks:
             policy_version="discovery-ranking-policy-1.0",
             single_route_justification="fixture",
         )
-        adapter = make_adapter(
-            transport=transport, authority=FakeAuthorityProvider(),
-            baseline_record=partially_satisfied_two_atoms(), plan_obj=plan_b,
+        clock = "2026-09-21T12:00:05Z"
+        queries = [
+            query(),
+            query(atom_id=ATOM_B, concrete_query=CONCRETE_QUERY + " b"),
+        ]
+        probe = GitHubDiscoveryAdapter(
+            transport=transport,
+            authority_provider=FakeAuthorityProvider(),
+            baseline=partially_satisfied_two_atoms(),
+            plan=plan_b,
+            clock=lambda: clock,
+            acting_principal=ACTING_PRINCIPAL,
+            run_id=RUN_ID,
+            budget_id=BUDGET_ID,
+        )
+        alloc = next(
+            a
+            for a in plan_b.source_allocations
+            if a.source_class == SourceClass.GITHUB_REPOSITORY_CODE
+        )
+        store = InMemoryGrantStore()
+        for qobj in queries:
+            digest = probe._build_envelope(
+                qobj, plan_b, alloc, plan_b.budget, surface="repository"
+            ).digest()
+            store.save(make_grant(envelope_digest=digest, envelope_id="envelope-" + qobj.query_id, surface="repository", principal=ACTING_PRINCIPAL, grant_id="grant-" + qobj.query_id, valid_from=clock))
+        auth = authority_with(store=store, trusted_issuer=TRUSTED_ISSUER, clock=clock)
+        owner = InMemoryRunBudgetOwner(ceilings=STANDARD_CEILINGS, clock=lambda: clock)
+        adapter = GitHubDiscoveryAdapter(
+            transport=transport,
+            authority_provider=FakeAuthorityProvider(),
+            baseline=partially_satisfied_two_atoms(),
+            plan=plan_b,
+            clock=lambda: clock,
+            egress_authority=auth,
+            budget_owner=owner,
+            run_id=RUN_ID,
+            budget_id=BUDGET_ID,
+            acting_principal=ACTING_PRINCIPAL,
         )
         # Covered atom: blocked, zero transport calls.
         covered = adapter.search(query(atom_id=ATOM))

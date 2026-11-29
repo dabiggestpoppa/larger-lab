@@ -20,12 +20,13 @@ Reservation precedes dispatch. Consume one-use dispatch admission atomically
 immediately before invoking transport. A failed/timed-out dispatched request
 still spends a call. A crash after dispatch with unknown outcome retains the
 reservation as spent or UNRESOLVED (blocks re-use). Concurrent reservations
-cannot double-spend (transactional compare-and-reserve).
+cannot double-spend (transactional compare-and-reserve under a lock).
 """
 
 from __future__ import annotations
 
 import math
+import threading
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
@@ -99,7 +100,12 @@ class BudgetCeiling(SerializableRecord):
 
 @dataclass(frozen=True)
 class RunBudgetReservation(SerializableRecord):
-    """One atomic reservation: bound quantities, state and outcome custody."""
+    """One atomic reservation: bound quantities, state and outcome custody.
+
+    Bound to a run, an immutable budget, a plan, a source class, a logical
+    query execution and one exact attempt. A reservation for one budget or
+    attempt must not be dispatched under another.
+    """
 
     SCHEMA_VERSION = 1
 
@@ -115,12 +121,21 @@ class RunBudgetReservation(SerializableRecord):
     outcome: Optional[str] = None
     actual_quantities: dict = field(default_factory=dict)
     unresolved_reason: Optional[str] = None
+    plan_id: str = ""
+    source_class: str = ""
+    execution_id: str = ""
 
     def validate(self) -> None:
         require_identifier(self.reservation_id, "reservation_id")
         require_identifier(self.run_id, "run_id")
         require_identifier(self.budget_id, "budget_id")
         require_identifier(self.attempt_id, "attempt_id")
+        if self.plan_id:
+            require_identifier(self.plan_id, "plan_id")
+        if self.source_class:
+            require_non_empty_str(self.source_class, "source_class")
+        if self.execution_id:
+            require_identifier(self.execution_id, "execution_id")
         if not isinstance(self.quantities, (dict, MappingProxyType)):
             raise QcaeValidationError("quantities must be a dict")
         require_rfc3339_utc(self.reserved_at, "reserved_at")
@@ -159,11 +174,16 @@ class InMemoryRunBudgetOwner:
     implementation must back reservations with transactional storage (existing
     UnitOfWork / SqliteBudgetLedger patterns) and is gated on a separate
     operator-reviewed migration decision.
+
+    Every mutating operation holds ``_lock`` for its whole critical section,
+    so concurrent callers cannot double-spend and the owner's view stays
+    consistent across reserve, dispatch, settle and cancel.
     """
 
     def __init__(self, *, ceilings: dict[BudgetDimension, Optional[float]], clock) -> None:
         self._ceilings = dict(ceilings)
         self._clock = clock
+        self._lock = threading.RLock()
         # reservation_id -> RunBudgetReservation
         self._reservations: dict[str, RunBudgetReservation] = {}
         # run_id -> spent quantities (settled actuals)
@@ -201,7 +221,12 @@ class InMemoryRunBudgetOwner:
     def _check_admissible(
         self, run_id: str, quantities: dict[BudgetDimension, float]
     ) -> None:
-        """Transactional compare-and-reserve: spent + outstanding + new <= ceilings."""
+        """Transactional compare-and-reserve: spent + outstanding + new <= ceilings.
+
+        A reservation may not exceed the run (global) ceiling or any
+        per-source ceiling enforced on top of it. Held under the lock so
+        concurrent callers cannot double-spend.
+        """
         remaining = self._remaining(run_id)
         for dim, amount in quantities.items():
             if amount < 0:
@@ -218,17 +243,42 @@ class InMemoryRunBudgetOwner:
 
     # -- RunBudgetOwner port -------------------------------------------
 
-    def reserve(self, run_id: str, budget_id: str, quantities: dict) -> str:
+    def reserve(
+        self,
+        run_id: str,
+        budget_id: str,
+        quantities: dict,
+        *,
+        plan_id: str = "",
+        source_class: Optional[str] = None,
+        execution_id: str = "",
+        attempt_id: Optional[str] = None,
+    ) -> str:
         """Atomically reserve budget capacity.
 
         Transactional compare-and-reserve: spent + outstanding reservations
         + new reservation must be within both run and source limits.
         Concurrent callers cannot double spend. Returns a reservation ID.
+
+        The reservation is bound to run id, budget id, plan identity, source
+        class, logical query execution and one exact attempt identity.
         """
         require_identifier(run_id, "run_id")
         require_identifier(budget_id, "budget_id")
         if not isinstance(quantities, dict) or not quantities:
             raise ReserveError("quantities must be a non-empty dict")
+        if plan_id:
+            require_identifier(plan_id, "plan_id")
+        if source_class is not None:
+            require_non_empty_str(source_class, "source_class")
+        if execution_id:
+            require_identifier(execution_id, "execution_id")
+        if attempt_id is None:
+            # Default one attempt per reservation; explicit attempt ids are
+            # bound to the reservation and enforced at dispatch.
+            attempt_id = None  # set below once the reservation id exists
+        else:
+            require_identifier(attempt_id, "attempt_id")
         normalized: dict[BudgetDimension, float] = {}
         for key, amount in quantities.items():
             dim = key if isinstance(key, BudgetDimension) else BudgetDimension(key)
@@ -237,62 +287,79 @@ class InMemoryRunBudgetOwner:
             if amount < 0:
                 raise ReserveError(f"quantity for {dim.value} must be >= 0")
             normalized[dim] = float(amount)
-        # Unsupported required budget meter prevents dispatch: every reserved
-        # dimension must have a configured ceiling (or be explicitly uncapped).
+        # Every reserved dimension must have a configured ceiling (or be
+        # explicitly uncapped): an unavailable required meter prevents dispatch.
         for dim in normalized:
             if dim not in self._ceilings:
                 raise ReserveError(
                     f"unsupported budget meter {dim.value} has no configured ceiling"
                 )
-        self._check_admissible(run_id, normalized)
-        reservation_id = self._next_id("resv")
-        now = self._clock()
-        reservation = RunBudgetReservation(
-            reservation_id=reservation_id,
-            run_id=run_id,
-            budget_id=budget_id,
-            attempt_id=self._next_id("attempt"),
-            quantities={dim.value: amt for dim, amt in normalized.items()},
-            state=EgressRunBudgetOwner.State.RESERVED,
-            reserved_at=now,
-        )
-        self._reservations[reservation_id] = reservation
-        # Record as outstanding immediately (atomic compare-and-reserve).
-        out = self._outstanding_for(run_id)
-        for dim, amt in normalized.items():
-            out[dim] = out.get(dim, 0.0) + amt
-        self._outstanding[run_id] = out
-        return reservation_id
+        with self._lock:
+            self._check_admissible(run_id, normalized)
+            reservation_id = self._next_id("resv")
+            now = self._clock()
+            if attempt_id is None:
+                attempt_id = reservation_id
+            reservation = RunBudgetReservation(
+                reservation_id=reservation_id,
+                run_id=run_id,
+                budget_id=budget_id,
+                attempt_id=attempt_id,
+                quantities={dim.value: amt for dim, amt in normalized.items()},
+                state=EgressRunBudgetOwner.State.RESERVED,
+                reserved_at=now,
+                plan_id=plan_id,
+                source_class=source_class or "",
+                execution_id=execution_id,
+            )
+            self._reservations[reservation_id] = reservation
+            # Record as outstanding immediately (atomic compare-and-reserve).
+            out = self._outstanding_for(run_id)
+            for dim, amt in normalized.items():
+                out[dim] = out.get(dim, 0.0) + amt
+            self._outstanding[run_id] = out
+            return reservation_id
 
     def dispatch(self, reservation_id: str, attempt_id: str) -> str:
         """Mark a reservation dispatched and record the attempt.
 
         Consumes one-use dispatch admission atomically immediately before
         invoking transport. Returns a dispatch ID. An exception, timeout or
-        HTTP failure after dispatch still spends a call.
+        HTTP failure after dispatch still spends a call. A reservation for one
+        attempt must not be dispatched under another attempt id.
         """
         require_identifier(reservation_id, "reservation_id")
         require_identifier(attempt_id, "attempt_id")
-        reservation = self._reservations.get(reservation_id)
-        if reservation is None:
-            raise ReserveError(f"unknown reservation {reservation_id}")
-        if reservation.state is not EgressRunBudgetOwner.State.RESERVED:
-            raise ReserveError(
-                f"reservation {reservation_id} is {reservation.state.value}; "
-                "only RESERVED reservations can be dispatched"
-            )
-        now = self._clock()
-        payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
-        dispatched = RunBudgetReservation(
-            **{
-                **payload,
-                "state": EgressRunBudgetOwner.State.DISPATCHED,
-                "dispatched_at": now,
+        with self._lock:
+            reservation = self._reservations.get(reservation_id)
+            if reservation is None:
+                raise ReserveError(f"unknown reservation {reservation_id}")
+            if reservation.state is not EgressRunBudgetOwner.State.RESERVED:
+                raise ReserveError(
+                    f"reservation {reservation_id} is {reservation.state.value}; "
+                    "only RESERVED reservations can be dispatched"
+                )
+            if reservation.attempt_id != attempt_id:
+                raise ReserveError(
+                    f"attempt {attempt_id} does not match reservation "
+                    f"{reservation_id} attempt {reservation.attempt_id}"
+                )
+            now = self._clock()
+            payload = {
+                k: v
+                for k, v in reservation.to_dict().items()
+                if k not in ("schema_version", "object_type")
             }
-        )
-        dispatched.validate()
-        self._reservations[reservation_id] = dispatched
-        return f"disp-{reservation_id}"
+            dispatched = RunBudgetReservation(
+                **{
+                    **payload,
+                    "state": EgressRunBudgetOwner.State.DISPATCHED,
+                    "dispatched_at": now,
+                }
+            )
+            dispatched.validate()
+            self._reservations[reservation_id] = dispatched
+            return f"disp-{reservation_id}"
 
     def settle(
         self,
@@ -303,8 +370,10 @@ class InMemoryRunBudgetOwner:
         """Settle a dispatch and attribute the actual outcome.
 
         Preserves actual spend; returns only provably unused reserved
-        capacity. Unknown dispatch outcome retains the reservation as spent
-        or UNRESOLVED.
+        capacity. Every reserved dimension is handled explicitly; settlement
+        never introduces a dimension that was never reserved, and an actual
+        may never exceed its reservation. Unknown dispatch outcome retains
+        the reservation as spent or UNRESOLVED.
         """
         require_identifier(dispatch_id, "dispatch_id")
         require_non_empty_str(outcome, "outcome")
@@ -313,102 +382,118 @@ class InMemoryRunBudgetOwner:
         if not dispatch_id.startswith(prefix):
             raise ReserveError(f"unknown dispatch {dispatch_id}")
         reservation_id = dispatch_id[len(prefix):]
-        reservation = self._reservations.get(reservation_id)
-        if reservation is None:
-            raise ReserveError(f"unknown reservation {reservation_id}")
-        if reservation.state is not EgressRunBudgetOwner.State.DISPATCHED:
-            raise ReserveError(
-                f"reservation {reservation_id} is {reservation.state.value}; "
-                "only DISPATCHED reservations can be settled"
-            )
-        now = self._clock()
-        normalized: dict[BudgetDimension, float] = {}
-        for key, amount in actual_quantities.items():
-            dim = key if isinstance(key, BudgetDimension) else BudgetDimension(key)
-            if not isinstance(amount, (int, float)) or isinstance(amount, bool):
-                raise ReserveError(f"actual quantity for {dim.value} must be a number")
-            if amount < 0:
-                raise ReserveError(f"actual quantity for {dim.value} must be >= 0")
-            normalized[dim] = float(amount)
+        with self._lock:
+            reservation = self._reservations.get(reservation_id)
+            if reservation is None:
+                raise ReserveError(f"unknown reservation {reservation_id}")
+            if reservation.state is not EgressRunBudgetOwner.State.DISPATCHED:
+                raise ReserveError(
+                    f"reservation {reservation_id} is {reservation.state.value}; "
+                    "only DISPATCHED reservations can be settled"
+                )
+            normalized: dict[BudgetDimension, float] = {}
+            for key, amount in actual_quantities.items():
+                dim = key if isinstance(key, BudgetDimension) else BudgetDimension(key)
+                if not isinstance(amount, (int, float)) or isinstance(amount, bool):
+                    raise ReserveError(f"actual quantity for {dim.value} must be a number")
+                if amount < 0:
+                    raise ReserveError(f"actual quantity for {dim.value} must be >= 0")
+                if dim not in {
+                    BudgetDimension(k) for k in reservation.quantities
+                }:
+                    raise ReserveError(
+                        f"settlement introduces dimension {dim.value} that was never reserved"
+                    )
+                reserved_amt = float(reservation.quantities[dim.value])
+                if amount > reserved_amt:
+                    raise ReserveError(
+                        f"actual {dim.value} {amount} exceeds reserved {reserved_amt}"
+                    )
+                normalized[dim] = float(amount)
 
-        run_id = reservation.run_id
-        reserved = {
-            dim: float(amt) for dim, amt in (
-                (BudgetDimension(k), v) for k, v in reservation.quantities.items()
-            )
-        }
-
-        # Move outstanding -> spent for the actuals consumed.
-        spent = self._spent_for(run_id)
-        out = self._outstanding_for(run_id)
-        for dim, actual in normalized.items():
-            spent[dim] = spent.get(dim, 0.0) + actual
-            out[dim] = max(0.0, out.get(dim, 0.0) - reserved.get(dim, 0.0))
-        self._spent[run_id] = spent
-        self._outstanding[run_id] = out
-
-        # Determine unused reserved capacity to return (only provably unused).
-        unused: dict[str, float] = {}
-        for dim, reserved_amt in reserved.items():
-            actual = normalized.get(dim, 0.0)
-            unused_amt = max(0.0, reserved_amt - actual)
-            if unused_amt > 0:
-                unused[dim.value] = unused_amt
-
-        payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
-        settled = RunBudgetReservation(
-            **{
-                **payload,
-                "state": EgressRunBudgetOwner.State.SETTLED,
-                "settled_at": now,
-                "outcome": outcome,
-                "actual_quantities": {dim.value: amt for dim, amt in normalized.items()},
+            run_id = reservation.run_id
+            reserved = {
+                dim: float(amt) for dim, amt in (
+                    (BudgetDimension(k), v) for k, v in reservation.quantities.items()
+                )
             }
-        )
-        settled.validate()
-        self._reservations[reservation_id] = settled
-        return f"settled-{reservation_id}"
+
+            # Move spent for actuals consumed and return only provably
+            # unused reserved capacity to the outstanding pool.
+            spent = self._spent_for(run_id)
+            out = self._outstanding_for(run_id)
+            for dim, actual in normalized.items():
+                spent[dim] = spent.get(dim, 0.0) + actual
+                out[dim] = max(0.0, out.get(dim, 0.0) - actual)
+            self._spent[run_id] = spent
+            self._outstanding[run_id] = out
+
+            # Unused reserved capacity, dimension by dimension.
+            unused: dict[str, float] = {}
+            for dim, reserved_amt in reserved.items():
+                actual = normalized.get(dim, 0.0)
+                unused_amt = max(0.0, reserved_amt - actual)
+                if unused_amt > 0:
+                    unused[dim.value] = unused_amt
+
+            payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
+            settled = RunBudgetReservation(
+                **{
+                    **payload,
+                    "state": EgressRunBudgetOwner.State.SETTLED,
+                    "settled_at": self._clock(),
+                    "outcome": outcome,
+                    "actual_quantities": {dim.value: amt for dim, amt in normalized.items()},
+                }
+            )
+            settled.validate()
+            self._reservations[reservation_id] = settled
+            return f"settled-{reservation_id}"
 
     def cancel(self, reservation_id: str, reason: str) -> str:
         """Cancel a reservation only when dispatch is provably absent.
 
-        RESERVED -> CANCELLED only with proof dispatch did not occur.
+        RESERVED -> CANCELLED only with proof dispatch did not occur. The
+        reserved capacity was never spent, so it is returned to the pool.
         """
         require_identifier(reservation_id, "reservation_id")
         require_non_empty_str(reason, "reason")
-        reservation = self._reservations.get(reservation_id)
-        if reservation is None:
-            raise ReserveError(f"unknown reservation {reservation_id}")
-        if reservation.state is not EgressRunBudgetOwner.State.RESERVED:
-            raise ReserveError(
-                f"reservation {reservation_id} is {reservation.state.value}; "
-                "only RESERVED (never-dispatched) reservations can be cancelled"
-            )
-        now = self._clock()
-        run_id = reservation.run_id
-        # Release outstanding capacity back (it was never spent).
-        out = self._outstanding_for(run_id)
-        for dim, amt in reservation.quantities.items():
-            out[dim] = max(0.0, out.get(dim, 0.0) - float(amt))
-        self._outstanding[run_id] = out
+        with self._lock:
+            reservation = self._reservations.get(reservation_id)
+            if reservation is None:
+                raise ReserveError(f"unknown reservation {reservation_id}")
+            if reservation.state is not EgressRunBudgetOwner.State.RESERVED:
+                raise ReserveError(
+                    f"reservation {reservation_id} is {reservation.state.value}; "
+                    "only RESERVED (never-dispatched) reservations can be cancelled"
+                )
+            now = self._clock()
+            run_id = reservation.run_id
+            # Release outstanding capacity back (it was never spent).
 
-        payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
-        cancelled = RunBudgetReservation(
-            **{
-                **payload,
-                "state": EgressRunBudgetOwner.State.CANCELLED,
-                "settled_at": now,
-                "outcome": f"CANCELLED: {reason}",
-            }
-        )
-        cancelled.validate()
-        self._reservations[reservation_id] = cancelled
-        return f"cancelled-{reservation_id}"
+            out = self._outstanding_for(run_id)
+            for dim, amt in reservation.quantities.items():
+                out[dim] = max(0.0, out.get(dim, 0.0) - float(amt))
+            self._outstanding[run_id] = out
+
+            payload = {k: v for k, v in reservation.to_dict().items() if k not in ("schema_version", "object_type")}
+            cancelled = RunBudgetReservation(
+                **{
+                    **payload,
+                    "state": EgressRunBudgetOwner.State.CANCELLED,
+                    "settled_at": now,
+                    "outcome": f"CANCELLED: {reason}",
+                }
+            )
+            cancelled.validate()
+            self._reservations[reservation_id] = cancelled
+            return f"cancelled-{reservation_id}"
 
     def standing(self, reservation_id: str) -> StrEnum:
         """Return the current reservation state."""
         require_identifier(reservation_id, "reservation_id")
-        reservation = self._reservations.get(reservation_id)
-        if reservation is None:
-            raise ReserveError(f"unknown reservation {reservation_id}")
-        return reservation.state
+        with self._lock:
+            reservation = self._reservations.get(reservation_id)
+            if reservation is None:
+                raise ReserveError(f"unknown reservation {reservation_id}")
+            return reservation.state

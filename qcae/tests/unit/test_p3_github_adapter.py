@@ -52,6 +52,29 @@ from qcae.discovery.github.adapter import (
     FakeGitHubTransport,
     GitHubResponse,
 )
+from qcae.core.external_egress.authority import (
+    InMemoryGrantStore,
+)
+from qcae.core.external_egress.budget import (
+    BudgetDimension,
+    InMemoryRunBudgetOwner,
+)
+from qcae.tests.unit.test_a002_adversarial import authority_with, make_grant
+
+TRUSTED_ISSUER = "id-operator-local"
+ACTING_PRINCIPAL = "operator-alice"
+RUN_ID = "run-001"
+BUDGET_ID = "budget-001"
+AUTHORITY_DOMAIN = "qcae-external-egress"
+AUTHORITY_POLICY_ID = "pol-001"
+AUTHORITY_POLICY_VERSION = "external-egress-policy-1.0"
+STANDARD_CEILINGS = {
+    BudgetDimension.QUERIES: 10,
+    BudgetDimension.CALLS: 10,
+    BudgetDimension.RESULTS: 50,
+    BudgetDimension.WALL_CLOCK_SECONDS: 300,
+    BudgetDimension.MONETARY_COST_USD: None,
+}
 
 ATOM = "atom-causal-ordering"
 CAP = "CAP-REPLAY-001"
@@ -215,14 +238,80 @@ def make_adapter(
     plan_obj=None,
     clock="2026-09-21T12:00:05Z",
     max_results_cap=None,
+    # A-002 v1.1: wire explicit egress authorization and budget admission by
+    # default. Tests that assert denials may pass egress_authority=None or
+    # budget_owner=None to exercise the fail-closed boundary directly.
+    egress_authority=None,
+    budget_owner=None,
+    acting_principal=ACTING_PRINCIPAL,
+    cost_usd_per_call=None,
+    query_obj=None,
+    code_grant=True,
 ) -> GitHubDiscoveryAdapter:
+    transport = transport or FakeGitHubTransport()
+    plan_obj = plan_obj or plan()
+    query_obj = query_obj or query()
+
+    # The adapter receives the injected dependencies as-is (None included),
+    # so early gates (no baseline, no authority provider) still fire first.
+    adapter_authority = authority
+    adapter_baseline = baseline
+    # Wiring uses stand-ins for any dependency the caller did not provide.
+    wiring_authority = authority if authority is not None else FakeAuthorityProvider()
+    wiring_baseline = baseline if baseline is not None else partially_satisfied()
+
+    # Wire explicit A-002 egress authorization and budget admission when a
+    # baseline and a GitHub allocation exist.
+    if wiring_baseline is not None and (egress_authority is None or budget_owner is None):
+        alloc = next(
+            (
+                a
+                for a in plan_obj.source_allocations
+                if a.source_class == SourceClass.GITHUB_REPOSITORY_CODE
+            ),
+            None,
+        )
+        if alloc is not None:
+            probe = GitHubDiscoveryAdapter(
+                transport=transport,
+                authority_provider=wiring_authority,
+                baseline=wiring_baseline,
+                plan=plan_obj,
+                clock=lambda: clock,
+                acting_principal=acting_principal,
+                run_id=RUN_ID,
+                budget_id=BUDGET_ID,
+            )
+            store = InMemoryGrantStore()
+            for surface in (["repository", "code"] if code_grant else ["repository"]):
+                digest = probe._build_envelope(
+                    query_obj, plan_obj, alloc, plan_obj.budget, surface=surface
+                ).digest()
+                store.save(make_grant(envelope_digest=digest, surface=surface, principal=acting_principal, grant_id="grant-" + surface, valid_from=clock))
+            if egress_authority is None:
+                egress_authority = authority_with(
+                    store=store,
+                    trusted_issuer=TRUSTED_ISSUER,
+                    clock=clock,
+                )
+            if budget_owner is None:
+                budget_owner = InMemoryRunBudgetOwner(
+                    ceilings=STANDARD_CEILINGS, clock=lambda: clock
+                )
+
     return GitHubDiscoveryAdapter(
-        transport=transport or FakeGitHubTransport(),
-        authority_provider=authority,
-        baseline=baseline,
-        plan=plan_obj or plan(),
+        transport=transport,
+        authority_provider=adapter_authority,
+        baseline=adapter_baseline,
+        plan=plan_obj,
         clock=lambda: clock,
         max_results_cap=max_results_cap,
+        egress_authority=egress_authority,
+        budget_owner=budget_owner,
+        run_id=RUN_ID,
+        budget_id=BUDGET_ID,
+        acting_principal=acting_principal,
+        cost_usd_per_call=cost_usd_per_call,
     )
 
 
@@ -383,12 +472,15 @@ class TestEgressGates:
 
     def test_all_gates_pass_calls_transport_once(self) -> None:
         transport = FakeGitHubTransport()
+        tier3_query = query(max_tier=CostTier.TIER_3_SOURCE_TREE)
         adapter = make_adapter(
             transport=transport,
             authority=FakeAuthorityProvider(),
             baseline=partially_satisfied(),
+            query_obj=tier3_query,
+            code_grant=True,
         )
-        adapter.search(query(max_tier=CostTier.TIER_3_SOURCE_TREE))
+        adapter.search(tier3_query)
         # One repository page plus one code-search page (effective tier permits code search).
         assert self._transport_calls(adapter) == 2
         assert len(transport.repository_calls) == 1
@@ -449,12 +541,15 @@ class TestProviderStatuses:
     def test_ok_with_actual_leads(self) -> None:
         transport = FakeGitHubTransport()
         self._seeded(transport, [self._item(), self._item("other/tool")])
+        tier3_query = query(max_tier=CostTier.TIER_3_SOURCE_TREE)
         adapter = make_adapter(
             transport=transport,
             authority=FakeAuthorityProvider(),
             baseline=partially_satisfied(),
+            query_obj=tier3_query,
+            code_grant=True,
         )
-        outcome = adapter.search(query(max_tier=CostTier.TIER_3_SOURCE_TREE))
+        outcome = adapter.search(tier3_query)
         assert outcome.status is AdapterStatus.OK
         assert len(outcome.leads) == 2
         assert outcome.results_inspected == 2
@@ -466,12 +561,15 @@ class TestProviderStatuses:
     def test_empty_successful_response_is_no_results_not_ok(self) -> None:
         transport = FakeGitHubTransport()
         self._seeded(transport, [])
+        tier3_query = query(max_tier=CostTier.TIER_3_SOURCE_TREE)
         adapter = make_adapter(
             transport=transport,
             authority=FakeAuthorityProvider(),
             baseline=partially_satisfied(),
+            query_obj=tier3_query,
+            code_grant=True,
         )
-        outcome = adapter.search(query(max_tier=CostTier.TIER_3_SOURCE_TREE))
+        outcome = adapter.search(tier3_query)
         assert outcome.status is AdapterStatus.NO_RESULTS
         assert outcome.leads == ()
         # One repository page plus one code-search page (effective tier permits code search).

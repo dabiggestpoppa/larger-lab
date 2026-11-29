@@ -91,7 +91,7 @@ class Grant(SerializableRecord):
     def validate(self) -> None:
         require_identifier(self.grant_id, "grant_id")
         require_identifier(self.envelope_id, "envelope_id")
-        require_hex_hash(self.envelope_digest, "envelope_digest", min_length=16)
+        require_hex_hash(self.envelope_digest, "envelope_digest", min_length=64)
         require_non_empty_str(self.authenticated_issuer, "authenticated_issuer")
         require_non_empty_str(self.authority_domain, "authority_domain")
         require_non_empty_str(self.authenticated_acting_principal, "authenticated_acting_principal")

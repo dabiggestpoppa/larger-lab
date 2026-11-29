@@ -1,4 +1,4 @@
-"""GitHub repository/code discovery adapter — P3-T02 C01/C02/C03/C04.
+"""GitHub repository/code discovery adapter — P3-T02 C01/C02/C03/C04/C05/C06.
 
 Implements the DiscoverySourceAdapter port behind an injectable GitHub transport.
 The adapter is provider-specific: it owns GitHub authentication, pagination,
@@ -9,7 +9,8 @@ No default live-network operation. The transport is injected; the fake
 transport is the only implementation in this module. A live client is an
 explicit, separate integration decision (P3-T03+).
 
-C02 egress authority — before any transport call the adapter confirms:
+C01 — Constitutional boundary (A-002 §§1, 3, 4, 5, 6). Before any transport
+call the adapter confirms:
 
 1. the internal baseline is established;
 2. assert_external_execution_authorized (the baseline forecloses external search
@@ -18,13 +19,21 @@ C02 egress authority — before any transport call the adapter confirms:
    the plan scope and the baseline's external_target_atoms;
 4. the query belongs to the current DiscoveryPlan (identity, family, source
    class, scope) and its family is served by a hypothesis covering that atom;
-5. the source class and search scope are authorized by an enabled allocation;
+5. the effective tier meets the surface minimum (TIER_0 → zero transport calls
+   *before* any egress authorization admission);
 6. an explicit may_discover allow decision is obtained through the
    AuthorityProvider boundary, with the decision bound to the exact request
    (request_ref, action, structural validity; DENY / REQUEST_MORE_EVIDENCE /
    missing provider / provider exception -> zero transport calls);
-7. remaining per-query and whole-run budgets are checked;
-8. only then is the injected transport called.
+7. an ExternalEgressAuthority is wired and issues a GRANT over the exact
+   surface-specific envelope — missing authority, missing budget owner, missing
+   grant, wrong issuer, stale policy, revoked/expired grant or unavailable
+   store all fail closed with zero transport calls. Generic MAY_DISCOVER GRANT
+   alone is never sufficient;
+8. a RunBudgetOwner is wired and atomically admits the logical query execution
+   and, before every page, one attempted call with bounded results and
+   applicable cost — zero allocation means zero external capacity;
+9. only then is the injected transport called.
 
 C02 audit (frozen authority model): the standalone LocalAuthorityProvider /
 LocalPolicyEngine matches policy rules on action / principal / resource /
@@ -62,6 +71,14 @@ interpreted here. GitHub search returns mutable repository metadata only, so the
 immutable commit anchor is represented as explicitly missing and deeper
 qualification is deferred.
 
+Every external page request independently traverses validate → authorize →
+reserve → consume admission/mark dispatched → transport → settle. `_page_request`
+never invokes repository_search or code_search without a valid consumed
+admission; at the moment the transport is entered the corresponding reservation
+is already DISPATCHED. Repository authorization never implies code
+authorization: repository and code search are distinct surfaces, each with its
+own envelope, decision, standing check and per-page admission.
+
 Exact query identity and lineage are preserved via DiscoveryQuery.lineage_for;
 provider identity and revision metadata, pagination cursor and pages inspected,
 result limit and cost-tier ceiling, rate-limit / partial-search standing, and
@@ -72,9 +89,9 @@ retrievable evidence artifacts.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
-from typing import Optional, Tuple
+from typing import Callable, Optional, Tuple
 
 from qcae.core.decisions.authority import (
     AuthorityOutcome,
@@ -103,7 +120,9 @@ from qcae.core.ports.discovery import (
 )
 from qcae.core.ports.external_egress import (
     EgressOutcome,
+    ExternalEgressAdmission,
     ExternalEgressAuthority,
+    ExternalEgressDecision,
     ExternalEgressEnvelope,
     RunBudgetOwner,
 )
@@ -137,6 +156,12 @@ def _utc_now() -> str:
     from datetime import datetime, timezone
 
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _add_seconds(timestamp: str, seconds: int) -> str:
+    """Add a duration (seconds) to an RFC3339 UTC instant."""
+    dt = datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    return (dt + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _items_from(body: object) -> Tuple[dict, ...]:
@@ -196,6 +221,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
     clock and an optional results cap. Nothing here reaches the network unless
     an injected transport does, and no transport call happens until every C02
     egress gate passes.
+
+    ``egress_authority`` and ``budget_owner`` are mandatory: without them every
+    search returns NOT_CONFIGURED with zero transport calls. ``acting_principal``
+    is the authenticated operator identity under which the adapter acts; it is
+    never derived from the adapter itself.
     """
 
     def __init__(
@@ -207,14 +237,20 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         plan: Optional[DiscoveryPlan] = None,
         clock=None,
         max_results_cap: Optional[int] = None,
-        # A-002 v1.1 §4/§7 boundaries (optional; when wired, every page and
-        # retry passes admission before transport).
+        # A-002 v1.1 §4/§7 boundaries (mandatory for any external transport):
         egress_authority: Optional[ExternalEgressAuthority] = None,
         budget_owner: Optional[RunBudgetOwner] = None,
         run_id: str = "",
         budget_id: str = "",
         authority_domain: str = "qcae-external-egress",
+        acting_principal: Optional[str] = None,
+        cost_usd_per_call: Optional[float] = None,
     ) -> None:
+        if not acting_principal or not str(acting_principal).strip():
+            raise QcaeValidationError(
+                "acting_principal must be a non-empty authenticated identity; "
+                "the adapter identity is not an authenticated principal"
+            )
         self._transport = transport
         self._authority_provider = authority_provider
         self._baseline = baseline
@@ -226,8 +262,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         self._run_id = run_id
         self._budget_id = budget_id
         self._authority_domain = authority_domain
+        self._acting_principal = str(acting_principal)
+        self._cost_usd_per_call = cost_usd_per_call
 
-        # Run budget accounting (c02 gate 6 / c03).
+        # Run budget accounting instrumentation (mirrors the shared owner).
+
         self._source_calls = 0
         self._results_inspected = 0
         self._queries_executed = 0
@@ -333,8 +372,22 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 + " in this plan",
             )
 
+        # C04: effective tier. TIER_0 cannot reach any GitHub transport; the
+        # refusal happens before any egress authorization admission.
+        effective_tier = min(
+            query.max_tier, plan.cost_tier_ceiling, allocation.max_tier
+        )
+        if effective_tier < CostTier.TIER_1_METADATA_SNIPPETS:
+            return self.not_configured(
+                query,
+                "effective tier "
+                + effective_tier.name
+                + " is below the minimum required tier "
+                + CostTier.TIER_1_METADATA_SNIPPETS.name
+                + " for GitHub egress; zero transport calls",
+            )
+
         # C03: plan/baseline identity binding before any authority decision.
-        # baseline.contract_id/version must match the plan.
         if self._baseline.contract_id != plan.contract_id:
             return self.not_configured(
                 query,
@@ -464,115 +517,145 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 ),
             )
 
-        # C02 gate 6: remaining per-query and whole-run budgets.
-        budget = plan.budget
-        if self._queries_executed >= budget.max_queries:
+        # C01: the ExternalEgressAuthority and RunBudgetOwner are mandatory;
+        # missing either fails closed with zero transport calls. No legacy
+        # compatibility exception, no permissive production default.
+        if self._egress_authority is None:
+            return self.not_configured(
+                query,
+                "no external egress authority wired; zero transport calls",
+            )
+        if self._budget_owner is None:
+            return self.not_configured(
+                query,
+                "no run budget owner wired; zero transport calls",
+            )
+
+        budget_plan = plan.budget
+        # C03: construct the immutable surface-specific envelope (repository).
+        envelope = self._build_envelope(query, plan, allocation, budget_plan, surface="repository")
+
+        # C02/C04 step 1: authorize the exact envelope (fail closed).
+        try:
+            egress_decision = self._egress_authority.decide(envelope)
+        except Exception:
+            return self.not_configured(
+                query,
+                "external egress authority raised while deciding; zero transport calls",
+            )
+        if egress_decision.outcome is not EgressOutcome.GRANT:
+            return self.not_configured(
+                query,
+                "external egress not granted: "
+                + egress_decision.reason
+                + "; zero transport calls",
+            )
+        # C02/C04 step 2: check current grant standing (fail closed on
+        # unavailable revocation source).
+        try:
+            standing = self._egress_authority.check_standing(
+                envelope.envelope_id, egress_decision.decision_id
+            )
+        except Exception:
+            standing = False
+        if not standing:
+            return self.not_configured(
+                query,
+                "external egress grant not standing; zero transport calls",
+            )
+
+        # C05: per-source quotas from the approved floor(share × ceiling).
+        # Zero allocation means zero external capacity — no minimum of one.
+        call_quota = allocate_quota(float(allocation.budget_share), budget_plan.max_source_calls)
+        result_quota = allocate_quota(
+            float(allocation.budget_share), budget_plan.max_results_inspected
+        )
+        monetary_quota: Optional[float] = None
+        if budget_plan.max_cost_usd is not None:
+            # A finite monetary ceiling with an unknown per-call cost cannot
+            # be bounded: fail closed with zero transport calls.
+            if self._cost_usd_per_call is None:
+                return self.not_configured(
+                    query,
+                    "finite monetary ceiling with unknown per-call cost; "
+                    "zero transport calls",
+                )
+            monetary_quota = float(self._cost_usd_per_call)
+        if call_quota < 1:
+            return self.rate_limited(
+                query, "per-source call quota is zero; zero transport calls"
+            )
+
+        # C02 gate 6: remaining per-query and whole-run plan budgets.
+        if self._queries_executed >= budget_plan.max_queries:
             return self.rate_limited(query, "plan query budget exhausted")
-        if self._source_calls >= budget.max_source_calls:
+        if self._source_calls >= budget_plan.max_source_calls:
             return self.rate_limited(query, "plan source-call budget exhausted")
-        remaining_results = budget.max_results_inspected - self._results_inspected
+        remaining_results = budget_plan.max_results_inspected - self._results_inspected
         if remaining_results < 1:
             return self.rate_limited(query, "plan results-inspected budget exhausted")
 
-        # A-002 step 5: obtain explicit surface-specific authorization.
-        # When an ExternalEgressAuthority is wired, require GRANT + standing
-        # (fail closed). When not wired, the existing P2 MAY_DISCOVER gate
-        # above is the authority boundary (additive; P2 behavior preserved).
-        egress_decision = None
-        if self._egress_authority is not None:
-            envelope = self._build_envelope(query, plan, allocation, budget)
-            try:
-                egress_decision = self._egress_authority.decide(envelope)
-            except Exception:
-                return self.not_configured(
-                    query,
-                    "external egress authority raised while deciding; zero transport calls",
-                )
-            if egress_decision.outcome is not EgressOutcome.GRANT:
-                return self.not_configured(
-                    query,
-                    "external egress not granted: "
-                    + egress_decision.reason
-                    + "; zero transport calls",
-                )
-            # A-002 step 6: check current grant standing (fail closed on
-            # unavailable revocation source).
-            try:
-                standing = self._egress_authority.check_standing(
-                    envelope.envelope_id, egress_decision.decision_id
-                )
-            except Exception:
-                standing = False
-            if not standing:
-                return self.not_configured(
-                    query,
-                    "external egress grant not standing; zero transport calls",
-                )
-
-        # A-002 step 7: atomically reserve applicable budgets.
-        reservation_id = None
-        attempt_id = None
-        dispatch_id = None
-        calls_before = self._source_calls
-        results_before = self._results_inspected
-        if self._budget_owner is not None:
-            call_quota = allocate_quota(
-                float(allocation.budget_share), budget.max_source_calls
-            )
-            result_quota = allocate_quota(
-                float(allocation.budget_share), budget.max_results_inspected
-            )
-            try:
-                reservation_id = self._budget_owner.reserve(
-                    run_id=self._run_id,
-                    budget_id=self._budget_id,
-                    quantities={
-                        BudgetDimension.QUERIES.value: 1,
-                        BudgetDimension.CALLS.value: float(
-                            max(1, call_quota)
-                        ),
-                        BudgetDimension.RESULTS.value: float(
-                            max(1, result_quota)
-                        ),
-                    },
-                )
-            except ReserveError:
-                return self.rate_limited(
-                    query, "run budget admission refused; zero transport calls"
-                )
-            attempt_id = reservation_id  # one attempt per reservation
-
-        # All gates passed — execute the search.
+        # C04 step 3: reserve the logical query execution once.
         self._queries_executed += 1
-        outcome = self._run_search(query, plan, allocation, budget, remaining_results)
+        try:
+            query_reservation_id = self._budget_owner.reserve(
+                run_id=self._run_id,
+                budget_id=self._budget_id,
+                quantities={BudgetDimension.QUERIES.value: 1.0},
+                plan_id=plan.discovery_plan_id,
+                source_class=query.source_class.value,
+                execution_id=envelope.execution_id,
+                attempt_id="query-" + query.query_id,
+            )
+        except ReserveError:
+            return self.rate_limited(
+                query, "run budget admission refused for logical query; zero transport calls"
+            )
 
-        # A-002 steps 8-10: consume one-use page admission, then settle and
-        # attribute the actual outcome. A reservation with zero actual
-        # dispatches is cancelled (dispatch provably absent).
-        actual_calls = self._source_calls - calls_before
-        actual_results = self._results_inspected - results_before
-        if self._budget_owner is not None and reservation_id is not None:
-            if actual_calls > 0:
-                dispatch_id = self._budget_owner.dispatch(
-                    reservation_id=reservation_id, attempt_id=attempt_id or reservation_id
-                )
-                self._budget_owner.settle(
-                    dispatch_id=dispatch_id,
-                    outcome=outcome.status.value,
-                    actual_quantities={
-                        BudgetDimension.CALLS.value: float(actual_calls),
-                        BudgetDimension.RESULTS.value: float(actual_results),
-                    },
-                )
-            else:
-                # No transport call was made: release the reservation.
-                try:
-                    self._budget_owner.cancel(
-                        reservation_id=reservation_id,
-                        reason="no dispatch occurred for this page admission",
+        calls_before = self._source_calls
+        outcome = None
+        try:
+            outcome = self._run_search(
+                query,
+                plan,
+                allocation,
+                budget_plan,
+                envelope,
+                egress_decision,
+                query_reservation_id,
+                call_quota,
+                result_quota,
+                monetary_quota,
+            )
+        finally:
+            actual_calls = self._source_calls - calls_before
+            try:
+                if outcome is not None and actual_calls > 0:
+                    # The logical query was executed: mark it dispatched and
+                    # settle the consumed query. A consumed logical query
+                    # remains spent.
+                    dispatch_id = self._budget_owner.dispatch(
+                        query_reservation_id, "query-" + query.query_id
                     )
-                except ReserveError:
-                    pass  # already terminal; nothing to release
+                    self._budget_owner.settle(
+                        dispatch_id=dispatch_id,
+                        outcome=outcome.status.value,
+                        actual_quantities={
+                            BudgetDimension.QUERIES.value: 1.0,
+                        },
+                    )
+                elif outcome is not None:
+                    # No page was dispatched: cancel the reservation and
+                    # return the provably unused capacity.
+                    try:
+                        self._budget_owner.cancel(
+                            reservation_id=query_reservation_id,
+                            reason="no page dispatched for this logical query",
+                        )
+                    except ReserveError:
+                        pass  # already terminal; nothing to release
+            except ReserveError:
+                pass
 
         return outcome
 
@@ -584,12 +667,19 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         plan: DiscoveryPlan,
         allocation,
         budget,
+        *,
+        surface: str = "repository",
     ) -> ExternalEgressEnvelope:
-        """Build the immutable external-egress envelope for one query.
+        """Build the immutable external-egress envelope for one surface.
 
         Binds principal, plan, query, destination, tier, pagination, budget
-        and freshness fields. The digest is the full SHA-256 of the
-        canonical envelope (A-002 §4.3).
+        and freshness fields. Repository and code search are distinct external
+        surfaces: each gets its own envelope (endpoint, minimum tier) so
+        authorization for one never implies authorization for the other.
+
+        Timestamps are derived from the admitted run budget: created_at is the
+        admission instant, deadline_utc is created_at plus the run's wall-clock
+        ceiling, and validity_deadline is bounded by the deadline.
         """
         now = self._clock()
         effective_tier = min(
@@ -597,9 +687,13 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             plan.cost_tier_ceiling,
             allocation.max_tier,
         )
-        # Repository search is the TIER_1 metadata surface; code search is
-        # TIER_2+ and requires the effective ceiling to permit it.
-        minimum_required_tier = CostTier.TIER_1_METADATA_SNIPPETS
+        if surface == "code":
+            endpoint = "https://api.github.com/search/code"
+            minimum_required_tier = CostTier.TIER_2_DOCS_PACKAGE_METADATA
+        else:
+            endpoint = "https://api.github.com/search/repositories"
+            minimum_required_tier = CostTier.TIER_1_METADATA_SNIPPETS
+        deadline_utc = _add_seconds(now, budget.max_wall_clock_seconds)
         max_cost_usd = budget.max_cost_usd
         monetary_policy = (
             "uncapped" if max_cost_usd is None else "capped"
@@ -610,7 +704,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             execution_id="exec-" + query.query_id,
             run_id=self._run_id,
             budget_id=self._budget_id,
-            authenticated_acting_principal="qcae-github-discovery-adapter",
+            authenticated_acting_principal=self._acting_principal,
             authority_domain=self._authority_domain,
             contract_id=plan.contract_id,
             contract_version=plan.contract_version,
@@ -625,7 +719,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             semantic_concept=query.semantic_concept,
             query_digest=query.digest(),
             provider_id="github",
-            endpoint="https://api.github.com/search/repositories",
+            endpoint=endpoint,
             search_surface=query.source_class,
             requested_tier=query.max_tier,
             effective_tier=effective_tier,
@@ -637,27 +731,38 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             query_ceiling=budget.max_queries,
             call_ceiling=budget.max_source_calls,
             result_ceiling=budget.max_results_inspected,
-            deadline_utc=now,
+            deadline_utc=deadline_utc,
             max_cost_usd=max_cost_usd,
             monetary_policy=monetary_policy,
             source_allocation=str(share),
             quota_policy="floor_share_times_ceiling",
             created_at=now,
-            validity_deadline=now,
+            validity_deadline=deadline_utc,
             authority_policy_version="external-egress-policy-1.0",
         )
 
-    # -- search execution -------------------------------------------------
+    # -- search execution --------------------------------------------------
 
     def _run_search(
         self,
         query: DiscoveryQuery,
-        plan,
+        plan: DiscoveryPlan,
         allocation,
         budget,
-        remaining_results: int,
+        envelope: ExternalEgressEnvelope,
+        egress_decision: ExternalEgressDecision,
+        query_reservation_id: str,
+        call_quota: int,
+        result_quota: int,
+        monetary_quota: Optional[float],
     ) -> AdapterOutcome:
-        """Perform the bounded repository/code search once egress is authorized."""
+        """Perform the bounded repository/code search once egress is authorized.
+
+        Every page independently traverses verify standing → reserve one
+        attempted call → consume admission (dispatch → DISPATCHED) → transport
+        → settle. `_page_request` is never called without a valid consumed
+        admission.
+        """
         # C06: refuse invalid pagination cursors instead of silently restarting
         # at page 1.
         start_page = self._parse_cursor(query.cursor)
@@ -668,10 +773,17 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 + "; zero transport calls",
             )
 
-        max_results = min(query.max_results, remaining_results)
+        max_results = min(
+            query.max_results,
+            budget.max_results_inspected - self._results_inspected,
+            result_quota - self._results_inspected,
+        )
         if self._max_results_cap is not None:
             max_results = min(max_results, self._max_results_cap)
-
+        if max_results < 1:
+            return self.rate_limited(
+                query, "result capacity exhausted; zero transport calls"
+            )
         per_page = min(max_results, 10)
 
         leads: list = []
@@ -679,8 +791,88 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         results_inspected = 0
         raw_refs: list = []
         provider_revision = ""
-
         completeness_note_parts: list = []
+        page_counter = [0]
+
+        def verify_standing() -> bool:
+            try:
+                return self._egress_authority.check_standing(
+                    envelope.envelope_id, egress_decision.decision_id
+                )
+            except Exception:
+                return False
+
+        def admit(page_size: int, page: int) -> Tuple[str, str]:
+            """Reserve one attempted call and consume dispatch admission.
+
+            Returns (reservation_id, dispatch_id). The reservation is already
+            DISPATCHED before any transport call is made.
+            """
+            # Per-source ceiling (independent of the owner's run ceiling).
+            if self._source_calls >= call_quota:
+                raise ReserveError("per-source call quota exhausted")
+            quantities: dict = {
+                BudgetDimension.CALLS.value: 1.0,
+                BudgetDimension.RESULTS.value: float(page_size),
+                BudgetDimension.WALL_CLOCK_SECONDS.value: 1.0,
+            }
+            if monetary_quota is not None:
+                quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
+            page_counter[0] += 1
+            attempt_id = "page-" + query.query_id + "-" + str(page_counter[0])
+            reservation_id = self._budget_owner.reserve(
+                run_id=self._run_id,
+                budget_id=self._budget_id,
+                quantities=quantities,
+                plan_id=plan.discovery_plan_id,
+                source_class=query.source_class.value,
+                execution_id=envelope.execution_id,
+                attempt_id=attempt_id,
+            )
+            dispatch_id = self._budget_owner.dispatch(reservation_id, attempt_id)
+            # Deterministic instrumentation: at the moment the transport is
+            # entered the reservation must already be DISPATCHED.
+            if self._budget_owner.standing(reservation_id) is not RunBudgetOwner.State.DISPATCHED:  # type: ignore[attr-defined]
+                raise RuntimeError(
+                    "page admission not DISPATCHED before transport: "
+                    + reservation_id
+                )
+            self._source_calls += 1
+            # C03: bind the one-use page admission to the exact decision,
+            # envelope and page bounds.
+            admission = ExternalEgressAdmission(
+                admission_id="admission-" + reservation_id,
+                envelope_id=envelope.envelope_id,
+                decision_id=egress_decision.decision_id,
+                envelope_digest=envelope.digest(),
+                decision_digest=egress_decision.digest(),
+                attempt_id=attempt_id,
+                endpoint=envelope.endpoint,
+                search_surface=envelope.search_surface,
+                page_cursor=str(page),
+                page_size=page_size,
+                reservation_id=reservation_id,
+                created_at=self._clock(),
+            )
+            admission.validate()
+            return reservation_id, dispatch_id
+
+        def settle(ticket: Tuple[str, str], status: AdapterStatus, actual_results: int) -> None:
+            """Settle one page's dispatch and attribute the actual outcome."""
+            reservation_id, dispatch_id = ticket
+            actual_quantities: dict = {
+                BudgetDimension.CALLS.value: 1.0,
+                BudgetDimension.RESULTS.value: float(actual_results),
+                BudgetDimension.WALL_CLOCK_SECONDS.value: 0.0,
+            }
+            if monetary_quota is not None:
+                actual_quantities[BudgetDimension.MONETARY_COST_USD.value] = monetary_quota
+            self._budget_owner.settle(
+                dispatch_id=dispatch_id,
+                outcome=status.value,
+                actual_quantities=actual_quantities,
+            )
+            self._results_inspected += actual_results
 
         # C04: effective cost-tier ceiling — the most restrictive of query,
         # plan, and allocation.
@@ -718,18 +910,19 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             start_page=start_page,
             max_results=max_results,
             items=leads,
+            verify_standing=verify_standing,
+            admit=admit,
+            settle=settle,
         )
         pages_inspected += repo_pages
         results_inspected += repo_results
         raw_refs.extend(repo_refs)
         if repo_note:
             completeness_note_parts.append("repository: " + repo_note)
-        repo_surface_complete = repo_status == AdapterStatus.OK
 
         # C05 rule 2: a repository surface failure is terminal — no secondary
         # code-search request after a terminal provider/authority failure.
         if repo_status in FAILURE_STATUSES:
-            self._results_inspected += results_inspected
             return self._failure_outcome(
                 query,
                 repo_status,
@@ -741,38 +934,69 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             )
 
         # Code search (deeper source surface) only when the effective tier
-        # ceiling permits TIER_2+ work.
+        # ceiling permits TIER_2+ work and result capacity remains.
         code_status = AdapterStatus.OK
         code_note = ""
         code_retry_after: Optional[int] = None
-        code_surface_complete = True
         if (
             effective_tier >= CostTier.TIER_2_DOCS_PACKAGE_METADATA
             and results_inspected < max_results
         ):
-            (
-                code_status,
-                code_pages,
-                code_results,
-                code_refs,
-                code_note,
-                code_retry_after,
-            ) = self._search_pages(
-                kind="code",
-                query=query,
-                per_page=min(max_results - results_inspected, 10),
-                start_page=start_page,
-                max_results=max_results - results_inspected,
-                items=leads,
+            # Repository authorization never implies code authorization: code
+            # search is a distinct surface with its own envelope and decision.
+            code_envelope = self._build_envelope(
+                query, plan, allocation, budget, surface="code"
             )
-            pages_inspected += code_pages
-            results_inspected += code_results
-            raw_refs.extend(code_refs)
+            try:
+                code_decision = self._egress_authority.decide(code_envelope)
+            except Exception:
+                code_decision = None
+            if code_decision is None or code_decision.outcome is not EgressOutcome.GRANT:
+                code_status = AdapterStatus.PARTIAL_RESULTS
+                code_note = "code search not authorized for this envelope; surface not attempted"
+            else:
+                try:
+                    code_standing = self._egress_authority.check_standing(
+                        code_envelope.envelope_id, code_decision.decision_id
+                    )
+                except Exception:
+                    code_standing = False
+                if not code_standing:
+                    code_status = AdapterStatus.PARTIAL_RESULTS
+                    code_note = "code search grant not standing; surface not attempted"
+                else:
+
+                    def code_verify_standing() -> bool:
+                        try:
+                            return self._egress_authority.check_standing(
+                                code_envelope.envelope_id, code_decision.decision_id
+                            )
+                        except Exception:
+                            return False
+
+                    (
+                        code_status,
+                        code_pages,
+                        code_results,
+                        code_refs,
+                        code_note,
+                        code_retry_after,
+                    ) = self._search_pages(
+                        kind="code",
+                        query=query,
+                        per_page=min(max_results - results_inspected, 10),
+                        start_page=start_page,
+                        max_results=max_results - results_inspected,
+                        items=leads,
+                        verify_standing=code_verify_standing,
+                        admit=admit,
+                        settle=settle,
+                    )
+                    pages_inspected += code_pages
+                    results_inspected += code_results
+                    raw_refs.extend(code_refs)
             if code_note:
                 completeness_note_parts.append("code: " + code_note)
-            code_surface_complete = code_status == AdapterStatus.OK
-
-        self._results_inspected += results_inspected
 
         # C05: explicit two-surface outcome aggregation.
         status = self._aggregate_surface_status(repo_status, code_status)
@@ -788,8 +1012,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                 query,
                 kind,
                 completeness=SearchCompleteness.COMPLETE
-                if (kind == "repository" and repo_surface_complete)
-                or (kind == "code" and code_surface_complete)
+                if (kind == "repository" and repo_status == AdapterStatus.OK)
+                or (kind == "code" and code_status == AdapterStatus.OK)
                 else SearchCompleteness.PARTIAL,
             )
             if lead is not None:
@@ -917,10 +1141,16 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         start_page: int,
         max_results: int,
         items: list,
+        verify_standing: Callable[[], bool],
+        admit: Callable[[int, int], Tuple[str, str]],
+        settle: Callable[[Tuple[str, str], AdapterStatus, int], None],
     ) -> Tuple[AdapterStatus, int, int, list, str, Optional[int]]:
         """Fetch one surface page by page, bounded by result and call budgets.
 
-        Appends normalized raw items to ``items`` (the caller's lead collector).
+        Before every page: verify grant standing, then atomically reserve one
+        attempted call and consume dispatch admission. `_page_request` is only
+        invoked after a valid consumed admission. Appends normalized raw items
+        to ``items`` (the caller's lead collector).
 
         Returns (status, pages_inspected, results_inspected, raw_refs, note,
         retry_after_seconds).
@@ -949,8 +1179,47 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     retry_after,
                 )
 
-            response = self._page_request(kind, query=query, per_page=per_page, page=page)
-            self._source_calls += 1
+            # Before each page: verify current grant standing (fail closed).
+            if not verify_standing():
+                note = "egress grant standing failed before this page; no further calls"
+                return (
+                    AdapterStatus.PARTIAL_RESULTS,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    note,
+                    retry_after,
+                )
+
+            # Reserve one attempted call and consume admission before transport.
+            try:
+                ticket = admit(per_page, page)
+            except ReserveError:
+                note = "page admission refused by run budget; zero new calls"
+                return (
+                    AdapterStatus.PARTIAL_RESULTS,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    note,
+                    retry_after,
+                )
+
+            try:
+                response = self._page_request(kind, query=query, per_page=per_page, page=page)
+            except Exception as exc:
+                # A transport exception after dispatch consumes a source call
+                # (counted at admit); settle the failure and stop the surface.
+                settle(ticket, AdapterStatus.PROVIDER_FAILURE, 0)
+                return (
+                    AdapterStatus.PROVIDER_FAILURE,
+                    pages_inspected,
+                    results_inspected,
+                    raw_refs,
+                    "transport exception: " + type(exc).__name__,
+                    None,
+                )
+
             pages_inspected += 1
             raw_refs.append(_sha_of_body(response.body))
 
@@ -960,10 +1229,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             # otherwise it is AUTH_FAILURE. 429 is always RATE_LIMITED.
             remaining = self._transport.rate_limit_remaining(response)
             if response.status_code == 401:
+                settle(ticket, AdapterStatus.AUTH_FAILURE, 0)
                 return (
                     AdapterStatus.AUTH_FAILURE,
                     pages_inspected,
-                    0,
+                    results_inspected,
                     raw_refs,
                     "provider returned HTTP 401 (authentication failure)",
                     None,
@@ -971,6 +1241,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             if response.status_code == 403:
                 if remaining is not None and remaining <= 0:
                     retry_after = self._retry_after_seconds(response)
+                    settle(ticket, AdapterStatus.RATE_LIMITED, 0)
                     return (
                         AdapterStatus.RATE_LIMITED,
                         pages_inspected,
@@ -979,16 +1250,18 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                         "provider rate-limit exhausted (HTTP 403, X-RateLimit-Remaining: 0)",
                         retry_after,
                     )
+                settle(ticket, AdapterStatus.AUTH_FAILURE, 0)
                 return (
                     AdapterStatus.AUTH_FAILURE,
                     pages_inspected,
-                    0,
+                    results_inspected,
                     raw_refs,
                     "provider returned HTTP 403 (access denial)",
                     None,
                 )
             if response.status_code == 429:
                 retry_after = self._retry_after_seconds(response)
+                settle(ticket, AdapterStatus.RATE_LIMITED, 0)
                 return (
                     AdapterStatus.RATE_LIMITED,
                     pages_inspected,
@@ -998,6 +1271,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     retry_after,
                 )
             if response.status_code >= 400:
+                settle(ticket, AdapterStatus.PROVIDER_FAILURE, 0)
                 return (
                     AdapterStatus.PROVIDER_FAILURE,
                     pages_inspected,
@@ -1009,6 +1283,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
 
             body = response.body
             if not isinstance(body, dict):
+                settle(ticket, AdapterStatus.PROVIDER_FAILURE, 0)
                 return (
                     AdapterStatus.PROVIDER_FAILURE,
                     pages_inspected,
@@ -1022,6 +1297,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             # A 200 with missing/malformed required fields is not a completed
             # empty search.
             if "items" not in body or not isinstance(body.get("items"), list):
+                settle(ticket, AdapterStatus.PROVIDER_FAILURE, 0)
                 return (
                     AdapterStatus.PROVIDER_FAILURE,
                     pages_inspected,
@@ -1036,21 +1312,23 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             # malformed required provider data — never default to 0 or treat
             # as an exhaustive/complete search.
             if total_count is None:
+                settle(ticket, AdapterStatus.PROVIDER_FAILURE, 0)
                 return (
                     AdapterStatus.PROVIDER_FAILURE,
                     pages_inspected,
                     results_inspected,
                     raw_refs,
-                    "provider returned a malformed or missing required 'total_count'"
-                    + ("; retry_after=" + str(retry_after) if retry_after is not None else ""),
+                    "provider returned a malformed or missing required 'total_count'",
                     retry_after,
                 )
             incomplete = _incomplete_from(body)
             page_items = _items_from(body)
 
+            page_results = 0
             for item in page_items:
                 if results_inspected >= max_results:
                     note = "result limit reached before the surface was exhausted"
+                    settle(ticket, AdapterStatus.PARTIAL_RESULTS, page_results)
                     return (
                         AdapterStatus.PARTIAL_RESULTS,
                         pages_inspected,
@@ -1061,6 +1339,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
                     )
                 items.append((item, kind))
                 results_inspected += 1
+                page_results += 1
 
             # C06: consume X-RateLimit-Remaining — if the provider signals
             # exhaustion after a successful page, report partial (results from
@@ -1070,6 +1349,7 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             if remaining is not None and remaining <= 0:
                 note = "provider rate-limit remaining exhausted after this page"
                 retry_after = self._retry_after_seconds(response)
+                settle(ticket, AdapterStatus.PARTIAL_RESULTS, page_results)
                 return (
                     AdapterStatus.PARTIAL_RESULTS,
                     pages_inspected,
@@ -1081,11 +1361,14 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
 
             # Pagination honesty: stop when the surface is exhausted.
             if not page_items:
+                settle(ticket, AdapterStatus.OK, page_results)
                 break
             if results_inspected >= total_count and total_count > 0:
+                settle(ticket, AdapterStatus.OK, page_results)
                 break
             if incomplete:
                 note = "provider reported incomplete results; completeness not established"
+                settle(ticket, AdapterStatus.PARTIAL_RESULTS, page_results)
                 return (
                     AdapterStatus.PARTIAL_RESULTS,
                     pages_inspected,
@@ -1118,7 +1401,11 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         per_page: int,
         page: int,
     ) -> GitHubResponse:
-        """Issue one page request through the injected transport."""
+        """Issue one page request through the injected transport.
+
+        Only called after a valid consumed admission (reserve → dispatch →
+        DISPATCHED) in the page loop above.
+        """
         if kind == "repository":
             return self._transport.repository_search(
                 q=query.concrete_query, per_page=per_page, page=page
