@@ -1,0 +1,127 @@
+{
+  "artifact_hashes": {
+    "B5_WAVE4_CANONICAL_R1_COLLECTION_ANCHOR.json": "6938b4871a2b1bbe0e0e8e00d7fca0fe78ecc6b2647d7fa130d8d9c4a0b1e4b1",
+    "B5_WAVE4_CANONICAL_R1_EVIDENCE.json": "6b585edc6fb2a884d5acc3ec2b7e56e8b61ffdd845bc5e94654e6b5f248925b1",
+    "B5_WAVE4_CANONICAL_R1_GUARD_BASELINE.json": "29a9f3e29aede9df3d635f286ee38f3b129f71c6ff344189aa15884b80ae5c0f",
+    "B5_WAVE4_CANONICAL_R1_JUNIT.xml": "0b80c7482b07219020edd865f58a89f1414f2fa14e0e2a1b2640bdabc5285c25",
+    "B5_WAVE4_CANONICAL_R1_PARTITION_MANIFEST.json": "69e16d695d9dfc801f6136f350be1fa8d52de6bb11bd9b3e723f9f5538796efa",
+    "B5_WAVE4_CANONICAL_R1_RECORDS.jsonl": "81a1f88a1b6713274f97a667f3c7a856a83cbc5cd248516e259435ab9fd2ab90"
+  },
+  "collection": {
+    "collection_errors": [],
+    "count": 5373,
+    "digest": "d287fe28c4b262499ec61d28615ade32e4f8a61c806d0c15c8e4fc1f2dfc97fd",
+    "duplicates": 0,
+    "groups": 13,
+    "malformed_count": 0
+  },
+  "configuration": {
+    "deterministic_python": "PYTHONDONTWRITEBYTECODE=1",
+    "environment": {
+      "cpu_count": 8,
+      "cwd": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b5-wave2-r1",
+      "free_bytes_after": 28263231488,
+      "free_bytes_before": 28794261504,
+      "platform": "Windows-10-10.0.26200-SP0",
+      "pytest": "pytest 9.0.3",
+      "python": "3.11.9",
+      "python_executable": "C:\\Users\\wifik\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+    },
+    "external_artifact_directory": "C:/tmp/b5-wave4-canonical",
+    "partition_timeout_seconds": 5400,
+    "partitions": 1,
+    "thread_caps": "one across BLAS/OMP/MKL/NUMEXPR",
+    "workers": 1
+  },
+  "directive": "AUTHORIZE_B5_BOUNDED_FINAL_IMPLEMENTATION_CLOSURE",
+  "execution": {
+    "counts": {
+      "errored": 0,
+      "failed": 0,
+      "passed": 5362,
+      "skipped": 11
+    },
+    "duplicate_executions": [],
+    "executed_unique_nodes": 5373,
+    "extra_count": 0,
+    "finished_at": "2026-11-29T16:34:18+00:00",
+    "missing_count": 0,
+    "record_stream_records": 16118,
+    "started_at": "2026-11-29T16:07:25+00:00",
+    "wall_clock_seconds": 1613
+  },
+  "gates": {
+    "DUPLICATE_REVISION_GATE": "NOT_EARNED",
+    "GOLDEN_T0_T1_GATE": "NOT_EARNED",
+    "LINEAGE_GATE": "NOT_CLOSED",
+    "REPLAY_RECORD_BINDING_ESTABLISHED": false,
+    "REPLAY_SAFETY_GATE": "NOT_EARNED",
+    "UNIT_GATE": "OPEN",
+    "note": "a green run over synthetic and provider-fixture evidence is a regression result, not gate evidence"
+  },
+  "independent_reverification": {
+    "exit_code": 0,
+    "performed_from": ".worktrees/b5-wave1-r1 with that tree's own source on PYTHONPATH",
+    "result": {
+      "anchored": true,
+      "assurance": "ANCHORED_COMPLETE",
+      "external_anchor_count": 5373,
+      "external_anchor_digest_checked": true,
+      "extra_count": 0,
+      "missing_count": 0,
+      "test_outcome": "GREEN"
+    }
+  },
+  "mission": "SENSOR-B5-WAVE4-FINAL-IMPLEMENTATION-CLOSURE-R1",
+  "record": "B5_WAVE4_CANONICAL_VERIFICATION_R2",
+  "restoration": {
+    "failed": [],
+    "paths": 11,
+    "verified": true
+  },
+  "run_id": "b5-wave4-r2",
+  "superseded_run": {
+    "cause": "the four Wave 4 test files were untracked when the I11R2 audit was last published, so committing them moved the tracked-Python count from 1,148 to 1,152",
+    "correction": "commit b9bb1dd73 republished the audit mechanically: exactly one line changed",
+    "failed_nodes": [
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py::test_the_governance_audit_republish_is_mechanical_only",
+      "quant-lab/tests/crypto_sensor_fabric/storage/test_i11r2_binding_audit.py::test_governance_binding_audit_is_measured_and_committed"
+    ],
+    "meaning": "the first run is retained as evidence that the canonical check catches governance drift; it is not the accepted result",
+    "run_id": "b5-wave4-r1",
+    "test_outcome": "RED"
+  },
+  "tested_tree": {
+    "branch": "agent/crypto-sensor-fabric-b5-wave2-r1",
+    "clean_after": true,
+    "clean_before": true,
+    "commit": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+    "untracked_added": []
+  },
+  "verdict": {
+    "assurance": "ANCHORED_COMPLETE",
+    "counts": {
+      "errored": 0,
+      "failed": 0,
+      "passed": 5362,
+      "skipped": 11
+    },
+    "disposition": "COMPLETE",
+    "extra_count": 0,
+    "extra_nodes": [],
+    "missing_count": 0,
+    "missing_nodes": [],
+    "reasons": [],
+    "reconciliation": {
+      "anchored": true,
+      "recomputed_counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5362,
+        "skipped": 11
+      },
+      "recorded_anchor_checked": true
+    },
+    "test_outcome": "GREEN"
+  }
+}
