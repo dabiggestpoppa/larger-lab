@@ -15,5 +15,24 @@ from qcae.core.external_egress.authority import (
     InMemoryGrantStore,
     TrustedExternalEgressAuthority,
 )
+from qcae.core.external_egress.budget import (
+    BudgetCeiling,
+    BudgetDimension,
+    InMemoryRunBudgetOwner,
+    ReserveError,
+    RunBudgetReservation,
+    allocate_quota,
+)
 
-__all__ = ["Grant", "GrantStore", "InMemoryGrantStore", "TrustedExternalEgressAuthority"]
+__all__ = [
+    "Grant",
+    "GrantStore",
+    "InMemoryGrantStore",
+    "TrustedExternalEgressAuthority",
+    "BudgetCeiling",
+    "BudgetDimension",
+    "InMemoryRunBudgetOwner",
+    "ReserveError",
+    "RunBudgetReservation",
+    "allocate_quota",
+]
