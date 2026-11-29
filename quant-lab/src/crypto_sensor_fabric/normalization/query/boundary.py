@@ -31,7 +31,6 @@ No network, no wall clock, no filesystem write.
 
 from __future__ import annotations
 
-from collections import Counter
 from datetime import timedelta
 from typing import Iterable
 
@@ -176,7 +175,10 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
             source_revision_mode=record.descriptor.source_revision_mode,
         )
 
-    exclusions: dict[tuple[str, str, str | None], Counter[str]] = {}
+    # Each excluded row is recorded with its typed reason AND its record id: an
+    # absence that names no row cannot distinguish a withheld revision from a
+    # scope that never produced one (W2-F3).
+    exclusions: dict[tuple[str, str, str | None], dict[str, list[str]]] = {}
     visible: list[T1BaseEnvelope] = []
     deferred: list[str] = []
     for row in rows:
@@ -191,7 +193,9 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
             row.venue,
             row.native_instrument,
         )
-        exclusions.setdefault(key, Counter())[reason] += 1
+        exclusions.setdefault(key, {}).setdefault(reason, []).append(
+            row.t1_record_id or ""
+        )
 
     selected, selection_refusals, selection_absences = _select_revisions(
         visible, query
@@ -218,10 +222,14 @@ def query_t1(query: T1Query, *, generations: T1GenerationWriter) -> T1QueryResul
         integration_state = "INTEGRATION_REQUIRED"
         for row in selected:
             key = (row.provider, row.venue, row.native_instrument)
-            exclusions.setdefault(key, Counter())["REPLAY_BINDING_UNRESOLVED"] += 1
+            exclusions.setdefault(key, {}).setdefault(
+                "REPLAY_BINDING_UNRESOLVED", []
+            ).append(row.t1_record_id or "")
         selected = []
 
-    absences.extend(_scope_absences(partitions, query, selected, exclusions))
+    absences.extend(
+        _scope_absences(partitions, query, selected, exclusions, rows, deferred)
+    )
 
     query_rows = tuple(
         _query_row(row, query)
@@ -442,55 +450,105 @@ def _select_revisions(
 # ---------------------------------------------------------------------------
 
 
-def _scope_absences(partitions: list, query: T1Query, selected: list, exclusions: dict) -> list[QueryAbsence]:
-    observed = {(row.provider, row.venue, row.native_instrument) for row in selected}
-    providers = query.providers or tuple(
-        sorted({name for partition in partitions for name in partition.source_provider_set})
-    )
-    venues = query.venues or tuple(sorted({partition.venue for partition in partitions}))
-    instruments = query.instruments or ()
-    absences: list[QueryAbsence] = []
-    combos = (
-        [
-            (provider, venue, instrument)
-            for provider in providers
-            for venue in venues
-            for instrument in instruments
-        ]
-        if instruments
-        else [
-            (provider, venue, None)
-            for provider in providers
-            for venue in venues
-        ]
-    )
-    for provider, venue, instrument in combos:
-        if any(
-            scope[0] == provider and scope[1] == venue and (instrument is None or scope[2] == instrument)
-            for scope in observed
-        ):
-            continue
-        counts = Counter()
-        for (row_provider, row_venue, row_instrument), reasons in exclusions.items():
-            if row_provider != provider or row_venue != venue:
-                continue
-            if instrument is not None and row_instrument != instrument:
-                continue
-            counts.update(reasons)
-        reason = (
-            sorted(counts.items(), key=lambda item: (-item[1], item[0]))[0][0]
-            if counts
-            else "SCOPE_NOT_OBSERVED"
+def _published_scope_pairs(partitions: list) -> set[tuple[str, str]]:
+    """The (provider, venue) pairs the record's own partitions describe.
+
+    A partition names ONE venue and the provider set its rows actually carried,
+    so each such pair is published evidence.  The Cartesian product of every
+    provider with every venue is NOT published evidence: it invents combinations
+    no partition ever had (W2-F4), and a consumer building a completeness matrix
+    would read those inventions as genuine missing data.
+    """
+    return {
+        (provider, partition.venue)
+        for partition in partitions
+        for provider in partition.source_provider_set
+    }
+
+
+def _scope_absences(
+    partitions: list,
+    query: T1Query,
+    selected: list,
+    exclusions: dict,
+    rows: list,
+    deferred: list,
+) -> list[QueryAbsence]:
+    published = _published_scope_pairs(partitions)
+    requested_providers = set(query.providers)
+    requested_venues = set(query.venues)
+    explicitly_requested = bool(requested_providers or requested_venues)
+
+    if explicitly_requested:
+        # A requested dimension is combined with the OTHER published values:
+        # that combination is what the caller asked for, so an unobserved one is
+        # a typed absence rather than an invention.
+        providers = query.providers or tuple(
+            sorted({provider for provider, _ in published})
         )
-        absences.append(
-            QueryAbsence(
-                provider=provider,
-                venue=venue,
-                native_instrument=instrument,
-                reason=reason,
+        venues = query.venues or tuple(sorted({venue for _, venue in published}))
+        pairs = [(provider, venue) for provider in providers for venue in venues]
+    else:
+        pairs = sorted(published)
+
+    produced_scopes = {(row.provider, row.venue) for row in selected}
+
+    if query.instruments:
+        instrument_axes: dict[tuple[str, str], tuple[str, ...]] = {
+            pair: tuple(query.instruments) for pair in pairs
+        }
+    else:
+        seen: dict[tuple[str, str], set[str]] = {}
+        for row in rows:
+            seen.setdefault((row.provider, row.venue), set()).add(
+                row.native_instrument
             )
-        )
-    return absences
+        instrument_axes = {
+            pair: tuple(sorted(seen.get(pair, ()))) or (None,) for pair in pairs
+        }
+
+    absent: list[QueryAbsence] = []
+    for pair in pairs:
+        provider, venue = pair
+        for instrument in instrument_axes[pair]:
+            reasons = exclusions.get((provider, venue, instrument), {})
+            # SCOPE_NOT_OBSERVED says the scope itself produced nothing, so it is
+            # never used to describe a scope that DID produce a row.
+            typed = {
+                reason: ids
+                for reason, ids in reasons.items()
+                if reason != "SCOPE_NOT_OBSERVED"
+            }
+            if typed:
+                reason, ids = max(
+                    typed.items(), key=lambda item: (len(item[1]), item[0])
+                )
+                named = tuple(sorted(set(ids)))
+                if reason == "REVISION_NOT_YET_KNOWN" and not named:
+                    named = tuple(sorted(set(deferred)))
+                absent.append(
+                    QueryAbsence(
+                        provider=provider,
+                        venue=venue,
+                        native_instrument=instrument,
+                        reason=reason,
+                        record_ids=named,
+                    )
+                )
+                continue
+            if pair in produced_scopes:
+                continue
+            if pair not in published and not explicitly_requested:
+                continue
+            absent.append(
+                QueryAbsence(
+                    provider=provider,
+                    venue=venue,
+                    native_instrument=instrument,
+                    reason="SCOPE_NOT_OBSERVED",
+                )
+            )
+    return absent
 
 
 # ---------------------------------------------------------------------------

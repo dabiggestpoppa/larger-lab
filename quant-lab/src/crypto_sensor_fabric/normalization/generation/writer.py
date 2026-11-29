@@ -147,6 +147,63 @@ def canonical_partition_bytes(records: Sequence[T1BaseEnvelope]) -> bytes:
     return b"".join(record.canonical_json() + b"\n" for record in ordered)
 
 
+def _family_record_model(family: SensorFamily) -> type:
+    """The frozen record model for one family, imported lazily (no cycle)."""
+    from .. import sensors
+
+    return {
+        SensorFamily.MECHANICAL_TRADE: sensors.T1TradeRecord,
+        SensorFamily.MECHANICAL_LIQUIDATION: sensors.T1LiquidationRecord,
+        SensorFamily.MECHANICAL_OPEN_INTEREST: sensors.T1OpenInterestRecord,
+        SensorFamily.MECHANICAL_FUNDING: sensors.T1FundingRecord,
+        SensorFamily.MECHANICAL_BOOK_SNAPSHOT: sensors.T1BookSnapshotRecord,
+        SensorFamily.MECHANICAL_BOOK_METRIC: sensors.T1BookMetricRecord,
+        SensorFamily.MECHANICAL_POSITIONING: sensors.T1PositioningRecord,
+        SensorFamily.MECHANICAL_BASIS: sensors.T1BasisRecord,
+    }[family]
+
+
+def _partition_accounting(
+    payload: bytes, family: SensorFamily
+) -> tuple[int, int, bool] | None:
+    """Re-derive the replay/retrospective counts from the stored rows.
+
+    Returns ``(replay_eligible, retrospective_only, overlapped)``, or ``None``
+    when the payload cannot be parsed as this family's records.  The third value
+    is True if any single row is classified into both buckets -- the overlap the
+    aggregate manifest fields cannot witness (W2-F2).
+    """
+    model = _family_record_model(family)
+    replayed = 0
+    retrospective = 0
+    overlapped = False
+    for line in payload.splitlines():
+        if not line.strip():
+            continue
+        # A partition may legitimately hold a family record (production) or a
+        # base envelope (an assembled row that carries no family fields yet).
+        # Staging accepts both, so verification must measure both, or it would
+        # call a row it just published unreadable.
+        row = None
+        for candidate in (model, T1BaseEnvelope):
+            try:
+                row = candidate.model_validate_json(line)
+                break
+            except ValueError:
+                continue
+        if row is None:
+            return None
+        is_replay = row.quality.replay_quality is QualityDimensionState.VERIFIED
+        is_retrospective = (
+            row.time.availability_basis
+            is AvailabilityBasis.HISTORICAL_ARCHIVE_RECONSTRUCTION
+        )
+        overlapped = overlapped or (is_replay and is_retrospective)
+        replayed += int(is_replay)
+        retrospective += int(is_retrospective)
+    return replayed, retrospective, overlapped
+
+
 def _record_payload(record: T1GenerationRecord) -> dict[str, object]:
     payload = json.loads(record.model_dump_json())
     payload.pop("content_digest", None)
@@ -192,17 +249,26 @@ def _manifest_for(
         for flag in sorted(NormalizationQualityFlag, key=_FLAG_ORDER.__getitem__)
         if flag_counts[flag.value]
     }
-    replay_eligible = sum(
-        1
-        for row in rows
-        if row.quality.replay_quality is QualityDimensionState.VERIFIED
-    )
-    retrospective_only = sum(
-        1
-        for row in rows
-        if row.time.availability_basis
-        is AvailabilityBasis.HISTORICAL_ARCHIVE_RECONSTRUCTION
-    )
+    # W2-F2: classify each row into EXACTLY one of the two buckets.  An overlap
+    # cannot be seen in the aggregate counts, so it is refused here, over the
+    # rows themselves, before a manifest can claim either figure.
+    replay_eligible = 0
+    retrospective_only = 0
+    for row in rows:
+        is_replay = row.quality.replay_quality is QualityDimensionState.VERIFIED
+        is_retrospective = (
+            row.time.availability_basis
+            is AvailabilityBasis.HISTORICAL_ARCHIVE_RECONSTRUCTION
+        )
+        if is_replay and is_retrospective:
+            raise GenerationPublicationError(
+                GenerationRefusal.CONTRADICTORY_REPLAY_CLASSIFICATION,
+                f"row {row.t1_record_id!r} is replay-eligible and "
+                "retrospective-only at once: the two counts are disjoint "
+                "accounting buckets and a row cannot be counted in both",
+            )
+        replay_eligible += int(is_replay)
+        retrospective_only += int(is_retrospective)
     return T1PartitionManifest(
         generation_id=descriptor.generation_id,
         sensor_family=family,
@@ -532,15 +598,12 @@ class T1GenerationWriter(PublishedGenerationReader):
                     f"{partition.sensor_family.value} blob missing"
                 )
                 continue
-            digest = hashlib.sha256()
-            rows = 0
-            with self.store.open_blob(partition.checksum, StorageEncoding.NONE) as handle:
-                while True:
-                    chunk = handle.read(64 * 1024)
-                    if not chunk:
-                        break
-                    digest.update(chunk)
-                    rows += chunk.count(b"\n")
+            with self.store.open_blob(
+                partition.checksum, StorageEncoding.NONE
+            ) as handle:
+                payload = handle.read()
+            digest = hashlib.sha256(payload)
+            rows = payload.count(b"\n")
             if digest.hexdigest() != partition.checksum:
                 failures.append(
                     f"partition {partition.partition_boundary}/"
@@ -553,12 +616,48 @@ class T1GenerationWriter(PublishedGenerationReader):
                     f"{partition.sensor_family.value} row count {rows} != "
                     f"manifest {partition.row_count}"
                 )
+                continue
+            # W2-F2: the replay/retrospective accounting is re-derived from the
+            # stored rows.  A manifest is a claim; this is the measurement.
+            accounting = _partition_accounting(payload, partition.sensor_family)
+            if accounting is None:
+                failures.append(
+                    f"partition {partition.partition_boundary}/"
+                    f"{partition.sensor_family.value} rows do not parse, so its "
+                    "accounting cannot be re-derived"
+                )
+                continue
+            replayed, retrospective, overlapped = accounting
+            if overlapped:
+                failures.append(
+                    f"partition {partition.partition_boundary}/"
+                    f"{partition.sensor_family.value} counts a row as both "
+                    "replay-eligible and retrospective-only"
+                )
+                continue
+            if (
+                replayed != partition.replay_eligible_count
+                or retrospective != partition.retrospective_only_count
+            ):
+                failures.append(
+                    f"partition {partition.partition_boundary}/"
+                    f"{partition.sensor_family.value} accounting mismatch: rows "
+                    f"give replay={replayed} retrospective={retrospective}, "
+                    f"manifest states replay={partition.replay_eligible_count} "
+                    f"retrospective={partition.retrospective_only_count}"
+                )
         if failures:
-            state = (
-                GenerationIntegrity.PARTITION_MISSING
-                if any("missing" in failure for failure in failures)
-                else GenerationIntegrity.PARTITION_DIGEST_MISMATCH
-            )
+            if any("missing" in failure for failure in failures):
+                state = GenerationIntegrity.PARTITION_MISSING
+            elif any(
+                "accounting" in failure or "both replay-eligible" in failure
+                for failure in failures
+            ):
+                state = GenerationIntegrity.PARTITION_ACCOUNTING_MISMATCH
+            elif any("do not parse" in failure for failure in failures):
+                state = GenerationIntegrity.UNREADABLE
+            else:
+                state = GenerationIntegrity.PARTITION_DIGEST_MISMATCH
             return GenerationIntegrityReport(
                 generation_id=generation_id,
                 state=state,

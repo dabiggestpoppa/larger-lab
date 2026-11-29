@@ -74,6 +74,11 @@ class GenerationRefusal(_StrEnum):
     GENERATION_IDENTITY_CONFLICT = "GENERATION_IDENTITY_CONFLICT"
     #: The publication step failed; nothing is visible and nothing is claimed.
     PUBLICATION_FAILED = "PUBLICATION_FAILED"
+    #: A row is replay-eligible and retrospective-only at once.  The two counts
+    #: are mutually exclusive accounting buckets, so no manifest may count one
+    #: row in both (W2-F2); the aggregate fields cannot see an overlap, so the
+    #: law is enforced over the actual rows at staging.
+    CONTRADICTORY_REPLAY_CLASSIFICATION = "CONTRADICTORY_REPLAY_CLASSIFICATION"
 
 
 class GenerationIntegrity(_StrEnum):
@@ -86,6 +91,9 @@ class GenerationIntegrity(_StrEnum):
     PARTITION_MISSING = "PARTITION_MISSING"
     PARTITION_DIGEST_MISMATCH = "PARTITION_DIGEST_MISMATCH"
     PARTITION_ROW_COUNT_MISMATCH = "PARTITION_ROW_COUNT_MISMATCH"
+    #: A partition's replay/retrospective counts do not re-derive from its rows,
+    #: or one row is classified into both buckets (W2-F2).
+    PARTITION_ACCOUNTING_MISMATCH = "PARTITION_ACCOUNTING_MISMATCH"
 
 
 class T1PartitionManifest(NormalizationModelBase):
@@ -94,6 +102,15 @@ class T1PartitionManifest(NormalizationModelBase):
     ``quality_flag_counts`` is a mapping of flag NAME to count, and only flags
     actually present appear: an absent flag means zero occurrences, which is
     different from "not measured" only because the row set is fully known here.
+
+    ``replay_eligible_count`` and ``retrospective_only_count`` are aggregate
+    fields.  They are bounded against ``row_count`` here, but NO aggregate pair
+    can witness that the two sets are disjoint: ``2`` and ``2`` inside a
+    five-row partition is valid when four distinct rows carry the two labels and
+    invalid when two rows carry both.  Exclusivity is therefore enforced where
+    the rows actually exist -- :func:`..generation.writer.stage_generation`
+    refuses a row counted into both, and ``verify`` re-derives both counts from
+    the stored payload (W2-F2).
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -141,13 +158,21 @@ class T1PartitionManifest(NormalizationModelBase):
                 "last_event_at must be >= first_event_at "
                 f"({self.last_event_at.isoformat()} < {self.first_event_at.isoformat()})"
             )
-        if self.replay_eligible_count + self.retrospective_only_count > self.row_count:
+        if len(set(self.source_provider_set)) != len(self.source_provider_set):
             raise ValueError(
-                "replay-eligible and retrospective-only counts exceed row_count: a "
-                "row cannot be both, and neither can exceed the partition"
+                "source_provider_set contains duplicates: the field is the set of "
+                "DISTINCT providers the partition's rows carried, and a repeated "
+                "entry would make every distinct-provider count read from it wrong"
             )
-        if set(self.source_provider_set) != set(self.source_provider_set):
-            raise ValueError("source_provider_set contains duplicates")
+        if (
+            self.replay_eligible_count + self.retrospective_only_count
+            > self.row_count
+        ):
+            raise ValueError(
+                "replay-eligible and retrospective-only counts exceed row_count; "
+                "the two buckets are disjoint, so their union cannot exceed the "
+                "partition (exclusivity is enforced over the rows, not here)"
+            )
         return self
 
 

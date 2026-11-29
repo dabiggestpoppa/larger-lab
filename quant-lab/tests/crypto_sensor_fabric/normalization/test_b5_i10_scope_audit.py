@@ -568,6 +568,19 @@ WAVE2_EVIDENCE_PREFIX = (
     "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave2_r1/"
 )
 
+#: DISCLOSED SENSOR-B5-WAVE3-INTEGRATION-AND-WAVE2-CLOSURE-R2: the W2-F1..F4
+#: repair suite and this wave's evidence directory, admitted by EXACT FILE and
+#: one evidence prefix.  Every historical prefix above stays unmodified.
+WAVE3_REPAIR_EXACT_PATHS = frozenset(
+    {
+        "tests/crypto_sensor_fabric/normalization/"
+        "test_b5_wave3_w2_repairs.py",
+    }
+)
+WAVE3_EVIDENCE_PREFIX = (
+    "research/crypto_foundry/sensor_fabric/evidence/bloc_05/b5_wave3_r1/"
+)
+
 
 def _authorized(path: str) -> bool:
     """The admission predicate: historical prefixes, or an exact P3 file.
@@ -584,6 +597,8 @@ def _authorized(path: str) -> bool:
         or path in WAVE2_EXACT_PATHS
         or path.startswith(WAVE1_EVIDENCE_PREFIX)
         or path.startswith(WAVE2_EVIDENCE_PREFIX)
+        or path in WAVE3_REPAIR_EXACT_PATHS
+        or path.startswith(WAVE3_EVIDENCE_PREFIX)
     )
 
 

@@ -1227,10 +1227,43 @@ WAVE2_DISCLOSED_EVIDENCE_SHA256 = {
     ),
 }
 
+# ---------------------------------------------------------------------------
+# DISCLOSED B5 WAVE 3 EXTENSION (SENSOR-B5-WAVE3-INTEGRATION-AND-WAVE2-CLOSURE-R2)
+# ---------------------------------------------------------------------------
+#
+# The W2-F1..F4 repair pass amends the I05 and I10 scope audits by adding one
+# EXACT-FILE admission for the repair suite and one evidence prefix; the amended
+# I05 audit re-enters the I05 producer's inventory, so both inventory-carrying
+# artifacts are regenerated and re-pinned at their post-extension bytes.  Every
+# predecessor pin above is preserved unmodified and this merge is LAST, so Wave 3
+# is operative per path.  No row is weakened: paths outside the disclosed delta
+# keep their absolute measurement.
+WAVE3_DISCLOSED_SHA256 = {
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": (
+        "4194e051cc43b7efff3623013c0ec0f4028d506d38f6c4b5dc26ad0d2e0badaa"
+    ),
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py": (
+        "38a0587fc992e879650cdbcf2a8700605f7a00cfa315df078d21fe29c5de7e20"
+    ),
+}
+
+WAVE3_DISCLOSED_EVIDENCE_SHA256 = {
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/"
+    "bloc_05_time_validation.json": (
+        "a93bf0c4ab0306dcb4d23d9384d52fd7d0597f4b7f7d2fb6fd2785b38830acf7"
+    ),
+    "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/"
+    "bloc_05_semantic_validation.json": (
+        "c801b5e476a1ac16648d068702c50bf4b4fd5efa7fd92d3f1d4de70eddedde39"
+    ),
+}
+
 CURRENT_DISCLOSED_SHA256.update(WAVE1_DISCLOSED_SHA256)
 CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE1_DISCLOSED_EVIDENCE_SHA256)
 CURRENT_DISCLOSED_SHA256.update(WAVE2_DISCLOSED_SHA256)
 CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE2_DISCLOSED_EVIDENCE_SHA256)
+CURRENT_DISCLOSED_SHA256.update(WAVE3_DISCLOSED_SHA256)
+CURRENT_DISCLOSED_EVIDENCE_SHA256.update(WAVE3_DISCLOSED_EVIDENCE_SHA256)
 
 #: The exact test paths row ``no_i05_test_diff_vs_base`` has always measured.
 I06_SEALED_TEST_PATHS = (
