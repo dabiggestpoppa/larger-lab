@@ -884,14 +884,20 @@ class QuorumPolicy(FrozenQualityModel):
             raise ValueError("allowed_modes contains duplicates")
         return self
 
-    def matches(self, scope: DecisionScope, instrument_family: str) -> bool:
+    def matches(self, scope: DecisionScope) -> bool:
+        """Whether this policy is the one the request asked for (F15).
+
+        ``instrument_family`` is a policy-key dimension, not a scope field: a
+        request names instruments, and the policy names the family those
+        instruments belong to, so the family is resolved by the caller's policy
+        lookup rather than compared here.
+        """
         return (
             self.sensor_family is scope.sensor_family
             and self.universe_tier is scope.universe_scope
             and self.use_case is scope.use_case
             and self.historical_or_live is scope.historical_or_live
             and self.granularity is scope.granularity
-            and self.instrument_family == instrument_family
         )
 
 
