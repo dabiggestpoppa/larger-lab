@@ -42,7 +42,6 @@ from qcae.core.external_egress.authority import (
 )
 from qcae.core.external_egress.budget import (
     BudgetDimension,
-    InMemoryRunBudgetOwner,
 )
 from qcae.tests.unit.test_a002_adversarial import (
     authority_with,
