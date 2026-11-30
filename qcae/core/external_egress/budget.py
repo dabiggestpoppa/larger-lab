@@ -39,6 +39,7 @@ from qcae.core.ports.external_egress import RunBudgetOwner as EgressRunBudgetOwn
 from qcae.core.serialization import SerializableRecord
 from qcae.core.validation import (
     require_enum,
+    require_hex_hash,
     require_identifier,
     require_non_empty_str,
     require_rfc3339_utc,
@@ -133,6 +134,7 @@ class RunBudgetPlan(SerializableRecord):
     allocation_policy: str
     wall_clock_seconds: float
     created_at: str
+    plan_digest: str = ""
 
     def validate(self) -> None:
         require_identifier(self.run_id, "run_id")
@@ -140,6 +142,8 @@ class RunBudgetPlan(SerializableRecord):
         require_identifier(self.budget_id, "budget_id")
         require_non_empty_str(self.allocation_policy, "allocation_policy")
         require_rfc3339_utc(self.created_at, "created_at")
+        if self.plan_digest:
+            require_hex_hash(self.plan_digest, "plan_digest", min_length=64)
         if not isinstance(self.ceilings, (dict, MappingProxyType)):
             raise QcaeValidationError("ceilings must be a mapping")
         for key, ceiling in self.ceilings.items():
@@ -352,6 +356,7 @@ class InMemoryRunBudgetOwner:
             self._source_shares = {}
             self._allocation_policy = "global_only"
         self._plan = plan
+        self._plan_digest = plan.plan_digest if plan is not None else ""
         self._ceilings = dict(ceilings)
         self._clock = clock
         self._monotonic = monotonic or time.monotonic
@@ -543,6 +548,48 @@ class InMemoryRunBudgetOwner:
     def run_deadline_exhausted(self) -> bool:
         remaining = self.remaining_seconds()
         return remaining is not None and remaining <= 0.0
+
+    # -- bound plan / budget configuration exposed for plan-compatibility --
+    # checks. The adapter verifies that the shared owner it dispatches
+    # through is bound to the authorized plan's actual constraints and is
+    # not more generous than the authorized envelope.
+
+    def bound_plan_id(self) -> str:
+        """The plan identity the owner is bound to ("" if global-only)."""
+        return self._plan_id
+
+    def bound_plan_digest(self) -> str:
+        """The full plan digest the owner is bound to ("" if global-only)."""
+        return self._plan_digest
+
+    def bound_budget_id(self) -> str:
+        """The budget identity the owner is bound to ("" if global-only)."""
+        return self._budget_id
+
+    def effective_ceiling(self, dimension: BudgetDimension) -> Optional[float]:
+        """The owner's configured ceiling for one dimension (None = uncapped)."""
+        return self._ceilings.get(dimension)
+
+    def effective_source_shares(self) -> dict:
+        """The owner's declared per-source shares (empty for global-only)."""
+        return dict(self._source_shares)
+
+    def effective_allocation_policy(self) -> str:
+        """The owner's source-quota allocation policy."""
+        return self._allocation_policy
+
+    def effective_wall_clock_seconds(self) -> Optional[float]:
+        """The owner's immutable run wall-clock ceiling (None = no meter)."""
+        return self._wall_clock_seconds
+
+    def has_source_allocation_policy(self) -> bool:
+        """True only if the owner declares per-source allocation shares.
+
+        A global-only owner enforces the global ceiling vector but has no
+        per-source allocation policy, so it cannot qualify for external
+        adapter execution, which requires source-scoped capacity.
+        """
+        return bool(self._source_shares)
 
     # -- RunBudgetOwner port -------------------------------------------
 

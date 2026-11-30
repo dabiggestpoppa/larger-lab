@@ -284,6 +284,7 @@ def run_budget_plan(plan_obj, *, run_id=RUN_ID, budget_id=BUDGET_ID, created_at=
         },
         allocation_policy="floor_share_times_ceiling",
         wall_clock_seconds=float(plan_obj.budget.max_wall_clock_seconds),
+        plan_digest=plan_obj.digest(),
         created_at=created_at,
     )
 
