@@ -163,6 +163,21 @@ class TestRepositoryPageSequence:
         components = {event.component for event in events}
         assert {"authority", "budget", "admission", "transport"} <= components
 
+    def test_admission_claim_and_freshness_are_witnessed(self):
+        # R2C-T01: the one-use admission claim and the final freshness check
+        # are recorded into the shared witness, establishing the extended
+        # ten-step sequence for a repository page.
+        _, _, witness = witnessed_run()
+        events = witness.events()
+        claimed = [e for e in events if e.operation == "admission_claimed"]
+        fresh = [e for e in events if e.operation == "freshness_verified"]
+        assert claimed, "admission_claimed event was not recorded"
+        assert fresh, "freshness_verified event was not recorded"
+        # The final freshness check is recorded during page admission, and
+        # the one-use claim is recorded at the guarded transport boundary,
+        # which is entered after admission; both surround transport entry.
+        assert fresh[0].sequence < claimed[0].sequence
+
 
 class TestCodePageSequence:
     def test_code_page_follows_the_complete_sequence_under_its_own_grant(self):
