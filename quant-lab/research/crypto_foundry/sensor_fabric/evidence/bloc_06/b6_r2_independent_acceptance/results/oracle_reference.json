@@ -1,0 +1,758 @@
+{
+  "summary": {
+    "lane": "C:\\tmp\\b6-r2\\wt\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_06\\b6_rolling_verification_r1",
+    "controls": 45,
+    "failed": [],
+    "statuses": {
+      "PASS": 45
+    },
+    "expected_outputs_rewritten": false
+  },
+  "controls": [
+    {
+      "check_id": "I01-01",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "the frozen vocabularies are complete, not a subset chosen by the implementer",
+      "expected": {
+        "Missingness": 13,
+        "FreshnessState": 5,
+        "GapLayer": 5,
+        "Comparability": 4,
+        "IndependenceClass": 8,
+        "RedundancyClass": 5,
+        "DisagreementClass": 6,
+        "OperatingMode": 5
+      },
+      "observed": {
+        "Missingness": 13,
+        "FreshnessState": 5,
+        "GapLayer": 5,
+        "Comparability": 4,
+        "IndependenceClass": 8,
+        "RedundancyClass": 5,
+        "DisagreementClass": 6,
+        "OperatingMode": 5
+      },
+      "status": "PASS",
+      "note": "counts come from the books: 13 missingness states, 5 layers G0-G4, 4 comparability classes, 5 modes"
+    },
+    {
+      "check_id": "I01-02",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "a decision object without its full scope key is unrepresentable",
+      "expected": "ContractError naming the blank scope field",
+      "observed": "scope.instrument_scope must be a non-empty string",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I01-03",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "no decision exists without policy/graph/registry/generation versions",
+      "expected": "ContractError",
+      "observed": "a decision without policy/graph/registry/generation versions is not a decision",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I01-04",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "equal content serialises to identical bytes regardless of insertion order",
+      "expected": "identical canonical bytes and digest",
+      "observed": {
+        "equal_bytes": true,
+        "digest": "9d2cf753c4a04eb2"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I01-05",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "VALID_ZERO is reachable only on declared measured-zero semantics, never defaulted",
+      "expected": {
+        "CONFIRMED_MEASURED_ZERO": "VALID_ZERO",
+        "CONFIRMED_EMPTY": "PROVIDER_EMPTY_CONFIRMED",
+        "UNKNOWN": "GAP_DETECTED"
+      },
+      "observed": {
+        "UNKNOWN": "GAP_DETECTED",
+        "CONFIRMED_EMPTY": "PROVIDER_EMPTY_CONFIRMED",
+        "CONFIRMED_MEASURED_ZERO": "VALID_ZERO"
+      },
+      "status": "PASS",
+      "note": "the upstream Bloc 5 vocabulary has no VALID_ZERO member, so it cannot be faked by reusing a flag"
+    },
+    {
+      "check_id": "I01-06",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "a fully versioned, fully scoped decision is constructible and carries both identities",
+      "expected": "four versions plus the scope key present",
+      "observed": {
+        "versions": {
+          "policy_version": "policy-1",
+          "dependency_graph_version": "graph-1",
+          "registry_version": "registry-1",
+          "generation_id": "gen-1"
+        },
+        "scope_key": [
+          "FUNDING",
+          "U0",
+          "SYNTH-BTC-PERP",
+          "5m",
+          "LIVE",
+          "CANONICAL_RESEARCH_PANEL"
+        ]
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I02-01",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "freshness is cadence-relative: fresh, then late within tolerance, then stale",
+      "expected": {
+        "at_+5s": "FRESH",
+        "at_+10s": "LATE_WITHIN_TOLERANCE",
+        "at_+40s": "STALE"
+      },
+      "observed": {
+        "at_+5s": "FRESH",
+        "at_+10s": "LATE_WITHIN_TOLERANCE",
+        "at_+40s": "STALE"
+      },
+      "status": "PASS",
+      "note": "cadence 5s, allowed lateness 10s, publish delay 1s"
+    },
+    {
+      "check_id": "I02-02",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "an 8-hour funding cadence is not judged by a trade threshold",
+      "expected": {
+        "at_+7h": "FRESH",
+        "at_+8.5h": "STALE"
+      },
+      "observed": {
+        "at_+7h": "FRESH",
+        "at_+8.5h": "STALE"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I02-03",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "a pre-listing period is NOT_EXPECTED, never MISSING",
+      "expected": "NOT_EXPECTED",
+      "observed": "NOT_EXPECTED",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I02-04",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "no expectation model means UNKNOWN_CADENCE, not a guessed staleness verdict",
+      "expected": "UNKNOWN_CADENCE",
+      "observed": "UNKNOWN_CADENCE",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I02-05",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "a monthly archive is not stale for being monthly",
+      "expected": "FRESH at 20 days",
+      "observed": "FRESH",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I03-01",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "a liquidation interval with a declared measured zero is VALID_ZERO, not a gap",
+      "expected": {
+        "state": "VALID_ZERO",
+        "gap_layer": null
+      },
+      "observed": {
+        "state": "VALID_ZERO",
+        "gap_layer": null
+      },
+      "status": "PASS",
+      "note": "no liquidation event is not no liquidation data"
+    },
+    {
+      "check_id": "I03-02",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "a provider with confirmed empty semantics is PROVIDER_EMPTY_CONFIRMED, not GAP_DETECTED",
+      "expected": "PROVIDER_EMPTY_CONFIRMED",
+      "observed": "PROVIDER_EMPTY_CONFIRMED",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I03-03",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "an absent interval with no empty semantics is a G1 source-interval gap",
+      "expected": {
+        "state": "GAP_DETECTED",
+        "gap_layer": "G1_SOURCE_INTERVAL"
+      },
+      "observed": {
+        "state": "GAP_DETECTED",
+        "gap_layer": "G1_SOURCE_INTERVAL"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I03-04",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "a missing fetch heartbeat is a G0 transport gap, and the layer is stated",
+      "expected": {
+        "state": "GAP_DETECTED",
+        "gap_layer": "G0_TRANSPORT"
+      },
+      "observed": {
+        "state": "GAP_DETECTED",
+        "gap_layer": "G0_TRANSPORT"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I03-05",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "an as-of before the archive boundary is HISTORY_UNAVAILABLE, not a provider fault",
+      "expected": "HISTORY_UNAVAILABLE",
+      "observed": "HISTORY_UNAVAILABLE",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I03-06",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "healing refuses fabrication and accepts archive backfill",
+      "expected": {
+        "zero_fill": "refused",
+        "forward_fill": "refused",
+        "interpolate": "refused",
+        "relabel": "refused",
+        "backfill": "allowed"
+      },
+      "observed": {
+        "zero_fill": "refused",
+        "forward_fill": "refused",
+        "interpolate": "refused",
+        "relabel_venue": "refused",
+        "backfill_archive": "allowed"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I04-01",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "one provider down does not make the economic sensor unhealthy when independent coverage remains",
+      "expected": {
+        "provider": "PROVIDER_DOWN",
+        "canonical": "HEALTHY"
+      },
+      "observed": {
+        "provider": "PROVIDER_DOWN",
+        "canonical": "HEALTHY",
+        "healthy_sources": 2
+      },
+      "status": "PASS",
+      "note": "provider health and sensor health are separate statements"
+    },
+    {
+      "check_id": "I04-02",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "one remaining source is DEGRADED coverage, not DATA_BLOCKED",
+      "expected": {
+        "canonical": "DEGRADED",
+        "healthy_sources": 1
+      },
+      "observed": {
+        "canonical": "DEGRADED",
+        "healthy_sources": 1
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I04-03",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "a feed never reports healthier than its provider, and staleness is a feed statement",
+      "expected": {
+        "stale": "STALE",
+        "blocked": "ACCESS_BLOCKED"
+      },
+      "observed": {
+        "stale": "STALE",
+        "blocked": "ACCESS_BLOCKED"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I04-04",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "a failing observation on a provider does not quarantine the provider's other sensors",
+      "expected": {
+        "failing": "INTEGRITY_FAILURE",
+        "sibling": "HEALTHY"
+      },
+      "observed": {
+        "failing": "INTEGRITY_FAILURE",
+        "sibling": "HEALTHY"
+      },
+      "status": "PASS",
+      "note": "no provider-wide quarantine: health is per provider x sensor x instrument"
+    },
+    {
+      "check_id": "I04-05",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "U0 and U1 health remain distinct scopes",
+      "expected": {
+        "U0": "HEALTHY",
+        "U1": "PARTIAL"
+      },
+      "observed": {
+        "U0": "HEALTHY",
+        "U1": "PARTIAL"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I05-01",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "three raw sources over two venues collapse to two independent units",
+      "expected": {
+        "raw": 3,
+        "independent": 2,
+        "groups": [
+          [
+            "SYNTH-ALPHA"
+          ],
+          [
+            "SYNTH-BETA"
+          ]
+        ]
+      },
+      "observed": {
+        "raw": 3,
+        "independent": 2,
+        "groups": [
+          [
+            "SYNTH-ALPHA"
+          ],
+          [
+            "SYNTH-BETA"
+          ]
+        ]
+      },
+      "status": "PASS",
+      "note": "the aggregator is an extra interface, not a third origin"
+    },
+    {
+      "check_id": "I05-02",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "pair relations are named, not inferred from provider names",
+      "expected": {
+        "mirror": "MIRROR_DEPENDENT",
+        "aggregator": "AGGREGATOR_DEPENDENT",
+        "venues": "INDEPENDENT_VENUES",
+        "same_venue": "SAME_VENUE_DIFFERENT_FEED"
+      },
+      "observed": {
+        "mirror": "MIRROR_DEPENDENT",
+        "aggregator": "AGGREGATOR_DEPENDENT",
+        "venues": "INDEPENDENT_VENUES",
+        "same_venue": "SAME_VENUE_DIFFERENT_FEED"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I05-03",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "unknown upstream lineage is reported as ambiguity, not silently treated as independent",
+      "expected": {
+        "independent": 1,
+        "ambiguous": true
+      },
+      "observed": {
+        "independent": 1,
+        "ambiguous": true
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I05-04",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "a mirror does not add an independent unit",
+      "expected": {
+        "raw": 2,
+        "independent": 1
+      },
+      "observed": {
+        "raw": 2,
+        "independent": 1
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I05-05",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "two feeds from one venue are one independent unit",
+      "expected": {
+        "raw": 2,
+        "independent": 1
+      },
+      "observed": {
+        "raw": 2,
+        "independent": 1
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I05-06",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "RX_DEPENDENCY_AMBIGUOUS is the class when lineage is ambiguous under a strict policy",
+      "expected": {
+        "strict": "RX_DEPENDENCY_AMBIGUOUS",
+        "lenient": "R1_SINGLE_INDEPENDENT"
+      },
+      "observed": {
+        "strict": "RX_DEPENDENCY_AMBIGUOUS",
+        "lenient": "R1_SINGLE_INDEPENDENT"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I05-07",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "redundancy classes are assigned from the independent count, not the raw count",
+      "expected": {
+        "0": "R0_NONE",
+        "1": "R1_SINGLE_INDEPENDENT",
+        "2": "R2_TWO_INDEPENDENT",
+        "3": "R3_THREE_PLUS_INDEPENDENT"
+      },
+      "observed": {
+        "0": "R0_NONE",
+        "1": "R1_SINGLE_INDEPENDENT",
+        "2": "R2_TWO_INDEPENDENT",
+        "3": "R3_THREE_PLUS_INDEPENDENT"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I06-01",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "the four comparability classes gate each of the three claims as the book states",
+      "expected": {
+        "EXACT_EQUIVALENT": {
+          "STRICT_NUMERIC": true,
+          "DIRECTIONAL_CORROBORATION": true,
+          "CROSS_VENUE_COMPOSITE": true
+        },
+        "NORMALIZABLE_COMPARABLE": {
+          "STRICT_NUMERIC": true,
+          "DIRECTIONAL_CORROBORATION": true,
+          "CROSS_VENUE_COMPOSITE": true
+        },
+        "CORROBORATION_ONLY": {
+          "STRICT_NUMERIC": false,
+          "DIRECTIONAL_CORROBORATION": true,
+          "CROSS_VENUE_COMPOSITE": false
+        },
+        "NOT_COMPARABLE": {
+          "STRICT_NUMERIC": false,
+          "DIRECTIONAL_CORROBORATION": false,
+          "CROSS_VENUE_COMPOSITE": false
+        }
+      },
+      "observed": {
+        "EXACT_EQUIVALENT": {
+          "STRICT_NUMERIC": true,
+          "DIRECTIONAL_CORROBORATION": true,
+          "CROSS_VENUE_COMPOSITE": true
+        },
+        "NORMALIZABLE_COMPARABLE": {
+          "STRICT_NUMERIC": true,
+          "DIRECTIONAL_CORROBORATION": true,
+          "CROSS_VENUE_COMPOSITE": true
+        },
+        "CORROBORATION_ONLY": {
+          "STRICT_NUMERIC": false,
+          "DIRECTIONAL_CORROBORATION": true,
+          "CROSS_VENUE_COMPOSITE": false
+        },
+        "NOT_COMPARABLE": {
+          "STRICT_NUMERIC": false,
+          "DIRECTIONAL_CORROBORATION": false,
+          "CROSS_VENUE_COMPOSITE": false
+        }
+      },
+      "status": "PASS",
+      "note": "CORROBORATION_ONLY supports direction, never a number"
+    },
+    {
+      "check_id": "I06-02",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "funding rates at different intervals are comparable only with frozen interval semantics",
+      "expected": {
+        "unfrozen": "CORROBORATION_ONLY",
+        "frozen": "NORMALIZABLE_COMPARABLE",
+        "same_interval": "EXACT_EQUIVALENT"
+      },
+      "observed": {
+        "unfrozen": "CORROBORATION_ONLY",
+        "frozen": "NORMALIZABLE_COMPARABLE",
+        "same_interval": "EXACT_EQUIVALENT"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I06-03",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "top-N depth and fixed-bps depth are not the same statistic",
+      "expected": "NOT_COMPARABLE",
+      "observed": "NOT_COMPARABLE",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I06-04",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "comparability is a filter with named claims, not an open-ended score",
+      "expected": "ContractError for an unknown claim",
+      "observed": "unknown comparison claim SCORE_IT",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I07-01",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "U0 quorum is met by two independent first-party venues and reports FULL",
+      "expected": {
+        "quorum_met": true,
+        "mode": "FULL",
+        "independent": 2,
+        "redundancy": "R2_TWO_INDEPENDENT"
+      },
+      "observed": {
+        "quorum_met": true,
+        "mode": "FULL",
+        "independent": 2,
+        "redundancy": "R2_TWO_INDEPENDENT"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I07-02",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "an aggregator cannot stand in for a second independent venue under U0",
+      "expected": {
+        "quorum_met": false,
+        "mode": "DATA_BLOCKED"
+      },
+      "observed": {
+        "quorum_met": false,
+        "mode": "DATA_BLOCKED",
+        "independent": 1
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I07-03",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a reduced-quorum venue set is DEGRADED_PARTIAL, never FULL",
+      "expected": {
+        "quorum_met": false,
+        "mode": "DEGRADED_PARTIAL"
+      },
+      "observed": {
+        "quorum_met": false,
+        "mode": "DEGRADED_PARTIAL"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I07-04",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a U2 single-source descriptive claim stays RESEARCH_ONLY and explicitly labelled",
+      "expected": {
+        "mode": "RESEARCH_ONLY",
+        "label": "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+      },
+      "observed": {
+        "mode": "RESEARCH_ONLY",
+        "label": "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I07-05",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a stale source is excluded from quorum but its evidence is not deleted",
+      "expected": {
+        "quorum_met": false,
+        "excluded": [
+          "SYNTH-BETA"
+        ],
+        "reason": "FRESHNESS_FAILED"
+      },
+      "observed": {
+        "quorum_met": false,
+        "excluded": [
+          "SYNTH-BETA"
+        ],
+        "reasons": [
+          "FRESHNESS_FAILED"
+        ],
+        "independent": 1
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I07-06",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a quorum policy that does not state its floors is refused, not defaulted",
+      "expected": "ContractError naming the missing floors",
+      "observed": "quorum policy is missing ['minimum_eligible_sources', 'minimum_first_party_sources', 'minimum_independent_sources']; a policy that does not state its floors is not a policy",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I07-07",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "operating modes are inherited: neither an upgrade nor a downgrade happens silently",
+      "expected": {
+        "upgrade_unpermitted": [
+          "RESEARCH_ONLY",
+          true
+        ],
+        "downgrade_unpermitted": [
+          "FULL",
+          true
+        ],
+        "downgrade_permitted": [
+          "RESEARCH_ONLY",
+          false
+        ]
+      },
+      "observed": {
+        "upgrade_unpermitted": [
+          "RESEARCH_ONLY",
+          true
+        ],
+        "downgrade_unpermitted": [
+          "FULL",
+          true
+        ],
+        "downgrade_permitted": [
+          "RESEARCH_ONLY",
+          false
+        ]
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I08-01",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "high dispersion among comparable, integrity-passing venues is economic heterogeneity",
+      "expected": {
+        "class": "HIGH_ECONOMIC_HETEROGENEITY",
+        "outlier_verdict": "ECONOMIC_OUTLIER_KEEP"
+      },
+      "observed": {
+        "class": "HIGH_ECONOMIC_HETEROGENEITY",
+        "outlier_verdict": "ECONOMIC_OUTLIER_KEEP",
+        "dispersion": 2.451
+      },
+      "status": "PASS",
+      "note": "an outlier is diagnostic, never auto-discarded"
+    },
+    {
+      "check_id": "I08-02",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "an order-of-magnitude break is suspect data divergence with a typed quarantine reason",
+      "expected": {
+        "class": "SUSPECT_DATA_DIVERGENCE",
+        "verdict": "DATA_OUTLIER_QUARANTINE",
+        "source": "SYNTH-EPSILON"
+      },
+      "observed": {
+        "class": "SUSPECT_DATA_DIVERGENCE",
+        "verdict": "DATA_OUTLIER_QUARANTINE",
+        "source": "SYNTH-EPSILON"
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I08-03",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "a NOT_COMPARABLE source produces SEMANTIC_MISMATCH rather than being compared anyway",
+      "expected": {
+        "class": "SEMANTIC_MISMATCH",
+        "all_sources_retained": 4
+      },
+      "observed": {
+        "class": "SEMANTIC_MISMATCH",
+        "all_sources_retained": 4
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I08-04",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "one source cannot produce a dispersion statistic",
+      "expected": {
+        "class": "INSUFFICIENT_COMPARABLE_SOURCES",
+        "spread": null
+      },
+      "observed": {
+        "class": "INSUFFICIENT_COMPARABLE_SOURCES",
+        "spread": null
+      },
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check_id": "I08-05",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "three votes from one upstream do not outvote one independent venue",
+      "expected": {
+        "majority_by_raw": true,
+        "majority_by_group": false,
+        "usable": false
+      },
+      "observed": {
+        "majority_by_raw": true,
+        "majority_by_group": false,
+        "usable": false
+      },
+      "status": "PASS",
+      "note": "no blind majority vote: raw agreement is not evidence"
+    }
+  ]
+}

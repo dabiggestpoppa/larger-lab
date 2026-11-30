@@ -1,0 +1,851 @@
+{
+  "summary": {
+    "controls": 45,
+    "oracle_controls": 45,
+    "one_to_one": true,
+    "verdicts": {
+      "AGREE": 27,
+      "AGREE_DIFFERENT_ERROR_TYPE": 4,
+      "DISAGREE": 5,
+      "FROZEN_CONTRACT_LIMITATION": 1,
+      "UNSUPPORTED_INTERFACE": 4,
+      "AGREE_DIAGNOSED_INTERFACE": 1,
+      "DISAGREE_DIAGNOSED_INTERFACE": 3
+    },
+    "agreement": 32,
+    "disagreement": [
+      "I02-01",
+      "I02-02",
+      "I04-03",
+      "I05-02",
+      "I07-01",
+      "I07-04",
+      "I08-02",
+      "I08-03"
+    ],
+    "unsupported": [
+      "I03-04",
+      "I06-03",
+      "I07-07",
+      "I08-05"
+    ],
+    "limitation": [
+      "I02-04"
+    ],
+    "errored": []
+  },
+  "rows": [
+    {
+      "check_id": "I01-01",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "the frozen vocabularies are complete, not a subset chosen by the implementer",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "MissingnessState": 13,
+        "FreshnessState": 5,
+        "GapLayer": 5,
+        "SemanticEquivalence": 4,
+        "IndependenceClass": 8,
+        "RedundancyClass": 5,
+        "DisagreementClass": 6,
+        "OperatingMode": 5
+      },
+      "production_observed": {
+        "MissingnessState": 13,
+        "FreshnessState": 5,
+        "GapLayer": 5,
+        "SemanticEquivalence": 4,
+        "IndependenceClass": 8,
+        "RedundancyClass": 5,
+        "DisagreementClass": 6,
+        "OperatingMode": 5
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I01-02",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "a decision object without its full scope key is unrepresentable",
+      "oracle_status": "PASS",
+      "oracle_expected": "refusal naming the blank scope field",
+      "production_observed": "ValidationError: 1 validation error for DecisionScope   Value error, instrument_scope contains a blank entry [type=value_error, input_value={'sensor_family': <Sensor...'DESCRIPTIVE_RESEARCH'>}, input_type=dict]     For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "verdict": "AGREE_DIFFERENT_ERROR_TYPE",
+      "note": "candidate raises pydantic ValidationError instead of the oracle's ContractError; same law"
+    },
+    {
+      "check_id": "I01-03",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "no decision exists without policy/graph/registry/generation versions",
+      "oracle_status": "PASS",
+      "oracle_expected": "refusal naming the missing carrier",
+      "production_observed": "ValidationError: 1 validation error for DecisionVersions quality_policy_version   Field required [type=missing, input_value={'dependency_graph_versio...quorum_policy_id': 'qp'}, input_type=dict]     For further information visit https://errors.pydantic.dev/2.13/v/missing",
+      "verdict": "AGREE_DIFFERENT_ERROR_TYPE",
+      "note": ""
+    },
+    {
+      "check_id": "I01-04",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "equal content serialises to identical bytes regardless of insertion order",
+      "oracle_status": "PASS",
+      "oracle_expected": "identical canonical bytes",
+      "production_observed": {
+        "equal_bytes": true,
+        "length": 183
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I01-05",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "VALID_ZERO is reachable only on declared measured-zero semantics, never defaulted",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "CONFIRMED_MEASURED_ZERO": "VALID_ZERO",
+        "CONFIRMED_EMPTY": "PROVIDER_EMPTY_CONFIRMED",
+        "UNKNOWN": "GAP_DETECTED",
+        "forged_zero": "ZeroSemanticsError"
+      },
+      "production_observed": {
+        "CONFIRMED_MEASURED_ZERO": "VALID_ZERO",
+        "CONFIRMED_EMPTY": "PROVIDER_EMPTY_CONFIRMED",
+        "UNKNOWN": "GAP_DETECTED",
+        "forged_zero": "ZeroSemanticsError"
+      },
+      "verdict": "AGREE",
+      "note": "the candidate refuses a caller-asserted measured zero (ZeroSemanticsError)"
+    },
+    {
+      "check_id": "I01-06",
+      "checkpoint": "SENSOR-B6-I01",
+      "claim": "a fully versioned, fully scoped decision is constructible and carries both identities",
+      "oracle_status": "PASS",
+      "oracle_expected": "six-axis scope key plus five carriers",
+      "production_observed": {
+        "scope_key": [
+          "MECHANICAL_FUNDING",
+          "SYNTH-BTC-PERP",
+          "U0",
+          "5m",
+          "LIVE",
+          "CANONICAL_RESEARCH_PANEL"
+        ],
+        "versions": {
+          "quality_policy_version": "qp-synth-1",
+          "dependency_graph_version": "dg-synth-1",
+          "comparability_registry_version": "cr-synth-1",
+          "t1_generation": "gen-synth-1",
+          "quorum_policy_id": "qp-synth-u0"
+        }
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I02-01",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "freshness is cadence-relative: fresh, then late within tolerance, then stale",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "at_+5s": "FRESH",
+        "at_+10s": "LATE_WITHIN_TOLERANCE",
+        "at_+40s": "STALE"
+      },
+      "production_observed": {
+        "at_+5s": "FRESH",
+        "at_+10s": "FRESH",
+        "at_+40s": "STALE"
+      },
+      "verdict": "DISAGREE",
+      "note": "the candidate folds declared lateness into the FRESH boundary, so the oracle's late band (+10s, age 9s <= 5s cadence + 10s lateness) is reported FRESH; LATE_WITHIN_TOLERANCE is only reachable when stale_multiple*cadence exceeds the FRESH boundary (band placement, frozen text ambiguous)"
+    },
+    {
+      "check_id": "I02-02",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "an 8-hour funding cadence is not judged by a trade threshold",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "at_+7h": "FRESH",
+        "at_+8.5h": "STALE"
+      },
+      "production_observed": {
+        "at_+7h": "FRESH",
+        "at_+8.5h": "LATE_WITHIN_TOLERANCE"
+      },
+      "verdict": "DISAGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I02-03",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "a pre-listing period is NOT_EXPECTED, never MISSING",
+      "oracle_status": "PASS",
+      "oracle_expected": "NOT_EXPECTED",
+      "production_observed": "NOT_EXPECTED",
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I02-04",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "no expectation model means UNKNOWN_CADENCE, not a guessed staleness verdict",
+      "oracle_status": "PASS",
+      "oracle_expected": "FreshnessState.UNKNOWN_CADENCE is expressible",
+      "production_observed": "ValidationError: 1 validation error for ObservationExpectation expected_cadence_seconds   Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]     For further information visit https://errors.pydantic.dev/2.13/v/int_type",
+      "verdict": "FROZEN_CONTRACT_LIMITATION",
+      "note": "the candidate makes expected_cadence_seconds mandatory, so a cadence-unknown stream cannot be represented at all and UNKNOWN_CADENCE is unreachable from assess_freshness; it fails closed (no expectation -> no verdict) but the frozen state cannot be produced"
+    },
+    {
+      "check_id": "I02-05",
+      "checkpoint": "SENSOR-B6-I02",
+      "claim": "a monthly archive is not stale for being monthly",
+      "oracle_status": "PASS",
+      "oracle_expected": "FRESH at 20 days",
+      "production_observed": "FRESH",
+      "verdict": "AGREE",
+      "note": "the candidate needs no archive_mode flag: cadence alone decides"
+    },
+    {
+      "check_id": "I03-01",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "a liquidation interval with a declared measured zero is VALID_ZERO, not a gap",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "state": "VALID_ZERO",
+        "gap_layer": null
+      },
+      "production_observed": {
+        "state": "VALID_ZERO",
+        "gap_layer": null
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I03-02",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "a provider with confirmed empty semantics is PROVIDER_EMPTY_CONFIRMED, not GAP_DETECTED",
+      "oracle_status": "PASS",
+      "oracle_expected": "PROVIDER_EMPTY_CONFIRMED",
+      "production_observed": "PROVIDER_EMPTY_CONFIRMED",
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I03-03",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "an absent interval with no empty semantics is a G1 source-interval gap",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "state": "GAP_DETECTED",
+        "gap_layer": "G1_SOURCE_INTERVAL"
+      },
+      "production_observed": {
+        "state": "GAP_DETECTED",
+        "gap_layer": "G1_SOURCE_INTERVAL"
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I03-04",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "a missing fetch heartbeat is a G0 transport gap, and the layer is stated",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "state": "GAP_DETECTED",
+        "gap_layer": "G0_TRANSPORT"
+      },
+      "production_observed": {
+        "state": "no transport input exists",
+        "gap_layer": "G0_TRANSPORT"
+      },
+      "verdict": "UNSUPPORTED_INTERFACE",
+      "note": "the candidate has no transport/heartbeat axis on WindowEvidence; G0 is reachable only through ACCESS_BLOCKED, so a silent fetch failure is not distinguishable from a projected one at this interface"
+    },
+    {
+      "check_id": "I03-05",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "an as-of before the archive boundary is HISTORY_UNAVAILABLE, not a provider fault",
+      "oracle_status": "PASS",
+      "oracle_expected": "HISTORY_UNAVAILABLE",
+      "production_observed": "HISTORY_UNAVAILABLE",
+      "verdict": "AGREE",
+      "note": "delivered through the normalization_blocked channel rather than an archive flag"
+    },
+    {
+      "check_id": "I03-06",
+      "checkpoint": "SENSOR-B6-I03",
+      "claim": "healing refuses fabrication and accepts archive backfill",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "forward_fill": "refused",
+        "interpolate": "refused",
+        "relabel_venue": "refused",
+        "zero_fill": "refused",
+        "backfill_archive": "allowed"
+      },
+      "production_observed": {
+        "backfill_archive": "allowed",
+        "forward_fill": "refused",
+        "interpolate": "refused",
+        "relabel_venue": "refused",
+        "zero_fill": "refused"
+      },
+      "verdict": "AGREE",
+      "note": "fabricating actions are unrepresentable (closed vocabulary), so they fail at intake"
+    },
+    {
+      "check_id": "I04-01",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "one provider down does not make the economic sensor unhealthy when independent coverage remains",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "provider": "PROVIDER_DOWN",
+        "canonical": "HEALTHY"
+      },
+      "production_observed": {
+        "provider": "PROVIDER_DOWN",
+        "canonical": "HEALTHY"
+      },
+      "verdict": "AGREE",
+      "note": "provider health and canonical sensor health are separate objects, as frozen"
+    },
+    {
+      "check_id": "I04-02",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "one remaining source is DEGRADED coverage, not DATA_BLOCKED",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "one_source": "DEGRADED",
+        "none": "DATA_BLOCKED"
+      },
+      "production_observed": {
+        "one_source": "DEGRADED",
+        "none": "DATA_BLOCKED"
+      },
+      "verdict": "AGREE",
+      "note": "the candidate derives this by mode rather than by counting healthy sources"
+    },
+    {
+      "check_id": "I04-03",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "a feed never reports healthier than its provider, and staleness is a feed statement",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "feed_of_down_provider": "not HEALTHY",
+        "stale_feed": "STALE"
+      },
+      "production_observed": {
+        "feed_of_down_provider": "HEALTHY",
+        "stale_feed": "STALE",
+        "healthy_provider_feed": "HEALTHY"
+      },
+      "verdict": "DISAGREE",
+      "note": "evaluate_feed_health takes no provider state: a provider recorded DOWN still yields a HEALTHY feed when access/schema/coverage/freshness pass, so the lower layer can report better than the layer above it (F1 layering)"
+    },
+    {
+      "check_id": "I04-04",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "a failing observation on a provider does not quarantine the provider's other sensors",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "failing": "INTEGRITY_FAILURE",
+        "sibling": "HEALTHY"
+      },
+      "production_observed": {
+        "failing": "INTEGRITY_FAILURE",
+        "sibling": "HEALTHY"
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I04-05",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "U0 and U1 health remain distinct scopes",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "distinct_scope_keys": true,
+        "health_is_not_shared": true
+      },
+      "production_observed": {
+        "u0_key": "U0",
+        "u1_key": "U1",
+        "distinct_scope_keys": true
+      },
+      "verdict": "AGREE",
+      "note": "scope is a mandatory field on every snapshot, so an unscoped health claim is unrepresentable"
+    },
+    {
+      "check_id": "I05-01",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "three raw sources over two venues collapse to two independent units",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "raw": 3,
+        "independent": 2,
+        "groups": [
+          [
+            "SYNTH-ALPHA"
+          ],
+          [
+            "SYNTH-BETA"
+          ]
+        ]
+      },
+      "production_observed": {
+        "raw": 3,
+        "independent": 2,
+        "groups": [
+          [
+            "SYNTH-ALPHA"
+          ],
+          [
+            "SYNTH-BETA"
+          ]
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "the aggregator is an extra interface, not a third origin"
+    },
+    {
+      "check_id": "I05-02",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "pair relations are named, not inferred from provider names",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "mirror": "MIRROR_DEPENDENT",
+        "aggregator": "AGGREGATOR_DEPENDENT",
+        "venues": "INDEPENDENT_VENUES",
+        "same_venue": "SAME_VENUE_DIFFERENT_FEED"
+      },
+      "production_observed": {
+        "mirror": "SAME_VENUE_DIFFERENT_FEED",
+        "aggregator": "AGGREGATOR_DEPENDENT",
+        "venues": "INDEPENDENT_VENUES",
+        "same_venue": "SAME_VENUE_DIFFERENT_FEED"
+      },
+      "verdict": "DISAGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I05-03",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "unknown upstream lineage is reported as ambiguity, not silently treated as independent",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "independent": 1,
+        "ambiguous": true,
+        "class": "RX_DEPENDENCY_AMBIGUOUS"
+      },
+      "production_observed": {
+        "independent": 1,
+        "ambiguous": true,
+        "class": "RX_DEPENDENCY_AMBIGUOUS"
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I05-04",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "a mirror does not add an independent unit",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "raw": 2,
+        "independent": 1
+      },
+      "production_observed": {
+        "raw": 2,
+        "independent": 1
+      },
+      "verdict": "AGREE",
+      "note": "the archive also shares ALPHA's venue id, so it is dependent twice over"
+    },
+    {
+      "check_id": "I05-05",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "two feeds from one venue are one independent unit",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "raw": 2,
+        "independent": 1
+      },
+      "production_observed": {
+        "raw": 2,
+        "independent": 1
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I05-06",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "RX_DEPENDENCY_AMBIGUOUS is the class when lineage is ambiguous under a strict policy",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "ambiguous": "RX_DEPENDENCY_AMBIGUOUS",
+        "honest_low": "R1_SINGLE_INDEPENDENT"
+      },
+      "production_observed": {
+        "ambiguous": "RX_DEPENDENCY_AMBIGUOUS",
+        "honest_low": "R1_SINGLE_INDEPENDENT"
+      },
+      "verdict": "AGREE",
+      "note": "the candidate has no non-strict variant: ambiguity always wins, which is stricter"
+    },
+    {
+      "check_id": "I05-07",
+      "checkpoint": "SENSOR-B6-I05",
+      "claim": "redundancy classes are assigned from the independent count, not the raw count",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "0": "R0_NONE",
+        "1": "R1_SINGLE_INDEPENDENT",
+        "2": "R2_TWO_INDEPENDENT",
+        "3": "R3_THREE_PLUS_INDEPENDENT"
+      },
+      "production_observed": {
+        "0": "R0_NONE",
+        "1": "R1_SINGLE_INDEPENDENT",
+        "2": "R2_TWO_INDEPENDENT",
+        "3": "R3_THREE_PLUS_INDEPENDENT"
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I06-01",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "the four comparability classes gate each of the three claims as the book states",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "EXACT_EQUIVALENT": {
+          "STRICT_NUMERIC": true,
+          "CROSS_VENUE_COMPOSITE": true,
+          "DIRECTIONAL_CORROBORATION": true
+        },
+        "NORMALIZABLE_COMPARABLE": {
+          "STRICT_NUMERIC": true,
+          "CROSS_VENUE_COMPOSITE": true,
+          "DIRECTIONAL_CORROBORATION": true
+        },
+        "CORROBORATION_ONLY": {
+          "STRICT_NUMERIC": false,
+          "CROSS_VENUE_COMPOSITE": false,
+          "DIRECTIONAL_CORROBORATION": true
+        },
+        "NOT_COMPARABLE": {
+          "STRICT_NUMERIC": false,
+          "CROSS_VENUE_COMPOSITE": false,
+          "DIRECTIONAL_CORROBORATION": false
+        }
+      },
+      "production_observed": {
+        "EXACT_EQUIVALENT": {
+          "STRICT_NUMERIC": true,
+          "CROSS_VENUE_COMPOSITE": true,
+          "DIRECTIONAL_CORROBORATION": true
+        },
+        "NORMALIZABLE_COMPARABLE": {
+          "STRICT_NUMERIC": true,
+          "CROSS_VENUE_COMPOSITE": true,
+          "DIRECTIONAL_CORROBORATION": true
+        },
+        "CORROBORATION_ONLY": {
+          "STRICT_NUMERIC": false,
+          "CROSS_VENUE_COMPOSITE": false,
+          "DIRECTIONAL_CORROBORATION": true
+        },
+        "NOT_COMPARABLE": {
+          "STRICT_NUMERIC": false,
+          "CROSS_VENUE_COMPOSITE": false,
+          "DIRECTIONAL_CORROBORATION": false
+        }
+      },
+      "verdict": "AGREE",
+      "note": "CORROBORATION_ONLY supports direction, never a number"
+    },
+    {
+      "check_id": "I06-02",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "funding rates at different intervals are comparable only with frozen interval semantics",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "unfrozen": "refused",
+        "frozen": "allowed"
+      },
+      "production_observed": {
+        "unfrozen": "refused",
+        "reason": [
+          "SEMANTIC_REVIEW_REQUIRED"
+        ]
+      },
+      "verdict": "AGREE_DIAGNOSED_INTERFACE",
+      "note": "the candidate has no interval-aware rule; it refuses a numeric use when the methodology axis is not aligned, which reaches the same decision without naming NORMALIZABLE_COMPARABLE"
+    },
+    {
+      "check_id": "I06-03",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "top-N depth and fixed-bps depth are not the same statistic",
+      "oracle_status": "PASS",
+      "oracle_expected": "NOT_COMPARABLE",
+      "production_observed": "no depth-shape axis in the candidate",
+      "verdict": "UNSUPPORTED_INTERFACE",
+      "note": "comparability is registry-declared per provider x family; nothing encodes the book's top-N vs fixed-bps distinction, so the class must be admitted by registry entry rather than derived"
+    },
+    {
+      "check_id": "I06-04",
+      "checkpoint": "SENSOR-B6-I06",
+      "claim": "comparability is a filter with named claims, not an open-ended score",
+      "oracle_status": "PASS",
+      "oracle_expected": "refusal for an unknown claim",
+      "production_observed": "ValueError: 'SCORE_IT' is not a valid ComparabilityUse",
+      "verdict": "AGREE_DIFFERENT_ERROR_TYPE",
+      "note": "the use vocabulary is a closed enum, so an unknown claim cannot be expressed"
+    },
+    {
+      "check_id": "I07-01",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "U0 quorum is met by two independent first-party venues and reports FULL",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "quorum_met": true,
+        "mode": "FULL",
+        "independent": 2,
+        "redundancy": "R2_TWO_INDEPENDENT"
+      },
+      "production_observed": {
+        "quorum_met": true,
+        "independent": 2,
+        "eligible": 3,
+        "raw": 3,
+        "redundancy": "RX_DEPENDENCY_AMBIGUOUS",
+        "mode_source": "OPERATING_MODE_DECISION (I12); QuorumResult carries no mode"
+      },
+      "verdict": "DISAGREE_DIAGNOSED_INTERFACE",
+      "note": "counts agree (raw 3 / eligible 3 / independent 2) and the mode is produced once by I12 (disclosed deviation), but the candidate labels the set RX_DEPENDENCY_AMBIGUOUS while still reporting quorum_met=True: ambiguity is carried as a reason beside a met quorum instead of blocking it. The oracle's RX is a quorum refusal; the candidate's RX is a label. The FULL assertion is re-tested at I12-01"
+    },
+    {
+      "check_id": "I07-02",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "an aggregator cannot stand in for a second independent venue under U0",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "quorum_met": false,
+        "mode": "DATA_BLOCKED"
+      },
+      "production_observed": {
+        "quorum_met": false,
+        "independent": 1,
+        "eligible": 2,
+        "unmet": [
+          "INDEPENDENT_SOURCES"
+        ],
+        "reachable_mode": "DATA_BLOCKED"
+      },
+      "verdict": "AGREE",
+      "note": "the ambiguous aggregator is eligible evidence but not an independent unit"
+    },
+    {
+      "check_id": "I07-03",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a reduced-quorum venue set is DEGRADED_PARTIAL, never FULL",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "quorum_met": false,
+        "mode": "DEGRADED_PARTIAL"
+      },
+      "production_observed": {
+        "quorum_met": false,
+        "mode": "DEGRADED_PARTIAL"
+      },
+      "verdict": "AGREE",
+      "note": "partial_mode_for is the candidate's ceiling for a failed quorum"
+    },
+    {
+      "check_id": "I07-04",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a U2 single-source descriptive claim stays RESEARCH_ONLY and explicitly labelled",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "mode": "RESEARCH_ONLY",
+        "label": "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+      },
+      "production_observed": {
+        "quorum_met": true,
+        "independent": 1,
+        "research_only_label": "ABSENT",
+        "partial_mode": "RESEARCH_ONLY"
+      },
+      "verdict": "DISAGREE",
+      "note": "a one-source U2 set MEETS the quorum and the candidate has no single-source research-only rule or label; the only route to RESEARCH_ONLY is a failed quorum or a failed gate. The frozen R1_SINGLE_SOURCE_RESEARCH_ONLY distinction is not representable (see I12-04)"
+    },
+    {
+      "check_id": "I07-05",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a stale source is excluded from quorum but its evidence is not deleted",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "quorum_met": false,
+        "excluded": [
+          "SYNTH-BETA"
+        ],
+        "reason": "FRESHNESS_FAILED"
+      },
+      "production_observed": {
+        "quorum_met": false,
+        "excluded": [
+          "SYNTH-BETA"
+        ],
+        "reasons": [
+          "FRESHNESS_FAILED"
+        ],
+        "raw": 3
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I07-06",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a quorum policy that does not state its floors is refused, not defaulted",
+      "oracle_status": "PASS",
+      "oracle_expected": "refusal naming the missing floors",
+      "production_observed": "ValidationError: 3 validation errors for QuorumPolicy minimum_eligible_sources   Field required [type=missing, input_value={'policy_id': 'INCOMPLETE...ingMode.FULL: 'FULL'>,)}, input_type=dict]     For further information visit https://errors.pydantic.dev/2.13/v/missing minimum_independent_sources  ",
+      "verdict": "AGREE_DIFFERENT_ERROR_TYPE",
+      "note": ""
+    },
+    {
+      "check_id": "I07-07",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "operating modes are inherited: neither an upgrade nor a downgrade happens silently",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "upgrade_unpermitted": [
+          "RESEARCH_ONLY",
+          true
+        ],
+        "downgrade_unpermitted": [
+          "FULL",
+          true
+        ],
+        "downgrade_permitted": [
+          "RESEARCH_ONLY",
+          false
+        ]
+      },
+      "production_observed": {
+        "candidate_interface": "decide_operating_mode(inherited_from=...) is the only route; there is no transition_mode and no downgrade permission flag"
+      },
+      "verdict": "UNSUPPORTED_INTERFACE",
+      "note": "inheritance is re-tested as a ceiling at I12-01; an explicit downgrade operator does not exist, so 'downgrade only with permission' is implemented as 'mode is recomputed, never raised'"
+    },
+    {
+      "check_id": "I08-01",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "high dispersion among comparable, integrity-passing venues is economic heterogeneity",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "class": "HIGH_ECONOMIC_HETEROGENEITY",
+        "outlier_verdict": "ECONOMIC_OUTLIER_KEEP"
+      },
+      "production_observed": {
+        "class": "HIGH_ECONOMIC_HETEROGENEITY",
+        "dispersion": 2.450980392156863,
+        "outliers": []
+      },
+      "verdict": "AGREE",
+      "note": "the class agrees; the candidate emits no outlier entry below its 3x multiple, so 'KEEP' is the default absence of a disposition rather than a recorded verdict"
+    },
+    {
+      "check_id": "I08-02",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "an order-of-magnitude break is suspect data divergence with a typed quarantine reason",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "class": "SUSPECT_DATA_DIVERGENCE",
+        "verdict": "DATA_OUTLIER_QUARANTINE",
+        "source": "SYNTH-EPSILON"
+      },
+      "production_observed": {
+        "no_diagnostic_class": "HIGH_ECONOMIC_HETEROGENEITY",
+        "no_diagnostic_outliers": [
+          {
+            "source": "SYNTH-EPSILON",
+            "disposition": "ECONOMIC_OUTLIER_KEEP"
+          }
+        ],
+        "unit_flag_class": "LOW_EXPECTED",
+        "unit_flag_excluded": [
+          {
+            "source": "SYNTH-EPSILON",
+            "reason": "UNIT_MISMATCH"
+          }
+        ]
+      },
+      "verdict": "DISAGREE_DIAGNOSED_INTERFACE",
+      "note": "the candidate detects divergence only from a SUPPLIED diagnostic or a unit flag; a 100x scale break with no unit contract and no supplied diagnostic is classed HIGH_ECONOMIC_HETEROGENEITY with an ECONOMIC_OUTLIER_KEEP disposition. It is never pooled (the outlier is visible), but scenario D's 'unit bug signature' is not recognized from the numbers alone"
+    },
+    {
+      "check_id": "I08-03",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "a NOT_COMPARABLE source produces SEMANTIC_MISMATCH rather than being compared anyway",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "class": "SEMANTIC_MISMATCH",
+        "all_sources_retained": 4
+      },
+      "production_observed": {
+        "class": "MODERATE_EXPECTED",
+        "eligible": [
+          "SYNTH-ALPHA",
+          "SYNTH-BETA",
+          "SYNTH-GAMMA"
+        ],
+        "excluded": [
+          {
+            "source": "SYNTH-ZETA",
+            "reason": "SEMANTIC_INSUFFICIENT"
+          }
+        ]
+      },
+      "verdict": "DISAGREE_DIAGNOSED_INTERFACE",
+      "note": "the NOT_COMPARABLE source is excluded and reported, but with two or more comparable sources remaining the class is computed over them; SEMANTIC_MISMATCH is reserved for the case where no numeric set survives. Substantively safe, different class precedence"
+    },
+    {
+      "check_id": "I08-04",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "one source cannot produce a dispersion statistic",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "class": "INSUFFICIENT_COMPARABLE_SOURCES",
+        "spread": null
+      },
+      "production_observed": {
+        "class": "INSUFFICIENT_COMPARABLE_SOURCES",
+        "spread": null
+      },
+      "verdict": "AGREE",
+      "note": ""
+    },
+    {
+      "check_id": "I08-05",
+      "checkpoint": "SENSOR-B6-I08",
+      "claim": "three votes from one upstream do not outvote one independent venue",
+      "oracle_status": "PASS",
+      "oracle_expected": {
+        "majority_by_raw": true,
+        "majority_by_group": false,
+        "usable": false
+      },
+      "production_observed": {
+        "candidate_interface": "no vote function; independence collapse + diagnostics make a raw majority unable to quarantine (see I08-02)"
+      },
+      "verdict": "UNSUPPORTED_INTERFACE",
+      "note": "the frozen law is enforced structurally: an outlier leaves the strict set only with a diagnostic, never by peer count"
+    }
+  ]
+}

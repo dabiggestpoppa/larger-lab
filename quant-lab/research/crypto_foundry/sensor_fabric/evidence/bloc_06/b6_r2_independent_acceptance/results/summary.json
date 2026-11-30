@@ -1,0 +1,102 @@
+{
+  "manifest": {
+    "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+    "mission": "SENSOR-B6-INDEPENDENT-CANDIDATE-ACCEPTANCE-R2",
+    "audited_candidate": "6acccb765b179314a3cd1e9bd6110de8c39d0e4e",
+    "candidate_branch": "agent/crypto-sensor-fabric-b6-master-r1",
+    "reference_oracle_commit": "c9a91470232f3a44c9497da06bd982a1225bce15",
+    "candidate_resolved": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e",
+    "candidate_remote": "6acccb765b179314a3cd1e9bd6110de8c39d0e4e",
+    "candidate_tree": "35e2704adb3b8109774b6d13a2dcee12f0e455c8",
+    "export_root": "C:\\tmp\\b6-r2\\candidate",
+    "environment": {
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "hashseed": null,
+      "network_used": false
+    },
+    "executed_at": "2026-11-30T22:35:30.915568+00:00",
+    "candidate_pinned_locally": false,
+    "production_src": "C:\\tmp\\b6-r2\\candidate\\quant-lab\\src"
+  },
+  "results": {
+    "oracle_reference": {
+      "lane": "C:\\tmp\\b6-r2\\wt\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_06\\b6_rolling_verification_r1",
+      "controls": 45,
+      "failed": [],
+      "statuses": {
+        "PASS": 45
+      },
+      "expected_outputs_rewritten": false
+    },
+    "oracle_production_matrix": {
+      "controls": 45,
+      "oracle_controls": 45,
+      "one_to_one": true,
+      "verdicts": {
+        "AGREE": 27,
+        "AGREE_DIFFERENT_ERROR_TYPE": 4,
+        "DISAGREE": 5,
+        "FROZEN_CONTRACT_LIMITATION": 1,
+        "UNSUPPORTED_INTERFACE": 4,
+        "AGREE_DIAGNOSED_INTERFACE": 1,
+        "DISAGREE_DIAGNOSED_INTERFACE": 3
+      },
+      "agreement": 32,
+      "disagreement": [
+        "I02-01",
+        "I02-02",
+        "I04-03",
+        "I05-02",
+        "I07-01",
+        "I07-04",
+        "I08-02",
+        "I08-03"
+      ],
+      "unsupported": [
+        "I03-04",
+        "I06-03",
+        "I07-07",
+        "I08-05"
+      ],
+      "limitation": [
+        "I02-04"
+      ],
+      "errored": []
+    },
+    "production_i09_i19": {
+      "controls": 55,
+      "verdicts": {
+        "AGREE": 49,
+        "DISAGREE": 6
+      },
+      "disagreement": [
+        "I09-03",
+        "I11-02",
+        "I13-08",
+        "I16-03",
+        "I16-04",
+        "I19-01"
+      ],
+      "unsupported": [],
+      "errored": []
+    },
+    "governance": {
+      "historical_base_shas_retained": true,
+      "bloc6_authorization_present": false,
+      "unauthorized_still_refused": true,
+      "amendment_state": "PRESENT_BEYOND_PIN"
+    },
+    "canonical_reconciliation": {
+      "collected": 5625,
+      "aggregate": 5628,
+      "explained": true,
+      "red_preserved": true
+    }
+  },
+  "totals": {
+    "oracle_controls": 45,
+    "production_controls": 100,
+    "matrix_controls": 45
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "section": "9 prospective governance audit",
+  "base": "15dbd38a00020ccfa0423bfe515650b42d350860",
+  "planning_authority": "4bb677f9e0266f4dc48405181696019f359ae49f",
+  "candidate": "6acccb765b179314a3cd1e9bd6110de8c39d0e4e",
+  "commits_resolve": {
+    "base": "15dbd38a00020ccfa0423bfe515650b42d350860",
+    "planning": "4bb677f9e0266f4dc48405181696019f359ae49f",
+    "candidate": "6acccb765b179314a3cd1e9bd6110de8c39d0e4e"
+  },
+  "seal_files_examined": [
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i02_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i03_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i11_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave1_scope_audit.py",
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave2_scope_audit.py"
+  ],
+  "seal_files_changed_since_base": [],
+  "historical_base_head_constants": {
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i02_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i03_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": [
+      [
+        "I05_BASE_HEAD",
+        "745b3797bfc3f69a1df4e8bc7171436c98996490"
+      ]
+    ],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py": [
+      [
+        "I08_BASE_HEAD",
+        "88373c01cbfc41ac8edda5fe082d9e9d3db5f234"
+      ]
+    ],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py": [
+      [
+        "I09_BASE_HEAD",
+        "1f7a0fa6ab55b022ce3a9900717b6d3c657cc477"
+      ]
+    ],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py": [
+      [
+        "I10_BASE_HEAD",
+        "8fc2ba00f849670e4975c843ffba815fe55e53f6"
+      ]
+    ],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i11_scope_audit.py": [
+      [
+        "I11_BASE_HEAD",
+        "82e44cf0ed8b8edca42eb4427db4cd6d659dd79a"
+      ]
+    ],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave1_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave2_scope_audit.py": []
+  },
+  "constants_still_resolve": {
+    "I05_BASE_HEAD=745b3797bfc3f69a1df4e8bc7171436c98996490": true,
+    "I08_BASE_HEAD=88373c01cbfc41ac8edda5fe082d9e9d3db5f234": true,
+    "I09_BASE_HEAD=1f7a0fa6ab55b022ce3a9900717b6d3c657cc477": true,
+    "I10_BASE_HEAD=8fc2ba00f849670e4975c843ffba815fe55e53f6": true,
+    "I11_BASE_HEAD=82e44cf0ed8b8edca42eb4427db4cd6d659dd79a": true
+  },
+  "seal_files_unmodified_since_base": true,
+  "historical_base_shas_retained": true,
+  "allowed_prefixes_by_seal": {
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i02_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i03_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py": [
+      "src/crypto_sensor_fabric/normalization/time/",
+      "src/crypto_sensor_fabric/normalization/common/",
+      "src/crypto_sensor_fabric/normalization/authority/",
+      "config/crypto_sensor_fabric/provider_semantics/",
+      "src/crypto_sensor_fabric/normalization/sensors/",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i05_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i08",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i10",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i11",
+      "tests/crypto_sensor_fabric/fixtures/i11/",
+      "tests/crypto_sensor_fabric/fixtures/i10/",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py",
+      "config/crypto_sensor_fabric/provider_time_semantics.yaml",
+      "config/crypto_sensor_fabric/revision_policies.yaml",
+      "research/crypto_foundry/sensor_fabric/scripts/",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_05/",
+      "research/crypto_foundry/sensor_fabric/SENSOR_FABRIC_IMPLEMENTATION_PROGRESS.md",
+      "src/crypto_sensor_fabric/normalization/duplicates/",
+      "src/crypto_sensor_fabric/normalization/generation/",
+      "src/crypto_sensor_fabric/normalization/query/",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i16_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i17_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i18_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i19_"
+    ],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py": [
+      "src/crypto_sensor_fabric/normalization/sensors/",
+      "src/crypto_sensor_fabric/normalization/authority/",
+      "config/crypto_sensor_fabric/provider_semantics/",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09p2a_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09p2b_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09p2c_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09p2d_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09p2e_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i10_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i11_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i11r1_",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i11f1_",
+      "tests/crypto_sensor_fabric/fixtures/i10/",
+      "tests/crypto_sensor_fabric/fixtures/i11/",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i01_scope_audit.py",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i08_scope_audit.py",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i09_semantics.py",
+      "tests/crypto_sensor_fabric/normalization/test_b5_i05_i06_replay_safety/",
+      "research/crypto_foundry/sensor_fabric/scripts/",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_05/",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json",
+      "research/crypto_foundry/sensor_fabric/SENSOR_FABRIC_IMPLEMENTATION_PROGRESS.md",
+      ".gitignore",
+      ".gitattributes"
+    ],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i11_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave1_scope_audit.py": [],
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_wave2_scope_audit.py": []
+  },
+  "bloc6_authorization_prefixes": [],
+  "bloc6_authorization_present": false,
+  "protected_source": {
+    "src_files_changed": 22,
+    "outside_quality": [],
+    "unchanged_outside_quality": true,
+    "config_files_added": [
+      "quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml",
+      "quant-lab/config/crypto_sensor_fabric/failover_routes.yaml",
+      "quant-lab/config/crypto_sensor_fabric/quality_policy.yaml",
+      "quant-lab/config/crypto_sensor_fabric/quorum_policy.yaml",
+      "quant-lab/config/crypto_sensor_fabric/recovery_policy.yaml",
+      "quant-lab/config/crypto_sensor_fabric/redundancy_policy.yaml",
+      "quant-lab/config/crypto_sensor_fabric/source_dependencies.yaml"
+    ],
+    "config_files_modified_or_deleted": [],
+    "config_additions_are_the_seven": true
+  },
+  "protected_evidence": {
+    "changed_since_base": [],
+    "restored": true,
+    "note": "the canonical run's generators rewrite twelve evidence files; at the audited commit none of them differs from the base, which is the restored state"
+  },
+  "unauthorized_paths": {
+    "quant-lab/src/crypto_sensor_fabric/normalization/rogue.py": false,
+    "quant-lab/src/crypto_sensor_fabric/quality/extra.py": false,
+    "quant-lab/config/crypto_sensor_fabric/admission.yaml": false,
+    "quant-lab/tests/crypto_sensor_fabric/normalization/test_rogue.py": false
+  },
+  "unauthorized_still_refused": true,
+  "approval_and_methodology": {
+    "quant-lab/config/crypto_sensor_fabric/provider_semantics/approval_manifest.json": {
+      "exists": true,
+      "last_commit": "89c693945706edbf15dde3fccd389653e05adef2",
+      "unchanged_since_base": true,
+      "bytes": 138,
+      "contains_operator_admission": false,
+      "empty_artifact_set": true
+    },
+    "quant-lab/config/crypto_sensor_fabric/methodology_registry.yaml": {
+      "exists": true,
+      "last_commit": "3f4b97da0e176d1e8631ce3518d5b09213cd080c",
+      "unchanged_since_base": true,
+      "bytes": 4304,
+      "contains_operator_admission": false,
+      "empty_artifact_set": false
+    }
+  },
+  "test_suppression": {
+    "files": 19,
+    "markers": {
+      "test_comparability.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_dependencies.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_disagreement.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_end_to_end_quality.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_failover.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_feed_health.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_freshness.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_gap_detection.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_models.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_observation_health.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_operating_modes.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_provider_health.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_quality_lineage.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_quarantine.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_quorum.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_reconciliation.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_recovery.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_routing.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      },
+      "test_scoring.py": {
+        "skip": 0,
+        "skipif": 0,
+        "xfail": 0,
+        "unconditional_pass": 0
+      }
+    },
+    "broad_suppression": false
+  },
+  "pytest_configuration": {
+    "addopts": [
+      "--import-mode=importlib"
+    ],
+    "root_config_files": [],
+    "addopts_deselect_or_ignore": []
+  },
+  "amendment_beyond_pin": {
+    "state": "PRESENT_BEYOND_PIN",
+    "branch_tip": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e",
+    "published_pin": "6acccb765b179314a3cd1e9bd6110de8c39d0e4e",
+    "tip_is_published": false,
+    "subject": "SENSOR-B6-GOVERNANCE-R1: reconcile the Bloc 5 scope seals with prospective exact-file admission",
+    "changed_files": 14,
+    "changed_file_list": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_replay_safety_validation.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_semantic_validation.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_time_validation.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/scripts/b5_i06_replay_safety.py",
+      "quant-lab/research/crypto_foundry/sensor_fabric/scripts/b5_i09_semantics.py",
+      "quant-lab/src/crypto_sensor_fabric/quality/scope.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_i06_replay_safety/test_b5_i06_replay_safety.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_semantics.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i11_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/quality/test_b6_scope_admission_controls.py"
+    ],
+    "src_files_changed": [
+      "quant-lab/src/crypto_sensor_fabric/quality/scope.py"
+    ],
+    "src_change_is_governance_manifest_only": true,
+    "seal_files_changed": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_replay_safety_validation.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/scripts/b5_i06_replay_safety.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_i06_replay_safety/test_b5_i06_replay_safety.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i11_scope_audit.py"
+    ],
+    "added_lines_in_seals": 184,
+    "removed_lines_in_seals": [
+      "-    \"quant-lab/research/crypto_foundry/sensor_fabric/scripts/b5_i06_replay_safety.py\": \"ea242c7d6a337b9597bd44c3fe6985f324c685cddae3b2ee1a4b6bec23264fca\",",
+      "-    \"quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_i06_replay_safety/test_b5_i06_replay_safety.py\": \"bd0cac98d52f4fc210c612dff8144f3394c41b2c8978ddaa552ffbf42bb01e68\"",
+      "-            \"approval_manifest.json\"",
+      "-        return len(changed) <= 1 and all(allowed in line for line in changed)",
+      "-    assert all(manifest in line for line in changed_config), (",
+      "-WAVE2_TIME_VALIDATION_SHA256 = WAVE4_TIME_VALIDATION_SHA256",
+      "-    assert diff == \"\", f\"sealed tree changed:\\n{diff}\"",
+      "-    assert diff == \"\", f\"sealed tree changed:\\n{diff}\"",
+      "-    assert diff == \"\", f\"sealed tree changed:\\n{diff}\""
+    ],
+    "seals_only_gained_disjuncts": false,
+    "adds_exact_file_disjunct": true,
+    "manifest_exists_at_head": true,
+    "manifest_has_glob": false,
+    "manifest_lines": 152,
+    "manifest_missing_at_worktree": true,
+    "historical_base_shas_still_referenced": {
+      "745b3797bfc3f69a1df4e8bc7171436c98996490": true,
+      "88373c01cbfc41ac8edda5fe082d9e9d3db5f234": true,
+      "1f7a0fa6ab55b022ce3a9900717b6d3c657cc477": true,
+      "8fc2ba00f849670e4975c843ffba815fe55e53f6": true,
+      "82e44cf0ed8b8edca42eb4427db4cd6d659dd79a": true
+    },
+    "acceptance": "observed, not accepted: this commit is no longer the published candidate"
+  }
+}

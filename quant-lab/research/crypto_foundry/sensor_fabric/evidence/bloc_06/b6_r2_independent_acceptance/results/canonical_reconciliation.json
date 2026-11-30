@@ -1,0 +1,201 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "section": "10 canonical RED-run reconciliation",
+  "artifacts": "C:\\tmp\\b6-canonical\\i20",
+  "artefact_hashes": {
+    "junit.xml": "713e14d5c74c7eb9e24915bc476fdaa44eb2d3375aa3b02a6d2bff8f7ee26a62",
+    "pytest.log": "7e646a3cf47ebaf211c4150943ae5709375d74527983152ae31061d000a0bc6e",
+    "status.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "SHA256SUMS.txt": "adb3e451226b7b2c4f69f414ce76178b5a9fe32b27b4c10db6a4c3b3cf94bae8",
+    "run-meta.txt": "24bba25ea7bf2102c80ca66f7c33f3631db13b460f508723cee007f0bf22fb0e"
+  },
+  "run_meta": "a64dfcb8d762c09b4dc8bf693cce7fc95249d434\nTIP=6acccb765b179314a3cd1e9bd6110de8c39d0e4e",
+  "exit_status": "1",
+  "junit": {
+    "testcase_nodes": 5628,
+    "ordinary_nodes": 5625,
+    "module_level_nodes": 3,
+    "ordinary_outcomes": {
+      "passed": 5600,
+      "failure": 14,
+      "skipped": 11
+    },
+    "module_level_nodes_detail": [
+      {
+        "name": "quant-lab.tests.crypto_sensor_fabric.storage.test_i11r1_defect_reproduction",
+        "outcome": "skipped",
+        "time": "0.000"
+      },
+      {
+        "name": "quant-lab.tests.crypto_sensor_fabric.storage.test_i11r1_evidence",
+        "outcome": "skipped",
+        "time": "0.000"
+      },
+      {
+        "name": "quant-lab.tests.crypto_sensor_fabric.storage.test_i11r1_postgres_integration",
+        "outcome": "skipped",
+        "time": "0.000"
+      }
+    ],
+    "suite_name": "pytest tests"
+  },
+  "claimed": {
+    "collected_claimed": 5625,
+    "reported_claimed": 5628,
+    "passed_claimed": 5600,
+    "failed_claimed": 14,
+    "skipped_claimed": 14
+  },
+  "reconciliation": {
+    "collected_universe": 5625,
+    "collected_matches_claim": true,
+    "aggregate_outcomes": 5628,
+    "outcomes_match_claim": true,
+    "difference": 3,
+    "explanation": "pytest's junitxml emits ONE module-level <testcase> for each module that skips during collection, in addition to the module's own skip. Three modules (storage/test_i11r1_defect_reproduction, test_i11r1_evidence, test_i11r1_postgres_integration) do this, so 5,625 real nodes + 3 module nodes = 5,628 reported outcomes. No test node is duplicated and no outcome is double-counted",
+    "ordinary_arithmetic": "5600 passed + 14 failed + 11 skipped = 5625",
+    "ordinary_arithmetic_holds": true,
+    "module_skips": 3,
+    "with_module_skips": "5600 passed + 14 failed + 14 skipped = 5628",
+    "claimed_arithmetic_holds": true
+  },
+  "failures": [
+    {
+      "name": "test_the_scope_adds_no_production_module_and_no_config_change",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_i06_replay_safety.test_b5_i06_replay_safety",
+      "message": "AssertionError: production source differs from the I06 base: ['quant-lab/src/crypto_sensor_fabric/quality/__init__.py', 'quant-lab/src/crypto_sensor_fabric/quality/comparability.py', 'quant-lab/src/crypto_sensor_fabric/quality/dependencies.py', 'quant-lab/src/crypto_sensor_fabric/quality/disagreement.py', 'quant-lab/src/crypto_sensor_fabric/quality/enums.py', 'quant-lab/src/crypto_sensor_fabric/qu"
+    },
+    {
+      "name": "test_no_latency_policy_was_added_to_the_accepted_ladder",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_i06_replay_safety.test_b5_i06_replay_safety",
+      "message": "AssertionError: M3/M4 DEFERRED: configurations are sealed\nassert False\n +  where False = all(<generator object test_no_latency_policy_was_added_to_the_accepted_ladder.<locals>.<genexpr> at 0x000001AE24890040>)"
+    },
+    {
+      "name": "test_scope_audit_artifact_is_present_and_clean",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_i06_replay_safety.test_b5_i06_replay_safety",
+      "message": "assert False is True"
+    },
+    {
+      "name": "test_regeneration_is_byte_identical_and_exits_zero",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_i06_replay_safety.test_b5_i06_replay_safety",
+      "message": "AssertionError: a failed mandatory check must exit nonzero\nassert 1 == 0"
+    },
+    {
+      "name": "test_regeneration_twice_is_still_byte_identical",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_i06_replay_safety.test_b5_i06_replay_safety",
+      "message": "assert (1, 1) == (0, 0)\n  \n  At index 0 diff: 1 != 0\n  Use -v to get more diff"
+    },
+    {
+      "name": "test_only_the_authorized_paths_were_added_since_the_i05_base",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_scope_audit",
+      "message": "AssertionError: unauthorized changes staged for commit: ['config/crypto_sensor_fabric/comparability_policy.yaml', 'config/crypto_sensor_fabric/failover_routes.yaml', 'config/crypto_sensor_fabric/quality_policy.yaml', 'config/crypto_sensor_fabric/quorum_policy.yaml', 'config/crypto_sensor_fabric/recovery_policy.yaml', 'config/crypto_sensor_fabric/redundancy_policy.yaml', 'config/crypto_sensor_fabri"
+    },
+    {
+      "name": "test_the_governance_audit_republish_is_mechanical_only",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_scope_audit",
+      "message": "AssertionError: assert 1152 == 1195\n +  where 1195 = len(['.agents/skills/scikit-learn/scripts/classification_pipeline.py', '.agents/skills/scikit-learn/scripts/clustering_ana...-data-scientist/scripts/model_evaluation_suite.py', '.agents/skills/skill-creator/eval-viewer/generate_review.py', ...])"
+    },
+    {
+      "name": "test_sem_a04_sealed_trees_are_untouched_relative_to_the_i09_base",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i09_scope_audit",
+      "message": "AssertionError: sealed tree changed:\n  diff --git a/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  new file mode 100644\n  index 000000000..152495d82\n  --- /dev/null\n  +++ b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  @@ -0,0 +1,22 @@\n  +# COMPARABILITY POLICY \u2014 Bloc 6 semantic eligibility (I0"
+    },
+    {
+      "name": "test_sem_a08_semantic_validation_evidence_is_deterministic",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i09_scope_audit",
+      "message": "AssertionError: {\"cases\": [\"SEM-32\"], \"error\": \"non_pass_dispositions\"}\r\n  \nassert 1 == 0\n +  where 1 = CompletedProcess(args=['C:\\\\Users\\\\wifik\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\python.exe', 'C:\\\\Users\\\\wifik\\...ntics.py', '--check'], returncode=1, stdout=b'', stderr=b'{\"cases\": [\"SEM-32\"], \"error\": \"non_pass_dispositions\"}\\r\\n').returncode"
+    },
+    {
+      "name": "test_sem32_bloc1_registry_surfaces_are_untouched",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i09_semantics",
+      "message": "AssertionError: sealed Bloc 1 surface changed: diff --git a/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  new file mode 100644\n  index 000000000..152495d82\n  --- /dev/null\n  +++ b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  @@ -0,0 +1,22 @@\n  +# COMPARABILITY POLICY \u2014 Bloc 6 semantic eligibi"
+    },
+    {
+      "name": "test_sealed_trees_are_untouched_relative_to_the_i10_base",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i10_scope_audit",
+      "message": "AssertionError: sealed tree changed:\n  diff --git a/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  new file mode 100644\n  index 000000000..152495d82\n  --- /dev/null\n  +++ b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  @@ -0,0 +1,22 @@\n  +# COMPARABILITY POLICY \u2014 Bloc 6 semantic eligibility (I0"
+    },
+    {
+      "name": "test_only_the_i10_authorized_prefixes_carry_tracked_changes",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i10_scope_audit",
+      "message": "AssertionError: unauthorized staged path: config/crypto_sensor_fabric/comparability_policy.yaml\nassert False\n +  where False = _authorized('config/crypto_sensor_fabric/comparability_policy.yaml')"
+    },
+    {
+      "name": "test_sealed_trees_are_untouched_relative_to_the_i11_base",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i11_scope_audit",
+      "message": "AssertionError: sealed tree changed:\n  diff --git a/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  new file mode 100644\n  index 000000000..152495d82\n  --- /dev/null\n  +++ b/quant-lab/config/crypto_sensor_fabric/comparability_policy.yaml\n  @@ -0,0 +1,22 @@\n  +# COMPARABILITY POLICY \u2014 Bloc 6 semantic eligibility (I0"
+    },
+    {
+      "name": "test_governance_binding_audit_is_measured_and_committed",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_i11r2_binding_audit",
+      "message": "AssertionError: audit artifact drifted\nassert b'{\\n  \"allow...its\": {}\\n}\\n' == b'{\\n  \"allow...its\": {}\\n}\\n'\n  \n  At index 4427 diff: b'5' != b'9'\n  Use -v to get more diff"
+    }
+  ],
+  "failure_modules": [
+    "quant-lab.tests.crypto_sensor_fabric.normalization",
+    "quant-lab.tests.crypto_sensor_fabric.normalization.test_b5_i05_i06_replay_safety",
+    "quant-lab.tests.crypto_sensor_fabric.storage"
+  ],
+  "skips": [
+    {
+      "name": "test_live_production_network_smoke",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.providers.test_network_smoke_live",
+      "reason": "SENSOR_NETWORK_SMOKE not set; live network smoke disabled"
+    },
+    {
+      "name": "test_final_not_world_writable",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_blob_store.TestPermissions",
+      "reason": "POSIX mode bits do not apply on Windows"
+    },
+    {
+      "name": "test_posix_probe_failure_fails_closed",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_blob_store_namespace.TestNameMaxProbe",
+      "reason": "platform has no os.pathconf"
+    },
+    {
+      "name": "test_real_postgres_integration_is_explicitly_opt_in",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_i11_postgres_metadata",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "name": "test_real_postgres_failed_refresh_rolls_back_previous_snapshot",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_i11_postgres_metadata",
+      "reason": "real PostgreSQL runtime unavailable; set SENSOR_POSTGRES_TEST_DSN"
+    },
+    {
+      "name": "test_restore_symlinked_destination_component_refused",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_i13_export_restore.TestSecurityAndResources",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "name": "test_verify_symlinked_pack_object_refused",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_i13_export_restore.TestSecurityAndResources",
+      "reason": "symlink privilege unavailable on this platform"
+    },
+    {
+      "name": "test_race_onto_a_symlink_fails_closed",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_i15r2_concurrent_publication.TestDirectoryCreateRace",
+      "reason": "Windows cannot create symlinks without privilege (1314)"
+    },
+    {
+      "name": "test_distinct_posix_directories_are_not_merged",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_i15r2_path_canonicalization.TestCaseLaw",
+      "reason": "Windows filesystem is case-insensitive here"
+    },
+    {
+      "name": "test_unreadable_fragment_fails_closed",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_json_catalog.TestCorruptionFailClosed",
+      "reason": "POSIX permission semantics"
+    },
+    {
+      "name": "test_symlink_escape_rejected",
+      "classname": "quant-lab.tests.crypto_sensor_fabric.storage.test_recovery",
+      "reason": "POSIX symlink semantics required"
+    }
+  ],
+  "inventory_entries": 0,
+  "module_hashes_match_inventory": {
+    "operating_mode.py": null
+  },
+  "red_result_preserved": true
+}
