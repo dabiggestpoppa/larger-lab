@@ -851,8 +851,22 @@ class InMemoryRunBudgetOwner:
                 dim = key if isinstance(key, BudgetDimension) else BudgetDimension(key)
                 if not isinstance(amount, (int, float)) or isinstance(amount, bool):
                     raise ReserveError(f"actual quantity for {dim.value} must be a number")
+                if not math.isfinite(float(amount)):
+                    raise ReserveError(
+                        f"actual quantity for {dim.value} must be finite; NaN and "
+                        "infinity are refused"
+                    )
                 if amount < 0:
                     raise ReserveError(f"actual quantity for {dim.value} must be >= 0")
+                if dim in (
+                    BudgetDimension.QUERIES,
+                    BudgetDimension.CALLS,
+                    BudgetDimension.RESULTS,
+                ) and float(amount) != float(int(float(amount))):
+                    raise ReserveError(
+                        f"actual quantity for {dim.value} must be integral; discrete "
+                        "dimensions do not accept fractional amounts"
+                    )
                 if dim not in {
                     BudgetDimension(k) for k in reservation.quantities
                 }:
