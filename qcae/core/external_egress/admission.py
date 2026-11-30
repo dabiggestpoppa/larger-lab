@@ -24,15 +24,19 @@ discarded.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import threading
+from dataclasses import dataclass, replace
+from typing import Optional
 
 from qcae.core.errors import QcaeValidationError
+from qcae.core.external_egress.budget import ReserveError
 from qcae.core.ports.external_egress import (
     EgressOutcome,
     EgressSearchSurface,
     ExternalEgressAdmission,
     ExternalEgressDecision,
     ExternalEgressEnvelope,
+    RunBudgetOwner,
 )
 from qcae.core.serialization import SerializableRecord
 from qcae.core.validation import require_enum, require_non_empty_str, require_rfc3339_utc
@@ -112,7 +116,7 @@ def build_page_admission(
     """Build the one-use admission for one page of one authorized surface."""
     authorization.validate()
     admission = ExternalEgressAdmission(
-        admission_id="admission-" + reservation_id,
+        admission_id=_next_admission_id(),
         envelope_id=authorization.envelope.envelope_id,
         decision_id=authorization.decision.decision_id,
         envelope_digest=authorization.envelope.digest(),
@@ -164,6 +168,70 @@ def consume_admission(
     return consumed
 
 
+#: Authoritative claim registry: ``admission_id -> claimed_at``.
+#: This is the single source of truth for the atomic one-use transport claim,
+#: so concurrent callers sharing one frozen admission instance cannot both
+#: succeed. It is process-local (offline qualification fixture) and is
+#: suitable for later durable implementation without changing its normative
+#: semantics.
+_CLAIMED_ADMISSIONS: dict[str, str] = {}
+_CLAIM_LOCK = threading.Lock()
+
+#: Globally unique admission-id sequence. Admission ids must be unique across
+#: the process (different budget owners can restart their reservation
+#: counters), so the claim registry keyed by admission id stays correct. This
+#: is an identifier generator, not a spend counter: it never tracks budget.
+_ADMISSION_ID_SEQUENCE = 0
+_ADMISSION_ID_LOCK = threading.Lock()
+
+
+def _next_admission_id() -> str:
+    global _ADMISSION_ID_SEQUENCE
+    with _ADMISSION_ID_LOCK:
+        _ADMISSION_ID_SEQUENCE += 1
+        return "admission-%08d" % _ADMISSION_ID_SEQUENCE
+
+
+def reset_admission_claim_state() -> None:
+    """Clear the claim registry (test isolation helper)."""
+    _CLAIMED_ADMISSIONS.clear()
+
+
+def claim_admission_for_transport(
+    admission: ExternalEgressAdmission,
+    *,
+    claimed_at: str,
+) -> ExternalEgressAdmission:
+    """Atomically claim a consumed admission for a single transport entry.
+
+    This is the admission linearization point for transport: exactly one
+    caller may claim a given admission, and once claimed it can never be
+    claimed again. The check-and-claim is atomic under ``_CLAIM_LOCK`` and
+    keyed by ``admission_id``, so concurrent callers sharing the same frozen
+    admission instance cannot both succeed.
+
+    Returns the claimed form of the admission. The caller must pass this
+    returned record to :func:`assert_admission_authorizes` before entering
+    the transport.
+    """
+    admission.validate()
+    if not admission.consumed:
+        raise EgressAdmissionError(
+            f"admission {admission.admission_id} was not consumed before "
+            "transport claim"
+        )
+    require_rfc3339_utc(claimed_at, "claimed_at")
+    with _CLAIM_LOCK:
+        if admission.admission_id in _CLAIMED_ADMISSIONS:
+            raise EgressAdmissionError(
+                f"admission {admission.admission_id} is already claimed for transport"
+            )
+        _CLAIMED_ADMISSIONS[admission.admission_id] = claimed_at
+        claimed = replace(admission, claimed=True, claimed_at=claimed_at)
+        claimed.validate()
+    return claimed
+
+
 def assert_admission_authorizes(
     admission: ExternalEgressAdmission,
     authorization: SurfaceEgressAuthorization,
@@ -173,6 +241,7 @@ def assert_admission_authorizes(
     page_size: int,
     attempt_id: str,
     reservation_id: str,
+    budget_owner: Optional[RunBudgetOwner] = None,
 ) -> None:
     """Guarded transport boundary: refuse unless the admission admits *this*.
 
@@ -180,6 +249,13 @@ def assert_admission_authorizes(
     source class, query digest, envelope and decision identity/digest, and the
     exact page cursor/size/attempt/reservation. Any mismatch raises
     :class:`EgressAdmissionError` and the caller must not enter the transport.
+
+    When ``budget_owner`` is supplied the boundary also verifies that the
+    admission's reservation is known to the authoritative owner and is in a
+    dispatchable (DISPATCHED) state, so a structurally valid admission bound
+    to a nonexistent, cancelled, settled or unrelated reservation grants
+    nothing. The envelope's own ``max_page_size`` is enforced against the
+    admitted page size, not merely agreement between caller-provided fields.
     """
     if not isinstance(admission, ExternalEgressAdmission):
         raise EgressAdmissionError(
@@ -190,6 +266,10 @@ def assert_admission_authorizes(
     if not admission.consumed:
         raise EgressAdmissionError(
             f"admission {admission.admission_id} was not consumed before transport"
+        )
+    if not admission.claimed:
+        raise EgressAdmissionError(
+            f"admission {admission.admission_id} was not claimed for transport"
         )
     require_enum(surface, EgressSearchSurface, "surface")
     if surface is not authorization.envelope.search_surface:
@@ -226,6 +306,15 @@ def assert_admission_authorizes(
         raise EgressAdmissionError(
             f"admission page_size {admission.page_size} is not {page_size}"
         )
+    # Enforce the envelope's own pagination bound, not merely agreement
+    # between caller-provided fields.
+    if admission.page_size > authorization.envelope.max_page_size:
+        raise EgressAdmissionError(
+            "admission page_size "
+            + str(admission.page_size)
+            + " exceeds the envelope max_page_size "
+            + str(authorization.envelope.max_page_size)
+        )
     if admission.attempt_id != attempt_id:
         raise EgressAdmissionError(
             "admission attempt " + admission.attempt_id + " is not " + attempt_id
@@ -237,6 +326,20 @@ def assert_admission_authorizes(
             + " is not "
             + reservation_id
         )
+    if budget_owner is not None:
+        # Verify the authoritative reservation/admission state against the
+        # shared owner: no independent counter may diverge from it.
+        try:
+            if budget_owner.standing(reservation_id) is not RunBudgetOwner.State.DISPATCHED:
+                raise EgressAdmissionError(
+                    "reservation "
+                    + reservation_id
+                    + " is not in a dispatchable state"
+                )
+        except ReserveError:
+            raise EgressAdmissionError(
+                "reservation " + reservation_id + " is not known to the budget owner"
+            )
     require_non_empty_str(attempt_id, "attempt_id")
     require_non_empty_str(reservation_id, "reservation_id")
     require_rfc3339_utc(admission.consumed_at, "consumed_at")

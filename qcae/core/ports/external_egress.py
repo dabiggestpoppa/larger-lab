@@ -364,6 +364,8 @@ class ExternalEgressAdmission(SerializableRecord):
     created_at: str
     consumed: bool = False
     consumed_at: Optional[str] = None
+    claimed: bool = False
+    claimed_at: Optional[str] = None
 
     _COERCIONS = {
         "search_surface": lambda v: v
@@ -411,6 +413,20 @@ class ExternalEgressAdmission(SerializableRecord):
             raise QcaeValidationError(
                 "consumed_at is only meaningful for a consumed admission"
             )
+        if not isinstance(self.claimed, bool):
+            raise QcaeValidationError("claimed must be a bool")
+        if self.claimed_at is not None:
+            require_rfc3339_utc(self.claimed_at, "claimed_at")
+            if self.claimed_at < self.created_at:
+                raise QcaeValidationError("claimed_at cannot precede created_at")
+        if self.claimed and self.claimed_at is None:
+            raise QcaeValidationError("a claimed admission must record claimed_at")
+        if self.claimed_at is not None and not self.claimed:
+            raise QcaeValidationError(
+                "claimed_at is only meaningful for a claimed admission"
+            )
+        if self.claimed and not self.consumed:
+            raise QcaeValidationError("a claimed admission must be consumed first")
 
     def digest(self) -> str:
         """Content digest over the canonical serialized payload."""

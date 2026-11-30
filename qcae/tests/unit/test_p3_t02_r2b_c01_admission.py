@@ -30,7 +30,9 @@ from qcae.core.external_egress.admission import (
     EgressAdmissionError,
     assert_admission_authorizes,
     build_page_admission,
+    claim_admission_for_transport,
     consume_admission,
+    reset_admission_claim_state,
 )
 from qcae.core.ports.external_egress import EgressSearchSurface
 
@@ -42,6 +44,17 @@ from qcae.tests.unit.test_a002_adversarial import (
     query,
     wired_adapter,
 )
+
+
+@pytest.fixture(autouse=True)
+def _reset_admission_claim_state():
+    reset_admission_claim_state()
+
+
+def claimed_for(adapter, authorization, *, page: int = 1, page_size: int = 10):
+    """Build, consume and claim a one-use page admission for transport."""
+    admission = consumed(adapter, authorization, page=page, page_size=page_size)
+    return claim_admission_for_transport(admission, claimed_at=NOW)
 
 
 def tier2_query():
@@ -75,7 +88,7 @@ def consumed(adapter, authorization, *, page: int = 1, page_size: int = 10):
 class TestPositiveControl:
     def test_consumed_admission_authorizes_its_own_repository_dispatch(self):
         adapter, authorization = authorization_for(EgressSearchSurface.REPOSITORY_SEARCH)
-        admission = consumed(adapter, authorization)
+        admission = claimed_for(adapter, authorization)
         # Positive control: the exact operation it was issued for is admitted.
         assert_admission_authorizes(
             admission,
@@ -88,10 +101,11 @@ class TestPositiveControl:
         )
         assert admission.consumed is True
         assert admission.consumed_at == NOW
+        assert admission.claimed is True
 
     def test_consumed_admission_authorizes_its_own_code_dispatch(self):
         adapter, authorization = authorization_for(EgressSearchSurface.CODE_SEARCH)
-        admission = consumed(adapter, authorization)
+        admission = claimed_for(adapter, authorization)
         assert_admission_authorizes(
             admission,
             authorization,
@@ -126,7 +140,7 @@ class TestPositiveControl:
 class TestSurfaceIncapacity:
     def test_repository_admission_cannot_authorize_code_transport(self):
         adapter, repo = authorization_for(EgressSearchSurface.REPOSITORY_SEARCH)
-        admission = consumed(adapter, repo)
+        admission = claimed_for(adapter, repo)
         with pytest.raises(EgressAdmissionError):
             assert_admission_authorizes(
                 admission,
@@ -140,7 +154,7 @@ class TestSurfaceIncapacity:
 
     def test_code_admission_cannot_authorize_repository_transport(self):
         adapter, code = authorization_for(EgressSearchSurface.CODE_SEARCH)
-        admission = consumed(adapter, code)
+        admission = claimed_for(adapter, code)
         with pytest.raises(EgressAdmissionError):
             assert_admission_authorizes(
                 admission,
@@ -155,7 +169,7 @@ class TestSurfaceIncapacity:
     def test_repository_admission_cannot_be_used_with_a_code_authorization(self):
         adapter, repo = authorization_for(EgressSearchSurface.REPOSITORY_SEARCH)
         _, code = authorization_for(EgressSearchSurface.CODE_SEARCH)
-        admission = consumed(adapter, repo)
+        admission = claimed_for(adapter, repo)
         with pytest.raises(EgressAdmissionError):
             assert_admission_authorizes(
                 admission,
@@ -219,7 +233,7 @@ class TestSingleConsumption:
     )
     def test_a_changed_binding_property_grants_nothing(self, field, value):
         adapter, authorization = authorization_for(EgressSearchSurface.REPOSITORY_SEARCH)
-        admission = consumed(adapter, authorization)
+        admission = claimed_for(adapter, authorization)
         tampered = replace(admission, **{field: value})
         # The attempted operation is unchanged; only the admission was
         # tampered with, so the boundary must refuse.
