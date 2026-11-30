@@ -105,3 +105,83 @@ the appended review entry in the ratification record).
 4. **No retroactive revocation.** Revocation linearizes before admission; it
    does not undo external activity that already occurred.
 5. **No P3-T03, no P3 freeze, no canonical merge.** Not attempted.
+
+## 5. R2C review entry (appended, 2026-11-29)
+
+This entry is appended. Nothing above it was edited, and the historical
+R2B evidence stands as recorded.
+
+**Starting state.** Branch `agent/qcae-p3-t02-r2-external-egress`, HEAD
+`1afce9d98897100760ada19e5cb311d9e62b03cd` (R2B), canonical
+`34148131e99894c91847075b4a005c12ccb2a7cd`, amendment
+`ca2d1098f2cb07c3a0e6714748ba70c6e46f8db6` (blob
+`d39726437477cb7ff674f43987eb778d13664565`) unchanged. Baseline
+`1734 passed`.
+
+**Findings reproduced (R2C-I0).** The I0 suite
+`qcae/tests/unit/test_p3_t02_r2c_i0_reproducers.py` (31 tests) was written
+before any R2C repair and failed against the R2B baseline for the stated
+reasons:
+
+- **F19** — no atomic one-use transport claim; the consumed page admission
+  was never claimed for transport, the envelope's own `max_page_size` was
+  not enforced, and the authoritative reservation state was never verified
+  at the boundary. (PROVEN — counterexamples A–F; the executable query
+  digest comparison, surface substitution rejection and unknown-kind
+  rejection were already enforced and are REFUTED, kept as evidence.)
+- **F20** — the run budget owner was not bound to the authorized plan's
+  actual constraints; plan digest, ceilings, source shares, monetary policy
+  and deadline could be widened or mismatched without refusal. (PROVEN —
+  counterexamples 1–8.)
+- **F21** — standing and the run deadline were not re-verified at the final
+  dispatch transition, and the local wait was not recomputed at the
+  boundary. (PROVEN — counterexamples; revocation-after-completion
+  non-retroactivity and revocation-before-admission denial were already
+  enforced and are REFUTED.)
+- **F22** — exact micro-USD and integral discrete dimensions were already
+  enforced (REFUTED); settlement did not reject non-finite quantities or
+  fractional discrete actuals (PROVEN — counterexamples 1–2).
+
+**Closure (commits).**
+
+- R2C-C01 (`admission.py`, `ports/external_egress.py`):
+  `claim_admission_for_transport` (atomic one-use claim), `claimed`/`claimed_at`
+  admission state, `assert_admission_authorizes` now requires a claimed
+  admission, verifies the reservation is DISPATCHED in the shared owner, and
+  enforces the envelope's `max_page_size`.
+- R2C-C02 (`budget.py`, adapter): the owner exposes its bound plan
+  id/digest, budget id, effective ceilings, source shares, allocation policy
+  and wall-clock ceiling; the adapter refuses an owner that is not bound to
+  the authorized plan or is more generous on any applicable dimension.
+- R2C-C03 (`adapter.py`): grant standing and run-deadline standing are
+  re-verified at the dispatch transition; the local wait is recomputed at the
+  final boundary; the claim and freshness check are recorded into the shared
+  witness.
+- R2C-C04 (`budget.py`): settlement rejects non-finite and fractional
+  discrete actuals; an invalid settlement cannot corrupt or replenish the
+  ledger.
+- R2C-T01 (`test_p3_t02_r2b_t01_witness.py`): the shared witness now records
+  `admission_claimed` and `freshness_verified`; the extended ten-step
+  sequence is asserted for a repository page.
+- R2C-D01: durable persistence compatibility proposal (documentation only;
+  durable qualification remains BLOCKED).
+
+**Regression results (offline, final).**
+
+| Suite | Command | Result |
+|---|---|---|
+| Full QCAE suite | `pytest qcae/tests -q` | **1765 passed, 0 failed** |
+| R2C I0 reproducers | `pytest qcae/tests/unit/test_p3_t02_r2c_i0_reproducers.py -q` | 31 passed |
+| R2B C01–C06, T01 qualification | `pytest qcae/tests/unit/test_p3_t02_r2b_c0*.py test_p3_t02_r2b_t01_witness.py` | 92 passed |
+| A-002 adversarial | `pytest qcae/tests/unit/test_a002_adversarial.py` | 55 passed |
+| R1 adversarial boundary | `pytest qcae/tests/unit/test_p3_r1_adversarial_boundary.py` | 48 passed |
+| Full suite (incl. R2C) | `pytest qcae/tests -q` | 1765 passed, 0 failed |
+| Ruff (all R2C-touched files) | `ruff check <paths>` | clean |
+
+**Gates unchanged.** Durable grant store, durable budget settlement store
+and live provider egress remain BLOCKED pending a separate operator-reviewed
+migration decision (see `A-002_R2C_D01_durable_persistence_proposal.md`).
+No P3-T03, no P3 freeze, no canonical merge was attempted.
+
+**Disposition.** R2C OFFLINE QUALIFICATION READY — DURABLE PERSISTENCE
+AWAITING OPERATOR APPROVAL.
