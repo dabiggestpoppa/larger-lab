@@ -52,6 +52,10 @@ from typing import Any
 # clean interpreter with no installed-package dependency (I03I custody law).
 sys.path.insert(0, "src")
 
+from crypto_sensor_fabric.quality.scope import (  # noqa: E402
+    B6_CONFIG_REPO_PATHS,
+)
+
 from pydantic import ValidationError  # noqa: E402
 
 from crypto_sensor_fabric.contracts.enums import SemanticEquivalence, SensorFamily  # noqa: E402
@@ -895,6 +899,11 @@ def _build_rows() -> list[dict[str, Any]]:
     _p2a_allowed = (
         "quant-lab/src/crypto_sensor_fabric/normalization/authority/",
         "quant-lab/config/crypto_sensor_fabric/provider_semantics/",
+        # DISCLOSED SENSOR-B6-GOVERNANCE-CLOSURE-R1: the Bloc 6 quality plane
+        # adds seven quality-policy files under config/.  They join the
+        # disclosed set by EXACT PATH; no Bloc 1 registry module and no
+        # pre-existing YAML becomes admissible.
+        *B6_CONFIG_REPO_PATHS,
     )
     diff_disclosed_only = all(
         any(path in line for path in _p2a_allowed) for line in changed_surfaces

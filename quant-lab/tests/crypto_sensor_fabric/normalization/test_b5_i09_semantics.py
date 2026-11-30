@@ -915,7 +915,14 @@ def test_sem32_bloc1_registry_surfaces_are_untouched() -> None:
         "quant-lab/config/crypto_sensor_fabric/provider_semantics/"
         "approval_manifest.json"
     )
-    assert all(manifest in line for line in changed), (
+    # DISCLOSED SENSOR-B6-GOVERNANCE-CLOSURE-R1: the seven Bloc 6 quality-policy
+    # files join the trust-root manifest by EXACT PATH.  No Bloc 1 registry
+    # module and no pre-existing YAML may change, so the row still measures the
+    # changed paths instead of waiving the check.
+    from crypto_sensor_fabric.quality.scope import B6_CONFIG_REPO_PATHS
+
+    admitted = (manifest, *B6_CONFIG_REPO_PATHS)
+    assert all(any(path in line for path in admitted) for line in changed), (
         "sealed Bloc 1 surface changed: " + result.stdout
     )
 

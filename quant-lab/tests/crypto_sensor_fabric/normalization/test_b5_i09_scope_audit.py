@@ -21,6 +21,8 @@ import json
 import subprocess
 from pathlib import Path
 
+from crypto_sensor_fabric.quality.scope import B6_AUTHORIZED_REPO_PATHS
+
 _HERE = Path(__file__).resolve().parent
 _QUANT_LAB = _HERE.parents[2]
 _PACKAGE = _QUANT_LAB / "src" / "crypto_sensor_fabric" / "normalization"
@@ -114,7 +116,17 @@ def test_sem_a04_sealed_trees_are_untouched_relative_to_the_i09_base() -> None:
         # authorized NEW configuration surface, not a change to a Sealed I09 file.
         ":(exclude)config/crypto_sensor_fabric/provider_semantics",
     )
-    assert diff == "", f"sealed tree changed:\n{diff}"
+    # DISCLOSED SENSOR-B6-GOVERNANCE-CLOSURE-R1: the seven Bloc 6 configuration
+    # files are the only admissible additions under ``config/``.  The row keeps
+    # measuring every other sealed path, so a changed registry module or an
+    # edited historical YAML still refuses.
+    changed = [
+        line.rsplit(" b/", 1)[1]
+        for line in diff.splitlines()
+        if line.startswith("diff --git ")
+    ]
+    unauthorized = [path for path in changed if path not in B6_AUTHORIZED_REPO_PATHS]
+    assert unauthorized == [], f"sealed tree changed: {unauthorized}"
 
 
 def test_sem_a05_prior_evidence_artifacts_are_untouched() -> None:

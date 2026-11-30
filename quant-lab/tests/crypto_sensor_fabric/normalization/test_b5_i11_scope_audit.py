@@ -162,7 +162,18 @@ def test_sealed_trees_are_untouched_relative_to_the_i11_base() -> None:
         ":(exclude)src/crypto_sensor_fabric/normalization/common/authority.py",
         ":(exclude)config/crypto_sensor_fabric/provider_semantics",
     )
-    assert diff == "", f"sealed tree changed:\n{diff}"
+    # DISCLOSED SENSOR-B6-GOVERNANCE-CLOSURE-R1: the seven Bloc 6 configuration
+    # files are the only admissible additions under ``config/``; the sealed
+    # identity/terms/time/common/registry/schemas trees keep their byte check.
+    from crypto_sensor_fabric.quality.scope import B6_AUTHORIZED_REPO_PATHS
+
+    changed = [
+        line.rsplit(" b/", 1)[1]
+        for line in diff.splitlines()
+        if line.startswith("diff --git ")
+    ]
+    unauthorized = [path for path in changed if path not in B6_AUTHORIZED_REPO_PATHS]
+    assert unauthorized == [], f"sealed tree changed: {unauthorized}"
 
 
 def test_the_frozen_plan_is_byte_identical_to_the_i11_base() -> None:

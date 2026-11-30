@@ -24,6 +24,8 @@ from pathlib import Path
 
 import pytest
 
+from crypto_sensor_fabric.quality.scope import B6_AUTHORIZED_PATHS
+
 _HERE = Path(__file__).resolve().parent
 _QUANT_LAB = _HERE.parents[2]
 _REPO_ROOT = _QUANT_LAB.parent
@@ -510,6 +512,11 @@ def _authorized(path: str) -> bool:
         or path.startswith(WAVE3_EVIDENCE_PREFIX)
         or path in WAVE4_EXACT_PATHS
         or path.startswith(WAVE4_EVIDENCE_PREFIX)
+        # DISCLOSED SENSOR-B6-GOVERNANCE-CLOSURE-R1: the Bloc 6 quality plane,
+        # admitted by EXACT FILE from the one manifest every amended surface
+        # reads.  The grant is membership, not a prefix, so a module dropped
+        # into ``quality/`` after this checkpoint is still refused.
+        or path in B6_AUTHORIZED_PATHS
     )
 
 
@@ -690,3 +697,30 @@ def test_the_p3_grant_names_no_directory_prefix() -> None:
     for path in P3_MASTER_EXACT_PATHS:
         assert not path.endswith("/"), path
         assert "*" not in path, path
+
+
+# ---------------------------------------------------------------------------
+# SENSOR-B6-GOVERNANCE-CLOSURE-R1 -- executed admission counterexamples
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", sorted(B6_AUTHORIZED_PATHS))
+def test_the_b6_grant_admits_each_authorized_file(path: str) -> None:
+    """POSITIVE: every file Bloc 6 added passes this checkpoint's predicate."""
+    assert _authorized(path) is True, path
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/crypto_sensor_fabric/quality/unapproved.py",
+        "src/crypto_sensor_fabric/quality/quorum.py.bak",
+        "config/crypto_sensor_fabric/unapproved_policy.yaml",
+        "tests/crypto_sensor_fabric/quality/test_unapproved.py",
+        "research/crypto_foundry/sensor_fabric/evidence/bloc_06/unapproved.csv",
+        "src/crypto_sensor_fabric/quality/",
+    ],
+)
+def test_the_b6_grant_still_refuses_what_it_did_not_name(path: str) -> None:
+    """NEGATIVE: a new module, a suffix variant or a prefix stays refused."""
+    assert _authorized(path) is False, path

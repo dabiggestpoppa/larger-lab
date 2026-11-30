@@ -24,6 +24,11 @@ from pathlib import Path
 
 import pytest
 
+from crypto_sensor_fabric.quality.scope import (
+    B6_AUTHORIZED_PATHS,
+    B6_AUTHORIZED_REPO_PATHS,
+)
+
 _HERE = Path(__file__).resolve().parent
 _QUANT_LAB = _HERE.parents[2]
 _REPO_ROOT = _QUANT_LAB.parent
@@ -230,7 +235,16 @@ def test_sealed_trees_are_untouched_relative_to_the_i10_base() -> None:
         ":(exclude)src/crypto_sensor_fabric/normalization/common/authority.py",
         ":(exclude)config/crypto_sensor_fabric/provider_semantics",
     )
-    assert diff == "", f"sealed tree changed:\n{diff}"
+    # DISCLOSED SENSOR-B6-GOVERNANCE-CLOSURE-R1: the seven Bloc 6 configuration
+    # files are the only admissible additions under ``config/``; every sealed
+    # identity/terms/time/common/registry/schemas byte stays measured.
+    changed = [
+        line.rsplit(" b/", 1)[1]
+        for line in diff.splitlines()
+        if line.startswith("diff --git ")
+    ]
+    unauthorized = [path for path in changed if path not in B6_AUTHORIZED_REPO_PATHS]
+    assert unauthorized == [], f"sealed tree changed: {unauthorized}"
 
 
 def test_the_frozen_plan_is_byte_identical_to_the_i10_base() -> None:
@@ -624,6 +638,10 @@ def _authorized(path: str) -> bool:
         or path.startswith(WAVE3_EVIDENCE_PREFIX)
         or path in WAVE4_EXACT_PATHS
         or path.startswith(WAVE4_EVIDENCE_PREFIX)
+        # DISCLOSED SENSOR-B6-GOVERNANCE-CLOSURE-R1: the Bloc 6 quality plane,
+        # admitted by EXACT FILE from the shared manifest.  Membership, not a
+        # prefix: an unapproved module under ``quality/`` is still refused.
+        or path in B6_AUTHORIZED_PATHS
     )
 
 
