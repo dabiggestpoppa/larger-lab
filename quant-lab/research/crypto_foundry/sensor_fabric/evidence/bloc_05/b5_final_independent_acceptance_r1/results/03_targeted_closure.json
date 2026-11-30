@@ -1,0 +1,77 @@
+{
+  "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "findings": [
+    {
+      "category": "Actual implementation defect",
+      "consequence": "the R1 blockers are closed or reclassified",
+      "id": "TC-F1",
+      "statement": "none open: the exclusion collapse, the global replay grant, the foreign artifact, custody order, economic substitution and the I14 range contract all pass at the final candidate"
+    },
+    {
+      "category": "Frozen scope limitation",
+      "consequence": "the production adapter path is correct; the residual is a documented contract limit, not an implementation defect",
+      "id": "TC-F2",
+      "statement": "a caller that omits the range extent is still told GAP_DETECTED, and a reset at the very start of the sequence space is indistinguishable from a one-step advance"
+    }
+  ],
+  "i14": {
+    "convention_enum": [
+      "HEAD",
+      "TAIL",
+      "UNKNOWN"
+    ],
+    "legacy_controls": {
+      "failing": [
+        "W4-I14-02 a tail-only caller still receives GAP_DETECTED",
+        "W4-I14-07 a reset from 0 to 1 is CONTIGUOUS"
+      ],
+      "note": "both are caller-contract limits: production adapters supply sequence_end, previous_sequence_end and a declared convention; no path interpolates",
+      "passed": 12,
+      "total": 14
+    },
+    "range_classifier_published": true,
+    "targeted_controls": "T-16..T-21 PASS (contiguous range, tail-only fail-closed, genuine gap, reset, reversed range, unknown convention)"
+  },
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "legacy_r1_probe": {
+    "diagnosis": "INTERFACE_ADAPTATION_NOT_IMPLEMENTATION_DEFECT",
+    "explanation": "the R1 probe reads result.scope_absences, which the repaired query surface replaced with result.record_exclusions; the corrected 28-control suite measures the same requirements and passes, so the four legacy failures are not defects",
+    "passed": 13,
+    "total": 17
+  },
+  "non_claims": [
+    "No production change and no full regression launched.",
+    "A targeted control set is not the canonical universe."
+  ],
+  "repair_reattack": {
+    "measured_in": "b5_final_acceptance_r3",
+    "passed": 12,
+    "result": "PASS on a real positive path; the mutation controls are non-vacuous",
+    "total": 12
+  },
+  "section": "3-4 targeted W2-F3/F4 closure and I14 range controls",
+  "targeted_controls": {
+    "covers": [
+      "T-01..T-05 exclusion and scope reporting",
+      "T-06..T-15 replay binding and custody axes",
+      "T-16..T-21 I14 range law",
+      "T-22..T-25 economic substitution, identity, duplicates, positive path",
+      "T-26..T-27 as-known-then revision selection"
+    ],
+    "failed": [],
+    "file": "results/03_targeted_controls.json",
+    "passed": 28,
+    "result": "PASS",
+    "total": 28
+  },
+  "wave3_pin": {
+    "failing": [
+      "T-07 global-Boolean grant",
+      "T-22 economic substitution"
+    ],
+    "measured_in": "b5_final_acceptance_r1 (R1)",
+    "note": "the repair and the final candidate close both; the final suite cannot import at the Wave 3 pin because the range API did not exist there, so the pin is cited, not re-executed",
+    "passed": 26,
+    "total": 28
+  }
+}

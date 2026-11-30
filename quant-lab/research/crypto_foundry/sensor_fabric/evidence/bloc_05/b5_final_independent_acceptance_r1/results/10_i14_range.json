@@ -1,0 +1,176 @@
+{
+  "controls": [
+    {
+      "check_id": "W4-I14-01",
+      "expected": "CONTIGUOUS",
+      "note": "",
+      "observed": "CONTIGUOUS",
+      "status": "PASS",
+      "title": "[pinned candidate] a single-step advance is contiguous"
+    },
+    {
+      "check_id": "W4-I14-02",
+      "expected": "CONTIGUOUS for an update covering 1001..1005 after 1000",
+      "note": "passing the range tail as the only token is a genuine gap under a one-number contract and a false gap under a range contract",
+      "observed": "GAP_DETECTED",
+      "status": "FAIL",
+      "title": "[pinned candidate] a contiguous multi-id range is not a false gap"
+    },
+    {
+      "check_id": "W4-I14-03",
+      "expected": "a sequence_end/previous_sequence_end parameter",
+      "note": "",
+      "observed": [
+        "sequence",
+        "previous_sequence",
+        "sequence_end",
+        "previous_sequence_end",
+        "convention"
+      ],
+      "status": "PASS",
+      "title": "[pinned candidate] the classifier accepts an explicit range extent"
+    },
+    {
+      "check_id": "W4-I14-04",
+      "expected": "HEAD / TAIL / UNKNOWN",
+      "note": "",
+      "observed": "<enum 'ProviderSequenceConvention'>",
+      "status": "PASS",
+      "title": "[pinned candidate] the provider sequence convention is a declared enum"
+    },
+    {
+      "check_id": "W4-I14-05",
+      "expected": "ValueError for a duplicate and for a regression",
+      "note": "",
+      "observed": {
+        "duplicate 1000->1000": "ValueError",
+        "regression 1005->1000": "ValueError"
+      },
+      "status": "PASS",
+      "title": "[pinned candidate] a non-advancing sequence is refused, not classified"
+    },
+    {
+      "check_id": "W4-I14-06",
+      "expected": "UNKNOWN_SEQUENCE",
+      "note": "",
+      "observed": {
+        "abc": "UNKNOWN_SEQUENCE",
+        "missing": "UNKNOWN_SEQUENCE"
+      },
+      "status": "PASS",
+      "title": "[pinned candidate] an unparseable token fails closed"
+    },
+    {
+      "check_id": "W4-I14-07",
+      "expected": "UNKNOWN_SEQUENCE or a typed reset, never CONTIGUOUS",
+      "note": "a restart at the beginning of the sequence space is indistinguishable from a one-step advance, so a reset certifies a book state the fabric cannot prove",
+      "observed": {
+        "prev=0 -> cur=1": "CONTIGUOUS",
+        "prev=5000 -> cur=1": "UNKNOWN_SEQUENCE"
+      },
+      "status": "FAIL",
+      "title": "[pinned candidate] a provider epoch reset is not certified contiguous"
+    },
+    {
+      "check_id": "W4-I14-08",
+      "expected": "measured, documented as caller-trust",
+      "note": "the verdict is a function of the caller's predecessor token; the contract has no way to cross-check it against the stored previous update",
+      "observed": {
+        "1001 after claimed 1000": "CONTIGUOUS",
+        "1001 after claimed 999": "GAP_DETECTED"
+      },
+      "status": "PASS",
+      "title": "[pinned candidate] a predecessor mismatch cannot be detected by the classifier"
+    },
+    {
+      "check_id": "W4-I14-09",
+      "expected": "status only, no interpolated levels",
+      "note": "",
+      "observed": [
+        "CONTIGUOUS",
+        "GAP_DETECTED",
+        "UNKNOWN_SEQUENCE"
+      ],
+      "status": "PASS",
+      "title": "[pinned candidate] the classifier exposes no gap-filling capability"
+    },
+    {
+      "check_id": "W4-I14-10",
+      "expected": "UNKNOWN_SEQUENCE",
+      "note": "",
+      "observed": "UNKNOWN_SEQUENCE",
+      "status": "PASS",
+      "title": "[pinned candidate] a TAIL-convention adapter cannot prove contiguity"
+    },
+    {
+      "check_id": "W4-I14-11",
+      "expected": "UNKNOWN_SEQUENCE",
+      "note": "",
+      "observed": "UNKNOWN_SEQUENCE",
+      "status": "PASS",
+      "title": "[pinned candidate] an UNDECLARED convention fails closed"
+    },
+    {
+      "check_id": "W4-I14-12",
+      "expected": "ValueError",
+      "note": "",
+      "observed": "ValueError",
+      "status": "PASS",
+      "title": "[pinned candidate] a reversed range is refused"
+    },
+    {
+      "check_id": "W4-I14-13",
+      "expected": "CONTIGUOUS",
+      "note": "",
+      "observed": "CONTIGUOUS",
+      "status": "PASS",
+      "title": "[pinned candidate] a full range under the HEAD convention is contiguous"
+    },
+    {
+      "check_id": "W4-I14-14",
+      "expected": "GAP_DETECTED",
+      "note": "",
+      "observed": "GAP_DETECTED",
+      "status": "PASS",
+      "title": "[pinned candidate] a range that starts beyond the predecessor end is a gap"
+    }
+  ],
+  "findings": [
+    {
+      "consequence": "I14 range continuity is not verifiable from the pinned candidate, and the R3 finding stands unchanged. This is a contract gap, not a broken implementation: nothing interpolates and every unprovable case fails closed except a reset at the start of the sequence space.",
+      "id": "W4-I14-F1",
+      "observed": {
+        "convention_enum_present": false,
+        "failing_controls": [
+          "W4-I14-02",
+          "W4-I14-07"
+        ],
+        "pinned_classify_signature": "classify_sequence(sequence, previous_sequence)",
+        "range_tail_after_predecessor": "GAP_DETECTED",
+        "reset_at_zero": "CONTIGUOUS"
+      },
+      "severity": "frozen scope limitation",
+      "statement": "At the pinned candidate the sequence contract is a one-number pairwise comparison; a contiguous multi-id range update is classified GAP_DETECTED and no provider convention is declared."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "non_claims": [
+    "No live book reconstruction is attempted or required; its absence is not an I14 defect.",
+    "A PREVIEW measurement is not acceptance evidence."
+  ],
+  "pinned_candidate": {
+    "controls_failed": 2,
+    "controls_total": 14,
+    "lab": "C:\\tmp\\b5final\\final\\quant-lab",
+    "status": "UNSUPPORTED_AT_PINNED_CANDIDATE"
+  },
+  "preview_uncommitted": {
+    "controls_failed": 0,
+    "controls_total": 0,
+    "lab": null,
+    "note": "a frozen snapshot of the producer's working tree at 8744ae6 with uncommitted changes; it is not the candidate, is not covered by any canonical run, and is reported only to show what is in flight",
+    "status": "NOT_MEASURED"
+  },
+  "section": "4 I14 range verification",
+  "target": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23"
+}

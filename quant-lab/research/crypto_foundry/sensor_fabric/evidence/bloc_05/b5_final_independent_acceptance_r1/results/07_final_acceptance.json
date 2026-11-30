@@ -1,0 +1,311 @@
+{
+  "binding": {
+    "acceptance": "ACCEPTED_WITH_GUARANTEE_BOUNDARY",
+    "passed": 10,
+    "total": 11
+  },
+  "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "canonical": {
+    "final_wave4_r5": {
+      "artifact_hashes": {
+        "collection.json": "43be71decf7ee41833648a1cbf2f5d73a6f5a9d3f28e977709a504c42a6f3355",
+        "evidence.json": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+        "guard_baseline.json": "eabf739bed799c819e9c93dad5eb39d8368f4b80100da69e7a4a973cbfba8b7d",
+        "junit_0.xml": "187ad803481ff8ea9e0139cc73194d24f8f361454c3f90041d0275ce31eed422",
+        "partition_0.json": "ed84922950731c62a82e5166dc830fb494c2b57fd85017097ef4633a0ed6cc5c",
+        "results_0.jsonl": "67427e292d57328e72d54e4b2ced56f4cfd452e12fa78cf43f397d05b11d9ace"
+      },
+      "bundle": "canonical_runs/b5-wave4-r5",
+      "checks_passed": 29,
+      "checks_total": 30,
+      "collection": {
+        "count": 5395,
+        "digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a"
+      },
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5384,
+        "skipped": 11
+      },
+      "guard": {
+        "drift": 0,
+        "files": 572,
+        "restored": 11
+      },
+      "junit": {
+        "bijective": true,
+        "cases": 5395,
+        "failed": 0,
+        "skipped": 11,
+        "unresolved": 0
+      },
+      "partition": {
+        "executed": 5395,
+        "exit_code": 0,
+        "intended": 5395,
+        "partitions": 1
+      },
+      "tested_tree": "12298a610d8490f1f5272c8806015faec37c3af2",
+      "verdict": "ANCHORED_COMPLETE / GREEN"
+    },
+    "wave1": {
+      "bundle": "b5_wave1_canonical_r1",
+      "checks_passed": 6,
+      "checks_total": 8,
+      "collection": {
+        "count": 5096,
+        "digest": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c"
+      },
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5085,
+        "skipped": 11
+      },
+      "guard_baseline": "NOT_RETAINED_AND_NOT_DERIVABLE",
+      "junit": {
+        "bijective": true,
+        "cases": 5096,
+        "failed": 0,
+        "skipped": 11,
+        "unresolved": 0
+      },
+      "notes": [
+        "the JUnit and partition manifests are DERIVED_FROM_RETAINED_BUNDLE, not the run's original files",
+        "the guard baseline was not retained, so 'restoration verified' remains a producer statement"
+      ],
+      "partition": {
+        "derived": true,
+        "partitions": 1
+      },
+      "restoration_independently_verified": false,
+      "tested_tree": "bc53ada805b8309e6aaf4d31684afb27a2b0e370"
+    },
+    "wave3": {
+      "checks": "36/36",
+      "count": 5315,
+      "counts": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5304,
+        "skipped": 11
+      },
+      "digest": "32c18aea3b9aa4aeb6717f2950f01074d55e989d063ccbc92bceb40d8c50cb21",
+      "independently_recomputed": true
+    }
+  },
+  "checks": {
+    "binding": 11,
+    "canonical": 30,
+    "i20": 6,
+    "i21": 4,
+    "i22": 19,
+    "reference_lock": 13
+  },
+  "disposition": {
+    "A_bounded_implementation_acceptance": {
+      "basis": "the final canonical run is GREEN and fully recomputed (5,395 nodes / e35d08c6 / 0 failed / 11 skipped), the eleven protected files are restored, the targeted 28/28 controls pass, I22 is 18 passed with input-order invariance and economic substitution refused, and the shipped authority state remains off",
+      "state": "GRANTED"
+    },
+    "B_provider_evidence_qualification": {
+      "basis": "0 of 20 fixtures are APPROVED; 17 are READY_FOR_OPERATOR_REVIEW, one is a SEMANTIC_CONFLICT, one CAPTURE_INCOMPLETE and one UNSUPPORTED",
+      "state": "NOT_QUALIFIED"
+    },
+    "C_operator_authority": {
+      "basis": "I08 is unsigned, 0 of 10 authority records are granted, the admission set is empty and the shipped manifest approves no artifact",
+      "state": "NOT_GRANTED"
+    },
+    "D_full_i23_certification": {
+      "basis": "B, C and the second-host reproduction remain open; the implementation is ready to enter I23, but I23 cannot certify it yet",
+      "state": "NOT_ELIGIBLE"
+    }
+  },
+  "findings": {
+    "Actual implementation defect": [],
+    "Closed implementation defects": [
+      {
+        "closed_by": "per-record binding gate; global Boolean returns 0 rows (BF-10)",
+        "id": "W4-RB-F1"
+      },
+      {
+        "closed_by": "record-derived artifact evidence refuses a foreign artifact (BF-02)",
+        "id": "W4-RB-F3"
+      },
+      {
+        "closed_by": "every excluded record keeps its own reason (T-01)",
+        "id": "W4-F3-F1"
+      },
+      {
+        "closed_by": "revocation is order-independent (T-11/T-12)",
+        "id": "W4-CU-F1"
+      },
+      {
+        "closed_by": "economic substitution under an identity is refused (T-22/R-09)",
+        "id": "W4-I22-F2"
+      },
+      {
+        "closed_by": "published range classifier with HEAD/TAIL/UNKNOWN (T-16..T-21)",
+        "id": "W4-I14-F1"
+      }
+    ],
+    "Environmental assurance limitation": [
+      {
+        "id": "F-N1",
+        "statement": "Second physical host unavailable; cross-host reproduction NOT_MEASURED."
+      },
+      {
+        "id": "F-N2",
+        "statement": "Every canonical figure is recomputed from one retained run, not a second execution; no regression was launched by this audit."
+      }
+    ],
+    "Frozen scope limitation": [
+      {
+        "id": "F-S1",
+        "statement": "Only TRADE and LIQUIDATION records carry a binding kind; OI, funding, positioning, basis and book cannot be bound."
+      },
+      {
+        "id": "F-S2",
+        "statement": "A tail-only sequence caller still receives GAP_DETECTED, and a reset from 0 to 1 is CONTIGUOUS; production adapters pass the range extent and convention."
+      },
+      {
+        "id": "F-S3",
+        "statement": "Wave 1 and Wave 3 package manifests do not cover every prose artifact."
+      }
+    ],
+    "Missing evidence": [
+      {
+        "id": "F-E1",
+        "statement": "0/20 I20 fixtures are operator-approved; 17 await review."
+      },
+      {
+        "id": "F-E2",
+        "statement": "Wave 1's original JUnit, partition and guard baseline were not retained; its JUnit and partition here are producer-derived restatements."
+      },
+      {
+        "id": "F-E3",
+        "statement": "The eight provider metadata artefacts are digest-addressed but their bytes are not retained in the repository."
+      },
+      {
+        "id": "F-E4",
+        "statement": "No operator-ratified producer roster exists, so producer provenance is internal consistency only (BF-09)."
+      },
+      {
+        "id": "F-E5",
+        "statement": "The Wave 4 r5 bundle records no bundle-wide artifact hash table; this audit publishes the computed hashes."
+      }
+    ],
+    "Missing operator authority": [
+      {
+        "id": "F-A1",
+        "statement": "I08 units (b5-i08-units-2) is unsigned; 0/10 authority records granted."
+      },
+      {
+        "id": "F-A2",
+        "statement": "The custody-source and replay admission sets are empty by design; no source is authorized."
+      }
+    ]
+  },
+  "i20": {
+    "captures": 20,
+    "classifications": {
+      "CAPTURE_INCOMPLETE": 1,
+      "READY_FOR_OPERATOR_REVIEW": 17,
+      "SEMANTIC_CONFLICT": 1,
+      "UNSUPPORTED": 1
+    }
+  },
+  "i21": {
+    "final_rechecks": {
+      "canonical_leaks": [],
+      "forbidden_imports": [],
+      "registry_hits": []
+    },
+    "properties": [
+      {
+        "check_id": "I21-01",
+        "claim": "no sensor module imports hashing, identity or network libraries",
+        "expected": "no forbidden imports",
+        "note": "",
+        "observed": [],
+        "status": "PASS"
+      },
+      {
+        "check_id": "I21-02",
+        "claim": "the unadmitted unit methodology is absent from the shipped registry",
+        "expected": "0 references",
+        "note": "",
+        "observed": [],
+        "status": "PASS"
+      },
+      {
+        "check_id": "I21-03",
+        "claim": "no executed capture mints a canonical value or methodology version",
+        "expected": "all canonical value maps empty",
+        "note": "",
+        "observed": [],
+        "status": "PASS"
+      },
+      {
+        "check_id": "I21-04",
+        "claim": "the Wave 1 property controls still hold",
+        "expected": "15/15 measured in the Wave 1 lane",
+        "note": "cited from b5_wave1_acceptance_r2/results/07_i21_property_controls.json; not re-executed here",
+        "observed": "15 laws: determinism, flag order, blocked USD, absent registry, round-trip, seven model refusals, no hashing/uuid/network/clock, named methodology",
+        "status": "PASS"
+      }
+    ],
+    "wave1_controls": 15,
+    "wave1_verdict": "PROPERTIES_HOLD"
+  },
+  "i22": {
+    "failed": [],
+    "not_measured": [
+      "I22-16"
+    ],
+    "passed": 18,
+    "total": 19
+  },
+  "i23_actions": [
+    "operator signs AUTH-01..AUTH-10",
+    "operator decides the methodology version (05_methodology_proposal.json)",
+    "one targeted OKX positioning re-capture with recorded scope",
+    "first-party statement or exclusion decision for Gate basis_rate",
+    "first-party statement or exclusion decision for the Kraken analytics units",
+    "second-host reproduction of the twenty digests and eighteen executions",
+    "manifest activation only after the above, and only by the operator"
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "mission": "SENSOR-B5-WAVE4-FINAL-INDEPENDENT-ACCEPTANCE-R1",
+  "non_claims": [
+    "No production modification, P3 reopening, provider self-ratification, manifest activation, source authorization, methodology admission, gate promotion, merge or Bloc 6 advancement.",
+    "Bounded implementation acceptance is not provider qualification and is not I23 certification.",
+    "This is a second-agent technical audit, not organizationally independent."
+  ],
+  "publication": "15dbd38a00020ccfa0423bfe515650b42d350860",
+  "reference_lock": {
+    "audit_branch": "agent/crypto-sensor-fabric-b5-wave1-audit-r2",
+    "final_delta_paths": 17,
+    "local_head": "9f6544822e481212a4e0cf46809874818cd97239",
+    "remote_head": "9f6544822e481212a4e0cf46809874818cd97239",
+    "resolved": {
+      "12298a610d8490f1f5272c8806015faec37c3af2": "12298a610d8490f1f5272c8806015faec37c3af2",
+      "15dbd38a00020ccfa0423bfe515650b42d350860": "15dbd38a00020ccfa0423bfe515650b42d350860",
+      "8744ae6fd48a2a027ad8401191659c36c8794bd7": "8744ae6fd48a2a027ad8401191659c36c8794bd7",
+      "9aaeedbe58f3818edbf350e4492c3679e61871f6": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+      "ba714debd6bfb454fdb6461232fcb9e2c5980235": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+    },
+    "wave3_delta_paths": 7
+  },
+  "target_requested": "B5_FINAL_INDEPENDENT_IMPLEMENTATION_ACCEPTANCE_READY_FOR_I23",
+  "targeted_controls": {
+    "final": "28/28 (exclusions, scopes, binding axes, custody order, store/entity, book range law, economic substitution, duplicate/wrong-generation)",
+    "repair_reattack": "12/12 on a real positive path",
+    "wave3_pin": "measured NOT_ACCEPTED in the R1 lane; the final candidate supersedes it"
+  },
+  "wave3_reference": {
+    "prior_repair": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+    "publication": "8744ae6fd48a2a027ad8401191659c36c8794bd7",
+    "tested_candidate": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+  }
+}

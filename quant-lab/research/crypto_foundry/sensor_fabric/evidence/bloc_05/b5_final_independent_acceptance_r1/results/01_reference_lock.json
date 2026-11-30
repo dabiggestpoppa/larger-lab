@@ -1,0 +1,131 @@
+{
+  "audit_branch": "agent/crypto-sensor-fabric-b5-wave1-audit-r2",
+  "checks": [
+    {
+      "check_id": "RL-01",
+      "claim": "the audit branch on the remote is the local head",
+      "expected": "9f6544822e481212a4e0cf46809874818cd97239",
+      "note": "",
+      "observed": "9f6544822e481212a4e0cf46809874818cd97239",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-02",
+      "claim": "the previously reported audit tip is contained in the pushed lineage",
+      "expected": "3f3cda8d5 is an ancestor",
+      "note": "",
+      "observed": "ancestor",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-03",
+      "claim": "the earlier remote tip is an ancestor, so no history was rewritten",
+      "expected": "f5828b92d is an ancestor",
+      "note": "",
+      "observed": "ancestor",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-04",
+      "claim": "the reported parent relationship holds",
+      "expected": "3f3cda8d5^ == b2e3e481c",
+      "note": "",
+      "observed": "b2e3e481c5c0f6dbc69272d1b1d39398f86991ad",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-05",
+      "claim": "every pinned commit resolves to itself",
+      "expected": "5/5 resolve",
+      "note": "",
+      "observed": {
+        "12298a610d8490f1f5272c8806015faec37c3af2": "12298a610d8490f1f5272c8806015faec37c3af2",
+        "15dbd38a00020ccfa0423bfe515650b42d350860": "15dbd38a00020ccfa0423bfe515650b42d350860",
+        "8744ae6fd48a2a027ad8401191659c36c8794bd7": "8744ae6fd48a2a027ad8401191659c36c8794bd7",
+        "9aaeedbe58f3818edbf350e4492c3679e61871f6": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+        "ba714debd6bfb454fdb6461232fcb9e2c5980235": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-06",
+      "claim": "the tested Wave 3 candidate precedes its publication",
+      "expected": "ba714deb is an ancestor of 8744ae6",
+      "note": "",
+      "observed": "ancestor",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-07",
+      "claim": "the prior localized repair precedes the Wave 3 candidate",
+      "expected": "9aaeedbe is an ancestor of ba714deb",
+      "note": "",
+      "observed": "ancestor",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-08",
+      "claim": "the final code candidate precedes its evidence publication",
+      "expected": "12298a610 is an ancestor of 15dbd38a",
+      "note": "",
+      "observed": "ancestor",
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-09",
+      "claim": "the Wave 3 publication changes no production or test byte",
+      "expected": "empty diff",
+      "note": "",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-10",
+      "claim": "the two Wave 3 trees carry identical product and test blobs",
+      "expected": "identical path->blob maps",
+      "note": "",
+      "observed": {
+        "digest": "0988cb768a259b74",
+        "files": 542
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-11",
+      "claim": "the Wave 3 publication adds evidence paths only",
+      "expected": "evidence-only delta",
+      "note": "",
+      "observed": 7,
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-12",
+      "claim": "the final publication changes no production or test byte",
+      "expected": "empty diff",
+      "note": "",
+      "observed": [],
+      "status": "PASS"
+    },
+    {
+      "check_id": "RL-13",
+      "claim": "the final publication adds evidence and canonical-run bytes only",
+      "expected": "evidence-only delta",
+      "note": "",
+      "observed": 17,
+      "status": "PASS"
+    }
+  ],
+  "final_delta_paths": 17,
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "local_head": "9f6544822e481212a4e0cf46809874818cd97239",
+  "remote_head": "9f6544822e481212a4e0cf46809874818cd97239",
+  "resolved": {
+    "12298a610d8490f1f5272c8806015faec37c3af2": "12298a610d8490f1f5272c8806015faec37c3af2",
+    "15dbd38a00020ccfa0423bfe515650b42d350860": "15dbd38a00020ccfa0423bfe515650b42d350860",
+    "8744ae6fd48a2a027ad8401191659c36c8794bd7": "8744ae6fd48a2a027ad8401191659c36c8794bd7",
+    "9aaeedbe58f3818edbf350e4492c3679e61871f6": "9aaeedbe58f3818edbf350e4492c3679e61871f6",
+    "ba714debd6bfb454fdb6461232fcb9e2c5980235": "ba714debd6bfb454fdb6461232fcb9e2c5980235"
+  },
+  "section": "0-1 audit history and reference lock",
+  "wave3_delta_paths": 7
+}

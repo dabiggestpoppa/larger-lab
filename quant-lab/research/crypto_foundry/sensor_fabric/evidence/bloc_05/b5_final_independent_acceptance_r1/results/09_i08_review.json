@@ -1,0 +1,36 @@
+{
+  "adequate_documentation": [
+    {
+      "count": 14,
+      "items": "OKX oi/oiCcy/oiUsd, OKX book level, OKX trade sz, OKX liquidation sz, OKX fundingRate, Deribit book, Deribit trade amount, Deribit open_interest, Gate funding_rate, Gate basis_value, Kraken relativeFundingRate, Kraken book level",
+      "tier": "A"
+    },
+    {
+      "count": 7,
+      "items": "instrument multipliers read 2026-11-29 (OKX 0.01/0.1/100, Deribit 10/1, Gate 0.0001, Kraken 1) with a contemporaneous payload identity check, not a historical contract-terms snapshot",
+      "tier": "B"
+    },
+    {
+      "items": "dimension-preserving conversions only with the named multiplier or an admitted price observation",
+      "tier": "C"
+    }
+  ],
+  "admission": "NOT_ADMITTED - no signature, no registry entry, no canonical value carries a methodology version",
+  "controls_required_before_admission": 5,
+  "engineering_recommendation": "Option C acknowledged, not adopted",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "methodology_version": "b5-i08-units-2",
+  "non_claims": [
+    "This review does not sign, admit or ratify the methodology."
+  ],
+  "section": "10 I08 methodology review",
+  "status": "PROPOSED_NOT_ADMITTED",
+  "unresolved": [
+    "OKX Rubik positioning ratio population/scope (capture provenance, not documentation)",
+    "Gate basis_rate convention and annualization",
+    "Kraken analytics liquidity and slippage units (no unit, currency or denominator stated; 1,857 of 2,000 slippage points null)",
+    "any annualization of a funding rate",
+    "every USD-derived value (oi_usd, notional, liquidation notional, funding payment)",
+    "stablecoin-to-USD conversion (no admissible FX basis)"
+  ]
+}

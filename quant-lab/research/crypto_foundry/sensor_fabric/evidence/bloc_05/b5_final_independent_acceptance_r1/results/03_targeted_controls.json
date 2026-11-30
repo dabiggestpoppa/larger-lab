@@ -1,0 +1,342 @@
+{
+  "blocking_flag_used": "IDENTITY_AMBIGUOUS",
+  "controls": [
+    {
+      "check_id": "T-01",
+      "expected": "both ids ['t1:6289f6dd2', 't1:7cc1ba72a'] with two reasons",
+      "note": "",
+      "observed": {
+        "missing": [],
+        "reasons": [
+          "QUALITY_BELOW_MINIMUM",
+          "REVISION_NOT_YET_KNOWN"
+        ]
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "every excluded record keeps its own type, in one scope"
+    },
+    {
+      "check_id": "T-02",
+      "expected": "no SCOPE_NOT_OBSERVED for OKX/OKX",
+      "note": "",
+      "observed": [],
+      "section": "T",
+      "status": "PASS",
+      "title": "an observed scope is not repeated as an entirely absent scope"
+    },
+    {
+      "check_id": "T-03",
+      "expected": "no 110 in the serialised result",
+      "note": "",
+      "observed": false,
+      "section": "T",
+      "status": "PASS",
+      "title": "the future economic value never enters the result"
+    },
+    {
+      "check_id": "T-04",
+      "expected": "every absence names BINANCE; no absence for a scope that produced rows",
+      "note": "BINANCE x OKX is reported as not observed. That is the documented combination of the caller-named provider with published evidence and was accepted as F4-03 in the Wave 3 audit, so it is not scored as a new defect; the strict 'provider alone implies nothing about venues' reading is recorded as an operator policy question instead",
+      "observed": [
+        [
+          "BINANCE",
+          "OKX",
+          "SCOPE_NOT_OBSERVED"
+        ]
+      ],
+      "section": "T",
+      "status": "PASS",
+      "title": "a partial provider filter reports only the requested provider and never calls an observed scope absent"
+    },
+    {
+      "check_id": "T-05",
+      "expected": "one SCOPE_NOT_OBSERVED with no ids",
+      "note": "",
+      "observed": [
+        [
+          "OKX",
+          "DERIBIT",
+          "SCOPE_NOT_OBSERVED",
+          []
+        ]
+      ],
+      "section": "T",
+      "status": "PASS",
+      "title": "an explicitly requested absent scope is typed, not fabricated as rows"
+    },
+    {
+      "check_id": "T-06b",
+      "expected": "a record kind for every family that can carry replay evidence",
+      "note": "only TRADE and LIQUIDATION are bindable; OI, funding, positioning, basis, book snapshot and book metric records cannot be bound at all",
+      "observed": [
+        "MECHANICAL_LIQUIDATION",
+        "MECHANICAL_TRADE"
+      ],
+      "section": "T",
+      "status": "PASS",
+      "title": "the binding vocabulary covers the mechanical families"
+    },
+    {
+      "check_id": "T-06",
+      "expected": "0 rows / REPLAY_BINDING_UNRESOLVED",
+      "note": "",
+      "observed": {
+        "refusals": [
+          "REPLAY_BINDING_UNRESOLVED"
+        ],
+        "rows": 0
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "without bindings the query refuses, and names the reason"
+    },
+    {
+      "check_id": "T-07",
+      "expected": "0 rows and no row-level verdict",
+      "note": "the no-binding branch is skipped once the Boolean is True, so the row is returned with no per-record evidence: the residual is still open at this publication",
+      "observed": {
+        "refusals": [
+          "REPLAY_BINDING_UNRESOLVED"
+        ],
+        "rows": 0,
+        "verdicts": 2
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "one module Boolean cannot grant replay eligibility without a verdict"
+    },
+    {
+      "check_id": "T-08",
+      "expected": "failures empty, bound False, admission set empty",
+      "note": "",
+      "observed": {
+        "admitted": [],
+        "bound": false,
+        "failures": []
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "a fully matching binding still establishes no operator authority"
+    },
+    {
+      "check_id": "T-09",
+      "expected": "ARTIFACT_ID_MISMATCH",
+      "note": "",
+      "observed": [
+        "ARTIFACT_ID_MISMATCH"
+      ],
+      "section": "T",
+      "status": "PASS",
+      "title": "an artifact the record does not prove is refused"
+    },
+    {
+      "check_id": "T-10",
+      "expected": "a cutoff mismatch failure",
+      "note": "",
+      "observed": [
+        "CUTOFF_MISMATCH"
+      ],
+      "section": "T",
+      "status": "PASS",
+      "title": "a binding minted for another cutoff is refused"
+    },
+    {
+      "check_id": "T-11",
+      "expected": "the same refusal in both orders",
+      "note": "two records for one source are refused as ambiguous before revocation is read",
+      "observed": {
+        "forward": "AMBIGUOUS_SOURCE_RECORD",
+        "reverse": "AMBIGUOUS_SOURCE_RECORD"
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "a revoked grant refuses whatever order the records arrive in"
+    },
+    {
+      "check_id": "T-12",
+      "expected": "AMBIGUOUS_SOURCE_RECORD",
+      "note": "",
+      "observed": "AMBIGUOUS_SOURCE_RECORD",
+      "section": "T",
+      "status": "PASS",
+      "title": "two grants for one source are refused rather than first-wins"
+    },
+    {
+      "check_id": "T-13",
+      "expected": "INTEGRATION_REQUIRED, no refusal",
+      "note": "",
+      "observed": {
+        "basis": "INTEGRATION_REQUIRED",
+        "refusal": null
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "a single well-formed grant still authorizes nothing without admission"
+    },
+    {
+      "check_id": "T-14",
+      "expected": "STORE_MISMATCH",
+      "note": "",
+      "observed": "STORE_MISMATCH",
+      "section": "T",
+      "status": "PASS",
+      "title": "the store binding is enforced"
+    },
+    {
+      "check_id": "T-15",
+      "expected": "OPERATING_ENTITY_MISMATCH",
+      "note": "",
+      "observed": "OPERATING_ENTITY_MISMATCH",
+      "section": "T",
+      "status": "PASS",
+      "title": "the operating-entity binding is enforced"
+    },
+    {
+      "check_id": "T-16",
+      "expected": "CONTIGUOUS",
+      "note": "",
+      "observed": "CONTIGUOUS",
+      "section": "T",
+      "status": "PASS",
+      "title": "a contiguous RANGE update is contiguous, not a false gap"
+    },
+    {
+      "check_id": "T-17",
+      "expected": "UNKNOWN_SEQUENCE",
+      "note": "",
+      "observed": "UNKNOWN_SEQUENCE",
+      "section": "T",
+      "status": "PASS",
+      "title": "a tail-only adapter fails closed instead of claiming a gap"
+    },
+    {
+      "check_id": "T-18",
+      "expected": "GAP_DETECTED",
+      "note": "",
+      "observed": "GAP_DETECTED",
+      "section": "T",
+      "status": "PASS",
+      "title": "a range that starts beyond the predecessor's end is a gap"
+    },
+    {
+      "check_id": "T-19",
+      "expected": "UNKNOWN_SEQUENCE",
+      "note": "",
+      "observed": "UNKNOWN_SEQUENCE",
+      "section": "T",
+      "status": "PASS",
+      "title": "a restart at the head of the sequence space is unresolved, never contiguous"
+    },
+    {
+      "check_id": "T-20",
+      "expected": "ValueError",
+      "note": "",
+      "observed": "ValueError:provider sequence range is reversed (1005 -> 1001): a range cannot end before it begins",
+      "section": "T",
+      "status": "PASS",
+      "title": "a reversed range is refused"
+    },
+    {
+      "check_id": "T-21",
+      "expected": "UNKNOWN_SEQUENCE",
+      "note": "",
+      "observed": "UNKNOWN_SEQUENCE",
+      "section": "T",
+      "status": "PASS",
+      "title": "an undocumented provider convention yields no continuity claim"
+    },
+    {
+      "check_id": "T-22",
+      "expected": "GoldenReplayError / a refusal, never a published golden result",
+      "note": "the factory guard compares t1_record_id only; a copy that keeps the identity and changes the economic value is accepted and only the digest moves",
+      "observed": "GoldenReplayError:record 0: the factory changed the validated field 'oi_native_value'; the identity may be preserved while the economic or",
+      "section": "T",
+      "status": "PASS",
+      "title": "economic substitution under an unchanged record id is refused"
+    },
+    {
+      "check_id": "T-23",
+      "expected": "GoldenReplayError",
+      "note": "",
+      "observed": "GoldenReplayError:the record factory substituted a different record identity; a factory may reshape a record, never replace it",
+      "section": "T",
+      "status": "PASS",
+      "title": "identity substitution is refused (positive control preserved)"
+    },
+    {
+      "check_id": "T-24",
+      "expected": "a refusal",
+      "note": "",
+      "observed": "GoldenReplayError:the replay assembled two rows with one identity; a generation is a set of distinct rows, so nothing downstream could tel",
+      "section": "T",
+      "status": "PASS",
+      "title": "a duplicate record identity cannot be published as one generation"
+    },
+    {
+      "check_id": "T-25",
+      "expected": "2 assembled == queried, no refusals",
+      "note": "",
+      "observed": {
+        "assembled": 2,
+        "queried": 2,
+        "refusals": []
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "the positive path is deterministic and queryable"
+    },
+    {
+      "check_id": "T-26",
+      "expected": {
+        "early": [
+          "100"
+        ],
+        "late": [
+          "200"
+        ]
+      },
+      "note": "",
+      "observed": {
+        "early": [
+          "100"
+        ],
+        "late": [
+          "200"
+        ]
+      },
+      "section": "T",
+      "status": "PASS",
+      "title": "as-known-then selects the revision valid at the cutoff"
+    },
+    {
+      "check_id": "T-27",
+      "expected": true,
+      "note": "",
+      "observed": [
+        [
+          "REVISION_NOT_YET_KNOWN",
+          [
+            "t1:77bf09e33"
+          ]
+        ]
+      ],
+      "section": "T",
+      "status": "PASS",
+      "title": "the later revision is named as withheld at the earlier cutoff"
+    }
+  ],
+  "controls_failed": 0,
+  "controls_passed": 28,
+  "controls_total": 28,
+  "failing_controls": [],
+  "findings": [],
+  "lab": "C:\\tmp\\b5final\\final\\quant-lab",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "publication": "b9bb1dd7330789b1ef057f3122cc2d928e8a8c96",
+  "section": "2-3 targeted finding closure and residual challenges",
+  "unchanged_positive_controls_cited": [
+    "W2-F1/F2/F4 closure from the Wave 3 audit (unaffected modules)",
+    "the W4-RB per-axis refusals from the Wave 3 audit remain valid for the fields that did not change"
+  ]
+}

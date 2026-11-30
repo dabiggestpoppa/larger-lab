@@ -1,0 +1,148 @@
+{
+  "acceptance": "ACCEPTED_WITH_GUARANTEE_BOUNDARY",
+  "candidate": "12298a610d8490f1f5272c8806015faec37c3af2",
+  "checks_passed": 10,
+  "checks_total": 11,
+  "controls": [
+    {
+      "check_id": "BF-01",
+      "expected": "[] / bound False / empty admission set",
+      "note": "",
+      "observed": {
+        "admitted": [],
+        "bound": false,
+        "failures": []
+      },
+      "status": "PASS",
+      "title": "a fully matching binding reports no failure but is not admitted"
+    },
+    {
+      "check_id": "BF-02",
+      "expected": "ARTIFACT_ID_MISMATCH",
+      "note": "the artifact set is the record's derived evidence, not a caller map",
+      "observed": [
+        "ARTIFACT_ID_MISMATCH"
+      ],
+      "status": "PASS",
+      "title": "a foreign artifact whose digest the caller's inventory holds is refused"
+    },
+    {
+      "check_id": "BF-03",
+      "expected": "ARTIFACT_DIGEST_MISMATCH",
+      "note": "",
+      "observed": [
+        "ARTIFACT_DIGEST_MISMATCH"
+      ],
+      "status": "PASS",
+      "title": "a matching artifact id with another digest is refused"
+    },
+    {
+      "check_id": "BF-04",
+      "expected": "RECORD_ID_MISMATCH",
+      "note": "",
+      "observed": [
+        "RECORD_ID_MISMATCH",
+        "PRODUCER_PROVENANCE_MISMATCH"
+      ],
+      "status": "PASS",
+      "title": "a different record identity is refused"
+    },
+    {
+      "check_id": "BF-05",
+      "expected": "SOURCE_REVISION_MISMATCH",
+      "note": "",
+      "observed": [
+        "SOURCE_REVISION_MISMATCH",
+        "PRODUCER_PROVENANCE_MISMATCH"
+      ],
+      "status": "PASS",
+      "title": "the same identity with the wrong source revision is refused"
+    },
+    {
+      "check_id": "BF-06",
+      "expected": "CUTOFF_MISMATCH",
+      "note": "",
+      "observed": [
+        "CUTOFF_MISMATCH"
+      ],
+      "status": "PASS",
+      "title": "a binding minted for another cutoff is refused"
+    },
+    {
+      "check_id": "BF-07",
+      "expected": "FUTURE_AVAILABILITY",
+      "note": "no future observation may authorize a historical answer",
+      "observed": [
+        "FUTURE_AVAILABILITY"
+      ],
+      "status": "PASS",
+      "title": "evidence available after the knowledge cutoff is refused"
+    },
+    {
+      "check_id": "BF-08",
+      "expected": "PRODUCER_PROVENANCE_MISMATCH",
+      "note": "",
+      "observed": [
+        "PRODUCER_PROVENANCE_MISMATCH"
+      ],
+      "status": "PASS",
+      "title": "a producer that disagrees with the verified evidence is refused"
+    },
+    {
+      "check_id": "BF-09",
+      "expected": "an independently verified producer roster would be needed to refute a self-declared producer",
+      "note": "a caller can declare any producer on BOTH objects and the check agrees with itself; this is a guarantee boundary, not an operator grant",
+      "observed": {
+        "bound": false,
+        "failures": []
+      },
+      "status": "LIMITATION",
+      "title": "the mechanism establishes provenance of its own"
+    },
+    {
+      "check_id": "BF-10",
+      "expected": "0 rows / REPLAY_BINDING_UNRESOLVED",
+      "note": "",
+      "observed": {
+        "refusals": [
+          "REPLAY_BINDING_UNRESOLVED"
+        ],
+        "rows": 0,
+        "verdicts": 2
+      },
+      "status": "PASS",
+      "title": "the global Boolean at the query entry point cannot grant replay eligibility"
+    },
+    {
+      "check_id": "BF-11",
+      "expected": "CUTOFF_MISMATCH against the earlier expectation",
+      "note": "a later-cutoff binding cannot be presented as evidence for an earlier query",
+      "observed": [
+        "CUTOFF_MISMATCH",
+        "FUTURE_AVAILABILITY"
+      ],
+      "status": "PASS",
+      "title": "advancing both the cutoff and availability is not a replay at the earlier cutoff"
+    }
+  ],
+  "findings": [
+    {
+      "category": "Missing evidence",
+      "consequence": "The binding proves the record's own consistency; independent producer authority remains an operator decision and is absent.",
+      "id": "BF-G1",
+      "statement": "Producer provenance is checked for internal agreement, not against an operator-ratified producer roster; a caller that declares the same producer on both objects is accepted."
+    },
+    {
+      "category": "Frozen scope limitation",
+      "consequence": "Replay eligibility is fail-closed for those families (no binding can be minted), but their golden replay cannot be authorized either.",
+      "id": "BF-G2",
+      "statement": "Only TRADE and LIQUIDATION records carry a binding record kind, so OI, funding, positioning, basis and book families cannot be bound."
+    }
+  ],
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "non_claims": [
+    "No operator admission, manifest activation or source authorization is exercised.",
+    "Synthetic mechanism tests are not source authorization."
+  ],
+  "section": "5 candidate replay binding"
+}

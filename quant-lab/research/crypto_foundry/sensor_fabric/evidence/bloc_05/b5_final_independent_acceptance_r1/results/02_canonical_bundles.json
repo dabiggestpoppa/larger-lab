@@ -1,0 +1,372 @@
+{
+  "checks": [
+    {
+      "check_id": "W1-01",
+      "claim": "the Wave 1 collection count and digest recompute",
+      "expected": "5096 / 33c374005beb663b",
+      "note": "",
+      "observed": "5096 / 33c374005beb663b",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-02",
+      "claim": "the external collection anchor is the same node set",
+      "expected": "same set",
+      "note": "",
+      "observed": "5096 / symmetric difference 0",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-03",
+      "claim": "the record stream carries one session_end sentinel with exit 0",
+      "expected": "1 sentinel / exit 0 / 5096 nodes",
+      "note": "",
+      "observed": "1 / 0",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-04",
+      "claim": "stream outcomes recompute to 5085 / 0 / 0 / 11",
+      "expected": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5085,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5085,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-05",
+      "claim": "zero missing, extra or duplicate executions",
+      "expected": "0 missing / 0 extra / 0 duplicates",
+      "note": "",
+      "observed": "0 missing / 0 extra / 0 dup",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-J1",
+      "claim": "the JUnit case count equals the collected universe",
+      "expected": 5096,
+      "note": "",
+      "observed": 5096,
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-J2",
+      "claim": "JUnit carries zero failure/error elements and the recorded skips",
+      "expected": "0 failed / 11 skipped",
+      "note": "",
+      "observed": "0 failed / 11 skipped",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-J3",
+      "claim": "every JUnit case maps to exactly one collected node, total and bijective",
+      "expected": "bijection",
+      "note": "",
+      "observed": {
+        "mapped": 5096,
+        "unresolved": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-06",
+      "claim": "the derived partition restates one partition of the collected universe",
+      "expected": "1 partition / 5096 / digest",
+      "note": "",
+      "observed": "1 / 5096 / 33c374005beb663b",
+      "status": "PASS"
+    },
+    {
+      "check_id": "W1-07",
+      "claim": "the Wave 1 guard baseline is retained and derivable",
+      "expected": "retained baseline",
+      "note": "the producer states the external guard_baseline.json was not retained; restoration cannot be independently verified from the bundle",
+      "observed": {
+        "original_retained": false,
+        "status": "NOT_RETAINED_AND_NOT_DERIVABLE"
+      },
+      "status": "LIMITATION"
+    },
+    {
+      "check_id": "W1-08",
+      "claim": "the package hash manifest covers the retained artifacts",
+      "expected": "6 hashes",
+      "note": "",
+      "observed": {
+        "B5_WAVE1_CANONICAL_R1_COLLECTION_ANCHOR.json": true,
+        "B5_WAVE1_CANONICAL_R1_EVIDENCE.json": true,
+        "B5_WAVE1_CANONICAL_R1_GUARD_BASELINE_STATUS.json": true,
+        "B5_WAVE1_CANONICAL_R1_JUNIT_DERIVED.xml": true,
+        "B5_WAVE1_CANONICAL_R1_PARTITION_MANIFEST_DERIVED.json": true,
+        "B5_WAVE1_CANONICAL_R1_RECORDS.jsonl": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-01",
+      "claim": "the final collection count and digest recompute",
+      "expected": "5395 / e35d08c6b5d1209d",
+      "note": "",
+      "observed": "5395 / e35d08c6b5d1209d",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-02",
+      "claim": "the retained collection anchor is the same node set",
+      "expected": "same set",
+      "note": "",
+      "observed": "5395 / symmetric difference 0",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-03",
+      "claim": "the record stream carries one session_end sentinel with exit 0",
+      "expected": "1 sentinel / exit 0 / 5395 nodes",
+      "note": "",
+      "observed": "1 / 0",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-04",
+      "claim": "stream outcomes recompute to 5384 / 0 / 0 / 11",
+      "expected": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5384,
+        "skipped": 11
+      },
+      "note": "",
+      "observed": {
+        "errored": 0,
+        "failed": 0,
+        "passed": 5384,
+        "skipped": 11
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-05",
+      "claim": "zero missing, extra or duplicate executions",
+      "expected": "0 missing / 0 extra / 0 duplicates",
+      "note": "",
+      "observed": "0 missing / 0 extra / 0 dup",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-J1",
+      "claim": "the JUnit case count equals the collected universe",
+      "expected": 5395,
+      "note": "",
+      "observed": 5395,
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-J2",
+      "claim": "JUnit carries zero failure/error elements and the recorded skips",
+      "expected": "0 failed / 11 skipped",
+      "note": "",
+      "observed": "0 failed / 11 skipped",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-J3",
+      "claim": "every JUnit case maps to exactly one collected node, total and bijective",
+      "expected": "bijection",
+      "note": "",
+      "observed": {
+        "mapped": 5395,
+        "unresolved": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-06",
+      "claim": "one partition intended and executed the collected universe",
+      "expected": "1 partition / 5395 intended / 5395 executed",
+      "note": "",
+      "observed": "5395 intended / 5395 executed",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-07",
+      "claim": "the partition exited 0, status ok, not timed out",
+      "expected": "exit 0 / ok / no timeout",
+      "note": "",
+      "observed": "exit 0 / ok / timed_out=False",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-08",
+      "claim": "the partition's JUnit hash, bytes and case count agree",
+      "expected": "hash / bytes / cases agree",
+      "note": "",
+      "observed": "187ad803481ff8ea / 934370",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-09",
+      "claim": "every guarded evidence file re-derives to its pre-run baseline at the final tree",
+      "expected": "572 files / 0 drift",
+      "note": "this is an audit measurement over the retained baseline, not a producer claim",
+      "observed": {
+        "drift": [],
+        "guarded": 572,
+        "missing": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-10",
+      "claim": "the restoration record names guarded paths only and claims no failure",
+      "expected": "11 restored / all guarded / 0 failed",
+      "note": "",
+      "observed": {
+        "count": 11,
+        "unguarded": []
+      },
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-11",
+      "claim": "the run is owned by the final code candidate and the tree was clean after",
+      "expected": "12298a610 / clean / not interrupted",
+      "note": "",
+      "observed": "12298a610d8490f1f5272c8806015faec37c3af2 / clean=True / interrupted=False",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-12",
+      "claim": "the producer verdict is COMPLETE / ANCHORED_COMPLETE / GREEN and equals the recomputation",
+      "expected": "COMPLETE / ANCHORED_COMPLETE / GREEN / counts",
+      "note": "",
+      "observed": "COMPLETE / ANCHORED_COMPLETE / GREEN",
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-S-test_b5_wave4_bindings.py",
+      "claim": "the final universe contains test_b5_wave4_bindings.py",
+      "expected": "present",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-S-test_b5_wave4_book_sequence.py",
+      "claim": "the final universe contains test_b5_wave4_book_sequence.py",
+      "expected": "present",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-S-test_b5_wave4_golden_chain.py",
+      "claim": "the final universe contains test_b5_wave4_golden_chain.py",
+      "expected": "present",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "check_id": "R5-S-test_b5_wave4_query_exclusions.py",
+      "claim": "the final universe contains test_b5_wave4_query_exclusions.py",
+      "expected": "present",
+      "note": "",
+      "observed": true,
+      "status": "PASS"
+    }
+  ],
+  "checks_passed": 29,
+  "checks_total": 30,
+  "final_wave4_r5": {
+    "artifact_hashes": {
+      "collection.json": "43be71decf7ee41833648a1cbf2f5d73a6f5a9d3f28e977709a504c42a6f3355",
+      "evidence.json": "01447f9de30f8e6154195cf82c7d6fb2c56487461f81b4b0eec739fa8fbf4a35",
+      "guard_baseline.json": "eabf739bed799c819e9c93dad5eb39d8368f4b80100da69e7a4a973cbfba8b7d",
+      "junit_0.xml": "187ad803481ff8ea9e0139cc73194d24f8f361454c3f90041d0275ce31eed422",
+      "partition_0.json": "ed84922950731c62a82e5166dc830fb494c2b57fd85017097ef4633a0ed6cc5c",
+      "results_0.jsonl": "67427e292d57328e72d54e4b2ced56f4cfd452e12fa78cf43f397d05b11d9ace"
+    },
+    "bundle": "canonical_runs/b5-wave4-r5",
+    "checks_passed": 29,
+    "checks_total": 30,
+    "collection": {
+      "count": 5395,
+      "digest": "e35d08c6b5d1209d43a3f2cccb39eb5bd6464dcd75aa07b411f095c1aef54b3a"
+    },
+    "counts": {
+      "errored": 0,
+      "failed": 0,
+      "passed": 5384,
+      "skipped": 11
+    },
+    "guard": {
+      "drift": 0,
+      "files": 572,
+      "restored": 11
+    },
+    "junit": {
+      "bijective": true,
+      "cases": 5395,
+      "failed": 0,
+      "skipped": 11,
+      "unresolved": 0
+    },
+    "partition": {
+      "executed": 5395,
+      "exit_code": 0,
+      "intended": 5395,
+      "partitions": 1
+    },
+    "tested_tree": "12298a610d8490f1f5272c8806015faec37c3af2",
+    "verdict": "ANCHORED_COMPLETE / GREEN"
+  },
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "limitations": [
+    "No canonical regression was launched by this audit; every figure is recomputed from retained bytes.",
+    "Wave 1's original JUnit, partition and guard baseline were never retained; its JUnit and partition are producer-derived restatements, so restoration is not independently verified for Wave 1.",
+    "The final run is one retained execution, not a second independent execution."
+  ],
+  "section": "canonical reconciliation",
+  "wave1": {
+    "bundle": "b5_wave1_canonical_r1",
+    "checks_passed": 6,
+    "checks_total": 8,
+    "collection": {
+      "count": 5096,
+      "digest": "33c374005beb663bd8ff43479bea157251ae961423f74c09b3f6c60fcb699d4c"
+    },
+    "counts": {
+      "errored": 0,
+      "failed": 0,
+      "passed": 5085,
+      "skipped": 11
+    },
+    "guard_baseline": "NOT_RETAINED_AND_NOT_DERIVABLE",
+    "junit": {
+      "bijective": true,
+      "cases": 5096,
+      "failed": 0,
+      "skipped": 11,
+      "unresolved": 0
+    },
+    "notes": [
+      "the JUnit and partition manifests are DERIVED_FROM_RETAINED_BUNDLE, not the run's original files",
+      "the guard baseline was not retained, so 'restoration verified' remains a producer statement"
+    ],
+    "partition": {
+      "derived": true,
+      "partitions": 1
+    },
+    "restoration_independently_verified": false,
+    "tested_tree": "bc53ada805b8309e6aaf4d31684afb27a2b0e370"
+  }
+}
