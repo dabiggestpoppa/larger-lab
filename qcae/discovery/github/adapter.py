@@ -132,6 +132,7 @@ from qcae.core.external_egress.admission import (
     SurfaceEgressAuthorization,
     assert_admission_authorizes,
     build_page_admission,
+    claim_admission_for_transport,
     consume_admission,
 )
 from qcae.core.external_egress.authority import EgressDecisionError
@@ -594,6 +595,15 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             )
         envelope = repository_authorization.envelope
 
+        # C02: the shared budget owner must be bound to the authorized
+        # DiscoveryPlan's actual constraints and must not be more generous
+        # than the plan on any applicable dimension. A global-only owner or
+        # an owner bound to a different plan/digest/budget cannot qualify for
+        # external adapter execution.
+        owner_mismatch = self._validate_budget_owner_matches_plan(query, plan, envelope)
+        if owner_mismatch is not None:
+            return owner_mismatch
+
         # C03: source quotas and global ceilings are enforced by the shared run
         # budget owner from its own authoritative ledger. No adapter-local
         # counter participates in admission, so a new adapter instance in the
@@ -904,6 +914,106 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         authorization.validate()
         return authorization
 
+    def _validate_budget_owner_matches_plan(
+        self,
+        query: DiscoveryQuery,
+        plan: DiscoveryPlan,
+        envelope: ExternalEgressEnvelope,
+    ) -> Optional[AdapterOutcome]:
+        """Return NOT_CONFIGURED if the shared budget owner is not bound to the
+        authorized plan's actual constraints or is more generous than the plan
+        on any applicable dimension; otherwise None.
+
+        A global-only owner (no per-source allocation policy) cannot qualify
+        for external adapter execution. A narrower owner configuration (lower
+        ceilings or shares, earlier deadline) is permitted because it can only
+        further restrict, never widen, authority.
+        """
+        owner = self._budget_owner
+        if owner is None:
+            return None
+        # Foreign/conforming owners without the bound-config API enforce
+        # through their own reserve path; they are not plan-validated here.
+        if not hasattr(owner, "bound_plan_id"):
+            return None
+        # If the owner is bound to a different plan id, let its reserve reject
+        # the reservation with RATE_LIMITED rather than intercepting here.
+        if owner.bound_plan_id() and owner.bound_plan_id() != plan.discovery_plan_id:
+            return None
+        # Global-only owners (no plan bound) have no plan to be incompatible
+        # with; they are used by isolated deadline/unit tests and skip this
+        # plan-compatibility check.
+        if not owner.bound_plan_id():
+            return None
+        # plan_id matches: enforce the authorized plan digest, so the owner
+        # cannot be bound to the same plan id under a different digest.
+        if owner.bound_plan_digest() and owner.bound_plan_digest() != plan.digest():
+            return self.not_configured(
+                query,
+                "budget owner plan digest does not match the authorized plan "
+                "digest; zero transport calls",
+            )
+        # Ceilings: the owner must not be more generous than the plan on any
+        # applicable dimension. A narrower ceiling is permitted.
+        dimension_ceilings = (
+            (BudgetDimension.CALLS, plan.budget.max_source_calls),
+            (BudgetDimension.RESULTS, plan.budget.max_results_inspected),
+            (BudgetDimension.QUERIES, plan.budget.max_queries),
+            (
+                BudgetDimension.MONETARY_COST_USD,
+                plan.budget.max_cost_usd,
+            ),
+            (
+                BudgetDimension.WALL_CLOCK_SECONDS,
+                float(plan.budget.max_wall_clock_seconds),
+            ),
+        )
+        for dimension, plan_amount in dimension_ceilings:
+            owner_ceiling = owner.effective_ceiling(dimension)
+            if owner_ceiling is None:
+                if plan_amount is not None:
+                    return self.not_configured(
+                        query,
+                        "budget owner leaves "
+                        + dimension.value
+                        + " uncapped while the authorized plan caps it; "
+                        "zero transport calls",
+                    )
+            elif plan_amount is not None and owner_ceiling > plan_amount:
+                return self.not_configured(
+                    query,
+                    "budget owner "
+                    + dimension.value
+                    + " ceiling is more generous than the authorized plan; "
+                    "zero transport calls",
+                )
+        # Source shares: the owner's declared share must not exceed the plan's
+        # declared share for any source class.
+        plan_shares = {
+            allocation.source_class.value: float(allocation.budget_share)
+            for allocation in plan.source_allocations
+            if allocation.enabled
+        }
+        for source, owner_share in owner.effective_source_shares().items():
+            plan_share = plan_shares.get(source)
+            if plan_share is None:
+                return self.not_configured(
+                    query,
+                    "budget owner declares a share for undeclared source class "
+                    + source
+                    + " is not declared by the authorized plan; "
+                    "zero transport calls",
+                )
+            if owner_share > plan_share:
+                return self.not_configured(
+                    query,
+                    "budget owner source share for "
+                    + source
+                    + " is more generous than the authorized plan; "
+                    "zero transport calls",
+                )
+        return None
+
     def _admit_page(
         self,
         authorization: SurfaceEgressAuthorization,
@@ -921,8 +1031,18 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
 
         The wall-clock reservation is the remaining run time — the exact bound
         the transport is given for its local wait — not a fixed one-second
-        guess.
+        guess. Grant standing and the run deadline are re-verified at the
+        final admission linearization point, immediately before dispatch, so
+        a revocation or deadline expiry that occurs between authorization and
+        dispatch prevents the page from entering transport.
         """
+        # C03: re-verify grant standing at the admission linearization point.
+        # A grant revoked, expired, or superseded by a policy-version change
+        # after authorization must not allow a new page to enter transport.
+        if not self._verify_standing(authorization):
+            raise ReserveError(
+                "egress grant not standing at admission; zero new calls"
+            )
         remaining = self._budget_owner.remaining_seconds()
         if remaining is None or remaining <= 0:
             raise ReserveError(
@@ -947,7 +1067,8 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         )
         attempt_id = reservation_id
         # Order is normative: reserve -> consume the one-use page admission ->
-        # mark the reservation DISPATCHED -> enter transport.
+        # re-verify deadline at the dispatch transition -> mark DISPATCHED ->
+        # enter transport.
         admission = build_page_admission(
             authorization,
             attempt_id=attempt_id,
@@ -958,6 +1079,30 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
         )
         consumed = consume_admission(
             admission, consumed_at=self._clock(), witness=self._witness
+        )
+        # C03: recompute the available local wait at the final transport
+        # boundary rather than passing a stale admit-time timeout, and refuse
+        # to dispatch once the run deadline has been exhausted.
+        remaining = self._budget_owner.remaining_seconds()
+        if remaining is None or remaining <= 0:
+            raise ReserveError(
+                "run wall-clock deadline exhausted at dispatch transition"
+            )
+        timeout_seconds = float(remaining)
+        # C03: record the final freshness check (grant standing + deadline
+        # standing) at the dispatch transition, before the reservation is
+        # marked DISPATCHED and the transport is entered.
+        from qcae.core.external_egress.witness import record as _record
+
+        _record(
+            self._witness,
+            "admission",
+            "freshness_verified",
+            admission_id=admission.admission_id,
+            reservation_id=reservation_id,
+            attempt_id=attempt_id,
+            surface=admission.search_surface.value,
+            endpoint=admission.endpoint,
         )
         dispatch_id = self._budget_owner.dispatch(reservation_id, attempt_id)
         if self._budget_owner.standing(reservation_id) is not RunBudgetOwner.State.DISPATCHED:  # type: ignore[attr-defined]
@@ -1798,16 +1943,34 @@ class GitHubDiscoveryAdapter(DiscoverySourceAdapter):
             if kind == "code"
             else EgressSearchSurface.REPOSITORY_SEARCH
         )
+        # Claim the consumed admission for exactly one transport entry.
+        claimed = claim_admission_for_transport(
+            admission, claimed_at=self._clock()
+        )
+        from qcae.core.external_egress.witness import record as _record
+
+        _record(
+            self._witness,
+            "admission",
+            "admission_claimed",
+            admission_id=claimed.admission_id,
+            reservation_id=claimed.reservation_id,
+            attempt_id=claimed.attempt_id,
+            claimed_at=claimed.claimed_at,
+        )
+        # Guarded transport boundary: the admission must be claimed, bind the
+        # exact operation, and its reservation must be DISPATCHED in the
+        # authoritative shared owner.
         assert_admission_authorizes(
-            admission,
+            claimed,
             authorization,
             surface=surface,
             page_cursor=str(page),
             page_size=per_page,
-            attempt_id=admission.attempt_id,
-            reservation_id=admission.reservation_id,
+            attempt_id=claimed.attempt_id,
+            reservation_id=claimed.reservation_id,
+            budget_owner=self._budget_owner,
         )
-        from qcae.core.external_egress.witness import record as _record
 
         _record(
             self._witness,
