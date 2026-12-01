@@ -785,6 +785,18 @@ class DecisionReason(_StrEnum):
     RECOVERY_FLAP_SUPPRESSED = "RECOVERY_FLAP_SUPPRESSED"
     T1_GENERATION_VERIFIED = "T1_GENERATION_VERIFIED"
     T1_GENERATION_UNVERIFIED = "T1_GENERATION_UNVERIFIED"
+    #: One independent source supports research, never a comparative claim
+    #: (B6 I07-04): a source-count law, not a failed gate.
+    R1_SINGLE_SOURCE_RESEARCH_ONLY = "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+    #: A row's lineage is not verified, so a strict historical claim cannot rest
+    #: on it (B6 I16).
+    LINEAGE_NOT_VERIFIED = "LINEAGE_NOT_VERIFIED"
+    #: The provider feeding this sensor is unavailable as of the assessment
+    #: instant (B6 I04-03).
+    PROVIDER_UNAVAILABLE = "PROVIDER_UNAVAILABLE"
+    #: Configured redundancy is present and unused: availability, not
+    #: degradation (B6 I13-08).
+    STANDBY_REDUNDANCY_AVAILABLE = "STANDBY_REDUNDANCY_AVAILABLE"
     REPLAY_NOT_ELIGIBLE = "REPLAY_NOT_ELIGIBLE"
     PROVIDER_WIDE_OUTAGE = "PROVIDER_WIDE_OUTAGE"
     SPECIALIST_CORROBORATION_ONLY = "SPECIALIST_CORROBORATION_ONLY"

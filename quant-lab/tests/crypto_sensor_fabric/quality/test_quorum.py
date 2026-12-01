@@ -245,3 +245,28 @@ def test_partial_mode_never_reaches_full(build) -> None:
         partial_mode_for(_policy(allowed_modes=(OperatingMode.FULL, OperatingMode.DATA_BLOCKED)))
         is OperatingMode.DATA_BLOCKED
     )
+
+
+# ---------------------------------------------------------------------------
+# B6 adjacent control -- a whitespace-only identity is not a source
+# ---------------------------------------------------------------------------
+
+
+def test_a_whitespace_only_identity_is_refused() -> None:
+    from crypto_sensor_fabric.quality.models import SourceCandidate
+    from pydantic import ValidationError
+
+    base = dict(
+        source_id="KRAKEN_LIQ",
+        provider_id="KRAKEN_FUTURES",
+        venue_id="KRAKEN_FUTURES",
+        evidence_class=EvidenceClass.FIRST_PARTY_EXCHANGE,
+        semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+        independence_group_id="kraken",
+        independence_class=IndependenceClass.INDEPENDENT_VENUES,
+    )
+    for name in ("source_id", "provider_id", "venue_id", "independence_group_id"):
+        payload = dict(base)
+        payload[name] = "   "
+        with pytest.raises(ValidationError, match="whitespace-only"):
+            SourceCandidate(**payload)

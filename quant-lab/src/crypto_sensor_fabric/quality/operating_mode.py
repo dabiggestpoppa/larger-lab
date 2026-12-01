@@ -146,6 +146,15 @@ def decide_operating_mode(
         mode = weaker_mode(mode, OperatingMode.RESEARCH_ONLY)
         blockers.append(DecisionReason.ACCESS_DISALLOWED)
 
+    if (
+        quorum is not None
+        and quorum.single_source_research_only
+        and mode is not OperatingMode.DATA_BLOCKED
+    ):
+        # B6 I07-04: a single independent source cannot be compared with itself.
+        mode = weaker_mode(mode, OperatingMode.RESEARCH_ONLY)
+        blockers.append(DecisionReason.R1_SINGLE_SOURCE_RESEARCH_ONLY)
+
     if inherited_from is not None:
         ceiling = weaker_mode(mode, inherited_from)
         if ceiling is not mode:

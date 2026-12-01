@@ -226,7 +226,14 @@ def evaluate_quorum(
         unmet.append("INDEPENDENT_SOURCES")
     if first_party < policy.minimum_first_party_sources:
         unmet.append("FIRST_PARTY_SOURCES")
+    if ambiguous:
+        # B6 I07-01: ``RX`` is a quorum REFUSAL.  Reporting an ambiguous
+        # dependency set beside ``quorum_met=True`` stated two contradictory
+        # things; the ambiguity now fails the quorum it belongs to.
+        unmet.append("INDEPENDENCE_RESOLVABLE")
     quorum_met = not unmet
+    # B6 I07-04: one independent source is a research-only classification.
+    single_source_research_only = bool(eligible) and independent <= 1
 
     reasons: list[DecisionReason] = []
     if quorum_met:
@@ -241,6 +248,8 @@ def evaluate_quorum(
             reasons.append(DecisionReason.FIRST_PARTY_QUORUM_NOT_MET)
     if ambiguous:
         reasons.append(DecisionReason.DEPENDENCY_AMBIGUOUS)
+    if single_source_research_only:
+        reasons.append(DecisionReason.R1_SINGLE_SOURCE_RESEARCH_ONLY)
 
     return QuorumResult(
         scope=scope,
@@ -259,6 +268,7 @@ def evaluate_quorum(
         ),
         quorum_met=quorum_met,
         unmet_dimensions=tuple(unmet),
+        single_source_research_only=single_source_research_only,
         reason_codes=tuple(reasons),
     )
 

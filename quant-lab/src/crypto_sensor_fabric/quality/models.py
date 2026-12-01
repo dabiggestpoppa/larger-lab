@@ -829,6 +829,23 @@ class SourceCandidate(FrozenQualityModel):
     upstream_duplicate: bool = False
     evidence_floor_met: bool = True
 
+    @model_validator(mode="after")
+    def _identities_are_not_whitespace(self) -> "SourceCandidate":
+        """B6 adjacent: a blank identity is not an identity.
+
+        ``min_length=1`` admits a single space, which then compares unequal to
+        every real identity while looking like one; the independence group and
+        venue are the fields that decide distinctness, so all four are checked.
+        """
+        for name in ("source_id", "provider_id", "venue_id", "independence_group_id"):
+            value = getattr(self, name)
+            if isinstance(value, str) and not value.strip():
+                raise ValueError(
+                    f"{name} is whitespace-only; a blank identity cannot be "
+                    "treated as a distinct source"
+                )
+        return self
+
     @property
     def first_party(self) -> bool:
         return self.evidence_class in {
@@ -924,6 +941,9 @@ class QuorumResult(ScopedDecision):
     redundancy_class: RedundancyClass
     quorum_met: bool
     unmet_dimensions: tuple[str, ...] = ()
+    #: B6 I07-04: a single independent source is research-only by LAW, and the
+    #: label says so instead of leaving the consumer to infer it from a gate.
+    single_source_research_only: bool = False
 
     @model_validator(mode="after")
     def _counting_law(self) -> QuorumResult:
