@@ -103,3 +103,66 @@ def test_feed_health_refuses_mixed_providers(build) -> None:
     )
     with pytest.raises(ValueError):
         evaluate_feed_health(records, as_of=build.ts(0), versions=_versions())
+
+
+# ---------------------------------------------------------------------------
+# B6 R5 controls -- a feed is never healthier than its provider
+# ---------------------------------------------------------------------------
+
+
+def _provider_snapshot(build, **overrides):
+    from crypto_sensor_fabric.quality.enums import DecisionReason, FreeOnlyState  # noqa: F401
+    from crypto_sensor_fabric.quality.models import ProviderHealthSnapshot
+
+    payload = dict(
+        versions=_versions(),
+        provider_id="KRAKEN_FUTURES",
+        as_of=build.ts(0),
+        reachability_state=HealthStatus.PROVIDER_DOWN,
+        access_state=HealthStatus.HEALTHY,
+        schema_state=HealthStatus.HEALTHY,
+        rate_limit_state=HealthStatus.HEALTHY,
+        latency_state=HealthStatus.HEALTHY,
+        free_only_gate_state=FreeOnlyState.PASS,
+        health_status=HealthStatus.PROVIDER_DOWN,
+    )
+    payload.update(overrides)
+    return ProviderHealthSnapshot(**payload)
+
+
+def test_a_provider_down_caps_its_feeds(build) -> None:
+    (snapshot,) = evaluate_feed_health(
+        (build.readiness_record(),),
+        as_of=build.ts(0),
+        versions=_versions(),
+        provider_health=_provider_snapshot(build),
+    )
+    assert snapshot.health_status is HealthStatus.PROVIDER_DOWN
+
+
+def test_a_feed_cannot_borrow_another_providers_state(build) -> None:
+    with pytest.raises(ValueError, match="another provider"):
+        evaluate_feed_health(
+            (build.readiness_record(),),
+            as_of=build.ts(0),
+            versions=_versions(),
+            provider_health=_provider_snapshot(build, provider_id="GATE_FUTURES"),
+        )
+
+
+def test_a_later_outage_does_not_invalidate_history(build) -> None:
+    (baseline,) = evaluate_feed_health(
+        (build.readiness_record(),), as_of=build.ts(0), versions=_versions()
+    )
+    (snapshot,) = evaluate_feed_health(
+        (build.readiness_record(),),
+        as_of=build.ts(0),
+        versions=_versions(),
+        provider_health=_provider_snapshot(build, as_of=build.ts(30)),
+    )
+    # The snapshot describes a later instant: it adds no evidence either way, so
+    # the historical feed is exactly what it was without it.
+    assert snapshot.health_status is baseline.health_status
+    from crypto_sensor_fabric.quality.enums import DecisionReason
+
+    assert DecisionReason.PROVIDER_UNAVAILABLE not in snapshot.reason_codes

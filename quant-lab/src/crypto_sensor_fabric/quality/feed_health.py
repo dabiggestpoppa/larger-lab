@@ -19,7 +19,11 @@ from ..contracts.enums import SensorFamily
 from ..providers.readiness import AdapterReadinessRecord
 from ..storage.enums import CoverageState
 from .enums import DecisionReason, FreshnessState, HealthStatus
-from .models import FeedHealthSnapshot, InfrastructureVersions
+from .models import (
+    FeedHealthSnapshot,
+    InfrastructureVersions,
+    ProviderHealthSnapshot,
+)
 from .provider_health import health_precedence
 
 __all__ = ["evaluate_feed_health", "feed_id_for"]
@@ -75,6 +79,7 @@ def evaluate_feed_health(
     *,
     as_of: datetime,
     versions: InfrastructureVersions,
+    provider_health: ProviderHealthSnapshot | None = None,
     freshness_state: FreshnessState = FreshnessState.UNKNOWN_CADENCE,
     latency_ms: float | None = None,
     error_rate: float | None = None,
@@ -83,6 +88,14 @@ def evaluate_feed_health(
 
     Ordering is by sensor family value so two runs over the same input produce
     the same sequence (the determinism gate of ``bloc_06/06`` §7).
+
+    B6 I04-03: a feed is never healthier than its provider.  ``provider_health``
+    is the provider-scope statement for this same assessment instant; it must
+    name the same provider, and when it declares the provider unavailable the
+    feed inherits that severity.  A provider snapshot recorded AFTER ``as_of``
+    describes a later condition and is deliberately not applied: a later outage
+    does not retroactively invalidate observations already acquired, so the
+    historical ``coverage_state`` axis is left exactly as recorded.
     """
     if not records:
         raise ValueError("feed health requires at least one recorded readiness row")
@@ -91,6 +104,15 @@ def evaluate_feed_health(
         raise ValueError(
             f"records span several providers {sorted(providers)}; evaluate one at a time"
         )
+
+    provider_id = next(iter(providers))
+    if provider_health is not None:
+        if provider_health.provider_id != provider_id:
+            raise ValueError(
+                f"provider_health names {provider_health.provider_id!r} but the "
+                f"readiness rows belong to {provider_id!r}; a state about another "
+                "provider is not this feed's provider state"
+            )
 
     groups: dict[SensorFamily, list[AdapterReadinessRecord]] = {}
     for record in records:
@@ -120,10 +142,31 @@ def evaluate_feed_health(
             if freshness_state is FreshnessState.LATE_WITHIN_TOLERANCE
             else HealthStatus.UNVERIFIED
         )
+        # The provider axis is included only when it describes THIS instant.  A
+        # later snapshot is a future condition, not evidence about this one: it
+        # must not retroactively degrade an already acquired observation, so the
+        # axis is omitted entirely rather than capped at UNVERIFIED.  With no
+        # provider statement at all the feed still fails closed.
+        provider_axes: tuple[HealthStatus, ...] = ()
+        if provider_health is None:
+            provider_axes = (HealthStatus.UNVERIFIED,)
+        elif provider_health.as_of <= coerce_utc(as_of):
+            provider_axes = (provider_health.health_status,)
+        if (
+            provider_health is not None
+            and provider_health.observed_sensor_families
+            and family not in provider_health.observed_sensor_families
+        ):
+            raise ValueError(
+                f"provider_health does not cover sensor family {family.value!r}; "
+                "a provider statement out of assessment scope cannot bound this feed"
+            )
         health_status = health_precedence(
-            access_state, schema_state, coverage_axis, freshness_axis
+            *provider_axes, access_state, schema_state, coverage_axis, freshness_axis
         )
         reasons: list[DecisionReason] = []
+        if provider_axes and provider_axes[0] is HealthStatus.PROVIDER_DOWN:
+            reasons.append(DecisionReason.PROVIDER_UNAVAILABLE)
         if access_state is HealthStatus.ACCESS_BLOCKED:
             reasons.append(DecisionReason.ACCESS_DISALLOWED)
         if schema_state is HealthStatus.SCHEMA_DRIFT:
