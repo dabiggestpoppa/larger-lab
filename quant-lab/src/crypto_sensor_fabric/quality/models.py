@@ -1683,6 +1683,10 @@ class BatchQualityPass(ScopedDecision):
 
     generation_id: str = Field(min_length=1)
     synthetic_generation: bool
+    #: B6 R2: whether this pass may speak about REAL observations.  False for
+    #: every synthetic or unadmitted generation, so no caller flag can turn a
+    #: synthetic pass into a real historical quality claim.
+    real_observation_authority: bool = False
     row_count: int = Field(ge=0)
     assessments: tuple[BatchRowAssessment, ...] = ()
     blocked_row_count: int = Field(ge=0)

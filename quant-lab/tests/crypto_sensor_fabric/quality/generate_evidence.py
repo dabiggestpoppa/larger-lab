@@ -72,6 +72,7 @@ from crypto_sensor_fabric.quality.models import (  # noqa: E402
     SourceCandidate,
 )
 from crypto_sensor_fabric.quality.observation_health import (  # noqa: E402
+    BatchGenerationBinding,
     BatchRow,
     run_batch_quality_pass,
 )
@@ -316,7 +317,15 @@ def main() -> None:
         ),
         scope=scope,
         versions=versions,
-        generation_id="gen-synth-1",
+        # Explicitly synthetic fixture binding: this generator never claims a
+        # real generation.  ``real_observation_authority`` stays False.
+        binding=BatchGenerationBinding(
+            generation_id="gen-synth-1",
+            content_digest="a" * 64,
+            record_ids=("t1r-1",),
+            synthetic=True,
+            verified_by_writer=True,
+        ),
     )
 
     tables = {

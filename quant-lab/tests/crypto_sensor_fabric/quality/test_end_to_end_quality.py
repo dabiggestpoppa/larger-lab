@@ -39,7 +39,11 @@ from crypto_sensor_fabric.quality.models import (
     SourceCandidate,
     canonical_decision_bytes,
 )
-from crypto_sensor_fabric.quality.observation_health import BatchRow, run_batch_quality_pass
+from crypto_sensor_fabric.quality.observation_health import (
+    BatchGenerationBinding,
+    BatchRow,
+    run_batch_quality_pass,
+)
 from crypto_sensor_fabric.quality.operating_mode import decide_operating_mode
 from crypto_sensor_fabric.quality.policy import load_policy_bundle
 from crypto_sensor_fabric.quality.quorum import evaluate_quorum
@@ -87,12 +91,23 @@ def _row(build, *, record_id: str = "t1r-1", **record_overrides: object):
     return BatchRow(record=record, expectation=expectation, freshness=_fresh(build, expectation))
 
 
+def _binding(*record_ids: str, synthetic: bool = True, verified: bool = True):
+    """A batch binding, optionally NOT writer-verified, for the repair controls."""
+    return BatchGenerationBinding(
+        generation_id="gen-synth-1",
+        content_digest="a" * 64,
+        record_ids=tuple(record_ids),
+        synthetic=synthetic,
+        verified_by_writer=verified,
+    )
+
+
 def test_a_clean_admitted_batch_is_not_blocked(build) -> None:
     result = run_batch_quality_pass(
         (_row(build), _row(build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES")),
         scope=build.scope(),
         versions=build.versions(),
-        generation_id="gen-synth-1",
+        binding=_binding("t1r-1", "t1r-2"),
     )
     assert result.data_blocked is False
     assert result.blocked_row_count == 0
@@ -100,13 +115,14 @@ def test_a_clean_admitted_batch_is_not_blocked(build) -> None:
     assert result.synthetic_generation is True
 
 
-def test_an_unadmitted_generation_produces_data_blocked(build) -> None:
+def test_an_unverified_binding_produces_data_blocked(build) -> None:
+    # B6 R2: there is no caller admission flag any more.  A binding that did not
+    # come from a verified generation blocks every row.
     result = run_batch_quality_pass(
         (_row(build),),
         scope=build.scope(),
         versions=build.versions(),
-        generation_id="gen-synth-1",
-        admitted=False,
+        binding=_binding("t1r-1", verified=False),
     )
     assert result.data_blocked is True
     assert result.replay_eligible_count == 0
@@ -130,7 +146,7 @@ def test_a_blocked_row_is_reported_not_dropped(build) -> None:
         ),
         scope=build.scope(),
         versions=build.versions(),
-        generation_id="gen-synth-1",
+        binding=_binding("t1r-1", "t1r-2"),
     )
     assert result.row_count == 2
     assert result.blocked_row_count == 1
@@ -150,7 +166,7 @@ def test_a_stale_row_is_not_replay_eligible(build) -> None:
         (row,),
         scope=build.scope(),
         versions=build.versions(),
-        generation_id="gen-synth-1",
+        binding=_binding("t1r-stale"),
     )
     assessment = result.assessments[0]
     assert assessment.replay_eligible is False
@@ -162,19 +178,24 @@ def test_a_revision_mutation_is_not_replay_eligible(build) -> None:
         (_row(build, revision_state=RevisionState.SOURCE_MUTATION),),
         scope=build.scope(),
         versions=build.versions(),
-        generation_id="gen-synth-1",
+        binding=_binding("t1r-1"),
     )
     assert result.assessments[0].replay_eligible is False
-    assert result.assessments[0].data_blocked is False
+    # B6: a strict historical replay-ineligible row is DATA_BLOCKED, not a
+    # quietly excluded row.
+    assert result.assessments[0].data_blocked is True
+    assert any(
+        reason.value == "REPLAY_NOT_ELIGIBLE" for reason in result.assessments[0].reasons
+    )
 
 
 def test_the_batch_pass_is_byte_deterministic(build) -> None:
     rows = (_row(build), _row(build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES"))
     first = run_batch_quality_pass(
-        rows, scope=build.scope(), versions=build.versions(), generation_id="gen-synth-1"
+        rows, scope=build.scope(), versions=build.versions(), binding=_binding("t1r-1", "t1r-2")
     )
     second = run_batch_quality_pass(
-        rows, scope=build.scope(), versions=build.versions(), generation_id="gen-synth-1"
+        rows, scope=build.scope(), versions=build.versions(), binding=_binding("t1r-1", "t1r-2")
     )
     assert canonical_decision_bytes(first) == canonical_decision_bytes(second)
 
@@ -338,7 +359,7 @@ def test_the_whole_quality_plane_runs_with_networking_disabled(build, monkeypatc
         (_row(build),),
         scope=build.scope(),
         versions=build.versions(),
-        generation_id="gen-synth-1",
+        binding=_binding("t1r-1"),
     )
     assert result.row_count == 1
 
@@ -620,3 +641,51 @@ def test_every_pipeline_stage_is_byte_deterministic(build) -> None:
     second = _run()
     for left, right in zip(first, second):
         assert canonical_decision_bytes(left) == canonical_decision_bytes(right)
+
+
+# ---------------------------------------------------------------------------
+# B6 R1/R2 controls -- generation binding replaces caller admission
+# ---------------------------------------------------------------------------
+
+
+def test_a_foreign_generation_id_is_refused(build) -> None:
+    with pytest.raises(ValueError, match="bound to generation"):
+        run_batch_quality_pass(
+            (_row(build),),
+            scope=build.scope(),
+            versions=build.versions().model_copy(
+                update={"t1_generation": "gen-foreign-9"}
+            ),
+            binding=_binding("t1r-1"),
+        )
+
+
+def test_a_row_outside_the_bound_generation_is_refused(build) -> None:
+    with pytest.raises(ValueError, match="not members of generation"):
+        run_batch_quality_pass(
+            (_row(build, record_id="t1r-x"),),
+            scope=build.scope(),
+            versions=build.versions(),
+            binding=_binding("t1r-1"),
+        )
+
+
+def test_a_synthetic_pass_cannot_authorize_real_observations(build) -> None:
+    from crypto_sensor_fabric.quality.observation_health import BatchAuthority
+
+    result = run_batch_quality_pass(
+        (_row(build),),
+        scope=build.scope(),
+        versions=build.versions(),
+        binding=_binding("t1r-1"),
+    )
+    assert result.real_observation_authority is False
+    assert result.synthetic_generation is True
+    with pytest.raises(ValueError, match="operator-admitted"):
+        run_batch_quality_pass(
+            (_row(build),),
+            scope=build.scope(),
+            versions=build.versions(),
+            binding=_binding("t1r-1", synthetic=False),
+            authority=BatchAuthority.OPERATOR_ADMITTED,
+        )
