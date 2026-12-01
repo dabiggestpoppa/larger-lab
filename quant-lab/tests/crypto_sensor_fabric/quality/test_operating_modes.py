@@ -140,7 +140,26 @@ def test_a_failed_quorum_blocks_without_permission(build) -> None:
 
 
 def test_a_reduced_quorum_needs_the_explicit_permission(build) -> None:
-    quorum = _quorum(build, candidates=(_candidate(),))
+    # Two independent sources, three required: the quorum fails on INDEPENDENT
+    # sources alone, so this measures the reduced-quorum permission and not the
+    # single-source research-only law.
+    quorum = _quorum(
+        build,
+        candidates=(
+            _candidate(),
+            _candidate(
+                source_id="GATE_LIQ_2",
+                provider_id="GATE_FUTURES",
+                venue_id="GATE_FUTURES",
+                independence_group_id="gate-2",
+            ),
+        ),
+        minimum_eligible_sources=3,
+        minimum_independent_sources=3,
+        minimum_first_party_sources=1,
+    )
+    assert quorum.quorum_met is False
+    assert quorum.single_source_research_only is False
     decision = _decide(
         build,
         quality=_quality(build),
@@ -166,25 +185,73 @@ def test_incomplete_coverage_blocks_unless_partial_is_permitted(build) -> None:
 
 
 def test_lost_redundancy_degrades_rather_than_blocks(build) -> None:
+    # Two independent sources still stand, a third is excluded: this is real
+    # lost redundancy, distinct from the single-source research-only law.
     quorum = _quorum(
         build,
         candidates=(
             _candidate(),
             _candidate(
-                source_id="GATE_LIQ",
+                source_id="GATE_LIQ_2",
                 provider_id="GATE_FUTURES",
                 venue_id="GATE_FUTURES",
-                independence_group_id="gate",
+                independence_group_id="gate-2",
+            ),
+            _candidate(
+                source_id="GATE_LIQ_3",
+                provider_id="GATE_FUTURES_3",
+                venue_id="GATE_FUTURES_3",
+                independence_group_id="gate-3",
                 fresh=False,
             ),
         ),
-        minimum_eligible_sources=1,
-        minimum_independent_sources=1,
+        minimum_eligible_sources=2,
+        minimum_independent_sources=2,
         minimum_first_party_sources=1,
     )
     decision = _decide(build, quality=_quality(build), quorum=quorum)
     assert quorum.quorum_met is True
     assert decision.mode is OperatingMode.DEGRADED_REDUNDANT
+
+
+def test_a_single_independent_source_is_research_only(build) -> None:
+    quorum = _quorum(
+        build,
+        candidates=(_candidate(),),
+        minimum_eligible_sources=1,
+        minimum_independent_sources=1,
+        minimum_first_party_sources=1,
+    )
+    assert quorum.quorum_met is True
+    assert quorum.single_source_research_only is True
+    assert DecisionReason.R1_SINGLE_SOURCE_RESEARCH_ONLY in quorum.reason_codes
+    decision = _decide(
+        build,
+        quality=_quality(build),
+        quorum=quorum,
+        permissions=ContinuationPermissions(allow_research_only=True),
+    )
+    assert decision.mode is OperatingMode.RESEARCH_ONLY
+    assert DecisionReason.R1_SINGLE_SOURCE_RESEARCH_ONLY in decision.blockers
+
+
+def test_an_ambiguous_dependency_set_fails_the_quorum(build) -> None:
+    quorum = _quorum(
+        build,
+        candidates=(
+            _candidate(),
+            _candidate(
+                source_id="GATE_LIQ_2",
+                provider_id="GATE_FUTURES",
+                venue_id="GATE_FUTURES",
+                independence_group_id="gate-2",
+                ambiguous_lineage=True,
+            ),
+        ),
+    )
+    assert quorum.quorum_met is False
+    assert "INDEPENDENCE_RESOLVABLE" in quorum.unmet_dimensions
+    assert DecisionReason.DEPENDENCY_AMBIGUOUS in quorum.reason_codes
 
 
 def test_unusable_quality_never_degrades_gently(build) -> None:
@@ -248,3 +315,54 @@ def test_full_without_a_quorum_is_unrepresentable(build) -> None:
             coverage=build.coverage(),
             permissions=ContinuationPermissions(),
         )
+
+
+# ---------------------------------------------------------------------------
+# B6 R3 controls -- QUARANTINED is not a passing hard-gate state
+# ---------------------------------------------------------------------------
+
+
+def test_a_quarantined_axis_fails_its_hard_gate(build) -> None:
+    from crypto_sensor_fabric.quality.enums import HardGateState
+    from crypto_sensor_fabric.quality.scoring import (
+        QualityInputs,
+        QualityScoringPolicy,
+        _identity_gate,
+        _pit_gate,
+        _semantic_gate,
+        evaluate_quality,
+    )
+
+    def _inputs(dimension: str, state: QualityDimensionState) -> QualityInputs:
+        t1 = build.t1_quality().model_copy(update={dimension: state})
+        return QualityInputs(
+            t1_quality=t1,
+            semantic_class=SemanticEquivalence.EXACT_EQUIVALENT,
+            free_only_state=FreeOnlyState.PASS,
+            revision_state=RevisionState.STABLE,
+            freshness=FreshnessState.FRESH,
+            coverage=build.coverage(),
+            independence_units=2,
+            redundancy_class=RedundancyClass.R2_TWO_INDEPENDENT,
+        )
+
+    cases = (
+        ("replay_quality", _pit_gate),
+        ("time_quality", _pit_gate),
+        ("identity_quality", _identity_gate),
+        ("semantic_quality", _semantic_gate),
+    )
+    for dimension, gate in cases:
+        quarantined = _inputs(dimension, QualityDimensionState.QUARANTINED)
+        assert gate(quarantined).state is HardGateState.FAIL, dimension
+        # The same axis VERIFIED still passes: the repair is not a blanket fail.
+        verified = _inputs(dimension, QualityDimensionState.VERIFIED)
+        assert gate(verified).state is HardGateState.PASS, dimension
+
+    assessment = evaluate_quality(
+        _inputs("replay_quality", QualityDimensionState.QUARANTINED),
+        scope=build.scope(),
+        versions=build.versions(),
+        policy=QualityScoringPolicy(policy_version="sp-1"),
+    )
+    assert assessment.quality_status is QualityStatus.UNUSABLE

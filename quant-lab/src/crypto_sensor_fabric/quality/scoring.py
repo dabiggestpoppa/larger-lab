@@ -138,6 +138,38 @@ def _gate(gate: HardGate, state: HardGateState, detail: str) -> HardGateResult:
     return HardGateResult(gate=gate, state=state, detail=detail)
 
 
+#: B6 R3: a hard gate classifies a declared state EXHAUSTIVELY.  Only the
+#: passing states pass, UNKNOWN is not-evaluated, and every other declaration --
+#: including QUARANTINED and any member added later -- FAILS.  A predicate that
+#: lists only BLOCKED lets a quarantined axis be averaged away by its peers.
+_GATE_PASS_STATES = frozenset(
+    {
+        QualityDimensionState.VERIFIED,
+        QualityDimensionState.ACCEPTABLE_WITH_FLAGS,
+        QualityDimensionState.PARTIAL,
+    }
+)
+
+_GATE_SEVERITY = {
+    HardGateState.PASS: 0,
+    HardGateState.NOT_EVALUATED: 1,
+    HardGateState.FAIL: 2,
+}
+
+
+def _gate_outcome(state: QualityDimensionState) -> HardGateState:
+    """PASS / NOT_EVALUATED / FAIL, with FAIL as the open-ended default."""
+    if state in _GATE_PASS_STATES:
+        return HardGateState.PASS
+    if state is QualityDimensionState.UNKNOWN:
+        return HardGateState.NOT_EVALUATED
+    return HardGateState.FAIL
+
+
+def _worst(*states: HardGateState) -> HardGateState:
+    return max(states, key=_GATE_SEVERITY.__getitem__)
+
+
 def _access_gate(state: FreeOnlyState) -> HardGateResult:
     if state is FreeOnlyState.PASS:
         return _gate(HardGate.ACCESS, HardGateState.PASS, "free automated access verified")
@@ -170,13 +202,17 @@ def _integrity_gate(inputs: QualityInputs) -> HardGateResult:
 
 
 def _pit_gate(inputs: QualityInputs) -> HardGateResult:
-    replay = inputs.t1_quality.replay_quality
-    time = inputs.t1_quality.time_quality
-    if replay is QualityDimensionState.BLOCKED:
-        return _gate(HardGate.PIT_VALIDITY, HardGateState.FAIL, "replay blocked")
-    if time is QualityDimensionState.BLOCKED:
-        return _gate(HardGate.PIT_VALIDITY, HardGateState.FAIL, "time axis blocked")
-    if replay in _UNMEASURED or time in _UNMEASURED:
+    outcome = _worst(
+        _gate_outcome(inputs.t1_quality.replay_quality),
+        _gate_outcome(inputs.t1_quality.time_quality),
+    )
+    if outcome is HardGateState.FAIL:
+        return _gate(
+            HardGate.PIT_VALIDITY,
+            HardGateState.FAIL,
+            "replay or time axis failed its hard gate (blocked or quarantined)",
+        )
+    if outcome is HardGateState.NOT_EVALUATED:
         return _gate(
             HardGate.PIT_VALIDITY,
             HardGateState.NOT_EVALUATED,
@@ -187,11 +223,14 @@ def _pit_gate(inputs: QualityInputs) -> HardGateResult:
 
 def _identity_gate(inputs: QualityInputs) -> HardGateResult:
     state = inputs.t1_quality.identity_quality
-    if state is QualityDimensionState.BLOCKED:
+    outcome = _gate_outcome(state)
+    if outcome is HardGateState.FAIL:
         return _gate(
-            HardGate.IDENTITY_CONFIDENCE, HardGateState.FAIL, "identity unresolved"
+            HardGate.IDENTITY_CONFIDENCE,
+            HardGateState.FAIL,
+            f"identity {state.value}: not a pass",
         )
-    if state in _UNMEASURED:
+    if outcome is HardGateState.NOT_EVALUATED:
         return _gate(
             HardGate.IDENTITY_CONFIDENCE,
             HardGateState.NOT_EVALUATED,
@@ -210,11 +249,14 @@ def _semantic_gate(inputs: QualityInputs) -> HardGateResult:
             "semantics not comparable for this use",
         )
     state = inputs.t1_quality.semantic_quality
-    if state is QualityDimensionState.BLOCKED:
+    outcome = _gate_outcome(state)
+    if outcome is HardGateState.FAIL:
         return _gate(
-            HardGate.SEMANTIC_CONFIDENCE, HardGateState.FAIL, "semantic checks blocked"
+            HardGate.SEMANTIC_CONFIDENCE,
+            HardGateState.FAIL,
+            f"semantic {state.value}: not a pass",
         )
-    if state in _UNMEASURED:
+    if outcome is HardGateState.NOT_EVALUATED:
         return _gate(
             HardGate.SEMANTIC_CONFIDENCE,
             HardGateState.NOT_EVALUATED,
