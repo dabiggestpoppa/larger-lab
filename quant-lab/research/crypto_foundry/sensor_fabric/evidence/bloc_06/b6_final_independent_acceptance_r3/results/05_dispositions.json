@@ -1,0 +1,98 @@
+{
+  "mission": "SENSOR-B6-MATERIAL-FINDINGS-CLOSURE-R3",
+  "measured_at_utc": "2026-12-01T00:34:19Z",
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "requested_disposition": "B6_FINAL_INDEPENDENT_BOUNDED_IMPLEMENTATION_ACCEPTANCE",
+  "reported_disposition": "WITHHELD",
+  "state": "BLOCKED_ON_UNPUBLISHED_REPAIR_CANDIDATE",
+  "pins": {
+    "authoritative_start": "9f6544822e481212a4e0cf46809874818cd97239",
+    "governance_candidate": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e",
+    "production_publication": "f937a7e4ea2eaf87fe2f20874024ea06bdd24ad6",
+    "scoped_authority": "c9a91470232f3a44c9497da06bd982a1225bce15",
+    "bloc5_base": "15dbd38a00020ccfa0423bfe515650b42d350860",
+    "repair_candidate": null
+  },
+  "tasks": {
+    "governance_acceptance": {
+      "state": "ACCEPTED",
+      "checks_passed": 31,
+      "checks_total": 32,
+      "limitations": ["original_junit_retained"],
+      "reconciliation": {
+        "collected": 5787,
+        "executed": 5787,
+        "passed": 5776,
+        "failed": 0,
+        "errored": 0,
+        "skipped": 11,
+        "missing": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "digest": "02046d972bce08a908d7245f4bab65040d97c7eef95c643d7924a2a479024653"
+      },
+      "amendment": {
+        "changed_files": 14,
+        "src_changes": ["quant-lab/src/crypto_sensor_fabric/quality/scope.py"],
+        "granted_paths": 62,
+        "grant_equals_git_added": true,
+        "globs": 0,
+        "trailing_slash_entries": 0,
+        "approval_manifest_empty": true
+      },
+      "executable_controls": {"passed": 361, "failed": 0, "environment": "clean checkout of the publication"},
+      "guard_baseline": {"entries": 599, "matched": 598, "drifted": ["quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/BLOC_06_VALIDATION.md"]}
+    },
+    "material_repairs": {
+      "state": "NOT_MEASURED",
+      "reason": "no repair candidate published on any remote head, PR ref, local branch or unreachable object",
+      "counterexamples_executed": 100,
+      "counterexample_profile": {"AGREE": 76, "AGREE_DIFFERENT_ERROR_TYPE": 4, "AGREE_DIAGNOSED_INTERFACE": 1, "DISAGREE": 11, "DISAGREE_DIAGNOSED_INTERFACE": 3, "UNSUPPORTED_INTERFACE": 4, "FROZEN_CONTRACT_LIMITATION": 1},
+      "material": {
+        "I16-03": "DISAGREE",
+        "I16-04": "DISAGREE",
+        "I11-02": "DISAGREE",
+        "I09-03": "DISAGREE",
+        "I04-03": "DISAGREE",
+        "I13-08": "DISAGREE"
+      },
+      "adjacent_debt": {
+        "I07-01": "DISAGREE_DIAGNOSED_INTERFACE",
+        "I07-04": "DISAGREE",
+        "I19-01": "DISAGREE"
+      }
+    },
+    "final_canonical": {
+      "state": "NOT_MEASURED",
+      "reason": "no repaired candidate and no final full-regression bundle",
+      "governance_bundle": "C:/tmp/b6-canonical/gov-r1/retained",
+      "governance_green_transferable": false
+    },
+    "bounded_implementation_acceptance": {
+      "state": "NOT_GRANTED",
+      "reason": "the mission condition requires the actual repaired candidate to satisfy the targeted controls and the anchored canonical verification; neither input exists",
+      "grant_conditions": [
+        "publish the six repairs on a named branch with per-repair commit ids",
+        "material rows read AGREE and adjacent positives stay AGREE, with I16-04 adapted to an authority object",
+        "publish the final canonical bundle with zero failures, no missing/extra nodes, verified restoration and a retained JUnit"
+      ]
+    }
+  },
+  "findings": {
+    "open_implementation_defects": ["I16-03", "I16-04", "I11-02", "I09-03", "I04-03", "I13-08"],
+    "bounded_debt": ["I07-01", "I07-04", "I05-02", "I08-02", "I08-03", "I19-01", "I02-01", "I02-02", "I02-04"],
+    "governance_evidence": [
+      "original JUnit not retained; declared digest and case count not recomputable",
+      "published validation report is not the byte sequence measured during the run",
+      "grant miscounted in publications (61 in the report, 74 in R2, 62 measured)"
+    ],
+    "packaging_consequence": "the exact-file grant is closed at the checkpoint; later evidence or tooling under the governed roots requires a manifest and binding-audit re-pin before a canonical run can be green",
+    "real_data": "unchanged from c9a914702: 0 admitted fields, 0 signed authorities, 2 replay-bindable record kinds"
+  },
+  "non_claims": [
+    "no reference-oracle row counted as production agreement",
+    "no real-data authority created, implied or requested",
+    "no production modification, manifest activation, merge or Bloc 7 advancement",
+    "no organizational independence"
+  ]
+}

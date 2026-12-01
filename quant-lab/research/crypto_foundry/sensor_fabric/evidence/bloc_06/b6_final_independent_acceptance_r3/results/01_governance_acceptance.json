@@ -1,0 +1,506 @@
+{
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 1 - governance acceptance",
+  "pins": {
+    "authoritative_start": "9f6544822e481212a4e0cf46809874818cd97239",
+    "amendment": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e",
+    "publication": "f937a7e4ea2eaf87fe2f20874024ea06bdd24ad6",
+    "bloc5_base": "15dbd38a00020ccfa0423bfe515650b42d350860"
+  },
+  "checks": [
+    {
+      "check": "amendment_is_ancestor_of_publication",
+      "status": "PASS",
+      "detail": {
+        "amendment": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e",
+        "publication": "f937a7e4ea2eaf87fe2f20874024ea06bdd24ad6"
+      }
+    },
+    {
+      "check": "publication_sits_on_the_tested_candidate",
+      "status": "PASS",
+      "detail": {
+        "parent": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e"
+      }
+    },
+    {
+      "check": "authoritative_start_and_publication_share_a_base",
+      "status": "PASS",
+      "detail": {
+        "start": "9f6544822e481212a4e0cf46809874818cd97239",
+        "publication": "f937a7e4ea2eaf87fe2f20874024ea06bdd24ad6",
+        "merge_base": "bc53ada805b8309e6aaf4d31684afb27a2b0e370",
+        "start_is_ancestor": false,
+        "note": "the starting audit is on a sibling lane, not an ancestor of the production publication"
+      }
+    },
+    {
+      "check": "retained_bundle_hashes_verify",
+      "status": "PASS",
+      "detail": {
+        "collection.json": true,
+        "partition_0.json": true,
+        "results_0.jsonl": true,
+        "guard_baseline.json": true,
+        "evidence.json": true,
+        "universe.json": true
+      }
+    },
+    {
+      "check": "collected_is_5787",
+      "status": "PASS",
+      "detail": 5787
+    },
+    {
+      "check": "executed_is_5787",
+      "status": "PASS",
+      "detail": 5787
+    },
+    {
+      "check": "passed_is_5776",
+      "status": "PASS",
+      "detail": 5776
+    },
+    {
+      "check": "failed_and_errored_are_zero",
+      "status": "PASS",
+      "detail": {
+        "collected": 5787,
+        "executed": 5787,
+        "passed": 5776,
+        "failed": 0,
+        "errored": 0,
+        "skipped": 11,
+        "missing": [],
+        "missing_count": 0,
+        "extra": [],
+        "extra_count": 0,
+        "duplicate_collection": 0,
+        "duplicate_executions": 0,
+        "digest_recomputed": "02046d972bce08a908d7245f4bab65040d97c7eef95c643d7924a2a479024653",
+        "digest_matches": true,
+        "partition_intent_equals_collection": true,
+        "executed_declared_equals_stream": true,
+        "outcomes_map_equals_stream": true,
+        "stream_phases": {
+          "setup": 5787,
+          "call": 5785,
+          "teardown": 5787
+        },
+        "sentinel": [
+          {
+            "record_type": "session_end",
+            "reports": 17359,
+            "nodes": 5787,
+            "exitstatus": 0
+          }
+        ],
+        "records": 17360,
+        "record_count_declared": 17359
+      }
+    },
+    {
+      "check": "skipped_is_eleven",
+      "status": "PASS",
+      "detail": 11
+    },
+    {
+      "check": "no_missing_nodes",
+      "status": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "no_extra_nodes",
+      "status": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "no_duplicate_collection",
+      "status": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "no_duplicate_execution",
+      "status": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "collection_digest_recomputed",
+      "status": "PASS",
+      "detail": "02046d972bce08a908d7245f4bab65040d97c7eef95c643d7924a2a479024653"
+    },
+    {
+      "check": "partition_intent_equals_collection",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "declared_executed_equals_stream",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "recorded_outcomes_equal_recomputed",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "recorded_counts_equal_recomputed",
+      "status": "PASS",
+      "detail": {
+        "passed": 5776,
+        "failed": 0,
+        "errored": 0,
+        "skipped": 11
+      }
+    },
+    {
+      "check": "record_count_matches_sentinel",
+      "status": "PASS",
+      "detail": {
+        "declared": 17359,
+        "stream": 17360
+      }
+    },
+    {
+      "check": "verdict_is_anchored_complete_green",
+      "status": "PASS",
+      "detail": "COMPLETE"
+    },
+    {
+      "check": "run_commit_is_the_tested_candidate",
+      "status": "PASS",
+      "detail": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e"
+    },
+    {
+      "check": "worktree_clean_after_run",
+      "status": "PASS",
+      "detail": {
+        "clean_after": true,
+        "dirty_paths": [],
+        "untracked_added": []
+      }
+    },
+    {
+      "check": "guard_baseline_matches_tracked_tree_except_report",
+      "status": "PASS",
+      "detail": {
+        "entries": 599,
+        "matched": 598,
+        "mismatch": [
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/BLOC_06_VALIDATION.md"
+        ],
+        "published_but_absent_from_run_commit": true
+      }
+    },
+    {
+      "check": "restored_paths_are_guarded",
+      "status": "PASS",
+      "detail": {
+        "restored": 11,
+        "unguarded": []
+      }
+    },
+    {
+      "check": "restoration_declared_verified",
+      "status": "PASS",
+      "detail": {
+        "attempted": true,
+        "verified": true,
+        "paths": [
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_ATOMIC_ORDER.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I03R1_NAMESPACE_DURABILITY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_POINTER_SCHEMA.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R1_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04R2_USABLE_PROVENANCE_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_CATALOG_SCHEMAS.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I04_MANIFEST_CONCURRENCY.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15R1_TOCTOU_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_MANIFEST_SCAN_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_RESOURCE_BOUNDS_MATRIX.json",
+          "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I15_SECRET_SAFETY_MATRIX.json"
+        ],
+        "failed": []
+      }
+    },
+    {
+      "check": "original_junit_retained",
+      "status": "LIMITATION",
+      "detail": {
+        "declared_sha256": "a6c07909d09b1c012e7371ad6b38d1c71be0f74145734fb904ccfef68b3f98b7",
+        "declared_bytes": 1005986,
+        "declared_cases": 5787,
+        "note": "JUnit is declared by the bundle but absent from the retained set; its digest and case count cannot be recomputed"
+      }
+    },
+    {
+      "check": "amendment_changed_fourteen_files",
+      "status": "PASS",
+      "detail": 14
+    },
+    {
+      "check": "only_scope_py_changed_in_src",
+      "status": "PASS",
+      "detail": [
+        "quant-lab/src/crypto_sensor_fabric/quality/scope.py"
+      ]
+    },
+    {
+      "check": "manifest_is_exact_file_only",
+      "status": "PASS",
+      "detail": {
+        "trailing_slash": [],
+        "globs": []
+      }
+    },
+    {
+      "check": "manifest_equals_git_added_paths",
+      "status": "PASS",
+      "detail": {
+        "manifest": 62,
+        "git_added": 62,
+        "manifest_only": "set()",
+        "git_only": "set()"
+      }
+    },
+    {
+      "check": "approval_manifest_still_empty",
+      "status": "PASS",
+      "detail": {
+        "artifacts": {},
+        "authority_id": "B5_I09P2A_EMPTY_TRUST_ROOT_V1"
+      }
+    },
+    {
+      "check": "manifest_carries_no_decision_logic",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "passed": 31,
+  "failed": [
+    "original_junit_retained"
+  ],
+  "reconciliation": {
+    "collected": 5787,
+    "executed": 5787,
+    "passed": 5776,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 11,
+    "missing": [],
+    "missing_count": 0,
+    "extra": [],
+    "extra_count": 0,
+    "duplicate_collection": 0,
+    "duplicate_executions": 0,
+    "digest_recomputed": "02046d972bce08a908d7245f4bab65040d97c7eef95c643d7924a2a479024653",
+    "digest_matches": true,
+    "partition_intent_equals_collection": true,
+    "executed_declared_equals_stream": true,
+    "outcomes_map_equals_stream": true,
+    "stream_phases": {
+      "setup": 5787,
+      "call": 5785,
+      "teardown": 5787
+    },
+    "sentinel": [
+      {
+        "record_type": "session_end",
+        "reports": 17359,
+        "nodes": 5787,
+        "exitstatus": 0
+      }
+    ],
+    "records": 17360,
+    "record_count_declared": 17359
+  },
+  "bundle_verdict": {
+    "disposition": "COMPLETE",
+    "assurance": "ANCHORED_COMPLETE",
+    "test_outcome": "GREEN",
+    "reasons": [],
+    "missing_nodes": [],
+    "missing_count": 0,
+    "extra_nodes": [],
+    "extra_count": 0,
+    "counts": {
+      "passed": 5776,
+      "failed": 0,
+      "errored": 0,
+      "skipped": 11
+    },
+    "reconciliation": {
+      "recomputed_counts": {
+        "passed": 5776,
+        "failed": 0,
+        "errored": 0,
+        "skipped": 11
+      },
+      "recorded_anchor_checked": true,
+      "anchored": true
+    }
+  },
+  "amendment": {
+    "changed_files": [
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_04/BLOC_04_I11R2_GOVERNANCE_BINDING_AUDIT.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_replay_safety_validation.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_semantic_validation.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/bloc_05_time_validation.json",
+      "quant-lab/research/crypto_foundry/sensor_fabric/scripts/b5_i06_replay_safety.py",
+      "quant-lab/research/crypto_foundry/sensor_fabric/scripts/b5_i09_semantics.py",
+      "quant-lab/src/crypto_sensor_fabric/quality/scope.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_i06_replay_safety/test_b5_i06_replay_safety.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i05_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i09_semantics.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i10_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/normalization/test_b5_i11_scope_audit.py",
+      "quant-lab/tests/crypto_sensor_fabric/quality/test_b6_scope_admission_controls.py"
+    ],
+    "changed_count": 14,
+    "src_changed": [
+      "quant-lab/src/crypto_sensor_fabric/quality/scope.py"
+    ],
+    "manifest_entries": [
+      "config/crypto_sensor_fabric/comparability_policy.yaml",
+      "config/crypto_sensor_fabric/failover_routes.yaml",
+      "config/crypto_sensor_fabric/quality_policy.yaml",
+      "config/crypto_sensor_fabric/quorum_policy.yaml",
+      "config/crypto_sensor_fabric/recovery_policy.yaml",
+      "config/crypto_sensor_fabric/redundancy_policy.yaml",
+      "config/crypto_sensor_fabric/source_dependencies.yaml",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/BLOC_06_VALIDATION.md",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/T2_eligibility_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/blocked_windows.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/degraded_windows.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/dependency_graph_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/disagreement_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/failover_scenarios.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/provider_health_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/quorum_matrix.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/sensor_health_summary.csv",
+      "src/crypto_sensor_fabric/quality/__init__.py",
+      "src/crypto_sensor_fabric/quality/comparability.py",
+      "src/crypto_sensor_fabric/quality/dependencies.py",
+      "src/crypto_sensor_fabric/quality/disagreement.py",
+      "src/crypto_sensor_fabric/quality/enums.py",
+      "src/crypto_sensor_fabric/quality/evidence.py",
+      "src/crypto_sensor_fabric/quality/expectations.py",
+      "src/crypto_sensor_fabric/quality/failover.py",
+      "src/crypto_sensor_fabric/quality/feed_health.py",
+      "src/crypto_sensor_fabric/quality/freshness.py",
+      "src/crypto_sensor_fabric/quality/gap_detection.py",
+      "src/crypto_sensor_fabric/quality/models.py",
+      "src/crypto_sensor_fabric/quality/observation_health.py",
+      "src/crypto_sensor_fabric/quality/operating_mode.py",
+      "src/crypto_sensor_fabric/quality/policy.py",
+      "src/crypto_sensor_fabric/quality/provider_health.py",
+      "src/crypto_sensor_fabric/quality/quarantine.py",
+      "src/crypto_sensor_fabric/quality/quorum.py",
+      "src/crypto_sensor_fabric/quality/reconciliation.py",
+      "src/crypto_sensor_fabric/quality/recovery.py",
+      "src/crypto_sensor_fabric/quality/routing.py",
+      "src/crypto_sensor_fabric/quality/scope.py",
+      "src/crypto_sensor_fabric/quality/scoring.py",
+      "tests/crypto_sensor_fabric/quality/conftest.py",
+      "tests/crypto_sensor_fabric/quality/generate_evidence.py",
+      "tests/crypto_sensor_fabric/quality/test_b6_scope_admission_controls.py",
+      "tests/crypto_sensor_fabric/quality/test_comparability.py",
+      "tests/crypto_sensor_fabric/quality/test_dependencies.py",
+      "tests/crypto_sensor_fabric/quality/test_disagreement.py",
+      "tests/crypto_sensor_fabric/quality/test_end_to_end_quality.py",
+      "tests/crypto_sensor_fabric/quality/test_failover.py",
+      "tests/crypto_sensor_fabric/quality/test_feed_health.py",
+      "tests/crypto_sensor_fabric/quality/test_freshness.py",
+      "tests/crypto_sensor_fabric/quality/test_gap_detection.py",
+      "tests/crypto_sensor_fabric/quality/test_models.py",
+      "tests/crypto_sensor_fabric/quality/test_observation_health.py",
+      "tests/crypto_sensor_fabric/quality/test_operating_modes.py",
+      "tests/crypto_sensor_fabric/quality/test_provider_health.py",
+      "tests/crypto_sensor_fabric/quality/test_quality_lineage.py",
+      "tests/crypto_sensor_fabric/quality/test_quarantine.py",
+      "tests/crypto_sensor_fabric/quality/test_quorum.py",
+      "tests/crypto_sensor_fabric/quality/test_reconciliation.py",
+      "tests/crypto_sensor_fabric/quality/test_recovery.py",
+      "tests/crypto_sensor_fabric/quality/test_routing.py",
+      "tests/crypto_sensor_fabric/quality/test_scoring.py"
+    ],
+    "manifest_count": 62,
+    "added_since_base": [
+      "config/crypto_sensor_fabric/comparability_policy.yaml",
+      "config/crypto_sensor_fabric/failover_routes.yaml",
+      "config/crypto_sensor_fabric/quality_policy.yaml",
+      "config/crypto_sensor_fabric/quorum_policy.yaml",
+      "config/crypto_sensor_fabric/recovery_policy.yaml",
+      "config/crypto_sensor_fabric/redundancy_policy.yaml",
+      "config/crypto_sensor_fabric/source_dependencies.yaml",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/BLOC_06_VALIDATION.md",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/T2_eligibility_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/blocked_windows.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/degraded_windows.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/dependency_graph_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/disagreement_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/failover_scenarios.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/provider_health_summary.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/quorum_matrix.csv",
+      "research/crypto_foundry/sensor_fabric/evidence/bloc_06/sensor_health_summary.csv",
+      "src/crypto_sensor_fabric/quality/__init__.py",
+      "src/crypto_sensor_fabric/quality/comparability.py",
+      "src/crypto_sensor_fabric/quality/dependencies.py",
+      "src/crypto_sensor_fabric/quality/disagreement.py",
+      "src/crypto_sensor_fabric/quality/enums.py",
+      "src/crypto_sensor_fabric/quality/evidence.py",
+      "src/crypto_sensor_fabric/quality/expectations.py",
+      "src/crypto_sensor_fabric/quality/failover.py",
+      "src/crypto_sensor_fabric/quality/feed_health.py",
+      "src/crypto_sensor_fabric/quality/freshness.py",
+      "src/crypto_sensor_fabric/quality/gap_detection.py",
+      "src/crypto_sensor_fabric/quality/models.py",
+      "src/crypto_sensor_fabric/quality/observation_health.py",
+      "src/crypto_sensor_fabric/quality/operating_mode.py",
+      "src/crypto_sensor_fabric/quality/policy.py",
+      "src/crypto_sensor_fabric/quality/provider_health.py",
+      "src/crypto_sensor_fabric/quality/quarantine.py",
+      "src/crypto_sensor_fabric/quality/quorum.py",
+      "src/crypto_sensor_fabric/quality/reconciliation.py",
+      "src/crypto_sensor_fabric/quality/recovery.py",
+      "src/crypto_sensor_fabric/quality/routing.py",
+      "src/crypto_sensor_fabric/quality/scope.py",
+      "src/crypto_sensor_fabric/quality/scoring.py",
+      "tests/crypto_sensor_fabric/quality/conftest.py",
+      "tests/crypto_sensor_fabric/quality/generate_evidence.py",
+      "tests/crypto_sensor_fabric/quality/test_b6_scope_admission_controls.py",
+      "tests/crypto_sensor_fabric/quality/test_comparability.py",
+      "tests/crypto_sensor_fabric/quality/test_dependencies.py",
+      "tests/crypto_sensor_fabric/quality/test_disagreement.py",
+      "tests/crypto_sensor_fabric/quality/test_end_to_end_quality.py",
+      "tests/crypto_sensor_fabric/quality/test_failover.py",
+      "tests/crypto_sensor_fabric/quality/test_feed_health.py",
+      "tests/crypto_sensor_fabric/quality/test_freshness.py",
+      "tests/crypto_sensor_fabric/quality/test_gap_detection.py",
+      "tests/crypto_sensor_fabric/quality/test_models.py",
+      "tests/crypto_sensor_fabric/quality/test_observation_health.py",
+      "tests/crypto_sensor_fabric/quality/test_operating_modes.py",
+      "tests/crypto_sensor_fabric/quality/test_provider_health.py",
+      "tests/crypto_sensor_fabric/quality/test_quality_lineage.py",
+      "tests/crypto_sensor_fabric/quality/test_quarantine.py",
+      "tests/crypto_sensor_fabric/quality/test_quorum.py",
+      "tests/crypto_sensor_fabric/quality/test_reconciliation.py",
+      "tests/crypto_sensor_fabric/quality/test_recovery.py",
+      "tests/crypto_sensor_fabric/quality/test_routing.py",
+      "tests/crypto_sensor_fabric/quality/test_scoring.py"
+    ],
+    "added_since_base_count": 62,
+    "manifest_equals_added": true,
+    "only_manifest_grants": "set()",
+    "only_added_ungranted": "set()",
+    "scope_module_path": "src/crypto_sensor_fabric/quality/scope.py",
+    "trailing_slash_entries": [],
+    "glob_entries": []
+  },
+  "limitations": [
+    "The original JUnit artifact is not in the retained set: the bundle records junit_sha256/junit_bytes/junit_case_count but the bytes were not shipped, so the JUnit-versus-stream cross-check is NOT recomputable here.",
+    "The guard baseline and the restoration list are retained; restoration is verified against that baseline, not by observing the run."
+  ]
+}

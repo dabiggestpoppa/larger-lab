@@ -1,0 +1,29 @@
+{
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 3 - final canonical reconciliation",
+  "state": "NOT_MEASURED",
+  "reason": "No repaired candidate and no final full-regression bundle were published. The only anchored canonical bundle in existence is gov-r1, executed at the governance-tested candidate 1324c8514 before any repair.",
+  "inputs_expected": {
+    "repaired_candidate": null,
+    "final_bundle": null,
+    "final_junit": null,
+    "final_run_log": null
+  },
+  "reconciled_elsewhere": {
+    "bundle": "C:/tmp/b6-canonical/gov-r1/retained",
+    "candidate": "1324c8514b69d8db09c7d3c32da70e099ea3ac4e",
+    "result": "5,787 collected = 5,787 executed; 5,776 passed, 0 failed, 0 errored, 11 skipped; 0 missing/extra/duplicates; digest 02046d97... recomputed; restoration verified over 11 guarded paths",
+    "reference": "results/01_governance_acceptance.json"
+  },
+  "transferable_to_a_repaired_tree": false,
+  "transfer_reason": "A repair changes source and test bytes; the universe and the outcome set must be recollected and re-executed at the repaired commit.",
+  "probe": "probes/probe_canonical_final.py",
+  "checks_required": [
+    "collected = executed with zero missing, extra and duplicate nodes",
+    "zero failed and zero errored outcomes, every skip explained",
+    "recorded counts and collection digest recompute from the retained bytes",
+    "guard baseline matches the audited tree, or every mismatch is named",
+    "restoration verified and every restored path guarded",
+    "JUnit retained and agreeing with the stream, or its absence carried as a limitation"
+  ]
+}
