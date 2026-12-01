@@ -1,0 +1,23 @@
+B6 R3 — SHA256 inventory
+Candidate: 63c6355c4462813a720221ea1bf0e9fbb3490bf6
+Run id:    b6-repair-r3-final3
+
+Canonical bundle (quant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_05/canonical_runs/b6-repair-r3-final3/):
+07f0cd8c8719f0500d145afcc7c18fba3338937e81f35699aecc0ad358e8f052  collection.json
+d86cc7dda8e251d31d8c5db28c511c29bdaba953513e50eda510bd90db41e9a7  partition_0.json
+12aa441f945d65c844ba901fa32f06420752a47d1294e51253dc8493f347c2a5  results_0.jsonl
+6315ace903a8eb164c0ae51c78aac3f415eabc5d1947a69cebe7f495e761c7da  guard_baseline.json
+8534e13e6a06789b9fd27273df2b1e3589e99cdb46a45c4a0dc7f02fe17e7430  evidence.json
+0f332d6c26eda2fe4646d6c10a550ee861e0b474814783c1d957da326f218c5a  junit_0.xml
+
+Universe anchor:
+count  5800
+digest 7a19ecb7387aada4786eea802642139b098521060e2955fdaf5f8e923d6d046f
+
+Repair commits (oldest first):
+f0cb3442e61fee50ecd0c14b6a3ebe435d674a7a  R3
+df6deed1aaec33a0958fa5aefc3183f41902059e  R4
+07cd23bfa136b40bdd70c96a8e40832da71d64fe  R5
+d64f302a5f27bbf37891a81987d09a3dbcd72a30  R6
+e7bc01721351c9a2249814d55067e8371fd0fbe6  R1/R2
+63c6355c4462813a720221ea1bf0e9fbb3490bf6  adjacent bounded corrections (frozen candidate)
