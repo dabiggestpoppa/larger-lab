@@ -39,6 +39,7 @@ from .models import (
     SelectedSource,
     SourceCandidate,
 )
+from .operating_mode import weaker_mode
 from .quorum import source_exclusion
 from pydantic import Field
 
@@ -162,8 +163,14 @@ def select_sources(
     permissions: ContinuationPermissions,
     scope: DecisionScope,
     versions: DecisionVersions,
+    authoritative_mode: OperatingMode | None = None,
 ) -> RoutingDecision:
-    """Select the eligible source set for one route, with reasons for every refusal."""
+    """Select the eligible source set for one route, with reasons for every refusal.
+
+    ``authoritative_mode`` is the I12 decision this route serves.  When given, the
+    routing mode is capped by it, so routing can never state a stronger mode than
+    the authoritative decision produced (B6 I13-08).
+    """
     route = route_for(request, table)
 
     downgrade_available = (
@@ -193,7 +200,11 @@ def select_sources(
                 )
                 for candidate in candidates
             ),
-            mode=OperatingMode.DATA_BLOCKED,
+            mode=(
+                weaker_mode(OperatingMode.DATA_BLOCKED, authoritative_mode)
+                if authoritative_mode is not None
+                else OperatingMode.DATA_BLOCKED
+            ),
             claim=ScopeClaim.VENUE_LOCAL_VALID,
             venue_ids=(),
             reason_codes=(
@@ -234,15 +245,42 @@ def select_sources(
     elif downgrade_allowed:
         mode = OperatingMode.DEGRADED_PARTIAL
         reasons.append(DecisionReason.GRANULARITY_DOWNGRADE_USED)
-    elif any(source.role is not RouteRole.PREFERRED for source in selected):
-        mode = OperatingMode.DEGRADED_REDUNDANT
-        reasons.append(DecisionReason.PARTIAL_COVERAGE)
-    elif len({source.independence_group_id for source in selected}) < route.minimum_independent_sources:
-        mode = OperatingMode.DEGRADED_REDUNDANT
-        reasons.append(DecisionReason.COVERAGE_INCOMPLETE)
     else:
-        mode = OperatingMode.FULL
-        reasons.append(DecisionReason.QUORUM_MET)
+        # B6 I13-08: a healthy configured fallback is REDUNDANCY, not
+        # degradation.  Only an ACTIVATED fallback -- one selected because the
+        # preferred set could not cover the route -- lowers the mode.
+        preferred_selected = [
+            source for source in selected if source.role is RouteRole.PREFERRED
+        ]
+        preferred_groups = {
+            source.independence_group_id for source in preferred_selected
+        }
+        fallback_activated = bool(selected) and (
+            len(preferred_selected) < len(route.preferred_sources)
+            or len(preferred_groups) < route.minimum_independent_sources
+        )
+        standby = [
+            source for source in selected if source.role is not RouteRole.PREFERRED
+        ]
+        if fallback_activated:
+            mode = OperatingMode.DEGRADED_REDUNDANT
+            reasons.append(DecisionReason.PARTIAL_COVERAGE)
+        elif (
+            len({source.independence_group_id for source in selected})
+            < route.minimum_independent_sources
+        ):
+            mode = OperatingMode.DEGRADED_REDUNDANT
+            reasons.append(DecisionReason.COVERAGE_INCOMPLETE)
+        else:
+            mode = OperatingMode.FULL
+            reasons.append(DecisionReason.QUORUM_MET)
+            if standby:
+                reasons.append(DecisionReason.STANDBY_REDUNDANCY_AVAILABLE)
+
+    # Bind the routing mode to the authoritative I12 decision: routing may hold
+    # a mode down, never raise it above the decision it is serving.
+    if authoritative_mode is not None:
+        mode = weaker_mode(mode, authoritative_mode)
 
     venues = tuple(dict.fromkeys(source.venue_id for source in selected))
     claim = (

@@ -200,3 +200,44 @@ def test_preferred_and_fallback_overlap_is_refused_by_the_route_model() -> None:
 
     with pytest.raises(ValidationError):
         _route(fallback_sources=("KRAKEN_LIQ",))
+
+
+# ---------------------------------------------------------------------------
+# B6 R6 controls -- redundancy is not degradation; routing obeys the ceiling
+# ---------------------------------------------------------------------------
+
+
+def _redundant_set():
+    return (
+        _candidate(),
+        _candidate(
+            source_id="GATE_LIQ",
+            provider_id="GATE_FUTURES",
+            venue_id="GATE_FUTURES",
+            independence_group_id="gate",
+        ),
+        _candidate(
+            source_id="BYBIT_LIQ",
+            provider_id="BYBIT_FUTURES",
+            venue_id="BYBIT_FUTURES",
+            independence_group_id="bybit",
+        ),
+    )
+
+
+def test_a_healthy_configured_fallback_is_redundancy_not_degradation(build) -> None:
+    from crypto_sensor_fabric.quality.enums import DecisionReason
+
+    decision = _select(build, _redundant_set())
+    assert decision.mode is OperatingMode.FULL
+    assert DecisionReason.PARTIAL_COVERAGE not in decision.reason_codes
+    assert DecisionReason.STANDBY_REDUNDANCY_AVAILABLE in decision.reason_codes
+
+
+def test_routing_cannot_exceed_the_authoritative_mode(build) -> None:
+    decision = _select(
+        build,
+        _redundant_set(),
+        authoritative_mode=OperatingMode.RESEARCH_ONLY,
+    )
+    assert decision.mode is OperatingMode.RESEARCH_ONLY
