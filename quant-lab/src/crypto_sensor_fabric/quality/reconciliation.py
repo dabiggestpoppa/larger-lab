@@ -140,24 +140,40 @@ def reconcile(
 ) -> tuple[CrossProviderReconciliation, T2Eligibility]:
     """Reconcile one window and emit eligibility for Bloc 9.
 
-    Every exclusion comes from the observation's own declared
-    ``exclusion_reason``; reconciliation never removes a comparable observation
-    because peers disagree with it.
+    Every exclusion is either the observation's own declared ``exclusion_reason``
+    or the semantic class the candidate itself reports (B6 R4): a
+    ``NOT_COMPARABLE`` observation leaves the eligible set even when the caller
+    declared no exclusion, because eligibility is what downstream consumers
+    read.  Reconciliation still never removes a comparable observation because
+    peers disagree with it.
     """
     eligible = tuple(
         observation
         for observation in observations
         if observation.exclusion_reason is None
+        and observation.semantic_class is not SemanticEquivalence.NOT_COMPARABLE
     )
     excluded = tuple(
         ExcludedSource(
             source_id=observation.source_id,
             provider_id=observation.provider_id,
-            reason=observation.exclusion_reason,
-            detail=f"excluded by {observation.exclusion_reason.value}",
+            reason=(
+                observation.exclusion_reason
+                if observation.exclusion_reason is not None
+                else ExclusionReason.SEMANTIC_INSUFFICIENT
+            ),
+            detail=(
+                f"excluded by {observation.exclusion_reason.value}"
+                if observation.exclusion_reason is not None
+                else (
+                    "excluded because the observation is NOT_COMPARABLE; the "
+                    "semantic class, not a caller flag, removes it"
+                )
+            ),
         )
         for observation in observations
         if observation.exclusion_reason is not None
+        or observation.semantic_class is SemanticEquivalence.NOT_COMPARABLE
     )
     groups: list[str] = []
     for observation in eligible:

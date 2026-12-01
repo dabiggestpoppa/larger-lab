@@ -199,3 +199,29 @@ def test_a_data_blocked_mode_cannot_carry_operations(build) -> None:
             reconciliation_state=ReconciliationState.ALIGNED,
             allowed_operations=(T2Operation.VENUE_LOCAL_FEATURES,),
         )
+
+
+# ---------------------------------------------------------------------------
+# B6 R4 control -- NOT_COMPARABLE leaves the eligible set
+# ---------------------------------------------------------------------------
+
+
+def test_a_not_comparable_observation_leaves_the_eligible_set(build) -> None:
+    observations = (
+        _ref(),
+        _ref(
+            observation_id="obs-gate",
+            source_id="GATE_LIQ",
+            provider_id="GATE_FUTURES",
+            venue_id="GATE_FUTURES",
+            independence_group_id="gate",
+            semantic_class=SemanticEquivalence.NOT_COMPARABLE,
+        ),
+    )
+    reconciliation, eligibility = _reconcile(build, observations)
+    assert reconciliation.eligible_observation_ids == ("obs-kraken",)
+    assert reconciliation.reconciliation_state is ReconciliationState.SEMANTIC_MISMATCH
+    assert any(
+        excluded.source_id == "GATE_LIQ" for excluded in reconciliation.excluded_observations
+    )
+    assert eligibility.allowed_operations == ()
