@@ -1,0 +1,419 @@
+{
+  "schema": "aq03.t3.preregistered-protocol.v1",
+  "date": "2026-12-03",
+  "status": "FROZEN_DESIGN_NOT_RUN",
+  "seed": 20261203,
+  "parent": "49968ed4947cad4bd11240e64cfd0f2adc82f948",
+  "source": {
+    "repo": "lmtlssss/speedrunpapi",
+    "ref": "01153a26b35ec079d179a9961daf125cd61bf064",
+    "path": "standards/scitt-exact-computation/interop",
+    "python_blob": "cc22adbfcd7d4bd17e28e81414924205aad35dd5",
+    "node_blob": "075160a614fab462e544f38d435859195eb9211a",
+    "manifest_blob": "65bae7fa68fdad13e57c74c429c79b1a2adb3636",
+    "draft": "draft-lmtlssss-exact-state-contraction-01",
+    "aq01": "7fde6b999b25065e007787ecd02582f0b58dcb14",
+    "aq02": "1c8c420c0384471687bb3264172abbab3f055b5b"
+  },
+  "scope": "Offline research fixtures only. No active builds, network registration, production credentials, grants, receipts, or live QCAE/OCE actions. Original upstream artifacts read-only. License unresolved: independent implementation from specification; unmodified upstream evaluation only if rights and dependencies confirmed; no redistribution/modified upstream source. No install by default.",
+  "lanes": {
+    "L0": "Original v1 four-vector compatibility, historical alg -8 and original bytes; do not rewrite original.",
+    "L1": "Independent strict research profile; deliberately not advertised as upstream conformance. Exact typed JSON subset, canonical CBOR restricted subset; new predicates not registered.",
+    "L2": "Actual upstream reader differential if runnable unmodified; absent dependencies mark BLOCKED, never count reconstructed implementation as upstream.",
+    "L3": "Mock relying-party policy and transparency, no actual service or production authorization. Merkle math only if run; no RFC9942 conformance claim."
+  },
+  "boundary": {
+    "types": "distinct null, bool, integer, text, bytes, sequence, map; schema restricts per field; no floats, NaN, infinity, surrogate scalars, duplicate keys, implicit numeric/string coercion; integers parse lexical decimal exactly, cap signed magnitude 256 bits; -0 rejected in exact integer JSON fields; JSON number lexeme 1.0 or exponent rejected; UTF-8 strict, no implicit Unicode normalization, JSON duplicate decoded names rejected before materialization; map keys typed and unique; arrays ordered; deterministic CBOR explicit length-first encoded-key ordering in L0 restricted maps (integer keys), strict shortest lengths, definite length, no tags except outer18 in envelope, complete input consumed. New L1 profile chooses length-first explicitly for its bounded subset. Raw SHA256 is separate from semantic canonical key.",
+    "budgets": {
+      "case_seconds": 5,
+      "family_seconds": 120,
+      "total_seconds": 900,
+      "process_mib": 256,
+      "statement_bytes": 65536,
+      "artifact_or_evidence_bytes": 262144,
+      "parse_depth": 32,
+      "max_container_entries": 4096,
+      "integer_bits": 256,
+      "finite_states": 64,
+      "finite_inputs": 16,
+      "max_witness_items": 4096,
+      "max_exact_one_variables": 12,
+      "max_exact_one_rows": 12,
+      "max_core_queries": 64,
+      "max_derived_candidates": 65536
+    },
+    "outcomes": [
+      "PASS",
+      "FAIL",
+      "UNKNOWN",
+      "NOT_APPLICABLE"
+    ],
+    "operational": "ACCEPTED_CERTIFIED, ACCEPTED_BROKEN, RECORDED_UNKNOWN, REJECTED, INCONCLUSIVE separate from predicate verdict; policy denial not mathematical broken. Unknown required check cannot promote. Timeout/unsupported never UNSAT."
+  },
+  "families": [
+    {
+      "id": "E01",
+      "name": "Original immutable vector replay",
+      "target": "4 original statements, 4 python twins or exact blob identity explicitly distinguished; 4 signature and digest/manifest checks + 4 deterministic re-signs with published test key, all original artifact/evidence/checker bytes",
+      "oracle": "T1 digests, original manifest and SHA256/Git hashes, independent crypto library; direct math E04-06",
+      "expected": "4 verified original records (3 certified,1 broken); twin byte identities; no receipt; no trust beyond fixture. If actual twin files unavailable use tree-identity only, not downloaded count."
+    },
+    {
+      "id": "E02",
+      "name": "Historical tampering and signed false mathematics",
+      "target": "16 tamper cases (4 per original: flip final signature bit, append space to artifact, append space to evidence, replace initial tag byte with zero) + 5 validly re-signed original negative predicates; per available reader",
+      "oracle": "verify signature separately on re-signed cases and new hashes; independently compute false proposition/evidence",
+      "expected": "all 16 tamper rejected; all 5 signed false rejected in strict lane; record actual upstream differential without requiring it to match strict policy",
+      "signed_false": [
+        "finite-trace observations[0][0]=99",
+        "affine evidence composed[2]+=1",
+        "output first fiber second output=88",
+        "witness evidence first id='forged'",
+        "witness original evidence with verdict='certified'"
+      ]
+    },
+    {
+      "id": "E03",
+      "name": "Schema, typed equality and reader differential",
+      "target": "144 ordered typed pairs over listed 12 values, 32 named controls below; L1 strict expected disposition; L2 actual reader observed only",
+      "values": [
+        "null",
+        "false",
+        "true",
+        "int:0",
+        "int:1",
+        "int:-1",
+        "int:9007199254740992",
+        "int:9007199254740993",
+        "text:1",
+        "text:e+U0301",
+        "text:U00E9",
+        "bytes:31"
+      ],
+      "oracle": "type-tagged recursive equality independent of runtime equality; raw lexical parser and fixed expected outcomes; for malformed unsigned fields do not pretend signature covers them",
+      "expected": "12 diagonal equal, 132 unequal; exact distinct integer and Unicode spellings; all strict negative controls non-promoting, precise reason/status"
+    },
+    {
+      "id": "E04",
+      "name": "Exhaustive finite tables",
+      "target": "n=2,u=2, binary observations, all 16 full transition tables x16 observation tables. q=1: one onto map, 1 reduced transition table x4 reduced obs; q=2: two bijections,16 reduced next x16 reduced obs. Total 132096 candidate pairs.",
+      "oracle": "direct independent enumerate all words length0..4 from each start; compare projected states after each step and observations. Can stop on first counterexample; retain witness. For passing tables replay all 62 initial-state/word combinations.",
+      "expected": "576 pass (64 q1 +512 q2), 131520 fail; 35712 complete word replays on pass; all invalid have one-step mismatch under strong projection+observation contract. Counts theoretical before run; no claim observation-only converse."
+    },
+    {
+      "id": "E05",
+      "name": "Affine exact composition",
+      "target": "216 ordered triples of six tuples below, plus 256 seed20261203 random triples of 5 coefficients sampled from [-9007199254740993,-9007199254740992,-3,-1,0,1,3,9007199254740992,9007199254740993]. 472 triples; compare both groupings and direct chronological evaluations at -1,0,1,2 (1888 evaluations). Derived integers capped256 bits; actual exceeding cap INCONCLUSIVE not silently omitted.",
+      "tuples": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          3,
+          -2,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          4,
+          3,
+          -1,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1,
+          1,
+          1,
+          -1
+        ]
+      ],
+      "oracle": "sequential evaluation (no composition formula); interpolate coefficients from x=-1,0,1 and check x=2; exact Python integers or BigInt; compare float/Number lane explicitly separate",
+      "expected": "all within cap exact matches; associativity not commutativity; original tuple 6,5,117,44,14; rounding false-positive case in E03"
+    },
+    {
+      "id": "E06",
+      "name": "Output, witness and completeness predicates",
+      "target": "Two declared inputs, for each fiber choose any subset of 3 distinct witness IDs, and assign each selected witness a binary output. 3^3=27 options per fiber, 729 relation pairs; includes empty fibers. Enumerate typed set of output values and witness IDs, totality, at-most-one, exactly-one, counterexample predicates.",
+      "oracle": "direct sets over original explicit relation, independent from evidence summary; complete-domain declaration input set {u0,u1}; witness IDs local to input. Duplicate input rows rejected unless explicit normalization contract; missing fiber not silently empty.",
+      "expected": "at-most-one output vs exactly-one output distinguished, exactly-one witness implies exactly-one output given total function; both false/true examples, same output count different witness identities; test incomplete source mapping separately"
+    },
+    {
+      "id": "E07",
+      "name": "AQ-02 proposed predicates",
+      "target": "64 binary 2x3 matrices, 8 assignments each; 512 total; exact count, witness check, SAT/UNSAT, 3 nonempty row subsets each (192), plus row removal checks; eligibility 64x27=1728 classifications and 4096 completions; 5 explicit counterexamples below.",
+      "oracle": "direct raw dot products independent of DP, original IDs, exhaustive sets; core minimality independently verified on all row removals; source PST-U core and HNC-M count optional only if pinned artifact available",
+      "expected": "exact counts and inclusion bounds; 457 known feasible/808 optimistic UNSAT/463 unresolved as AQ02 T5 cross-check; no false count/minimality/authority. New unregistered predicate IDs local research only",
+      "controls": [
+        "incorrect count for x1+x2=1 (claim 1, actual2)",
+        "non-Boolean witness (0.5,0.5)",
+        "timeout claimed UNSAT",
+        "core with redundant constraint x1+x2=1,x1=1,x2=1 plus duplicate x1=1 claimed inclusion-minimal",
+        "eligible-only UNSAT asserted global for x1+x2=1 with x1 excluded,x2 unknown"
+      ]
+    },
+    {
+      "id": "E08",
+      "name": "Trust, scope, lifecycle and proof lineage",
+      "target": "256 binary layer vectors (8 bits) + 6561 three-valued layer vectors (3^8), 12 named policy cases below; optional transparency flag tested in policy cases; no live authority calls",
+      "oracle": "independent truth table and explicit expected dispositions; DAG ancestor identity and policy as frozen fixture; no scalar independence score",
+      "expected": "1 all-PASS binary and ternary vector; 255 binary fail; ternary 6305 fail,255 unknown,1 pass. Historical fact retained while applicability revoked. No issuer count as proof independence."
+    },
+    {
+      "id": "E09",
+      "name": "Receipt and resource limits",
+      "target": "mock 4-leaf ordered Merkle tree with public data, 4 valid inclusion paths and 4 altered leaves/path siblings; missing/invalid/wrong service receipt policy cases included E08; 5 bounded resource negative controls depth33, oversized statement, integer257 bits, container4097, forced timeout",
+      "oracle": "independent root recomputation, fixed trusted fixture root; no actual COSE receipt or registration service; status unsupported if real receipt unavailable",
+      "expected": "4 mock inclusion pass and 4 mutation fail, resource controls non-promoting; no proof of transparency consistency or RFC conformance."
+    }
+  ],
+  "schema_controls": [
+    [
+      "S01",
+      "bool true in integer pi entry",
+      "REJECT"
+    ],
+    [
+      "S02",
+      "float 1.0 in integer pi entry",
+      "REJECT"
+    ],
+    [
+      "S03",
+      "bool output vs integer output compared as identical",
+      "REJECT"
+    ],
+    [
+      "S04",
+      "duplicate state ID",
+      "REJECT"
+    ],
+    [
+      "S05",
+      "duplicate input ID in transition table",
+      "REJECT"
+    ],
+    [
+      "S06",
+      "missing reduced row",
+      "REJECT"
+    ],
+    [
+      "S07",
+      "out-of-range reduced successor",
+      "REJECT"
+    ],
+    [
+      "S08",
+      "non-surjective projection",
+      "REJECT"
+    ],
+    [
+      "S09",
+      "empty transition domain in v1",
+      "REJECT"
+    ],
+    [
+      "S10",
+      "duplicate witness ID in fiber",
+      "REJECT"
+    ],
+    [
+      "S11",
+      "duplicate input fiber",
+      "REJECT"
+    ],
+    [
+      "S12",
+      "empty fiber asserted unique output",
+      "REJECT"
+    ],
+    [
+      "S13",
+      "empty fiber list asserted total uniqueness",
+      "REJECT"
+    ],
+    [
+      "S14",
+      "unknown predicate namespace same family",
+      "REJECT"
+    ],
+    [
+      "S15",
+      "unknown predicate version same family",
+      "REJECT"
+    ],
+    [
+      "S16",
+      "unknown profile version",
+      "REJECT"
+    ],
+    [
+      "S17",
+      "nonempty unprotected map in L0 original signed statement",
+      "REJECT"
+    ],
+    [
+      "S18",
+      "extra protected header in strict fixture",
+      "REJECT"
+    ],
+    [
+      "S19",
+      "missing mandatory claim field",
+      "REJECT"
+    ],
+    [
+      "S20",
+      "unknown nested claim field",
+      "REJECT"
+    ],
+    [
+      "S21",
+      "duplicate CBOR key",
+      "REJECT"
+    ],
+    [
+      "S22",
+      "nonminimal CBOR integer encoding",
+      "REJECT"
+    ],
+    [
+      "S23",
+      "trailing CBOR bytes",
+      "REJECT"
+    ],
+    [
+      "S24",
+      "duplicate JSON property (including escaped alias)",
+      "REJECT"
+    ],
+    [
+      "S25",
+      "noninteger affine coefficient 1.5",
+      "REJECT"
+    ],
+    [
+      "S26",
+      "affine intervals identity, identity, translation 9007199254740993; evidence translation 9007199254740992",
+      "REJECT"
+    ],
+    [
+      "S27",
+      "invalid UTF-8 or unpaired surrogate",
+      "REJECT"
+    ],
+    [
+      "S28",
+      "NaN or Infinity literal",
+      "REJECT"
+    ],
+    [
+      "S29",
+      "wrong digest for checker",
+      "REJECT"
+    ],
+    [
+      "S30",
+      "signed invalid issuance string",
+      "REJECT"
+    ],
+    [
+      "S31",
+      "unsupported optional supersedes in L0 narrow reader; L1 no lifecycle resolver",
+      "UNKNOWN"
+    ],
+    [
+      "S32",
+      "validly signed unknown verdict with no completed proof",
+      "RECORDED_UNKNOWN"
+    ]
+  ],
+  "policy_controls": [
+    [
+      "P01",
+      "all required verified, transparency not required, no receipt",
+      "ACCEPTED_CERTIFIED"
+    ],
+    [
+      "P02",
+      "same with receipt required",
+      "INCONCLUSIVE"
+    ],
+    [
+      "P03",
+      "required receipt invalid",
+      "REJECTED"
+    ],
+    [
+      "P04",
+      "receipt valid under wrong service",
+      "REJECTED"
+    ],
+    [
+      "P05",
+      "valid signature under untrusted issuer",
+      "REJECTED"
+    ],
+    [
+      "P06",
+      "checker revoked by current policy, historical proof retained",
+      "REJECTED"
+    ],
+    [
+      "P07",
+      "source/contract revision changed without bridge",
+      "INCONCLUSIVE"
+    ],
+    [
+      "P08",
+      "trusted time unavailable when required",
+      "INCONCLUSIVE"
+    ],
+    [
+      "P09",
+      "same valid proof with authority denied",
+      "NO_OPERATION"
+    ],
+    [
+      "P10",
+      "same valid proof with authority pending",
+      "NO_OPERATION"
+    ],
+    [
+      "P11",
+      "three distinct issuers sharing one evidence/checker origin",
+      "NO_INDEPENDENCE_UPGRADE"
+    ],
+    [
+      "P12",
+      "verified broken report vs false certificate",
+      "ACCEPTED_BROKEN_NOT_POSITIVE_PROOF"
+    ]
+  ],
+  "evaluation": {
+    "metrics": "per case input bytes/digests, predicate and intended scope, signer fixture, signature check separately, raw/source/checker digest checks, typed domain checks, claimed and independent verdict, exact stage/reason, policy status, actual reader/versions, oracle, elapsed/memory where available. Record all failures/crashes/unsupported/blocked, no silent exclusions. Distinguish semantic differences from policy differences. Record coverage denominators per lane and do not merge heterogeneous checks.",
+    "acceptance": "zero false positive or false negative vs strict independent oracle for completed in-domain cases; all required controls non-promoting; no unsupported/malformed/timeout as proof or authority; all original vector bindings match; no claim all readers secure. Blocked lanes cannot be counted PASS. No performance or production readiness claim.",
+    "freeze": "If generated target differs from observed enumeration, report discrepancy; do not alter denominator or hypothesis post hoc. Corrections require separately labeled amendment before rerun, preserve original results. Hard cap overrun preserve partial rows and UNKNOWN. Compare both upstream readers unmodified if possible, independent L1 code not copied. No disclosure to upstream or external systems. New T3 work must use this protocol hash; research only."
+  }
+}
