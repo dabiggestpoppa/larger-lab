@@ -1,0 +1,325 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "mission": "SENSOR-B6-FINAL-I16-INDEPENDENT-CLOSURE-R5",
+  "target": "B6_FINAL_INDEPENDENT_BOUNDED_IMPLEMENTATION_ACCEPTANCE",
+  "references": {
+    "previous_independent_acceptance": "c8a269dc04c6b555ed899d633d495dee7cafdfb3",
+    "production_publication": "bf81a1ab70e265cc8ace14eda55fa5092f8409e6",
+    "tested_candidate": "f96cf63709ee2735c77d849dc524971b84fdf183",
+    "gate_correction": "51cca518ec92c3afde1fdecbcc5de9057219c07c",
+    "last_candidate_with_six_closed_findings": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+    "retained_bundle": "b6-repair-r3-final5"
+  },
+  "A_original_six_findings": {
+    "disposition": "CLOSED_AT_63c6355c4",
+    "findings": [
+      "I16-03",
+      "I16-04",
+      "I11-02",
+      "I09-03",
+      "I04-03",
+      "I13-08"
+    ],
+    "basis": "the R4 acceptance closed all six against 63c6355c4; the mission forbids repeating that audit",
+    "checked_here": "the source delta from 63c6355c4 to the final candidate touches only quality/scoring.py, quality/scope.py and tests/.../test_scoring.py, none of which carries a mechanism the six repairs depend on, so closure is neither disturbed nor re-litigated",
+    "regression_observed": "none"
+  },
+  "B_final_i16_residuals": {
+    "closed": [],
+    "material_open": [
+      "I16-06b"
+    ],
+    "bounded_open": [
+      "I16-03e",
+      "I16-03f",
+      "I16-04b"
+    ],
+    "no_published_repair": {
+      "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py": false
+    },
+    "note": "the residual source file is byte-identical to the last accepted candidate, so no repair was published for any of the four; the mission requires waiting for an immutable published repair SHA before claiming closure, and none exists",
+    "detail": {
+      "I16-06b": {
+        "disposition": "OPEN",
+        "material": true,
+        "controls": {
+          "R5-04": "DISAGREE"
+        }
+      },
+      "I16-03e": {
+        "disposition": "OPEN",
+        "material": false,
+        "controls": {
+          "R5-07": "BOUNDED_DEBT",
+          "R5-08": "BOUNDED_DEBT"
+        }
+      },
+      "I16-03f": {
+        "disposition": "OPEN",
+        "material": false,
+        "controls": {
+          "R5-05": "DISAGREE"
+        }
+      },
+      "I16-04b": {
+        "disposition": "OPEN",
+        "material": false,
+        "controls": {
+          "R5-06": "BOUNDED_DEBT",
+          "R5-11": "AGREE"
+        }
+      }
+    }
+  },
+  "C_partial_correction": {
+    "gate_surface": "ACCEPTED",
+    "gate_checks_passed": 10,
+    "gate_checks_failed": [
+      "non_passing_axes_never_report_healthy"
+    ],
+    "matrix": {
+      "VERIFIED": {
+        "replay_quality->PIT_VALIDITY": "PASS",
+        "time_quality->PIT_VALIDITY": "PASS",
+        "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+        "source_integrity_quality->INTEGRITY": "PASS"
+      },
+      "ACCEPTABLE_WITH_FLAGS": {
+        "replay_quality->PIT_VALIDITY": "PASS",
+        "time_quality->PIT_VALIDITY": "PASS",
+        "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+        "source_integrity_quality->INTEGRITY": "PASS"
+      },
+      "PARTIAL": {
+        "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+        "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+      },
+      "UNKNOWN": {
+        "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+        "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+      },
+      "BLOCKED": {
+        "replay_quality->PIT_VALIDITY": "FAIL",
+        "time_quality->PIT_VALIDITY": "FAIL",
+        "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+        "source_integrity_quality->INTEGRITY": "FAIL"
+      },
+      "QUARANTINED": {
+        "replay_quality->PIT_VALIDITY": "FAIL",
+        "time_quality->PIT_VALIDITY": "FAIL",
+        "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+        "source_integrity_quality->INTEGRITY": "FAIL"
+      }
+    },
+    "ceilings": {
+      "VERIFIED": {
+        "quality_status": "HIGH",
+        "mode_ceiling": "FULL",
+        "blocking_gates": []
+      },
+      "ACCEPTABLE_WITH_FLAGS": {
+        "quality_status": "HIGH",
+        "mode_ceiling": "FULL",
+        "blocking_gates": []
+      },
+      "PARTIAL": {
+        "quality_status": "LOW",
+        "mode_ceiling": "DEGRADED_PARTIAL",
+        "blocking_gates": []
+      },
+      "UNKNOWN": {
+        "quality_status": "LOW",
+        "mode_ceiling": "DEGRADED_PARTIAL",
+        "blocking_gates": []
+      },
+      "BLOCKED": {
+        "quality_status": "UNUSABLE",
+        "mode_ceiling": "DATA_BLOCKED",
+        "blocking_gates": [
+          "IDENTITY_CONFIDENCE"
+        ]
+      },
+      "QUARANTINED": {
+        "quality_status": "UNUSABLE",
+        "mode_ceiling": "DATA_BLOCKED",
+        "blocking_gates": [
+          "IDENTITY_CONFIDENCE"
+        ]
+      }
+    },
+    "batch_surface": "NOT_PROPAGATED",
+    "non_passing_states_reported_healthy": [
+      "PARTIAL/replay_quality",
+      "UNKNOWN/replay_quality",
+      "BLOCKED/replay_quality",
+      "QUARANTINED/replay_quality",
+      "PARTIAL/time_quality",
+      "UNKNOWN/time_quality",
+      "BLOCKED/time_quality",
+      "QUARANTINED/time_quality",
+      "PARTIAL/identity_quality",
+      "UNKNOWN/identity_quality",
+      "BLOCKED/identity_quality",
+      "QUARANTINED/identity_quality",
+      "PARTIAL/semantic_quality",
+      "PARTIAL/source_integrity_quality",
+      "UNKNOWN/source_integrity_quality"
+    ],
+    "distinguishable": "yes on the gate surface (every detail names the declared state); no on the batch surface, where PARTIAL, UNKNOWN, BLOCKED and QUARANTINED all arrive as HEALTHY on the replay, time and identity axes",
+    "strict_claim": "a PARTIAL row cannot carry real-observation authority (always False), but it IS reported HEALTHY by the batch interface, so the mission's requirement that PARTIAL cannot produce a strict fully verified claim through that interface is NOT satisfied by the health status"
+  },
+  "D_governance_integrity": {
+    "authorized_paths": {
+      "candidate": 71,
+      "publication": 71,
+      "git_added_at_candidate": 71,
+      "git_added_at_publication": 71,
+      "history": {
+        "published_report": 61,
+        "r2_findings": 74,
+        "r3_measured": 62,
+        "r4_candidate": 62,
+        "r4_publication": 66,
+        "r5_candidate": 71,
+        "r5_publication": 71
+      }
+    },
+    "grant_equals_git_added": {
+      "candidate": true,
+      "publication": true
+    },
+    "checks_passed": 8,
+    "checks_failed": [],
+    "publication_delta": [
+      "M\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_final_handoff/docs/05_EVIDENCE_HANDOFF_AND_FREEZE.md"
+    ],
+    "admission_controls": "tests/crypto_sensor_fabric/quality/test_b6_scope_admission_controls.py -> 96 passed at the candidate"
+  },
+  "E_anchored_execution": {
+    "bundle_checks_passed": 5,
+    "bundle_checks_failed": [],
+    "reconciler_passed": 17,
+    "reconciler_failed": [],
+    "reconciler_limitations": [],
+    "provenance_passed": 10,
+    "provenance_failed": [],
+    "recomputed": {
+      "collected": 5819,
+      "executed": 5819,
+      "passed": 5808,
+      "failed": 0,
+      "skipped": 11,
+      "duplicates": 0,
+      "digest": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+    },
+    "junit": {
+      "total_cases": 5819,
+      "sha256": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde"
+    },
+    "restored_paths": 11,
+    "anchor_provenance": "SELF_RECORDED inside evidence.json; the independent anchor is the count and digest stated in the mission, which the recomputed value matches"
+  },
+  "F_bounded_implementation_acceptance": {
+    "granted": "BOUNDED",
+    "covers": [
+      "the six original repairs, closed at 63c6355c4 and undisturbed since",
+      "the PARTIAL gate-policy correction in quality/scoring.py",
+      "the exact-file governance manifest at 71 measured entries",
+      "the anchored final5 execution reconciled from retained bytes",
+      "the R1/R2 generation-binding behaviour that still holds (R5-09)"
+    ],
+    "not_granted": [
+      "strict replay eligibility for rows whose time, identity, semantic or integrity axis is QUARANTINED or BLOCKED (I16-06b)",
+      "the batch/observation-health surface as a faithful carrier of the corrected gate policy",
+      "closure of I16-03e, I16-03f or I16-04b (no published repair exists)",
+      "any real-data, provider, admission or activation authority"
+    ]
+  },
+  "G_outstanding_real_data_requirements": {
+    "operator_admission_set": "empty (ADMITTED_GENERATION_DIGESTS = frozenset())",
+    "real_observation_authority": "impossible in this build by construction",
+    "classification": "deployment precondition, NOT an implementation defect",
+    "missing": [
+      "real operator generation admission",
+      "provider authorization",
+      "real PIT evidence",
+      "approved unit methodology",
+      "replay admission",
+      "custody authorization"
+    ]
+  },
+  "H_bloc7_entry_conditions": {
+    "planning_only": true,
+    "matrix": "docs/05_BLOC_07_TRANSITION_DEPENDENCY_MATRIX.md",
+    "implementation_authorized": false
+  },
+  "verdict": "GRANTED_BOUNDED_WITH_CARRIED_CONDITIONS",
+  "material_contradiction_remaining": true,
+  "carried_conditions": [
+    {
+      "id": "I16-06b",
+      "kind": "material strict-replay eligibility contradiction",
+      "reproduce": "probes/probe_i16_r5.py control R5-04",
+      "statement": "a row whose time, identity, semantic or integrity axis is QUARANTINED or BLOCKED is replay_eligible=True while the same assessment is UNUSABLE with a FAILED hard gate",
+      "frozen_requirement": "bloc_06/04 \u00a75 + \u00a74 (blocking dimensions), F13"
+    },
+    {
+      "id": "I16-06b/health",
+      "kind": "material propagation gap",
+      "reproduce": "probes/probe_gate_correction.py check non_passing_axes_never_report_healthy",
+      "statement": "the batch interface reports HEALTHY for PARTIAL, UNKNOWN, BLOCKED and QUARANTINED on the replay, time and identity axes, so the corrected gate policy does not reach the surface a batch consumer reads",
+      "frozen_requirement": "bloc_06/04 F13 non-compensation + F22 versioned decision"
+    },
+    {
+      "id": "I16-03e",
+      "kind": "bounded debt",
+      "reproduce": "controls R5-07, R5-08",
+      "statement": "the pass trusts the writer's verification and never re-derives content bytes; the writer does catch tampering",
+      "frozen_requirement": "bloc_06/04 \u00a76 provenance"
+    },
+    {
+      "id": "I16-03f",
+      "kind": "bounded debt",
+      "reproduce": "control R5-05",
+      "statement": "the writer-state test is a substring match, so UNVERIFIED and NOT_VERIFIED bind; real writer states never contain the substring",
+      "frozen_requirement": "bloc_06/04 F13"
+    },
+    {
+      "id": "I16-04b",
+      "kind": "bounded debt",
+      "reproduce": "controls R5-06, R5-11",
+      "statement": "a caller-built binding is indistinguishable from a writer-minted one and the report's synthetic label follows the flag, but real authority also needs an operator-admitted digest and the set is empty",
+      "frozen_requirement": "bloc_06/04 F22 + \u00a76"
+    }
+  ],
+  "mutations": {
+    "detected": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+    ],
+    "not_detected": [],
+    "masked": [],
+    "all_restored": true,
+    "post_restore_matches_baseline": true
+  },
+  "scope_of_this_record": {
+    "production_modifications": "none",
+    "bloc5_reopened": false,
+    "provider_collection": "none",
+    "admission_or_activation": "none",
+    "merge_into_governed_candidate": "none",
+    "bloc7_implementation": "none"
+  }
+}

@@ -1,0 +1,743 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 2 - PARTIAL gate-policy correction",
+  "candidate": "f96cf63709ee2735c77d849dc524971b84fdf183",
+  "correction_commit": "51cca518ec92c3afde1fdecbcc5de9057219c07c",
+  "expected": {
+    "VERIFIED": "PASS",
+    "ACCEPTABLE_WITH_FLAGS": "PASS",
+    "PARTIAL": "NOT_EVALUATED",
+    "UNKNOWN": "NOT_EVALUATED",
+    "BLOCKED": "FAIL",
+    "QUARANTINED": "FAIL"
+  },
+  "matrix": {
+    "VERIFIED": {
+      "replay_quality->PIT_VALIDITY": "PASS",
+      "time_quality->PIT_VALIDITY": "PASS",
+      "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+      "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+      "source_integrity_quality->INTEGRITY": "PASS"
+    },
+    "ACCEPTABLE_WITH_FLAGS": {
+      "replay_quality->PIT_VALIDITY": "PASS",
+      "time_quality->PIT_VALIDITY": "PASS",
+      "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+      "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+      "source_integrity_quality->INTEGRITY": "PASS"
+    },
+    "PARTIAL": {
+      "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+      "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+      "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+      "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+      "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+    },
+    "UNKNOWN": {
+      "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+      "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+      "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+      "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+      "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+    },
+    "BLOCKED": {
+      "replay_quality->PIT_VALIDITY": "FAIL",
+      "time_quality->PIT_VALIDITY": "FAIL",
+      "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+      "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+      "source_integrity_quality->INTEGRITY": "FAIL"
+    },
+    "QUARANTINED": {
+      "replay_quality->PIT_VALIDITY": "FAIL",
+      "time_quality->PIT_VALIDITY": "FAIL",
+      "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+      "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+      "source_integrity_quality->INTEGRITY": "FAIL"
+    }
+  },
+  "details": {
+    "VERIFIED": {
+      "replay_quality": "replay VERIFIED; time VERIFIED",
+      "time_quality": "replay VERIFIED; time VERIFIED",
+      "identity_quality": "identity VERIFIED",
+      "semantic_quality": "semantics EXACT_EQUIVALENT; quality VERIFIED",
+      "source_integrity_quality": "integrity VERIFIED"
+    },
+    "ACCEPTABLE_WITH_FLAGS": {
+      "replay_quality": "replay ACCEPTABLE_WITH_FLAGS; time VERIFIED",
+      "time_quality": "replay VERIFIED; time ACCEPTABLE_WITH_FLAGS",
+      "identity_quality": "identity ACCEPTABLE_WITH_FLAGS",
+      "semantic_quality": "semantics EXACT_EQUIVALENT; quality ACCEPTABLE_WITH_FLAGS",
+      "source_integrity_quality": "integrity ACCEPTABLE_WITH_FLAGS"
+    },
+    "PARTIAL": {
+      "replay_quality": "replay PARTIAL; time VERIFIED: not fully determined",
+      "time_quality": "replay VERIFIED; time PARTIAL: not fully determined",
+      "identity_quality": "identity PARTIAL: not fully resolved",
+      "semantic_quality": "semantic PARTIAL: equivalence not fully determined",
+      "source_integrity_quality": "integrity PARTIAL: not a pass"
+    },
+    "UNKNOWN": {
+      "replay_quality": "replay UNKNOWN; time VERIFIED: not fully determined",
+      "time_quality": "replay VERIFIED; time UNKNOWN: not fully determined",
+      "identity_quality": "identity UNKNOWN: not fully resolved",
+      "semantic_quality": "semantic UNKNOWN: equivalence not fully determined",
+      "source_integrity_quality": "integrity UNKNOWN: not a pass"
+    },
+    "BLOCKED": {
+      "replay_quality": "replay BLOCKED; time VERIFIED: hard gate failed",
+      "time_quality": "replay VERIFIED; time BLOCKED: hard gate failed",
+      "identity_quality": "identity BLOCKED: not a pass",
+      "semantic_quality": "semantic BLOCKED: not a pass",
+      "source_integrity_quality": "integrity checks blocked"
+    },
+    "QUARANTINED": {
+      "replay_quality": "replay QUARANTINED; time VERIFIED: hard gate failed",
+      "time_quality": "replay VERIFIED; time QUARANTINED: hard gate failed",
+      "identity_quality": "identity QUARANTINED: not a pass",
+      "semantic_quality": "semantic QUARANTINED: not a pass",
+      "source_integrity_quality": "quarantined evidence"
+    }
+  },
+  "ceilings": {
+    "VERIFIED": {
+      "quality_status": "HIGH",
+      "mode_ceiling": "FULL",
+      "blocking_gates": []
+    },
+    "ACCEPTABLE_WITH_FLAGS": {
+      "quality_status": "HIGH",
+      "mode_ceiling": "FULL",
+      "blocking_gates": []
+    },
+    "PARTIAL": {
+      "quality_status": "LOW",
+      "mode_ceiling": "DEGRADED_PARTIAL",
+      "blocking_gates": []
+    },
+    "UNKNOWN": {
+      "quality_status": "LOW",
+      "mode_ceiling": "DEGRADED_PARTIAL",
+      "blocking_gates": []
+    },
+    "BLOCKED": {
+      "quality_status": "UNUSABLE",
+      "mode_ceiling": "DATA_BLOCKED",
+      "blocking_gates": [
+        "IDENTITY_CONFIDENCE"
+      ]
+    },
+    "QUARANTINED": {
+      "quality_status": "UNUSABLE",
+      "mode_ceiling": "DATA_BLOCKED",
+      "blocking_gates": [
+        "IDENTITY_CONFIDENCE"
+      ]
+    }
+  },
+  "batch_interface": {
+    "replay_quality": {
+      "VERIFIED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "ACCEPTABLE_WITH_FLAGS": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "PARTIAL": {
+        "health_status": "HEALTHY",
+        "data_blocked": true,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "UNKNOWN": {
+        "health_status": "HEALTHY",
+        "data_blocked": true,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "BLOCKED": {
+        "health_status": "HEALTHY",
+        "data_blocked": true,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "QUARANTINED": {
+        "health_status": "HEALTHY",
+        "data_blocked": true,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      }
+    },
+    "time_quality": {
+      "VERIFIED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "ACCEPTABLE_WITH_FLAGS": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "PARTIAL": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "UNKNOWN": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "BLOCKED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "QUARANTINED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      }
+    },
+    "identity_quality": {
+      "VERIFIED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "ACCEPTABLE_WITH_FLAGS": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "PARTIAL": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "UNKNOWN": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "BLOCKED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "QUARANTINED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      }
+    },
+    "semantic_quality": {
+      "VERIFIED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "ACCEPTABLE_WITH_FLAGS": {
+        "health_status": "DEGRADED",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "PARTIAL": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "UNKNOWN": {
+        "health_status": "UNVERIFIED",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "BLOCKED": {
+        "health_status": "SEMANTIC_REVIEW_REQUIRED",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "QUARANTINED": {
+        "health_status": "SEMANTIC_REVIEW_REQUIRED",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      }
+    },
+    "source_integrity_quality": {
+      "VERIFIED": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "ACCEPTABLE_WITH_FLAGS": {
+        "health_status": "DEGRADED",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "PARTIAL": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "UNKNOWN": {
+        "health_status": "HEALTHY",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "BLOCKED": {
+        "health_status": "INTEGRITY_FAILURE",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "QUARANTINED": {
+        "health_status": "INTEGRITY_FAILURE",
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "frozen_state_expectations_hold_on_every_axis",
+      "status": "PASS",
+      "detail": {
+        "expected": {
+          "VERIFIED": "PASS",
+          "ACCEPTABLE_WITH_FLAGS": "PASS",
+          "PARTIAL": "NOT_EVALUATED",
+          "UNKNOWN": "NOT_EVALUATED",
+          "BLOCKED": "FAIL",
+          "QUARANTINED": "FAIL"
+        },
+        "matrix": {
+          "VERIFIED": {
+            "replay_quality->PIT_VALIDITY": "PASS",
+            "time_quality->PIT_VALIDITY": "PASS",
+            "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+            "source_integrity_quality->INTEGRITY": "PASS"
+          },
+          "ACCEPTABLE_WITH_FLAGS": {
+            "replay_quality->PIT_VALIDITY": "PASS",
+            "time_quality->PIT_VALIDITY": "PASS",
+            "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+            "source_integrity_quality->INTEGRITY": "PASS"
+          },
+          "PARTIAL": {
+            "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+            "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+            "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+            "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+          },
+          "UNKNOWN": {
+            "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+            "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+            "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+            "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+          },
+          "BLOCKED": {
+            "replay_quality->PIT_VALIDITY": "FAIL",
+            "time_quality->PIT_VALIDITY": "FAIL",
+            "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+            "source_integrity_quality->INTEGRITY": "FAIL"
+          },
+          "QUARANTINED": {
+            "replay_quality->PIT_VALIDITY": "FAIL",
+            "time_quality->PIT_VALIDITY": "FAIL",
+            "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+            "source_integrity_quality->INTEGRITY": "FAIL"
+          }
+        },
+        "deviations": []
+      }
+    },
+    {
+      "check": "partial_is_not_evaluated_everywhere",
+      "status": "PASS",
+      "detail": {
+        "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+        "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+      }
+    },
+    {
+      "check": "unknown_is_not_evaluated_everywhere",
+      "status": "PASS",
+      "detail": {
+        "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+        "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+        "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+        "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+      }
+    },
+    {
+      "check": "blocked_and_quarantined_fail_everywhere",
+      "status": "PASS",
+      "detail": {
+        "BLOCKED": {
+          "replay_quality->PIT_VALIDITY": "FAIL",
+          "time_quality->PIT_VALIDITY": "FAIL",
+          "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+          "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+          "source_integrity_quality->INTEGRITY": "FAIL"
+        },
+        "QUARANTINED": {
+          "replay_quality->PIT_VALIDITY": "FAIL",
+          "time_quality->PIT_VALIDITY": "FAIL",
+          "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+          "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+          "source_integrity_quality->INTEGRITY": "FAIL"
+        }
+      }
+    },
+    {
+      "check": "verified_and_acceptable_with_flags_still_pass",
+      "status": "PASS",
+      "detail": {
+        "VERIFIED": {
+          "replay_quality->PIT_VALIDITY": "PASS",
+          "time_quality->PIT_VALIDITY": "PASS",
+          "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+          "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+          "source_integrity_quality->INTEGRITY": "PASS"
+        },
+        "ACCEPTABLE_WITH_FLAGS": {
+          "replay_quality->PIT_VALIDITY": "PASS",
+          "time_quality->PIT_VALIDITY": "PASS",
+          "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+          "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+          "source_integrity_quality->INTEGRITY": "PASS"
+        }
+      }
+    },
+    {
+      "check": "partial_is_named_in_its_own_record",
+      "status": "PASS",
+      "detail": {
+        "details": {
+          "replay_quality": "replay PARTIAL; time VERIFIED: not fully determined",
+          "time_quality": "replay VERIFIED; time PARTIAL: not fully determined",
+          "identity_quality": "identity PARTIAL: not fully resolved",
+          "semantic_quality": "semantic PARTIAL: equivalence not fully determined",
+          "source_integrity_quality": "integrity PARTIAL: not a pass"
+        }
+      }
+    },
+    {
+      "check": "partial_and_unknown_are_distinguishable_in_the_record",
+      "status": "PASS",
+      "detail": {
+        "partial": {
+          "replay_quality": "replay PARTIAL; time VERIFIED: not fully determined",
+          "time_quality": "replay VERIFIED; time PARTIAL: not fully determined",
+          "identity_quality": "identity PARTIAL: not fully resolved",
+          "semantic_quality": "semantic PARTIAL: equivalence not fully determined",
+          "source_integrity_quality": "integrity PARTIAL: not a pass"
+        },
+        "unknown": {
+          "replay_quality": "replay UNKNOWN; time VERIFIED: not fully determined",
+          "time_quality": "replay VERIFIED; time UNKNOWN: not fully determined",
+          "identity_quality": "identity UNKNOWN: not fully resolved",
+          "semantic_quality": "semantic UNKNOWN: equivalence not fully determined",
+          "source_integrity_quality": "integrity UNKNOWN: not a pass"
+        }
+      }
+    },
+    {
+      "check": "partial_caps_the_claim_below_full",
+      "status": "PASS",
+      "detail": {
+        "quality_status": "LOW",
+        "mode_ceiling": "DEGRADED_PARTIAL",
+        "blocking_gates": []
+      }
+    },
+    {
+      "check": "blocked_and_quarantined_are_unusable_and_data_blocked",
+      "status": "PASS",
+      "detail": {
+        "BLOCKED": {
+          "quality_status": "UNUSABLE",
+          "mode_ceiling": "DATA_BLOCKED",
+          "blocking_gates": [
+            "IDENTITY_CONFIDENCE"
+          ]
+        },
+        "QUARANTINED": {
+          "quality_status": "UNUSABLE",
+          "mode_ceiling": "DATA_BLOCKED",
+          "blocking_gates": [
+            "IDENTITY_CONFIDENCE"
+          ]
+        }
+      }
+    },
+    {
+      "check": "non_passing_axes_never_report_healthy",
+      "status": "FAIL",
+      "detail": {
+        "non_passing_states_reported_healthy": [
+          "PARTIAL/replay_quality",
+          "UNKNOWN/replay_quality",
+          "BLOCKED/replay_quality",
+          "QUARANTINED/replay_quality",
+          "PARTIAL/time_quality",
+          "UNKNOWN/time_quality",
+          "BLOCKED/time_quality",
+          "QUARANTINED/time_quality",
+          "PARTIAL/identity_quality",
+          "UNKNOWN/identity_quality",
+          "BLOCKED/identity_quality",
+          "QUARANTINED/identity_quality",
+          "PARTIAL/semantic_quality",
+          "PARTIAL/source_integrity_quality",
+          "UNKNOWN/source_integrity_quality"
+        ],
+        "matrix": {
+          "replay_quality": {
+            "VERIFIED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "ACCEPTABLE_WITH_FLAGS": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "PARTIAL": {
+              "health_status": "HEALTHY",
+              "data_blocked": true,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "UNKNOWN": {
+              "health_status": "HEALTHY",
+              "data_blocked": true,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "BLOCKED": {
+              "health_status": "HEALTHY",
+              "data_blocked": true,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "QUARANTINED": {
+              "health_status": "HEALTHY",
+              "data_blocked": true,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            }
+          },
+          "time_quality": {
+            "VERIFIED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "ACCEPTABLE_WITH_FLAGS": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "PARTIAL": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "UNKNOWN": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "BLOCKED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "QUARANTINED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            }
+          },
+          "identity_quality": {
+            "VERIFIED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "ACCEPTABLE_WITH_FLAGS": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "PARTIAL": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "UNKNOWN": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "BLOCKED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "QUARANTINED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            }
+          },
+          "semantic_quality": {
+            "VERIFIED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "ACCEPTABLE_WITH_FLAGS": {
+              "health_status": "DEGRADED",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "PARTIAL": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "UNKNOWN": {
+              "health_status": "UNVERIFIED",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "BLOCKED": {
+              "health_status": "SEMANTIC_REVIEW_REQUIRED",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "QUARANTINED": {
+              "health_status": "SEMANTIC_REVIEW_REQUIRED",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            }
+          },
+          "source_integrity_quality": {
+            "VERIFIED": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "ACCEPTABLE_WITH_FLAGS": {
+              "health_status": "DEGRADED",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "PARTIAL": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "UNKNOWN": {
+              "health_status": "HEALTHY",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "BLOCKED": {
+              "health_status": "INTEGRITY_FAILURE",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            },
+            "QUARANTINED": {
+              "health_status": "INTEGRITY_FAILURE",
+              "data_blocked": false,
+              "synthetic_generation": true,
+              "real_observation_authority": false
+            }
+          }
+        },
+        "note": "``BatchRowAssessment.quality_status`` is the observation-health surface (``health_of_dimension_states``), which reads integrity, semantic, revision, freshness and normalization status and never consults the hard gate classifier. It maps semantic UNKNOWN to UNVERIFIED and integrity BLOCKED/QUARANTINED to INTEGRITY_FAILURE, but a PARTIAL, UNKNOWN, BLOCKED or QUARANTINED replay, time or identity axis is reported HEALTHY \u2014 even though the same row's hard-gate assessment is NOT_EVALUATED or FAIL. This is the corrected gate policy failing to reach the surface a batch consumer reads, and it is the same root cause as I16-06b (eligibility and health read a subset of the axes)"
+      }
+    },
+    {
+      "check": "batch_interface_never_grants_real_observation_authority",
+      "status": "PASS",
+      "detail": {
+        "any_authority": [],
+        "note": "independently of the health status, every batch pass over this build reports real_observation_authority=False, so a partially measured row can never be consumed as a real historical verification"
+      }
+    }
+  ],
+  "passed": 10,
+  "failed": [
+    "non_passing_axes_never_report_healthy"
+  ]
+}

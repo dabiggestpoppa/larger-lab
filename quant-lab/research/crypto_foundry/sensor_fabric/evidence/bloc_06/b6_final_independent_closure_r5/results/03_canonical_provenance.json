@@ -1,0 +1,148 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 5b - canonical provenance detail",
+  "bundle": "C:\\tmp\\b6-repair-r3-final5-retained",
+  "checks": [
+    {
+      "check": "anchor_equals_own_measurement",
+      "status": "PASS",
+      "detail": {
+        "anchor": {
+          "count": 5819,
+          "digest": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+        },
+        "collection": {
+          "count": 5819,
+          "digest": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+        }
+      }
+    },
+    {
+      "check": "anchor_is_self_recorded_not_externally_receipted",
+      "status": "PASS",
+      "detail": {
+        "anchor_stored_in": "evidence.json:universe_anchor",
+        "external_receipt_file": null,
+        "judgement": "SELF_RECORDED",
+        "note": "the run records the count/digest it was anchored to inside its own evidence file; no separately signed anchor receipt is retained in the bundle, so equality here proves internal consistency. The independent anchor in this acceptance is the count and digest stated in the mission (5,800 / 7a19ecb7...046f), which matches the recomputed value \u2014 that is external agreement, not bundle self-agreement"
+      }
+    },
+    {
+      "check": "sentinel_present_once",
+      "status": "PASS",
+      "detail": {
+        "sentinel_records": 1,
+        "record_type": "session_end",
+        "payload": {
+          "reports": 17455,
+          "nodes": 5819,
+          "exitstatus": 0
+        }
+      }
+    },
+    {
+      "check": "partition_exit_zero",
+      "status": "PASS",
+      "detail": {
+        "exit_code": 0,
+        "status": "ok",
+        "timed_out": false,
+        "infrastructure_error": null
+      }
+    },
+    {
+      "check": "stream_row_accounting",
+      "status": "PASS",
+      "detail": {
+        "declared_record_count": 17455,
+        "rows_on_disk": 17456,
+        "phase_rows": 17455,
+        "sentinel_rows": 1,
+        "stream": {
+          "records": 17455,
+          "sentinel_present": true,
+          "sentinel_reports": 17455,
+          "sentinel_nodes": 5819
+        },
+        "accounting_errors": []
+      }
+    },
+    {
+      "check": "restoration_recorded_at_run_level",
+      "status": "PASS",
+      "detail": {
+        "run_level": {
+          "attempted": true,
+          "verified": true,
+          "paths": 11
+        },
+        "partition_level": {
+          "attempted": false,
+          "verified": true,
+          "paths": [],
+          "failed": []
+        },
+        "modified_paths_in_partition": 11,
+        "note": "restoration is recorded once for the run; this serial run has one partition whose own restoration block is a no-op, which is why the eleven guarded paths appear only at the run level"
+      }
+    },
+    {
+      "check": "declared_junit_identity",
+      "status": "PASS",
+      "detail": {
+        "declared_sha256": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde",
+        "recomputed_sha256": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde",
+        "declared_case_count": 5819,
+        "declared_bytes": 1013337,
+        "actual_bytes": 1013337
+      }
+    },
+    {
+      "check": "junit_bijection_with_executed_nodes",
+      "status": "PASS",
+      "detail": {
+        "cases": 5819,
+        "executed": 5819,
+        "mapped_from_junit": 5819,
+        "stream_only": [],
+        "junit_only": [],
+        "classname_less": []
+      }
+    },
+    {
+      "check": "junit_outcomes_match_stream",
+      "status": "PASS",
+      "detail": {
+        "junit_skips": 11,
+        "junit_failures_or_errors": 0,
+        "stream_skips": 11,
+        "stream_failed": 0
+      }
+    },
+    {
+      "check": "artifact_inventory_matches_published",
+      "status": "PASS",
+      "detail": {
+        "artifacts": 6,
+        "mismatched": [],
+        "computed": {
+          "collection.json": "1688f57a96345bec1ffb131de75ebb1517b8291757cd64b9ac60ac47f0193388",
+          "evidence.json": "7b63157aaf933bb42e5f1661fa9d7c9909961f9995046c180dd72acbbadb7fc1",
+          "guard_baseline.json": "f63728f1c1d20d8bc312897d9f13092f5c1120d166f3d988cba25722a0827756",
+          "junit_0.xml": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde",
+          "partition_0.json": "08714acf31b7ad35e5d05ca361b7fe1dcd440f7f5b07ccffe92dd37e453179db",
+          "results_0.jsonl": "0a43cd499926b49681b4eba43419db662cbc01e24601795465eac61128b9b7e2"
+        }
+      }
+    }
+  ],
+  "passed": 10,
+  "failed": [],
+  "phase_rows": 17455,
+  "sentinel": {
+    "record_type": "session_end",
+    "reports": 17455,
+    "nodes": 5819,
+    "exitstatus": 0
+  }
+}

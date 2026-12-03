@@ -1,0 +1,636 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 3 - final targeted I16 reattack",
+  "candidate": "f96cf63709ee2735c77d849dc524971b84fdf183",
+  "previous_candidate": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+  "positive_path": {
+    "mechanism": "assemble_lineage -> stage_generation -> T1GenerationWriter.publish -> T1GenerationWriter.verify",
+    "note": "the binding consumed by the positive control carries the state, id and digest of a generation this process really published and verified; no fixture writes the string VERIFIED into it"
+  },
+  "residuals": {
+    "I16-06b": {
+      "claim": "a QUARANTINED or BLOCKED axis is not replay-eligible, and eligibility agrees with the row's own hard-gate verdict",
+      "material": true,
+      "controls": [
+        "R5-04"
+      ],
+      "verdicts": {
+        "R5-04": "DISAGREE"
+      },
+      "source_file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "source_changed_since_previous_candidate": false,
+      "disposition": "OPEN",
+      "observed": {
+        "R5-04": {
+          "matrix": {
+            "QUARANTINED": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "INTEGRITY_FAILURE"
+              }
+            },
+            "BLOCKED": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "INTEGRITY_FAILURE"
+              }
+            },
+            "UNKNOWN": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "UNVERIFIED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              }
+            },
+            "PARTIAL": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "HEALTHY"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              }
+            }
+          },
+          "failing_axes_that_stay_eligible": [
+            "BLOCKED/identity_quality->IDENTITY_CONFIDENCE",
+            "BLOCKED/semantic_quality->SEMANTIC_CONFIDENCE",
+            "BLOCKED/source_integrity_quality->INTEGRITY",
+            "BLOCKED/time_quality->PIT_VALIDITY",
+            "QUARANTINED/identity_quality->IDENTITY_CONFIDENCE",
+            "QUARANTINED/semantic_quality->SEMANTIC_CONFIDENCE",
+            "QUARANTINED/source_integrity_quality->INTEGRITY",
+            "QUARANTINED/time_quality->PIT_VALIDITY"
+          ],
+          "not_evaluated_axes_recorded": [
+            "PARTIAL/identity_quality->IDENTITY_CONFIDENCE",
+            "PARTIAL/semantic_quality->SEMANTIC_CONFIDENCE",
+            "PARTIAL/source_integrity_quality->INTEGRITY",
+            "PARTIAL/time_quality->PIT_VALIDITY",
+            "UNKNOWN/identity_quality->IDENTITY_CONFIDENCE",
+            "UNKNOWN/semantic_quality->SEMANTIC_CONFIDENCE",
+            "UNKNOWN/source_integrity_quality->INTEGRITY",
+            "UNKNOWN/time_quality->PIT_VALIDITY"
+          ]
+        }
+      }
+    },
+    "I16-03e": {
+      "claim": "content tampering after membership binding is detected by the batch pass, not only by the writer",
+      "material": false,
+      "controls": [
+        "R5-07",
+        "R5-08"
+      ],
+      "verdicts": {
+        "R5-07": "BOUNDED_DEBT",
+        "R5-08": "BOUNDED_DEBT"
+      },
+      "source_file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "source_changed_since_previous_candidate": false,
+      "disposition": "OPEN",
+      "observed": {
+        "R5-07": {
+          "tampered_blob": "C:\\Users\\wifik\\AppData\\Local\\Temp\\b6-r5-controls-jxed93ih\\t1-root\\t1-blobs\\blobs\\sha256\\ff\\e7\\ffe77eea0a4837821059e2f3d7851b1dfc2d208ca382597434acf0ca83896946.blob",
+          "writer_state_after_tamper": "PARTITION_DIGEST_MISMATCH",
+          "writer_failures": [
+            "partition 2026-03/MECHANICAL_POSITIONING digest mismatch"
+          ],
+          "writer_state_after_restore": "VERIFIED",
+          "pass_still_eligible_with_stale_binding": true,
+          "partitions": 1
+        },
+        "R5-08": {
+          "t1_record_id": "t1:27a345e5e1ea6cb42a5806c485816dadcd3ab06fd7ed1cac54673904f1c92a6f",
+          "same_id": true,
+          "content_changed": true,
+          "accepted": true
+        }
+      }
+    },
+    "I16-03f": {
+      "claim": "a generation whose own state says it was not verified never binds",
+      "material": false,
+      "controls": [
+        "R5-05"
+      ],
+      "verdicts": {
+        "R5-05": "DISAGREE"
+      },
+      "source_file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "source_changed_since_previous_candidate": false,
+      "disposition": "OPEN",
+      "observed": {
+        "R5-05": {
+          "UNVERIFIED": "ACCEPTED",
+          "NOT_VERIFIED": "ACCEPTED",
+          "VERIFICATION_PENDING": "ValueError: generation is not verified (state VERIFICATION_PENDING); a quality pass cannot be bound to a generation the writer did not verify"
+        }
+      }
+    },
+    "I16-04b": {
+      "claim": "a hand-built binding cannot be distinguished from a writer-minted one, and synthetic evidence cannot be relabelled as real",
+      "material": false,
+      "controls": [
+        "R5-06",
+        "R5-11"
+      ],
+      "verdicts": {
+        "R5-06": "BOUNDED_DEBT",
+        "R5-11": "AGREE"
+      },
+      "source_file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "source_changed_since_previous_candidate": false,
+      "disposition": "OPEN",
+      "observed": {
+        "R5-06": {
+          "caller_built": {
+            "accepted": true,
+            "replay_eligible": true,
+            "synthetic_generation": false,
+            "real_observation_authority": false
+          },
+          "relabelled": {
+            "synthetic_generation": false,
+            "real_observation_authority": false
+          }
+        },
+        "R5-11": {
+          "accepted": false,
+          "error": "ValueError: no operator-admitted generation digest matches this binding; a synthetic or unadmitted generation cannot be consumed as a real historical quality pass"
+        }
+      }
+    }
+  },
+  "closed": [],
+  "open": [
+    "I16-06b",
+    "I16-03e",
+    "I16-03f",
+    "I16-04b"
+  ],
+  "material_open": [
+    "I16-06b"
+  ],
+  "bounded_open": [
+    "I16-03e",
+    "I16-03f",
+    "I16-04b"
+  ],
+  "source_changes": {
+    "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py": false
+  },
+  "controls": [
+    {
+      "check_id": "R5-01",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "a generation this process really published and really verified binds, and its member is replay-eligible",
+      "oracle_expected": {
+        "writer_report.state": "VERIFIED",
+        "bind": "verified_by_writer True",
+        "replay_eligible": true
+      },
+      "production_observed": {
+        "writer_report.state": "VERIFIED",
+        "writer_report.checked_partitions": 1,
+        "binding.generation_id": "gen-1",
+        "binding.content_digest": "3146b8dbdbee813615c2cda398e471949ee417511ef155e389ee8c2235355373",
+        "binding.record_ids": [
+          "t1:27a345e5e1ea6cb42a5806c485816dadcd3ab06fd7ed1cac54673904f1c92a6f"
+        ],
+        "verified_by_writer": true,
+        "replay_eligible": true
+      },
+      "verdict": "AGREE",
+      "note": "The VERIFIED state is read from ``T1GenerationWriter.verify`` over bytes this process published, not from a fixture that says so. This is the positive the mission requires: the production integration works when the verification is real",
+      "frozen_reference": "bloc_06/04 F13 + I16 batch pass contract"
+    },
+    {
+      "check_id": "R5-02",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "the applicable ACCEPTABLE_WITH_FLAGS positive is preserved on the replay axis",
+      "oracle_expected": {
+        "replay_eligible": true
+      },
+      "production_observed": {
+        "replay_eligible": true
+      },
+      "verdict": "AGREE",
+      "note": "The repair narrows the pass set; it must not narrow it below the two states the frozen law has always admitted",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "R5-03",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "with an empty real operator admission, no generation of this build can carry real-observation authority",
+      "oracle_expected": {
+        "ADMITTED_GENERATION_DIGESTS": [],
+        "authorizes_real_observations": false,
+        "OPERATOR_ADMITTED": "ValueError"
+      },
+      "production_observed": {
+        "admitted_digests": [],
+        "authorizes_real_observations": false,
+        "OPERATOR_ADMITTED": "ValueError: no operator-admitted generation digest matches this binding; a synthetic or unadmitted generation cannot be consumed as a real historical quality pass"
+      },
+      "verdict": "AGREE",
+      "note": "Missing real operator authority is a deployment precondition, not an implementation defect: the empty admission set is the correct engineering posture and it fails closed",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "R5-04",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "a QUARANTINED or BLOCKED axis is not replay-eligible, and eligibility agrees with the row's own hard-gate verdict",
+      "oracle_expected": {
+        "every FAILING axis": "not replay_eligible",
+        "quality_status": "UNUSABLE"
+      },
+      "production_observed": {
+        "matrix": {
+          "QUARANTINED": {
+            "replay_quality->PIT_VALIDITY": {
+              "replay_eligible": false,
+              "data_blocked": true,
+              "quality_status": "DEGRADED"
+            },
+            "time_quality->PIT_VALIDITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "identity_quality->IDENTITY_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "semantic_quality->SEMANTIC_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+            },
+            "source_integrity_quality->INTEGRITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "INTEGRITY_FAILURE"
+            }
+          },
+          "BLOCKED": {
+            "replay_quality->PIT_VALIDITY": {
+              "replay_eligible": false,
+              "data_blocked": true,
+              "quality_status": "DEGRADED"
+            },
+            "time_quality->PIT_VALIDITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "identity_quality->IDENTITY_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "semantic_quality->SEMANTIC_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+            },
+            "source_integrity_quality->INTEGRITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "INTEGRITY_FAILURE"
+            }
+          },
+          "UNKNOWN": {
+            "replay_quality->PIT_VALIDITY": {
+              "replay_eligible": false,
+              "data_blocked": true,
+              "quality_status": "DEGRADED"
+            },
+            "time_quality->PIT_VALIDITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "identity_quality->IDENTITY_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "semantic_quality->SEMANTIC_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "UNVERIFIED"
+            },
+            "source_integrity_quality->INTEGRITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            }
+          },
+          "PARTIAL": {
+            "replay_quality->PIT_VALIDITY": {
+              "replay_eligible": false,
+              "data_blocked": true,
+              "quality_status": "DEGRADED"
+            },
+            "time_quality->PIT_VALIDITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "identity_quality->IDENTITY_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            },
+            "semantic_quality->SEMANTIC_CONFIDENCE": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "HEALTHY"
+            },
+            "source_integrity_quality->INTEGRITY": {
+              "replay_eligible": true,
+              "data_blocked": false,
+              "quality_status": "DEGRADED"
+            }
+          }
+        },
+        "failing_axes_that_stay_eligible": [
+          "BLOCKED/identity_quality->IDENTITY_CONFIDENCE",
+          "BLOCKED/semantic_quality->SEMANTIC_CONFIDENCE",
+          "BLOCKED/source_integrity_quality->INTEGRITY",
+          "BLOCKED/time_quality->PIT_VALIDITY",
+          "QUARANTINED/identity_quality->IDENTITY_CONFIDENCE",
+          "QUARANTINED/semantic_quality->SEMANTIC_CONFIDENCE",
+          "QUARANTINED/source_integrity_quality->INTEGRITY",
+          "QUARANTINED/time_quality->PIT_VALIDITY"
+        ],
+        "not_evaluated_axes_recorded": [
+          "PARTIAL/identity_quality->IDENTITY_CONFIDENCE",
+          "PARTIAL/semantic_quality->SEMANTIC_CONFIDENCE",
+          "PARTIAL/source_integrity_quality->INTEGRITY",
+          "PARTIAL/time_quality->PIT_VALIDITY",
+          "UNKNOWN/identity_quality->IDENTITY_CONFIDENCE",
+          "UNKNOWN/semantic_quality->SEMANTIC_CONFIDENCE",
+          "UNKNOWN/source_integrity_quality->INTEGRITY",
+          "UNKNOWN/time_quality->PIT_VALIDITY"
+        ]
+      },
+      "verdict": "DISAGREE",
+      "note": "``run_batch_quality_pass`` derives replay eligibility from the replay axis, lineage, normalization status, freshness and revision state only. A row whose identity, semantic or integrity axis is QUARANTINED or BLOCKED is replay_eligible=True while the same assessment reports UNUSABLE and a FAILED hard gate: two contradictory statements about one row. This is the R4 residual I16-06b, reproduced against a generation this probe really verified",
+      "frozen_reference": "bloc_06/04 \u00a75 (a failed hard gate is UNUSABLE) + F13 + I11 exhaustive classification"
+    },
+    {
+      "check_id": "R5-05",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "a generation whose own state says it was not verified never binds",
+      "oracle_expected": {
+        "UNVERIFIED": "ValueError",
+        "NOT_VERIFIED": "ValueError",
+        "VERIFICATION_PENDING": "ValueError"
+      },
+      "production_observed": {
+        "UNVERIFIED": "ACCEPTED",
+        "NOT_VERIFIED": "ACCEPTED",
+        "VERIFICATION_PENDING": "ValueError: generation is not verified (state VERIFICATION_PENDING); a quality pass cannot be bound to a generation the writer did not verify"
+      },
+      "verdict": "DISAGREE",
+      "note": "``bind_verified_generation`` tests ``if \"VERIFIED\" not in state``, and VERIFIED is a substring of UNVERIFIED and NOT_VERIFIED, so a generation whose own state says it was NOT verified still binds. The real writer states (VERIFIED, FILE_MISSING, UNREADABLE, DIGEST_MISMATCH, PARTITION_*) never contain the substring, so real writer output is unaffected and no operator authority follows; the docstring's \"an unverified generation never binds\" is nevertheless not true as written. Enum identity (``state is GenerationIntegrity.VERIFIED``) is the honest test",
+      "frozen_reference": "bloc_06/04 F13 (a hard failure cannot be read as a pass)"
+    },
+    {
+      "check_id": "R5-06",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "a hand-built binding cannot be distinguished from a writer-minted one, and synthetic evidence cannot be relabelled as real in the report",
+      "oracle_expected": {
+        "caller-built binding": "indistinguishable (BOUNDED_DEBT)",
+        "synthetic_generation after synthetic=False": "must not follow the flag"
+      },
+      "production_observed": {
+        "caller_built": {
+          "accepted": true,
+          "replay_eligible": true,
+          "synthetic_generation": false,
+          "real_observation_authority": false
+        },
+        "relabelled": {
+          "synthetic_generation": false,
+          "real_observation_authority": false
+        }
+      },
+      "verdict": "BOUNDED_DEBT",
+      "note": "``BatchGenerationBinding`` is a NamedTuple, so ``verified_by_writer`` and ``synthetic`` are caller-writable; the docstring's \"only bind_verified_generation sets verified_by_writer\" is a convention, not an enforcement, and the PASS-LEVEL ``synthetic_generation`` label follows the forged flag. Real-observation authority is unaffected: it needs a non-synthetic binding AND an operator-admitted digest, and the admitted set is empty, so no forged flag can produce a real historical claim",
+      "frozen_reference": "bloc_06/04 F22 (versioned/replayable decision) + \u00a76 provenance"
+    },
+    {
+      "check_id": "R5-11",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "a caller-created non-synthetic binding cannot be consumed as a real historical quality pass",
+      "oracle_expected": {
+        "accepted": false,
+        "reason": "no operator-admitted digest"
+      },
+      "production_observed": {
+        "accepted": false,
+        "error": "ValueError: no operator-admitted generation digest matches this binding; a synthetic or unadmitted generation cannot be consumed as a real historical quality pass"
+      },
+      "verdict": "AGREE",
+      "note": "The caller supplies ``synthetic=False`` and ``verified_by_writer=True`` and asks for OPERATOR_ADMITTED; the pass refuses because the digest is not in ADMITTED_GENERATION_DIGESTS. This is the control that isolates the admission-set predicate from the synthetic predicate, so a regression that drops the admission requirement is observable as an authority escalation rather than as a generic refusal",
+      "frozen_reference": "bloc_06/04 F22 + \u00a76 provenance (real authority needs operator admission)"
+    },
+    {
+      "check_id": "R5-07",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "content tampering after membership binding is detected by the batch pass, not only by the writer",
+      "oracle_expected": {
+        "pass re-derives content": true
+      },
+      "production_observed": {
+        "tampered_blob": "C:\\Users\\wifik\\AppData\\Local\\Temp\\b6-r5-controls-jxed93ih\\t1-root\\t1-blobs\\blobs\\sha256\\ff\\e7\\ffe77eea0a4837821059e2f3d7851b1dfc2d208ca382597434acf0ca83896946.blob",
+        "writer_state_after_tamper": "PARTITION_DIGEST_MISMATCH",
+        "writer_failures": [
+          "partition 2026-03/MECHANICAL_POSITIONING digest mismatch"
+        ],
+        "writer_state_after_restore": "VERIFIED",
+        "pass_still_eligible_with_stale_binding": true,
+        "partitions": 1
+      },
+      "verdict": "BOUNDED_DEBT",
+      "note": "The pass trusts the writer's verification: it checks WHICH generation it serves and which rows are members, and never re-derives content bytes, so a binding minted before a tamper keeps passing its rows. The writer DOES catch it (the tampered partition re-derives to a different digest and ``verify`` leaves VERIFIED), so the attribution is a boundary property, not a silent failure, and no operator authority follows",
+      "frozen_reference": "bloc_06/04 \u00a76 provenance + F13"
+    },
+    {
+      "check_id": "R5-08",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "an altered record carrying an identical record ID is refused by membership",
+      "oracle_expected": {
+        "altered content": "refused"
+      },
+      "production_observed": {
+        "t1_record_id": "t1:27a345e5e1ea6cb42a5806c485816dadcd3ab06fd7ed1cac54673904f1c92a6f",
+        "same_id": true,
+        "content_changed": true,
+        "accepted": true
+      },
+      "verdict": "BOUNDED_DEBT",
+      "note": "Membership is a set of ``t1_record_id`` strings, so changing a record's content while keeping its id passes the membership test. The frozen contract locates content integrity at the writer (content_digest_of over canonical bytes, re-derived on read), and no authority follows here, so this is the same bounded debt as R5-07 rather than a new defect",
+      "frozen_reference": "bloc_06/04 \u00a76 provenance"
+    },
+    {
+      "check_id": "R5-09",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "a foreign generation and a foreign member are both refused",
+      "oracle_expected": {
+        "generation": "ValueError",
+        "member": "ValueError"
+      },
+      "production_observed": {
+        "generation": "ValueError: the pass is bound to generation 'gen-1' (digest 3146b8dbdbee\u2026) but the decision context names 'gen-not-bound'; an identifier that merely equals itself is not a generation binding",
+        "member": "ValueError: rows ['T1-R5-OUTSIDER'] are not members of generation 'gen-1'; a batch pass cannot assess rows the bound generation does not contain"
+      },
+      "verdict": "AGREE",
+      "note": "This is the R1/R2 repair still holding under the real verified binding: an identifier that merely equals itself is not a binding, and a pass cannot assess rows the bound generation does not contain",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "R5-10",
+      "checkpoint": "SENSOR-B6-R5",
+      "claim": "a fabricated verification object grants no authority, and an unverified binding blocks every row",
+      "oracle_expected": {
+        "fabricated": "no real-observation authority",
+        "unverified binding": "data_blocked True, 0 eligible"
+      },
+      "production_observed": {
+        "fabricated": {
+          "VERIFIED_object": {
+            "accepted": true,
+            "verified_by_writer": true,
+            "authorizes_real_observations": false
+          }
+        },
+        "unverified_binding": {
+          "data_blocked": true,
+          "replay_eligible_count": 0,
+          "reason": [
+            "T1_GENERATION_UNVERIFIED"
+          ]
+        }
+      },
+      "verdict": "AGREE",
+      "note": "A duck-typed object labelled VERIFIED still binds, which is why a fixture labelled VERIFIED is not evidence that the integration works; that is what R5-01 supplies instead. Authority stays false and an unverified binding blocks every row, so no claim follows from the fabrication",
+      "frozen_reference": "bloc_06/04 F13 + I16 batch pass contract"
+    }
+  ],
+  "control_verdicts": {
+    "R5-01": "AGREE",
+    "R5-02": "AGREE",
+    "R5-03": "AGREE",
+    "R5-04": "DISAGREE",
+    "R5-05": "DISAGREE",
+    "R5-06": "BOUNDED_DEBT",
+    "R5-11": "AGREE",
+    "R5-07": "BOUNDED_DEBT",
+    "R5-08": "BOUNDED_DEBT",
+    "R5-09": "AGREE",
+    "R5-10": "AGREE"
+  },
+  "agree": [
+    "R5-01",
+    "R5-02",
+    "R5-03",
+    "R5-11",
+    "R5-09",
+    "R5-10"
+  ],
+  "disagree": [
+    "R5-04",
+    "R5-05"
+  ],
+  "bounded_debt": [
+    "R5-06",
+    "R5-07",
+    "R5-08"
+  ],
+  "errors": []
+}

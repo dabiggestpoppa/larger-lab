@@ -1,0 +1,190 @@
+{
+  "label": "SECOND-AGENT TECHNICAL AUDIT - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 3 - final canonical reconciliation",
+  "candidate": "f96cf63709ee2735c77d849dc524971b84fdf183",
+  "bundle": "C:\\tmp\\b6-repair-r3-final5-retained",
+  "checks": [
+    {
+      "check": "collected_count",
+      "status": "PASS",
+      "detail": {
+        "declared": 5819,
+        "listed": 5819
+      }
+    },
+    {
+      "check": "collection_digest",
+      "status": "PASS",
+      "detail": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+    },
+    {
+      "check": "no_duplicate_collection",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "check": "no_collection_errors",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "check": "no_malformed",
+      "status": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "no_duplicate_execution",
+      "status": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "no_missing_nodes",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "check": "no_extra_nodes",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "check": "recorded_counts_equal_recomputed",
+      "status": "PASS",
+      "detail": {
+        "recorded": {
+          "passed": 5808,
+          "failed": 0,
+          "errored": 0,
+          "skipped": 11
+        },
+        "recomputed": {
+          "passed": 5808,
+          "failed": 0,
+          "errored": 0,
+          "skipped": 11
+        }
+      }
+    },
+    {
+      "check": "declared_executed_equals_stream",
+      "status": "PASS",
+      "detail": {
+        "declared": 5819,
+        "stream": 5819
+      }
+    },
+    {
+      "check": "partition_intent_equals_execution",
+      "status": "PASS",
+      "detail": [
+        {
+          "partition": 0,
+          "intended": 5819,
+          "executed": 5819,
+          "disjoint_union": true
+        }
+      ]
+    },
+    {
+      "check": "junit_available",
+      "status": "PASS",
+      "detail": {
+        "retained": true,
+        "partitions": [
+          {
+            "file": "junit_0.xml",
+            "cases": 5819,
+            "module_level_nodes": 0,
+            "failures": 0,
+            "skips": 11,
+            "sha256": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde"
+          }
+        ],
+        "total_cases": 5819,
+        "agrees_with_stream": true
+      }
+    },
+    {
+      "check": "junit_matches_executed",
+      "status": "PASS",
+      "detail": {
+        "retained": true,
+        "partitions": [
+          {
+            "file": "junit_0.xml",
+            "cases": 5819,
+            "module_level_nodes": 0,
+            "failures": 0,
+            "skips": 11,
+            "sha256": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde"
+          }
+        ],
+        "total_cases": 5819,
+        "agrees_with_stream": true
+      }
+    },
+    {
+      "check": "guard_baseline_matches_tree",
+      "status": "PASS",
+      "detail": {
+        "entries": 608,
+        "matched": 608,
+        "mismatch": []
+      }
+    },
+    {
+      "check": "restoration_verified_and_guarded",
+      "status": "PASS",
+      "detail": {
+        "attempted": true,
+        "verified": true,
+        "paths": 11,
+        "unguarded": []
+      }
+    },
+    {
+      "check": "production_verdict",
+      "status": "PASS",
+      "detail": {
+        "disposition": "COMPLETE",
+        "assurance": "ANCHORED_COMPLETE",
+        "test_outcome": "GREEN",
+        "reasons": []
+      }
+    },
+    {
+      "check": "run_owner_is_the_labeled_candidate",
+      "status": "PASS",
+      "detail": "f96cf63709ee2735c77d849dc524971b84fdf183"
+    }
+  ],
+  "passed": 17,
+  "limitations": [],
+  "failed": [],
+  "recomputed": {
+    "collected": 5819,
+    "executed": 5819,
+    "passed": 5808,
+    "failed": 0,
+    "skipped": 11,
+    "duplicates": 0,
+    "digest": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+  },
+  "junit": {
+    "retained": true,
+    "partitions": [
+      {
+        "file": "junit_0.xml",
+        "cases": 5819,
+        "module_level_nodes": 0,
+        "failures": 0,
+        "skips": 11,
+        "sha256": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde"
+      }
+    ],
+    "total_cases": 5819,
+    "agrees_with_stream": true
+  },
+  "guard_entries": 608,
+  "restored_paths": 11
+}

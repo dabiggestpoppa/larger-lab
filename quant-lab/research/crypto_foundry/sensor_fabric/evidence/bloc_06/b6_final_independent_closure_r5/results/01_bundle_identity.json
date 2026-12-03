@@ -1,0 +1,96 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 1 - final5 bundle identity",
+  "candidate": "f96cf63709ee2735c77d849dc524971b84fdf183",
+  "bundle": "C:\\tmp\\b6-repair-r3-final5-retained",
+  "mirror": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b6-repair\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b6-repair-r3-final5",
+  "artifacts": 6,
+  "checks": [
+    {
+      "check": "retained_digests_match_bundle_manifest",
+      "status": "PASS",
+      "detail": {
+        "declared": {
+          "collection.json": "1688f57a96345bec1ffb131de75ebb1517b8291757cd64b9ac60ac47f0193388",
+          "evidence.json": "7b63157aaf933bb42e5f1661fa9d7c9909961f9995046c180dd72acbbadb7fc1",
+          "guard_baseline.json": "f63728f1c1d20d8bc312897d9f13092f5c1120d166f3d988cba25722a0827756",
+          "junit_0.xml": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde",
+          "partition_0.json": "08714acf31b7ad35e5d05ca361b7fe1dcd440f7f5b07ccffe92dd37e453179db",
+          "results_0.jsonl": "0a43cd499926b49681b4eba43419db662cbc01e24601795465eac61128b9b7e2"
+        },
+        "recomputed": {
+          "collection.json": "1688f57a96345bec1ffb131de75ebb1517b8291757cd64b9ac60ac47f0193388",
+          "evidence.json": "7b63157aaf933bb42e5f1661fa9d7c9909961f9995046c180dd72acbbadb7fc1",
+          "guard_baseline.json": "f63728f1c1d20d8bc312897d9f13092f5c1120d166f3d988cba25722a0827756",
+          "junit_0.xml": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde",
+          "partition_0.json": "08714acf31b7ad35e5d05ca361b7fe1dcd440f7f5b07ccffe92dd37e453179db",
+          "results_0.jsonl": "0a43cd499926b49681b4eba43419db662cbc01e24601795465eac61128b9b7e2"
+        }
+      }
+    },
+    {
+      "check": "runner_copy_is_byte_identical",
+      "status": "PASS",
+      "detail": {
+        "mirror": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b6-repair\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b6-repair-r3-final5",
+        "digests": {
+          "collection.json": "1688f57a96345bec1ffb131de75ebb1517b8291757cd64b9ac60ac47f0193388",
+          "evidence.json": "7b63157aaf933bb42e5f1661fa9d7c9909961f9995046c180dd72acbbadb7fc1",
+          "guard_baseline.json": "f63728f1c1d20d8bc312897d9f13092f5c1120d166f3d988cba25722a0827756",
+          "junit_0.xml": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde",
+          "partition_0.json": "08714acf31b7ad35e5d05ca361b7fe1dcd440f7f5b07ccffe92dd37e453179db",
+          "results_0.jsonl": "0a43cd499926b49681b4eba43419db662cbc01e24601795465eac61128b9b7e2"
+        }
+      }
+    },
+    {
+      "check": "collection_matches_expected_anchor",
+      "status": "PASS",
+      "detail": {
+        "expected": {
+          "count": 5819,
+          "digest": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+        },
+        "collection": {
+          "count": 5819,
+          "digest": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+        }
+      }
+    },
+    {
+      "check": "recorded_anchor_matches_expected_anchor",
+      "status": "PASS",
+      "detail": {
+        "anchor": {
+          "count": 5819,
+          "digest": "7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11"
+        }
+      }
+    },
+    {
+      "check": "run_is_owned_by_the_pinned_candidate",
+      "status": "PASS",
+      "detail": {
+        "worktree": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b6-repair",
+        "branch": "agent/crypto-sensor-fabric-b6-repair-r3",
+        "commit": "f96cf63709ee2735c77d849dc524971b84fdf183",
+        "registered_worktrees": [
+          "C:\\Users\\wifik\\Desktop\\larger-lab",
+          "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b6-i5-d34",
+          "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b6-repair"
+        ]
+      }
+    }
+  ],
+  "passed": 5,
+  "failed": [],
+  "digests": {
+    "collection.json": "1688f57a96345bec1ffb131de75ebb1517b8291757cd64b9ac60ac47f0193388",
+    "evidence.json": "7b63157aaf933bb42e5f1661fa9d7c9909961f9995046c180dd72acbbadb7fc1",
+    "guard_baseline.json": "f63728f1c1d20d8bc312897d9f13092f5c1120d166f3d988cba25722a0827756",
+    "junit_0.xml": "5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde",
+    "partition_0.json": "08714acf31b7ad35e5d05ca361b7fe1dcd440f7f5b07ccffe92dd37e453179db",
+    "results_0.jsonl": "0a43cd499926b49681b4eba43419db662cbc01e24601795465eac61128b9b7e2"
+  },
+  "bundle_manifest_sha256": "b7c7c5af6852e85ac090dd16c20b0e168fae8c936209d446b2da86c27819f08b"
+}

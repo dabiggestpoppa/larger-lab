@@ -1,0 +1,401 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 4 - targeted mutation verification",
+  "candidate": "f96cf63709ee2735c77d849dc524971b84fdf183",
+  "mutation_count": 4,
+  "detected": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "not_detected": [],
+  "masked": [],
+  "all_restored": true,
+  "post_restore_verdicts_match_baseline": true,
+  "baseline_verdicts": {
+    "R5-01": "AGREE",
+    "R5-02": "AGREE",
+    "R5-03": "AGREE",
+    "R5-04": "DISAGREE",
+    "R5-05": "DISAGREE",
+    "R5-06": "BOUNDED_DEBT",
+    "R5-11": "AGREE",
+    "R5-07": "BOUNDED_DEBT",
+    "R5-08": "BOUNDED_DEBT",
+    "R5-09": "AGREE",
+    "R5-10": "AGREE"
+  },
+  "mutations": [
+    {
+      "id": "M1",
+      "name": "omitted hard-gate eligibility predicate",
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "target_control": "R5-04",
+      "predicted_effect": "the replay axis joins the set of FAILING axes that stay eligible",
+      "outcome": "DETECTED",
+      "detail": {
+        "baseline_observed": {
+          "matrix": {
+            "QUARANTINED": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "INTEGRITY_FAILURE"
+              }
+            },
+            "BLOCKED": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "INTEGRITY_FAILURE"
+              }
+            },
+            "UNKNOWN": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "UNVERIFIED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              }
+            },
+            "PARTIAL": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": false,
+                "data_blocked": true,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "HEALTHY"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              }
+            }
+          },
+          "failing_axes_that_stay_eligible": [
+            "BLOCKED/identity_quality->IDENTITY_CONFIDENCE",
+            "BLOCKED/semantic_quality->SEMANTIC_CONFIDENCE",
+            "BLOCKED/source_integrity_quality->INTEGRITY",
+            "BLOCKED/time_quality->PIT_VALIDITY",
+            "QUARANTINED/identity_quality->IDENTITY_CONFIDENCE",
+            "QUARANTINED/semantic_quality->SEMANTIC_CONFIDENCE",
+            "QUARANTINED/source_integrity_quality->INTEGRITY",
+            "QUARANTINED/time_quality->PIT_VALIDITY"
+          ],
+          "not_evaluated_axes_recorded": [
+            "PARTIAL/identity_quality->IDENTITY_CONFIDENCE",
+            "PARTIAL/semantic_quality->SEMANTIC_CONFIDENCE",
+            "PARTIAL/source_integrity_quality->INTEGRITY",
+            "PARTIAL/time_quality->PIT_VALIDITY",
+            "UNKNOWN/identity_quality->IDENTITY_CONFIDENCE",
+            "UNKNOWN/semantic_quality->SEMANTIC_CONFIDENCE",
+            "UNKNOWN/source_integrity_quality->INTEGRITY",
+            "UNKNOWN/time_quality->PIT_VALIDITY"
+          ]
+        },
+        "mutated_observed": {
+          "matrix": {
+            "QUARANTINED": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "INTEGRITY_FAILURE"
+              }
+            },
+            "BLOCKED": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "INTEGRITY_FAILURE"
+              }
+            },
+            "UNKNOWN": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "UNVERIFIED"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              }
+            },
+            "PARTIAL": {
+              "replay_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "time_quality->PIT_VALIDITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "identity_quality->IDENTITY_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              },
+              "semantic_quality->SEMANTIC_CONFIDENCE": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "HEALTHY"
+              },
+              "source_integrity_quality->INTEGRITY": {
+                "replay_eligible": true,
+                "data_blocked": false,
+                "quality_status": "DEGRADED"
+              }
+            }
+          },
+          "failing_axes_that_stay_eligible": [
+            "BLOCKED/identity_quality->IDENTITY_CONFIDENCE",
+            "BLOCKED/replay_quality->PIT_VALIDITY",
+            "BLOCKED/semantic_quality->SEMANTIC_CONFIDENCE",
+            "BLOCKED/source_integrity_quality->INTEGRITY",
+            "BLOCKED/time_quality->PIT_VALIDITY",
+            "QUARANTINED/identity_quality->IDENTITY_CONFIDENCE",
+            "QUARANTINED/replay_quality->PIT_VALIDITY",
+            "QUARANTINED/semantic_quality->SEMANTIC_CONFIDENCE",
+            "QUARANTINED/source_integrity_quality->INTEGRITY",
+            "QUARANTINED/time_quality->PIT_VALIDITY"
+          ],
+          "not_evaluated_axes_recorded": [
+            "PARTIAL/identity_quality->IDENTITY_CONFIDENCE",
+            "PARTIAL/replay_quality->PIT_VALIDITY",
+            "PARTIAL/semantic_quality->SEMANTIC_CONFIDENCE",
+            "PARTIAL/source_integrity_quality->INTEGRITY",
+            "PARTIAL/time_quality->PIT_VALIDITY",
+            "UNKNOWN/identity_quality->IDENTITY_CONFIDENCE",
+            "UNKNOWN/replay_quality->PIT_VALIDITY",
+            "UNKNOWN/semantic_quality->SEMANTIC_CONFIDENCE",
+            "UNKNOWN/source_integrity_quality->INTEGRITY",
+            "UNKNOWN/time_quality->PIT_VALIDITY"
+          ]
+        }
+      },
+      "other_controls_with_changed_verdict": [],
+      "other_controls_with_changed_observation": [
+        "R5-04",
+        "R5-07"
+      ],
+      "restored_byte_identical": true,
+      "digest_before": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12",
+      "digest_after": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12"
+    },
+    {
+      "id": "M2",
+      "name": "substring verification-state acceptance",
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "target_control": "R5-05",
+      "predicted_effect": "a generation in state VERIFICATION_PENDING binds",
+      "outcome": "DETECTED",
+      "detail": {
+        "baseline_observed": {
+          "UNVERIFIED": "ACCEPTED",
+          "NOT_VERIFIED": "ACCEPTED",
+          "VERIFICATION_PENDING": "ValueError: generation is not verified (state VERIFICATION_PENDING); a quality pass cannot be bound to a generation the writer did not verify"
+        },
+        "mutated_observed": {
+          "UNVERIFIED": "ACCEPTED",
+          "NOT_VERIFIED": "ACCEPTED",
+          "VERIFICATION_PENDING": "ACCEPTED"
+        }
+      },
+      "other_controls_with_changed_verdict": [],
+      "other_controls_with_changed_observation": [
+        "R5-05",
+        "R5-07"
+      ],
+      "restored_byte_identical": true,
+      "digest_before": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12",
+      "digest_after": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12"
+    },
+    {
+      "id": "M3",
+      "name": "record-ID-only membership, removed entirely",
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "target_control": "R5-09",
+      "predicted_effect": "a foreign member is accepted by the pass",
+      "outcome": "DETECTED",
+      "detail": {
+        "baseline_observed": {
+          "generation": "ValueError: the pass is bound to generation 'gen-1' (digest 3146b8dbdbee\u2026) but the decision context names 'gen-not-bound'; an identifier that merely equals itself is not a generation binding",
+          "member": "ValueError: rows ['T1-R5-OUTSIDER'] are not members of generation 'gen-1'; a batch pass cannot assess rows the bound generation does not contain"
+        },
+        "mutated_observed": {
+          "generation": "ValueError: the pass is bound to generation 'gen-1' (digest 3146b8dbdbee\u2026) but the decision context names 'gen-not-bound'; an identifier that merely equals itself is not a generation binding",
+          "member": "ACCEPTED"
+        }
+      },
+      "other_controls_with_changed_verdict": [
+        "R5-09"
+      ],
+      "other_controls_with_changed_observation": [
+        "R5-07",
+        "R5-09"
+      ],
+      "restored_byte_identical": true,
+      "digest_before": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12",
+      "digest_after": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12"
+    },
+    {
+      "id": "M4",
+      "name": "caller-forged verification acceptance",
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "target_control": "R5-11",
+      "predicted_effect": "a caller-created non-synthetic binding is consumed as an OPERATOR_ADMITTED pass",
+      "outcome": "DETECTED",
+      "detail": {
+        "baseline_observed": {
+          "accepted": false,
+          "error": "ValueError: no operator-admitted generation digest matches this binding; a synthetic or unadmitted generation cannot be consumed as a real historical quality pass"
+        },
+        "mutated_observed": {
+          "accepted": true,
+          "real_observation_authority": false
+        }
+      },
+      "other_controls_with_changed_verdict": [
+        "R5-11"
+      ],
+      "other_controls_with_changed_observation": [
+        "R5-07",
+        "R5-11"
+      ],
+      "restored_byte_identical": true,
+      "digest_before": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12",
+      "digest_after": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12"
+    }
+  ]
+}

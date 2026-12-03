@@ -1,0 +1,110 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 5 - final candidate reconciliation",
+  "candidate": "f96cf63709ee2735c77d849dc524971b84fdf183",
+  "publication": "bf81a1ab70e265cc8ace14eda55fa5092f8409e6",
+  "authorized_path_count": {
+    "candidate": 71,
+    "publication": 71,
+    "git_added_at_candidate": 71,
+    "git_added_at_publication": 71,
+    "history": {
+      "published_report": 61,
+      "r2_findings": 74,
+      "r3_measured": 62,
+      "r4_candidate": 62,
+      "r4_publication": 66,
+      "r5_candidate": 71,
+      "r5_publication": 71
+    }
+  },
+  "scope_delta": {
+    "added": [],
+    "removed": []
+  },
+  "checks": [
+    {
+      "check": "manifest_is_exact_file_only",
+      "status": "PASS",
+      "detail": {
+        "entries": 71,
+        "globs": [],
+        "directory_prefixes": []
+      }
+    },
+    {
+      "check": "manifest_within_authorized_roots",
+      "status": "PASS",
+      "detail": {
+        "roots": [
+          "config/crypto_sensor_fabric/",
+          "research/crypto_foundry/sensor_fabric/evidence/bloc_06/",
+          "src/crypto_sensor_fabric/quality/",
+          "tests/crypto_sensor_fabric/quality/"
+        ],
+        "outside": []
+      }
+    },
+    {
+      "check": "candidate_grant_equals_git_added_paths",
+      "status": "PASS",
+      "detail": {
+        "granted": 71,
+        "added": 71,
+        "granted_not_added": [],
+        "added_not_granted": []
+      }
+    },
+    {
+      "check": "publication_grant_equals_git_added_paths",
+      "status": "PASS",
+      "detail": {
+        "granted": 71,
+        "added": 71,
+        "granted_not_added": [],
+        "added_not_granted": []
+      }
+    },
+    {
+      "check": "candidate_and_publication_are_source_equivalent",
+      "status": "PASS",
+      "detail": {
+        "deltas": {
+          "quant-lab/src": [],
+          "quant-lab/tests": [],
+          "quant-lab/config": []
+        },
+        "changed_roots": []
+      }
+    },
+    {
+      "check": "publication_delta_is_evidence_only",
+      "status": "PASS",
+      "detail": {
+        "delta": [
+          "M\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_final_handoff/docs/05_EVIDENCE_HANDOFF_AND_FREEZE.md"
+        ]
+      }
+    },
+    {
+      "check": "manifest_change_is_purely_additive",
+      "status": "PASS",
+      "detail": {
+        "added": [],
+        "removed": []
+      }
+    },
+    {
+      "check": "scope_changed_only_by_manifest_literals",
+      "status": "PASS",
+      "detail": {
+        "diff_present": false
+      }
+    }
+  ],
+  "passed": 8,
+  "failed": [],
+  "delta": [
+    "M\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_final_handoff/docs/05_EVIDENCE_HANDOFF_AND_FREEZE.md"
+  ]
+}
