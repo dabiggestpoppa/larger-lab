@@ -28,28 +28,62 @@ carried as the run's external anchor.
 
 ## 3. Independently measured universe
 
-Filled from `collect`, measured before the run:
+`canonical_runner.py collect --worktree C:/tmp/b7-health-candidate --workers 1
+--out C:/tmp/b7-health-collection.json`, measured **before** execution:
 
 | Field | Value |
 | --- | --- |
-| Count | see §5 |
-| Digest | see §5 |
-| Duplicates / malformed | 0 / 0 |
+| Count | **5,954** |
+| Digest | `570a2bd3c592081d966f2730d3e036db75a5f5e145fdd00b5a703937cfc0bc89` |
+| Duplicates / malformed / errors | 0 / 0 / none |
+| `quality` group | 465 nodes (392 at the accepted candidate, +68 health nodes, +5 scope-admission cases for the five new docs) |
+| Previous anchor | 5,876 / `ee51ef5c…` — **not reused**; source and tests changed |
+
+The anchor was carried into the run as `--expect-count 5954 --expect-digest
+570a2bd3…` and re-checked against the retained bytes afterwards.
 
 ## 4. Run
 
 | Field | Value |
 | --- | --- |
-| Run id | see §5 |
-| Verdict | see §5 |
-| Collected / executed | see §5 |
-| Passed / failed / errored / skipped | see §5 |
-| Missing / extra / duplicates | see §5 |
-| Restoration / tree after | see §5 |
+| Run id | `b7-health-closure-r1` |
+| Verdict | `COMPLETE` / `ANCHORED_COMPLETE` / `GREEN` |
+| Collected / executed | 5,954 / 5,954 |
+| Passed / failed / errored / skipped | 5,943 / 0 / 0 / 11 |
+| Missing / extra / duplicates | 0 / 0 / 0 |
+| Anchored | `external_anchor_checked=true`, `anchored=true`; explicit `verify --require-anchor` exit 0 |
+| Restoration | `restoration.attempted=true`, `restoration.verified=true` (11 guarded paths) |
+| Tree after the run | `tree.clean_after=true`, no dirty paths, no untracked additions |
+| Run window | 2026-12-03T23:20:03Z → 23:54:26Z (34m23s; JUnit time 2,040.0 s) |
+| Environment | Python 3.11.9, pytest 9.0.3, Windows 10.0.26200, 8 CPUs |
+| Ownership | worktree `C:\tmp\b7-health-candidate`, commit `abddc5692…`, detached (`HEAD`), no untracked drafts |
+| Interrupted | false |
 
 ## 5. Results and retained inventory
 
-Recorded in the publication commit. The retained bundle lives outside the
-governed worktree, with a SHA-256 inventory verified against the retained bytes.
-No failed or incomplete attempt is discarded: if an attempt fails, its artifacts
-are retained and this section says so.
+`C:\tmp\b7-health-closure-retained\b7-health-closure-r1\` — every hash below was
+measured from the retained bytes and re-verified with `sha256sum -c SHA256SUMS.txt`
+(all six OK):
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `collection.json` (external anchor + inventory) | `0780e33a462e5448ea90f1eff6c8b7a152e001687ecec062075dde12837a0dc6` |
+| `evidence.json` (receipt) | `dcc60faee1e9a062f7a35a3fa1ebae40588e042089501bb51ccf7d65762a30f4` |
+| `guard_baseline.json` | `6aad6473a9a4067e646cc93143684b5e045f011e74b4c8d54b756049cabc7f1b` |
+| `junit_0.xml` (original JUnit, 5,954 cases) | `fb2294ad1799b7b8d3209679231b29cfe973d04ca5f398537444671da6937339` |
+| `partition_0.json` (partition manifest) | `7875a19b0e3dbb806808ecace430052efa555a156cb2d33e2c7767fc324b2795` |
+| `results_0.jsonl` (raw stream, 17,861 lines) | `c033e77054aca3ba3fe491155059ff7ea078bb8519a310f2ebc8153a3b80bf0c` |
+
+No attempt was discarded: this is the first and only attempt of this run, and its
+artifacts are complete. The runner's own copy inside the candidate worktree is
+byte-identical for all six artifacts (the copy step and `sha256sum -c` were run
+against both).
+
+## 6. Execution survived a runner restart
+
+The agent runner restarted while the run was in flight (about 25 minutes in). The
+persistent process was checked rather than assumed: the canonical runner
+(`python …/canonical_runner.py`) and its pytest child were both alive, the stream
+kept growing, and the run completed normally with `interrupted=false`. No step was
+re-run and no artifact was regenerated, which is why the receipts and this document
+agree down to the second.

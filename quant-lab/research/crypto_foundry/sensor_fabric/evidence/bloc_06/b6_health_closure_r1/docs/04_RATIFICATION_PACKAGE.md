@@ -49,13 +49,15 @@ Independent verifier: ______________________  Date: ____________
 
 | Item | Value |
 | --- | --- |
-| Tested health candidate | published candidate SHA, §5 of `02_CANONICAL_RECOLLECTION.md` |
-| Evidence publication | publication commit tip |
+| Tested health candidate | `abddc569234bc7971b94f67c47fe455abd63a380` |
+| Evidence publication | the commit containing this file; the branch tip, verified with `git ls-remote` at handoff |
 | Accepted Bloc 6 candidate | `7d75db2560e5b2745cd68e0c0dd9cce94b110472` |
 | Bloc 6 evidence publication | `83bf4e0f656e8371e57967dd55eeb297a94896a9` |
 | Independent R5 acceptance | `1c2cbf10b5df5410f725b99d22ad3a3f2ad0841e` |
-| Collection digest (health candidate) | §5 of `02_CANONICAL_RECOLLECTION.md` |
-| Retained artifact location | §5 of `02_CANONICAL_RECOLLECTION.md` |
+| Independent targeted closure of the health candidate | 9 controls, 0 `DISAGREE`, decision `ACCEPT` (audit workspace `C:\tmp\b7-health-audit`, evidence `C:\tmp\b7-health-audit-evidence`) |
+| Collection digest (health candidate) | `570a2bd3c592081d966f2730d3e036db75a5f5e145fdd00b5a703937cfc0bc89` |
+| Anchored execution (health candidate) | `b7-health-closure-r1`: 5,954 / 5,943 passed / 0 failed / 0 errored / 11 skipped, `GREEN` + anchored |
+| Retained artifact location | `C:\tmp\b7-health-closure-retained\b7-health-closure-r1\` (six artifacts, `SHA256SUMS.txt` verified) |
 
 ## 5. Conditions the operator should attach if ratifying
 
