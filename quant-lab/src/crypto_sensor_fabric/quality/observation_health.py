@@ -86,10 +86,39 @@ def measured_zero_evidence(
     return all(quantity.native_value == 0 for quantity in record.native_values)
 
 
+#: The health status a FAILED hard gate reports, per axis.  Integrity and
+#: semantic failures keep their own vocabulary member because they are different
+#: diagnoses; a failed replay, time or identity gate reports ``DATA_BLOCKED``,
+#: the frozen status for "evidence insufficient or invalid for the requested
+#: use" (``bloc_06/01`` §6, §13; ``bloc_06/04`` §6).  None of the three is
+#: ``DEGRADED``: a row that cannot be placed in its window or resolved to its
+#: instrument is not merely degraded, and reporting it as such is the defect
+#: this mapping exists to remove (B6 I16-06b/health).
+_FAILED_AXIS_HEALTH: dict[str, HealthStatus] = {
+    "source_integrity_quality": HealthStatus.INTEGRITY_FAILURE,
+    "semantic_quality": HealthStatus.SEMANTIC_REVIEW_REQUIRED,
+    "time_quality": HealthStatus.DATA_BLOCKED,
+    "identity_quality": HealthStatus.DATA_BLOCKED,
+    "replay_quality": HealthStatus.DATA_BLOCKED,
+}
+
+#: Precedence among failed axes.  Integrity outranks everything (``bloc_06/07``
+#: F13: a hard failure cannot be averaged away or hidden), a semantic failure
+#: outranks a placement failure because an incompatible meaning is a stronger
+#: statement than an unplaceable window, and the three placement axes share one
+#: diagnosis so their relative order carries no meaning.
+_FAILED_AXIS_PRECEDENCE: tuple[str, ...] = (
+    "source_integrity_quality",
+    "semantic_quality",
+    "time_quality",
+    "identity_quality",
+    "replay_quality",
+)
+
+
 def health_of_dimension_states(
     *,
-    integrity: QualityDimensionState,
-    semantic: QualityDimensionState,
+    quality: T1Quality,
     revision: RevisionState,
     freshness: FreshnessState,
     status: NormalizationStatus,
@@ -97,23 +126,52 @@ def health_of_dimension_states(
 ) -> HealthStatus:
     """The observation-level health status, in frozen severity order.
 
-    Order matters: an integrity failure cannot be hidden by fresh data, and a
-    semantic review is more severe than staleness because a stale row is still
-    interpretable while a semantically unresolved one is not.
+    The declared quality is an INPUT, whole: all five hard-gate dimensions are
+    read, and their PASS / NOT_EVALUATED / FAIL classification is the SAME
+    exhaustive one the eligibility boundary consumes
+    (:func:`strict_replay_gate_outcomes`, itself ``scoring.hard_gate_outcome``).
+    A dimension can therefore never fail the gate and still leave this surface
+    reporting ``HEALTHY``, and no axis can be forgotten: the whole ``T1Quality``
+    is required, so an omitted axis is not expressible (B6 I16-06b/health).
+
+    Order matters, and it is a severity order rather than a summary:
+
+    1. an explicit quarantine or a failed integrity gate is ``INTEGRITY_FAILURE``;
+    2. a source mutation is ``REVISION_CONFLICT``;
+    3. an incompatible or blocked meaning is ``SEMANTIC_REVIEW_REQUIRED``;
+    4. an unplaceable row (failed replay, time or identity gate) is
+       ``DATA_BLOCKED``;
+    5. an unevaluated axis (``UNKNOWN``) is ``UNVERIFIED``;
+    6. freshness, then normalization status, then a partially measured axis
+       (``PARTIAL``), then a flagged axis (``ACCEPTABLE_WITH_FLAGS``).
+
+    Two consequences are deliberate.  ``PARTIAL`` and ``UNVERIFIED`` are
+    different answers and stay different: partially measured is not the same as
+    never evaluated.  And the three failure diagnoses stay distinct, so a
+    consumer reading this surface learns WHICH kind of failure occurred instead
+    of receiving one generic blocked status.
+
+    This is a DESCRIPTIVE surface: it never decides strict research use (that is
+    ``replay_eligible``) and it reads no provider, capture or availability
+    state, so current provider trouble cannot retroactively invalidate a
+    historical row.
     """
-    if quarantined or integrity in (
-        QualityDimensionState.BLOCKED,
-        QualityDimensionState.QUARANTINED,
-    ):
+    if quarantined:
         return HealthStatus.INTEGRITY_FAILURE
+    outcomes = strict_replay_gate_outcomes(quality)
+    for axis in _FAILED_AXIS_PRECEDENCE:
+        if outcomes[axis] is HardGateState.FAIL:
+            return _FAILED_AXIS_HEALTH[axis]
     if revision is RevisionState.SOURCE_MUTATION:
         return HealthStatus.REVISION_CONFLICT
-    if semantic in (
-        QualityDimensionState.BLOCKED,
-        QualityDimensionState.QUARANTINED,
-    ):
-        return HealthStatus.SEMANTIC_REVIEW_REQUIRED
-    if semantic is QualityDimensionState.UNKNOWN:
+    declared = (
+        quality.source_integrity_quality,
+        quality.time_quality,
+        quality.identity_quality,
+        quality.semantic_quality,
+        quality.replay_quality,
+    )
+    if any(state is QualityDimensionState.UNKNOWN for state in declared):
         return HealthStatus.UNVERIFIED
     if freshness is FreshnessState.STALE:
         return HealthStatus.STALE
@@ -125,8 +183,10 @@ def health_of_dimension_states(
         return HealthStatus.DEGRADED
     if status is NormalizationStatus.PARTIALLY_NORMALIZED:
         return HealthStatus.PARTIAL
-    if integrity is QualityDimensionState.ACCEPTABLE_WITH_FLAGS or (
-        semantic is QualityDimensionState.ACCEPTABLE_WITH_FLAGS
+    if any(state is QualityDimensionState.PARTIAL for state in declared):
+        return HealthStatus.PARTIAL
+    if any(
+        state is QualityDimensionState.ACCEPTABLE_WITH_FLAGS for state in declared
     ):
         return HealthStatus.DEGRADED
     return HealthStatus.HEALTHY
@@ -219,8 +279,7 @@ def assess_observation_health(
         record.normalization_status is NormalizationStatus.QUARANTINED
     )
     status = health_of_dimension_states(
-        integrity=record.quality.source_integrity_quality,
-        semantic=record.quality.semantic_quality,
+        quality=record.quality,
         revision=record.source_revision_state,
         freshness=freshness.state,
         status=record.normalization_status,

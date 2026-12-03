@@ -168,3 +168,199 @@ def test_lineage_refs_travel_with_the_snapshot(build) -> None:
     snapshot = _assess(build, record)
     assert "proj-t1r-42" in snapshot.lineage_refs
     assert snapshot.t1_record_id == "t1r-42"
+
+
+# ---------------------------------------------------------------------------
+# SENSOR-B6-FINAL-HEALTH-CLOSURE-B7-PREPARATION-R1 -- I16-06b/health
+#
+# The descriptive health surface must carry the corrected gate policy: every one
+# of the five hard-gate axes is an input, and a non-passing axis changes the
+# reported status instead of leaving the row looking healthy or merely degraded.
+# ---------------------------------------------------------------------------
+
+#: The status a FAILED hard gate reports.  The three diagnoses stay distinct.
+_HEALTH_FAILURE_STATUS = {
+    "source_integrity_quality": HealthStatus.INTEGRITY_FAILURE,
+    "semantic_quality": HealthStatus.SEMANTIC_REVIEW_REQUIRED,
+    "time_quality": HealthStatus.DATA_BLOCKED,
+    "identity_quality": HealthStatus.DATA_BLOCKED,
+    "replay_quality": HealthStatus.DATA_BLOCKED,
+}
+
+_HEALTH_AXES = tuple(_HEALTH_FAILURE_STATUS)
+
+#: The status the other declared states must reach, on every axis.
+_HEALTH_NON_FAILURE_STATUS = {
+    QualityDimensionState.VERIFIED: HealthStatus.HEALTHY,
+    QualityDimensionState.ACCEPTABLE_WITH_FLAGS: HealthStatus.DEGRADED,
+    QualityDimensionState.PARTIAL: HealthStatus.PARTIAL,
+    QualityDimensionState.UNKNOWN: HealthStatus.UNVERIFIED,
+}
+
+_FAILED_STATES = (
+    QualityDimensionState.BLOCKED,
+    QualityDimensionState.QUARANTINED,
+)
+
+
+def _expected_health(axis: str, state: QualityDimensionState) -> HealthStatus:
+    if state in _FAILED_STATES:
+        return _HEALTH_FAILURE_STATUS[axis]
+    return _HEALTH_NON_FAILURE_STATUS[state]
+
+
+@pytest.mark.parametrize("state", list(QualityDimensionState))
+@pytest.mark.parametrize("axis", _HEALTH_AXES)
+def test_every_hard_axis_state_reaches_the_descriptive_health(
+    build, axis: str, state: QualityDimensionState
+) -> None:
+    """The 30-cell matrix, on the surface a consumer reads.
+
+    ``HEALTHY`` is reachable only when every declared axis is ``VERIFIED``; a
+    non-passing axis changes the answer, and it never changes it upward.
+    """
+    record = build.t1_envelope(quality_overrides={axis: state})
+    snapshot = _assess(build, record)
+    assert snapshot.quality_status is _expected_health(axis, state), (axis, state)
+
+
+def test_healthy_flagged_partial_and_unknown_remain_distinguishable(build) -> None:
+    """Four different answers, four different statuses: no generic collapse."""
+    healthy = _assess(build, build.t1_envelope()).quality_status
+    flagged = _assess(
+        build,
+        build.t1_envelope(
+            quality_overrides={
+                "identity_quality": QualityDimensionState.ACCEPTABLE_WITH_FLAGS
+            }
+        ),
+    ).quality_status
+    partial = _assess(
+        build,
+        build.t1_envelope(
+            quality_overrides={"time_quality": QualityDimensionState.PARTIAL}
+        ),
+    ).quality_status
+    unknown = _assess(
+        build,
+        build.t1_envelope(
+            quality_overrides={"replay_quality": QualityDimensionState.UNKNOWN}
+        ),
+    ).quality_status
+    assert healthy is HealthStatus.HEALTHY
+    assert flagged is HealthStatus.DEGRADED
+    assert partial is HealthStatus.PARTIAL
+    assert unknown is HealthStatus.UNVERIFIED
+    assert len({healthy, flagged, partial, unknown}) == 4
+
+
+def test_the_three_failure_diagnoses_stay_distinct(build) -> None:
+    """Integrity, semantic and placement failures are not one blocked status."""
+    integrity = _assess(
+        build,
+        build.t1_envelope(
+            quality_overrides={
+                "source_integrity_quality": QualityDimensionState.QUARANTINED
+            }
+        ),
+    ).quality_status
+    semantic = _assess(
+        build,
+        build.t1_envelope(
+            quality_overrides={"semantic_quality": QualityDimensionState.BLOCKED}
+        ),
+    ).quality_status
+    placement = _assess(
+        build,
+        build.t1_envelope(
+            quality_overrides={"identity_quality": QualityDimensionState.BLOCKED}
+        ),
+    ).quality_status
+    assert integrity is HealthStatus.INTEGRITY_FAILURE
+    assert semantic is HealthStatus.SEMANTIC_REVIEW_REQUIRED
+    assert placement is HealthStatus.DATA_BLOCKED
+    assert len({integrity, semantic, placement}) == 3
+
+
+def test_integrity_precedence_survives_a_semantic_and_a_placement_failure(build) -> None:
+    """F13: a hard integrity failure is never hidden by the other axes."""
+    record = build.t1_envelope(
+        quality_overrides={
+            "source_integrity_quality": QualityDimensionState.BLOCKED,
+            "semantic_quality": QualityDimensionState.BLOCKED,
+            "time_quality": QualityDimensionState.QUARANTINED,
+            "identity_quality": QualityDimensionState.QUARANTINED,
+            "replay_quality": QualityDimensionState.QUARANTINED,
+        }
+    )
+    assert _assess(build, record).quality_status is HealthStatus.INTEGRITY_FAILURE
+
+
+def test_semantic_precedence_survives_a_placement_failure(build) -> None:
+    record = build.t1_envelope(
+        quality_overrides={
+            "semantic_quality": QualityDimensionState.QUARANTINED,
+            "time_quality": QualityDimensionState.BLOCKED,
+        }
+    )
+    assert (
+        _assess(build, record).quality_status
+        is HealthStatus.SEMANTIC_REVIEW_REQUIRED
+    )
+
+
+def test_an_explicit_quarantine_outranks_every_declared_axis(build) -> None:
+    record = build.t1_envelope(
+        quality_overrides={
+            "semantic_quality": QualityDimensionState.BLOCKED,
+            "time_quality": QualityDimensionState.BLOCKED,
+        }
+    )
+    snapshot = _assess(build, record, quarantine_active=True)
+    assert snapshot.quality_status is HealthStatus.INTEGRITY_FAILURE
+
+
+def test_a_blocked_axis_is_not_masked_by_a_normalization_degradation(build) -> None:
+    """A native-only row is DEGRADED; a failed gate on it still dominates."""
+    record = build.t1_envelope(
+        status=NormalizationStatus.NATIVE_ONLY,
+        contract=None,
+        quality_overrides={"identity_quality": QualityDimensionState.BLOCKED},
+    )
+    assert _assess(build, record).quality_status is HealthStatus.DATA_BLOCKED
+
+
+def test_a_non_passing_row_keeps_every_descriptive_detail(build) -> None:
+    """Strict use is refused; the descriptive row is still fully described."""
+    record = build.t1_envelope(
+        quality_overrides={"time_quality": QualityDimensionState.QUARANTINED}
+    )
+    snapshot = _assess(build, record)
+    assert snapshot.quality_status is HealthStatus.DATA_BLOCKED
+    assert snapshot.t1_record_id == record.t1_record_id
+    assert snapshot.t1_quality.time_quality is QualityDimensionState.QUARANTINED
+    assert snapshot.t1_quality.semantic_quality is QualityDimensionState.VERIFIED
+    assert snapshot.expected_observation_state is not None
+    assert snapshot.reason_codes
+
+
+def test_health_reads_no_provider_or_availability_state() -> None:
+    """Provider trouble cannot retroactively invalidate a historical row.
+
+    Structural, not asserted: the descriptor has no provider, capture or
+    availability parameter, so current availability is not expressible here.
+    """
+    import inspect
+
+    from crypto_sensor_fabric.quality.observation_health import (
+        health_of_dimension_states,
+    )
+
+    parameters = set(inspect.signature(health_of_dimension_states).parameters)
+    assert parameters == {
+        "quality",
+        "revision",
+        "freshness",
+        "status",
+        "quarantined",
+    }

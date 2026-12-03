@@ -1033,3 +1033,56 @@ def test_a_synthetic_generation_cannot_authorize_real_observations(
             _batch_rows(build, (record,)),
             authority=BatchAuthority.OPERATOR_ADMITTED,
         )
+
+# ---------------------------------------------------------------------------
+# SENSOR-B6-FINAL-HEALTH-CLOSURE-B7-PREPARATION-R1 -- I16-06b/health
+# ---------------------------------------------------------------------------
+
+#: The status a failed hard gate must reach on the batch surface, per axis.
+_BATCH_HEALTH_FAILURE = {
+    "source_integrity_quality": HealthStatus.INTEGRITY_FAILURE,
+    "semantic_quality": HealthStatus.SEMANTIC_REVIEW_REQUIRED,
+    "time_quality": HealthStatus.DATA_BLOCKED,
+    "identity_quality": HealthStatus.DATA_BLOCKED,
+    "replay_quality": HealthStatus.DATA_BLOCKED,
+}
+
+
+@pytest.mark.parametrize("state", list(QualityDimensionState))
+@pytest.mark.parametrize("axis", _GATE_AXES)
+def test_the_batch_health_surface_carries_every_hard_axis(
+    build, tmp_path, axis: str, state: QualityDimensionState
+) -> None:
+    """I16-06b/health: the row a consumer reads does not contradict the gates.
+
+    One published generation member per axis and declared state.  A non-passing
+    axis must change ``quality_status``; the three failure diagnoses stay
+    distinct, and the two passing states keep their descriptive answers.
+    """
+    record = _axis_row(
+        build,
+        axis,
+        state,
+        record_id=f"t1r-health-{axis.replace('_quality', '')}-{state.value.lower()}",
+    )
+    writer, _ = _publish(build, tmp_path, (record,))
+    assessment = _pass(build, writer, _batch_rows(build, (record,))).assessments[0]
+
+    if state in (QualityDimensionState.BLOCKED, QualityDimensionState.QUARANTINED):
+        expected = _BATCH_HEALTH_FAILURE[axis]
+    elif state is QualityDimensionState.PARTIAL:
+        expected = HealthStatus.PARTIAL
+    elif state is QualityDimensionState.UNKNOWN:
+        expected = HealthStatus.UNVERIFIED
+    elif state is QualityDimensionState.ACCEPTABLE_WITH_FLAGS:
+        expected = HealthStatus.DEGRADED
+    else:
+        expected = HealthStatus.HEALTHY
+    assert assessment.quality_status is expected, (axis, state)
+
+    # The descriptive status never grants strict use: eligibility is its own
+    # field, and the two agree about what passed.
+    if state not in _PASS_STATES:
+        assert assessment.replay_eligible is False
+        assert assessment.data_blocked is True
+        assert assessment.quality_status is not HealthStatus.HEALTHY
