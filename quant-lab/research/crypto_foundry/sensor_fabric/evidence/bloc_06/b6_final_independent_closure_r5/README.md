@@ -14,18 +14,19 @@
 | Latest tested candidate | `f96cf63709ee2735c77d849dc524971b84fdf183` |
 | Gate-policy correction | `51cca518ec92c3afde1fdecbcc5de9057219c07c` |
 | Last candidate with the six findings closed | `63c6355c4462813a720221ea1bf0e9fbb3490bf6` |
+| Published I16 repair (landed mid-mission) | `7d75db2560e5b2745cd68e0c0dd9cce94b110472` |
 | Retained bundle | `b6-repair-r3-final5` |
 
 Granted: the six original repairs (closed at `63c6355c4`, undisturbed since), the
 PARTIAL gate-policy correction in `quality/scoring.py`, the exact-file governance
-manifest at 71 measured entries, and the anchored final5 execution reconciled from
-retained bytes.
+manifest at 71 measured entries, the anchored final5 execution reconciled from
+retained bytes, and the closure of all four I16 residuals at `7d75db25` — decided
+by this record's own controls, not by the producer's tests.
 
-Not granted: strict replay eligibility for rows whose time, identity, semantic or
-integrity axis is `QUARANTINED` or `BLOCKED`; the batch/observation-health surface
-as a faithful carrier of the corrected gate policy; closure of `I16-03e`,
-`I16-03f` or `I16-04b`; and any real-data, provider, admission or activation
-authority.
+Not granted: `7d75db25` as the accepted final candidate (no canonical bundle owns
+that commit, so its own anchored execution is outstanding); the
+batch/observation-health surface as a faithful carrier of the corrected gate
+policy; and any real-data, provider, admission or activation authority.
 
 The mission directed that acceptance not be granted unqualified while a material
 strict-replay eligibility contradiction remains. One does remain, so the record
@@ -36,7 +37,7 @@ is bounded and names it.
 | Section | Result | File |
 | --- | --- | --- |
 | A. Original six findings | closed at `63c6355c4`, undisturbed | `docs/00_ACCEPTANCE_RECORD.md` §1 |
-| B. Final I16 residuals | 0 closed, 1 material open, 3 bounded open | `docs/02_I16_RESIDUALS.md` |
+| B. Final I16 residuals | open at the pinned candidate, **all four closed at `7d75db25`**; health surface still open | `docs/02_I16_RESIDUALS.md` |
 | C. PARTIAL correction | accepted at the gate, not propagated to the batch surface | `docs/01_PARTIAL_CORRECTION.md` |
 | D. Governance integrity | 71 paths, grant equals Git-added, 96 admission controls | `docs/04_GOVERNANCE_AND_RECONCILIATION.md` |
 | E. Anchored execution | 5,819 / 5,808 / 0 / 0 / 11, 17+10+5 checks | `docs/04_GOVERNANCE_AND_RECONCILIATION.md` |
@@ -58,6 +59,7 @@ python probes/probe_i16_r5.py --candidate <tree> --label <commit> --out results
 python probes/probe_mutations_r5.py --candidate <tree> --label <commit> --out results
 python probes/probe_governance_r5.py --candidate <tree> --publication <tree> \
     --label <commit> --publication-label <commit> --out results
+python probes/probe_repaired_candidate.py --candidate <tree> --label <commit> --out results
 python probes/build_disposition.py --results results --out results
 ```
 

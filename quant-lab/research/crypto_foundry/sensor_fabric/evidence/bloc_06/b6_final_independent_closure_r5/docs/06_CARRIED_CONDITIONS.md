@@ -5,15 +5,18 @@
 Each is reproducible from a named control, and each is stated with the frozen
 requirement it answers to. None is a difference of opinion about posture.
 
-### C1 — `I16-06b`: strict replay eligibility (material)
+### C1 — `I16-06b`: strict replay eligibility — CLOSED at `7d75db25`
 
-- **Reproduce:** `probe_i16_r5.py`, control `R5-04`
-- **Statement:** a row whose time, identity, semantic or integrity axis is
-  `BLOCKED` or `QUARANTINED` is `replay_eligible=True` while the same assessment
-  is `UNUSABLE` with a `FAILED` hard gate. Eight state/axis pairs reproduce.
+- **Reproduce:** `probe_i16_r5.py` control `R5-04` (open at `f96cf6370`);
+  `r5b_controls.py` control `R5B-02` (closed at `7d75db25`)
+- **Statement (pinned candidate):** a row whose time, identity, semantic or
+  integrity axis is `BLOCKED` or `QUARANTINED` was `replay_eligible=True` while the
+  same assessment was `UNUSABLE` with a `FAILED` hard gate. Eight pairs reproduced.
+- **Closed:** the repair re-derives eligibility from the shared hard-gate
+  classifier, and all 30 axis/state cells now agree with it. Strict replay
+  eligibility is granted **from `7d75db25`**, not for the pinned candidate.
 - **Frozen:** `bloc_06/04` §4 blocking dimensions + §5 (`UNUSABLE`); `bloc_06/07`
   F13 (no averaging of hard failures).
-- **Granted?** Strict replay eligibility for such rows is **not granted**.
 
 ### C2 — `I16-06b/health`: the batch surface does not carry the gate policy (material)
 
@@ -34,7 +37,7 @@ axes — and a single bounded change to eligibility and to
 `health_of_dimension_states` would close both. That change is **not authorised**
 by this record.
 
-### C3 — `I16-03e`: content tampering after binding (bounded)
+### C3 — `I16-03e`: content tampering after binding (bounded, CLOSED at `7d75db25`)
 
 - **Reproduce:** controls `R5-07`, `R5-08`
 - **Statement:** the pass never re-derives content bytes; the writer does, and
@@ -43,7 +46,7 @@ by this record.
 - **Bounded because** integrity is located at the writer by contract, the writer
   implements it, and no authority follows.
 
-### C4 — `I16-03f`: substring verification-state acceptance (bounded)
+### C4 — `I16-03f`: substring verification-state acceptance (bounded, CLOSED at `7d75db25`)
 
 - **Reproduce:** control `R5-05`
 - **Statement:** `UNVERIFIED` and `NOT_VERIFIED` bind; real writer states never
@@ -52,7 +55,7 @@ by this record.
 - **Bounded because** the admitted set is empty, so a bound unverified generation
   still yields only a synthetic pass.
 
-### C5 — `I16-04b`: caller-forged binding label (bounded)
+### C5 — `I16-04b`: caller-forged binding label (bounded, CLOSED at `7d75db25`)
 
 - **Reproduce:** controls `R5-06`, `R5-11`
 - **Statement:** a hand-built `BatchGenerationBinding` is indistinguishable from a
@@ -66,15 +69,16 @@ by this record.
 Nothing here requires reopening a repair, and this record does not authorise any
 change. For a later mission, the smallest closures are:
 
-| Condition | Smallest closure |
-| --- | --- |
-| C1 | derive `replay_eligible` from the same exhaustive classification the gates use, so a `FAIL` on any axis is ineligible |
-| C2 | have `health_of_dimension_states` read the replay, time and identity axes with the same exhaustive classification |
-| C3 | re-derive `content_digest` at binding consumption, or state the writer-boundary attribution as the contract |
-| C4 | test `state is GenerationIntegrity.VERIFIED` instead of a substring |
-| C5 | make the binding a frozen dataclass with a private constructor, or stop reporting `synthetic_generation` from a caller-writable field |
+| Condition | Smallest closure | State |
+| --- | --- | --- |
+| C1 | derive `replay_eligible` from the same exhaustive classification the gates use | done at `7d75db25` |
+| C2 | have `health_of_dimension_states` read the replay, time and identity axes, and give semantic a `PARTIAL` branch | **outstanding** |
+| C3 | measure member content from the generation's own stored bytes | done at `7d75db25` |
+| C4 | remove the verification-state string test | done at `7d75db25` (by removal) |
+| C5 | remove the caller-constructible binding | done at `7d75db25` (by removal) |
 
-Each is a bounded change in one module. None is a redesign.
+C2 is the only condition left, and it is the same one-file change it always was.
+None of the five was a redesign.
 
 ## 3. What is *not* a defect
 
@@ -101,6 +105,19 @@ implementation debt.
 
 It is generated output; committing it would change the tree the anchor describes.
 It is retained on disk in two verified, byte-identical locations instead.
+
+## 3b. The one thing the repair did not touch
+
+`health_of_dimension_states` is byte-unchanged at `7d75db25`. The pass now
+*measures* rather than trusts, eligibility now agrees with the gates, and a
+consumer reading `replay_eligible` is safe. A consumer reading `health_status`
+is not: the replay, time and identity axes are not inputs to that function at all,
+and `PARTIAL` semantic reports `HEALTHY`.
+
+That is why the acceptance stays bounded even though all four residuals closed.
+It is also why the repair's own description — "its descriptive health is preserved
+beside it" — is accurate as written: the health is *descriptive*, and it is not
+the gate verdict.
 
 ## 4. Scope of this record
 

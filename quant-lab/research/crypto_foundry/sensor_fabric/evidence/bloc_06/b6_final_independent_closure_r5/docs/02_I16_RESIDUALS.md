@@ -138,10 +138,71 @@ Bounded because real-observation authority needs a non-synthetic binding **and**
 an operator-admitted digest, and the admitted set is empty: `R5-11` shows a
 caller-created non-synthetic binding asking for `OPERATOR_ADMITTED` still refused.
 
-## 5. Why no closure is claimed
+## 5. Why no closure is claimed *at this candidate*
 
 The mission says to wait for an immutable published repair SHA before claiming
-closure, and not to treat a dirty producer worktree as an accepted candidate. No
-SHA repairs these bytes: `observation_health.py` is identical to
-`63c6355c4`. Claiming closure here would be claiming a repair that does not
+closure, and not to treat a dirty producer worktree as an accepted candidate. At
+`f96cf6370` no SHA repairs these bytes: `observation_health.py` is identical to
+`63c6355c4`. Claiming closure there would be claiming a repair that does not
 exist in any published commit.
+
+## 6. The repair landed: all four closed at `7d75db25`
+
+`7d75db2560e5b2745cd68e0c0dd9cce94b110472` was published while this record was
+being assembled, so the controls were re-expressed against it
+(`probes/r5b_controls.py`, driver `probes/probe_repaired_candidate.py`,
+`results/09_repaired_candidate.json`).
+
+Two things changed and one did not.
+
+**The interface moved.** There is no `BatchGenerationBinding`, no
+`bind_verified_generation`, no `verified_by_writer` and no verification-state
+string. The pass signature is now:
+
+```
+run_batch_quality_pass(rows, *, scope, versions, generations, generation_id,
+                       authority=SYNTHETIC_TEST)
+```
+
+and it calls `generations.verify(generation_id)` itself, then reads each member's
+stored content digest from the writer's own blob store.
+
+**Adapting the controls had one consequence worth stating.** Because membership
+is content-bound, a control can no longer mutate a published member's quality
+field and hand the same id back. Each eligibility cell therefore publishes its own
+real generation containing that declared state — 30 published, verified members.
+That is stricter than the R5 controls, not looser.
+
+| Control | Verdict | What it decides |
+| --- | --- | --- |
+| `R5B-01` | AGREE | a real published+verified generation passes a member; no real authority |
+| `R5B-02` | **AGREE** | eligibility agrees with the classifier in all 30 cells → **`I16-06b` closed** |
+| `R5B-03` | **DISAGREE** | the descriptive health surface is unchanged → condition carried |
+| `R5B-04` | **AGREE** | altered content with the same record id is refused → **`I16-03e` closed** |
+| `R5B-05` | AGREE | foreign member and foreign generation refused |
+| `R5B-06` | **AGREE** | no caller-built proof exists at all → **`I16-03f`, `I16-04b` closed** |
+| `R5B-07` | AGREE | empty operator admission still fails closed |
+
+`R5B-06` is the strongest form of repair available: both residuals are closed by
+**removal**. There is no substring test to get wrong and no tuple for a caller to
+construct, so the two R5 mutation discriminators (`M2`, `M4`) no longer have a
+target.
+
+**`R5B-03` in detail.** `health_of_dimension_states` is byte-unchanged. Compared
+against the unmodified member's baseline health (`DEGRADED`, which the generation's
+own `semantic = ACCEPTABLE_WITH_FLAGS` produces):
+
+- 14 non-passing cells reproduce the baseline exactly — every `PARTIAL`, `UNKNOWN`,
+  `BLOCKED` and `QUARANTINED` case on replay, time and identity, plus
+  `PARTIAL`/`UNKNOWN` on integrity. Those axes are simply not read.
+- one cell rises *above* the baseline: `PARTIAL`/semantic reports `HEALTHY`,
+  because the function has no `PARTIAL` branch for the semantic axis.
+- the integrity and semantic failure branches do work
+  (`INTEGRITY_FAILURE`, `SEMANTIC_REVIEW_REQUIRED`), which is why the earlier R5
+  fifteen-cell list is not reproduced verbatim here.
+
+**No anchored run exists for `7d75db25`.** The retained bundles are `final3`
+(`63c6355c4`), `final4` (`51cca518e`) and `final5` (`f96cf6370`); no bundle's
+evidence receipt names `7d75db25` as its owner, and its own documents describe a
+`pytest` run. So the *counterexamples* are closed, while the *candidate* is not yet
+the accepted final candidate — that needs its own anchored execution.

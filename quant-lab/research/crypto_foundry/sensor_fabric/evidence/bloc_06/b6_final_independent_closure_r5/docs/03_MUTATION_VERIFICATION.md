@@ -103,3 +103,13 @@ Each mutation records `digest_before` and `digest_after`; all four are equal, so
 the tree the record describes is the tree it leaves behind. `git status` in the
 candidate checkout is clean after the run, and the suite's post-restore verdicts
 match the baseline.
+
+## 5. What the later repair does to this evidence
+
+These results describe `f96cf6370`, which is the candidate this record was asked
+to reconcile. The repair at `7d75db25` removes both targets of `M2` and `M4`: there
+is no verification-state string to widen and no caller-built binding to accept. A
+mutation cannot weaken a check that no longer exists, which is the strongest form
+of the repair rather than a gap in the evidence. The R4 run's four mutations and
+this run's four remain historical evidence for the interfaces they were written
+against.

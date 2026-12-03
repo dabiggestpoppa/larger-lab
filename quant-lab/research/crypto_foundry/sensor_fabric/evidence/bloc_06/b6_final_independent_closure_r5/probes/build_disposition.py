@@ -47,6 +47,7 @@ def main() -> int:
     reattack = load(results / "05_i16_reattack.json")
     mutations = load(results / "06_mutations.json")
     governance = load(results / "07_governance.json")
+    repaired = load(results / "09_repaired_candidate.json")
 
     gate_failed = {entry["check"] for entry in gate["checks"] if entry["status"] == "FAIL"}
     healthy_leak = next(
@@ -91,6 +92,21 @@ def main() -> int:
                 }
                 for name, item in reattack["residuals"].items()
             },
+        },
+        "B2_repaired_candidate": {
+            "candidate": repaired["candidate"],
+            "interface_change": repaired["interface_change"],
+            "residuals_closed": repaired["closed"],
+            "residuals_open": repaired["open"],
+            "control_verdicts": repaired["control_verdicts"],
+            "anchored_run_present": repaired["anchored_run_present"],
+            "canonical_bundle_owning_this_commit": repaired[
+                "canonical_bundle_owning_this_commit"
+            ],
+            "note": "the four residuals are CLOSED here by independent controls, not by "
+            "the producer's own tests; but no canonical bundle owns this commit, so the "
+            "candidate itself is not the accepted final candidate and its acceptance "
+            "still needs its own anchored execution",
         },
         "C_partial_correction": {
             "gate_surface": "ACCEPTED",
@@ -152,13 +168,14 @@ def main() -> int:
                 "the exact-file governance manifest at 71 measured entries",
                 "the anchored final5 execution reconciled from retained bytes",
                 "the R1/R2 generation-binding behaviour that still holds (R5-09)",
+                "closure of I16-06b, I16-03e, I16-03f and I16-04b at 7d75db25, decided "
+                "by independent controls rather than by the producer's own tests",
             ],
             "not_granted": [
-                "strict replay eligibility for rows whose time, identity, semantic or "
-                "integrity axis is QUARANTINED or BLOCKED (I16-06b)",
+                "7d75db25 as the accepted final candidate: no canonical bundle owns that "
+                "commit, so its own anchored execution is still outstanding",
                 "the batch/observation-health surface as a faithful carrier of the "
-                "corrected gate policy",
-                "closure of I16-03e, I16-03f or I16-04b (no published repair exists)",
+                "corrected gate policy (R5B-03 still disagrees)",
                 "any real-data, provider, admission or activation authority",
             ],
         },
@@ -181,31 +198,40 @@ def main() -> int:
             "implementation_authorized": False,
         },
         "verdict": "GRANTED_BOUNDED_WITH_CARRIED_CONDITIONS",
-        "material_contradiction_remaining": bool(reattack["material_open"]) or bool(gate_failed),
+        "material_contradiction_remaining": bool(repaired["open"])
+        or repaired["health_condition"]["verdict"] != "AGREE"
+        or bool(gate_failed),
         "carried_conditions": [
             {
-                "id": "I16-06b",
-                "kind": "material strict-replay eligibility contradiction",
-                "reproduce": "probes/probe_i16_r5.py control R5-04",
-                "statement": "a row whose time, identity, semantic or integrity axis is "
-                "QUARANTINED or BLOCKED is replay_eligible=True while the same "
-                "assessment is UNUSABLE with a FAILED hard gate",
+                "id": "I16-06b (at the pinned candidate)",
+                "kind": "material strict-replay eligibility contradiction, closed at "
+                "7d75db25",
+                "reproduce": "probes/probe_i16_r5.py control R5-04 (open at f96cf6370); "
+                "probes/r5b_controls.py control R5B-02 (closed at 7d75db25)",
+                "statement": "at the pinned candidate a row whose time, identity, "
+                "semantic or integrity axis is QUARANTINED or BLOCKED is "
+                "replay_eligible=True while the same assessment is UNUSABLE with a "
+                "FAILED hard gate. The repair at 7d75db25 removes this: eligibility "
+                "reuses the hard-gate classifier and all 30 axis/state cells agree",
                 "frozen_requirement": "bloc_06/04 §5 + §4 (blocking dimensions), F13",
             },
             {
                 "id": "I16-06b/health",
-                "kind": "material propagation gap",
+                "kind": "material propagation gap, STILL OPEN after the repair",
                 "reproduce": "probes/probe_gate_correction.py check "
-                "non_passing_axes_never_report_healthy",
-                "statement": "the batch interface reports HEALTHY for PARTIAL, UNKNOWN, "
-                "BLOCKED and QUARANTINED on the replay, time and identity axes, so the "
-                "corrected gate policy does not reach the surface a batch consumer reads",
+                "non_passing_axes_never_report_healthy (f96cf6370); "
+                "probes/r5b_controls.py control R5B-03 (7d75db25)",
+                "statement": "the descriptive health surface does not read the replay, "
+                "time or identity axes at all (14 axis/state cells reproduce the "
+                "baseline exactly), and has no PARTIAL branch for semantic, which rises "
+                "above the baseline to HEALTHY. Eligibility was repaired; the surface a "
+                "consumer reads was not",
                 "frozen_requirement": "bloc_06/04 F13 non-compensation + F22 versioned "
                 "decision",
             },
             {
                 "id": "I16-03e",
-                "kind": "bounded debt",
+                "kind": "bounded debt, closed at 7d75db25",
                 "reproduce": "controls R5-07, R5-08",
                 "statement": "the pass trusts the writer's verification and never "
                 "re-derives content bytes; the writer does catch tampering",
@@ -213,7 +239,7 @@ def main() -> int:
             },
             {
                 "id": "I16-03f",
-                "kind": "bounded debt",
+                "kind": "bounded debt, closed at 7d75db25",
                 "reproduce": "control R5-05",
                 "statement": "the writer-state test is a substring match, so UNVERIFIED "
                 "and NOT_VERIFIED bind; real writer states never contain the substring",
@@ -221,7 +247,7 @@ def main() -> int:
             },
             {
                 "id": "I16-04b",
-                "kind": "bounded debt",
+                "kind": "bounded debt, closed at 7d75db25",
                 "reproduce": "controls R5-06, R5-11",
                 "statement": "a caller-built binding is indistinguishable from a "
                 "writer-minted one and the report's synthetic label follows the flag, but "

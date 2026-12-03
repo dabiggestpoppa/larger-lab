@@ -107,6 +107,12 @@ behaviour and the anchored run at the candidate describes the published tree. Th
 scope manifest is unchanged across the two, so there is no prospective addition
 to disclose.
 
+This reconciliation describes `f96cf6370` → `bf81a1ab7`. The I16 repair published
+later at `7d75db2560e5b2745cd68e0c0dd9cce94b110472` is a different candidate with
+its own source delta and no canonical bundle owning it, so nothing here carries
+over to it; see `docs/00_ACCEPTANCE_RECORD.md` §2 and
+`docs/02_I16_RESIDUALS.md` §6.
+
 ## 6. What is deliberately absent
 
 The audit package is **not** merged into the governed candidate. The paths this

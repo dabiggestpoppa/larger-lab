@@ -88,6 +88,14 @@ condition**, not as a defect of the correction: the correction changed the gate
 classifier, and the classifier is right. The gap is that a second surface makes
 its own, weaker decision from a subset of the same inputs.
 
+The later repair at `7d75db25` closes the *eligibility* half of this gap by
+re-deriving eligibility from that same classifier, and leaves the *health* half
+untouched. Rerun against the repaired candidate, this probe's
+`non_passing_axes_never_report_healthy` check still fails, and the finer control
+`R5B-03` shows why: the health function does not read replay, time or identity at
+all, and has no `PARTIAL` branch for semantic. See
+`docs/02_I16_RESIDUALS.md` §6.
+
 Closing it is a bounded, local change to `health_of_dimension_states` (read the
 replay, time and identity axes with the same exhaustive classification) and does
 not require reopening any repair. It is **not** authorised by this record.

@@ -1,0 +1,344 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 3 (post-pin) - reattack of the repaired candidate",
+  "candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+  "interface_moved_from": "f96cf63709ee2735c77d849dc524971b84fdf183",
+  "interface_change": "the caller-built BatchGenerationBinding and bind_verified_generation are removed; the pass takes the Bloc 5 writer plus a generation id and measures the generation itself; membership is content-bound",
+  "residuals": {
+    "I16-06b": {
+      "controls": [
+        "R5B-02"
+      ],
+      "verdicts": {
+        "R5B-02": "AGREE"
+      },
+      "material": true,
+      "disposition": "CLOSED"
+    },
+    "I16-03e": {
+      "controls": [
+        "R5B-04"
+      ],
+      "verdicts": {
+        "R5B-04": "AGREE"
+      },
+      "material": false,
+      "disposition": "CLOSED"
+    },
+    "I16-03f": {
+      "controls": [
+        "R5B-06"
+      ],
+      "verdicts": {
+        "R5B-06": "AGREE"
+      },
+      "material": false,
+      "disposition": "CLOSED"
+    },
+    "I16-04b": {
+      "controls": [
+        "R5B-06"
+      ],
+      "verdicts": {
+        "R5B-06": "AGREE"
+      },
+      "material": false,
+      "disposition": "CLOSED"
+    }
+  },
+  "closed": [
+    "I16-06b",
+    "I16-03e",
+    "I16-03f",
+    "I16-04b"
+  ],
+  "open": [],
+  "health_condition": {
+    "control": "R5B-03",
+    "verdict": "DISAGREE",
+    "observed": {
+      "baseline_health_of_an_unmodified_member": "DEGRADED",
+      "cells_identical_to_baseline": [
+        "BLOCKED/identity_quality",
+        "BLOCKED/replay_quality",
+        "BLOCKED/time_quality",
+        "PARTIAL/identity_quality",
+        "PARTIAL/replay_quality",
+        "PARTIAL/source_integrity_quality",
+        "PARTIAL/time_quality",
+        "QUARANTINED/identity_quality",
+        "QUARANTINED/replay_quality",
+        "QUARANTINED/time_quality",
+        "UNKNOWN/identity_quality",
+        "UNKNOWN/replay_quality",
+        "UNKNOWN/source_integrity_quality",
+        "UNKNOWN/time_quality"
+      ],
+      "cells_reported_HEALTHY_above_baseline": [
+        "PARTIAL/semantic_quality"
+      ],
+      "health": {
+        "VERIFIED/replay_quality": "DEGRADED",
+        "ACCEPTABLE_WITH_FLAGS/replay_quality": "DEGRADED",
+        "PARTIAL/replay_quality": "DEGRADED",
+        "UNKNOWN/replay_quality": "DEGRADED",
+        "BLOCKED/replay_quality": "DEGRADED",
+        "QUARANTINED/replay_quality": "DEGRADED",
+        "VERIFIED/time_quality": "DEGRADED",
+        "ACCEPTABLE_WITH_FLAGS/time_quality": "DEGRADED",
+        "PARTIAL/time_quality": "DEGRADED",
+        "UNKNOWN/time_quality": "DEGRADED",
+        "BLOCKED/time_quality": "DEGRADED",
+        "QUARANTINED/time_quality": "DEGRADED",
+        "VERIFIED/identity_quality": "DEGRADED",
+        "ACCEPTABLE_WITH_FLAGS/identity_quality": "DEGRADED",
+        "PARTIAL/identity_quality": "DEGRADED",
+        "UNKNOWN/identity_quality": "DEGRADED",
+        "BLOCKED/identity_quality": "DEGRADED",
+        "QUARANTINED/identity_quality": "DEGRADED",
+        "VERIFIED/semantic_quality": "HEALTHY",
+        "ACCEPTABLE_WITH_FLAGS/semantic_quality": "DEGRADED",
+        "PARTIAL/semantic_quality": "HEALTHY",
+        "UNKNOWN/semantic_quality": "UNVERIFIED",
+        "BLOCKED/semantic_quality": "SEMANTIC_REVIEW_REQUIRED",
+        "QUARANTINED/semantic_quality": "SEMANTIC_REVIEW_REQUIRED",
+        "VERIFIED/source_integrity_quality": "DEGRADED",
+        "ACCEPTABLE_WITH_FLAGS/source_integrity_quality": "DEGRADED",
+        "PARTIAL/source_integrity_quality": "DEGRADED",
+        "UNKNOWN/source_integrity_quality": "DEGRADED",
+        "BLOCKED/source_integrity_quality": "INTEGRITY_FAILURE",
+        "QUARANTINED/source_integrity_quality": "INTEGRITY_FAILURE"
+      }
+    }
+  },
+  "control_verdicts": {
+    "R5B-01": "AGREE",
+    "R5B-02": "AGREE",
+    "R5B-03": "DISAGREE",
+    "R5B-04": "AGREE",
+    "R5B-05": "AGREE",
+    "R5B-06": "AGREE",
+    "R5B-07": "AGREE"
+  },
+  "controls": [
+    {
+      "check_id": "R5B-01",
+      "checkpoint": "SENSOR-B6-R5B",
+      "claim": "a generation this process really published and verified passes a member through the repaired interface",
+      "oracle_expected": {
+        "writer_report.state": "VERIFIED",
+        "replay_eligible": true,
+        "real_observation_authority": false
+      },
+      "production_observed": {
+        "writer_report.state": "VERIFIED",
+        "generation_id": "gen-r5b-positive",
+        "content_digest": "196d673295a5b3190ed12bb648336e411156edf5b10a9a1ddf18b0e967e5a667",
+        "replay_eligible": true,
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "verdict": "AGREE",
+      "note": "The pass measures the generation itself (``generations.verify`` then the stored partition bytes) instead of trusting a caller-supplied object, so this positive is evidence the production integration works",
+      "frozen_reference": "bloc_06/04 F13 + I16 batch pass contract"
+    },
+    {
+      "check_id": "R5B-02",
+      "checkpoint": "SENSOR-B6-R5B",
+      "claim": "strict replay eligibility agrees with the shared hard-gate classifier on every applicable axis: a failed or unevaluated gate is never eligible",
+      "oracle_expected": {
+        "VERIFIED, ACCEPTABLE_WITH_FLAGS": "eligible",
+        "PARTIAL, UNKNOWN, BLOCKED, QUARANTINED": "not eligible"
+      },
+      "production_observed": {
+        "matrix": {
+          "VERIFIED/replay_quality->PIT_VALIDITY": true,
+          "ACCEPTABLE_WITH_FLAGS/replay_quality->PIT_VALIDITY": true,
+          "PARTIAL/replay_quality->PIT_VALIDITY": false,
+          "UNKNOWN/replay_quality->PIT_VALIDITY": false,
+          "BLOCKED/replay_quality->PIT_VALIDITY": false,
+          "QUARANTINED/replay_quality->PIT_VALIDITY": false,
+          "VERIFIED/time_quality->PIT_VALIDITY": true,
+          "ACCEPTABLE_WITH_FLAGS/time_quality->PIT_VALIDITY": true,
+          "PARTIAL/time_quality->PIT_VALIDITY": false,
+          "UNKNOWN/time_quality->PIT_VALIDITY": false,
+          "BLOCKED/time_quality->PIT_VALIDITY": false,
+          "QUARANTINED/time_quality->PIT_VALIDITY": false,
+          "VERIFIED/identity_quality->IDENTITY_CONFIDENCE": true,
+          "ACCEPTABLE_WITH_FLAGS/identity_quality->IDENTITY_CONFIDENCE": true,
+          "PARTIAL/identity_quality->IDENTITY_CONFIDENCE": false,
+          "UNKNOWN/identity_quality->IDENTITY_CONFIDENCE": false,
+          "BLOCKED/identity_quality->IDENTITY_CONFIDENCE": false,
+          "QUARANTINED/identity_quality->IDENTITY_CONFIDENCE": false,
+          "VERIFIED/semantic_quality->SEMANTIC_CONFIDENCE": true,
+          "ACCEPTABLE_WITH_FLAGS/semantic_quality->SEMANTIC_CONFIDENCE": true,
+          "PARTIAL/semantic_quality->SEMANTIC_CONFIDENCE": false,
+          "UNKNOWN/semantic_quality->SEMANTIC_CONFIDENCE": false,
+          "BLOCKED/semantic_quality->SEMANTIC_CONFIDENCE": false,
+          "QUARANTINED/semantic_quality->SEMANTIC_CONFIDENCE": false,
+          "VERIFIED/source_integrity_quality->INTEGRITY": true,
+          "ACCEPTABLE_WITH_FLAGS/source_integrity_quality->INTEGRITY": true,
+          "PARTIAL/source_integrity_quality->INTEGRITY": false,
+          "UNKNOWN/source_integrity_quality->INTEGRITY": false,
+          "BLOCKED/source_integrity_quality->INTEGRITY": false,
+          "QUARANTINED/source_integrity_quality->INTEGRITY": false
+        },
+        "cells_that_disagree": []
+      },
+      "verdict": "AGREE",
+      "note": "30 published generation members, one per axis and declared state. This is the R4/R5 residual I16-06b restated against the repaired interface: eligibility must not read a subset of the axes",
+      "frozen_reference": "bloc_06/04 \u00a74 blocking dimensions + \u00a75 (UNUSABLE) + F13"
+    },
+    {
+      "check_id": "R5B-03",
+      "checkpoint": "SENSOR-B6-R5B",
+      "claim": "the observation-health surface reflects a non-passing axis, so the corrected gate policy reaches the surface a batch consumer reads",
+      "oracle_expected": {
+        "non-passing axis": "changes the reported health",
+        "baseline": "DEGRADED"
+      },
+      "production_observed": {
+        "baseline_health_of_an_unmodified_member": "DEGRADED",
+        "cells_identical_to_baseline": [
+          "BLOCKED/identity_quality",
+          "BLOCKED/replay_quality",
+          "BLOCKED/time_quality",
+          "PARTIAL/identity_quality",
+          "PARTIAL/replay_quality",
+          "PARTIAL/source_integrity_quality",
+          "PARTIAL/time_quality",
+          "QUARANTINED/identity_quality",
+          "QUARANTINED/replay_quality",
+          "QUARANTINED/time_quality",
+          "UNKNOWN/identity_quality",
+          "UNKNOWN/replay_quality",
+          "UNKNOWN/source_integrity_quality",
+          "UNKNOWN/time_quality"
+        ],
+        "cells_reported_HEALTHY_above_baseline": [
+          "PARTIAL/semantic_quality"
+        ],
+        "health": {
+          "VERIFIED/replay_quality": "DEGRADED",
+          "ACCEPTABLE_WITH_FLAGS/replay_quality": "DEGRADED",
+          "PARTIAL/replay_quality": "DEGRADED",
+          "UNKNOWN/replay_quality": "DEGRADED",
+          "BLOCKED/replay_quality": "DEGRADED",
+          "QUARANTINED/replay_quality": "DEGRADED",
+          "VERIFIED/time_quality": "DEGRADED",
+          "ACCEPTABLE_WITH_FLAGS/time_quality": "DEGRADED",
+          "PARTIAL/time_quality": "DEGRADED",
+          "UNKNOWN/time_quality": "DEGRADED",
+          "BLOCKED/time_quality": "DEGRADED",
+          "QUARANTINED/time_quality": "DEGRADED",
+          "VERIFIED/identity_quality": "DEGRADED",
+          "ACCEPTABLE_WITH_FLAGS/identity_quality": "DEGRADED",
+          "PARTIAL/identity_quality": "DEGRADED",
+          "UNKNOWN/identity_quality": "DEGRADED",
+          "BLOCKED/identity_quality": "DEGRADED",
+          "QUARANTINED/identity_quality": "DEGRADED",
+          "VERIFIED/semantic_quality": "HEALTHY",
+          "ACCEPTABLE_WITH_FLAGS/semantic_quality": "DEGRADED",
+          "PARTIAL/semantic_quality": "HEALTHY",
+          "UNKNOWN/semantic_quality": "UNVERIFIED",
+          "BLOCKED/semantic_quality": "SEMANTIC_REVIEW_REQUIRED",
+          "QUARANTINED/semantic_quality": "SEMANTIC_REVIEW_REQUIRED",
+          "VERIFIED/source_integrity_quality": "DEGRADED",
+          "ACCEPTABLE_WITH_FLAGS/source_integrity_quality": "DEGRADED",
+          "PARTIAL/source_integrity_quality": "DEGRADED",
+          "UNKNOWN/source_integrity_quality": "DEGRADED",
+          "BLOCKED/source_integrity_quality": "INTEGRITY_FAILURE",
+          "QUARANTINED/source_integrity_quality": "INTEGRITY_FAILURE"
+        }
+      },
+      "verdict": "DISAGREE",
+      "note": "``health_of_dimension_states`` is unchanged by the repair: it reads integrity, semantic, revision, freshness and normalization status only. Every replay, time and identity cell reproduces the baseline exactly, so those axes are not read at all \u2014 the DEGRADED values there are the baseline's semantic=ACCEPTABLE_WITH_FLAGS mapping, not axis handling. The one cell that RISES above the baseline is PARTIAL/semantic, which has no mapping and so reports HEALTHY. Eligibility is fixed; the descriptive health surface is not",
+      "frozen_reference": "bloc_06/04 F13 non-compensation"
+    },
+    {
+      "check_id": "R5B-04",
+      "checkpoint": "SENSOR-B6-R5B",
+      "claim": "a member with altered content cannot inherit the verified member's verification by reusing its record id",
+      "oracle_expected": {
+        "altered content, same id": "ValueError"
+      },
+      "production_observed": {
+        "same_id": true,
+        "observed": "ValueError: row 't1:2d7de23e099cfecd7939dbe04e7eb7a808fd168ae4b6535536552ea9739f7b4c' carries the record id of a member of generation 'gen-r5b-positive' but its content is not that member's verified content: a record id does not establish economic content integrity"
+      },
+      "verdict": "AGREE",
+      "note": "This is the R5 control R5-08, re-expressed: at f96cf6370 the altered row was accepted because membership was a set of identifiers. Membership is now the stored content digest of each member",
+      "frozen_reference": "bloc_06/04 \u00a76 provenance"
+    },
+    {
+      "check_id": "R5B-05",
+      "checkpoint": "SENSOR-B6-R5B",
+      "claim": "a foreign member and a decision context naming another generation are both refused",
+      "oracle_expected": {
+        "member": "ValueError",
+        "generation": "ValueError"
+      },
+      "production_observed": {
+        "member": "ValueError: rows ['T1-R5B-OUTSIDER'] are not members of generation 'gen-r5b-positive'; a batch pass cannot assess rows the verified generation does not contain",
+        "generation": "ValueError: the pass is bound to generation 'gen-r5b-positive' (digest 196d673295a5\u2026) but the decision context names 'gen-not-bound'; an identifier that merely equals itself is not a generation binding"
+      },
+      "verdict": "AGREE",
+      "note": "Adapted from R5-09; the interface moved from a binding object to a writer plus generation id, and the refusal behaviour is unchanged",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "R5B-06",
+      "checkpoint": "SENSOR-B6-R5B",
+      "claim": "a caller cannot supply its own verification: no binding object, no verified-by-writer flag and no verification-state string exists",
+      "oracle_expected": {
+        "signature": "no binding/admitted parameter",
+        "module": "no BatchGenerationBinding / bind_verified_generation"
+      },
+      "production_observed": {
+        "signature_parameters": [
+          "rows",
+          "scope",
+          "versions",
+          "generations",
+          "generation_id",
+          "authority"
+        ],
+        "binding_parameter_present": false,
+        "forgeable_api_present": false
+      },
+      "verdict": "AGREE",
+      "note": "This closes I16-03f and I16-04b by REMOVAL rather than by tightening a check: there is no string to substring-match and no tuple to construct. The mutation M2/M4 discriminators from R5 no longer have a target, which is the strongest possible form of the repair",
+      "frozen_reference": "bloc_06/04 F22 + \u00a76 provenance"
+    },
+    {
+      "check_id": "R5B-07",
+      "checkpoint": "SENSOR-B6-R5B",
+      "claim": "with an empty operator admission, no generation of this build carries real-observation authority",
+      "oracle_expected": {
+        "admitted": [],
+        "OPERATOR_ADMITTED": "ValueError"
+      },
+      "production_observed": {
+        "admitted": [],
+        "observed": "ValueError: no operator-admitted generation digest matches this measured generation; a synthetic or unadmitted generation cannot be consumed as a real historical quality pass"
+      },
+      "verdict": "AGREE",
+      "note": "Unchanged by the repair and still correct: missing operator authority is a deployment precondition, not an implementation defect",
+      "frozen_reference": null
+    }
+  ],
+  "element": "second-agent technical verification, not organisational independence",
+  "canonical_bundle_owning_this_commit": [],
+  "anchored_run_present": false,
+  "docs_mentioning_anchored_evidence": [
+    "01_PUBLICATION_AND_CANDIDATE.md",
+    "04_CONTROLS_AND_CANONICAL_EVIDENCE.md",
+    "05_LIMITATIONS_AND_FREEZE.md"
+  ],
+  "scope": {
+    "production_modifications": "none",
+    "provider_collection": "none",
+    "admission_or_activation": "none"
+  }
+}
