@@ -14,8 +14,10 @@ Mission: `SENSOR-B6-MATERIAL-FINDINGS-CLOSURE-R4`.
 | Branch | `agent/crypto-sensor-fabric-b6-repair-r3` |
 
 Disposition: **`B6_FINAL_INDEPENDENT_BOUNDED_IMPLEMENTATION_ACCEPTANCE`**, granted
-with one transferred condition (`I16-06b`) and four dependency classes recorded
-in `docs/03_LIMITATIONS_AND_RESIDUALS.md`.
+for the pinned candidate and its anchored bundle, with one transferred condition
+(`I16-06b`) and the dependency classes recorded in
+`docs/05_LIMITATIONS_AND_RESIDUALS.md`. The branch tip later advanced past the pin
+to `51cca518e`; that commit is reported, not accepted (see `docs/00_CLOSURE_RECORD.md` G).
 
 ## What is here
 
@@ -41,6 +43,7 @@ results/05_mutations.json          four mutations, each detected and restored
 results/06_governance_addendum.json  8 manifest/publication checks
 results/07_canonical_provenance.json 10 provenance checks
 results/08_disposition.json        A-F in machine-readable form
+results/09_post_pin_movement.json  the branch tip advanced past the pin after publication
 EVIDENCE_DIR.sha256                this directory, hashed
 ```
 

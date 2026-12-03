@@ -98,6 +98,13 @@ requirements:
   admission amendment plus a manifest re-pin. Until then the in-repo admission
   control fails on any tree that carries these files untracked — which is why the
   control was executed in a clean checkout of the publication, not in this one.
+* **The branch tip is not what was accepted.** After this verification was
+  pinned and published, the production lane advanced
+  `agent/crypto-sensor-fabric-b6-repair-r3` from `56ebee7` to `51cca518e`, a commit
+  that reverses the `PARTIAL` policy examined at `I11-02b`. There is no anchored
+  canonical run for that commit and no reattack of it here, so it is reported and
+  not accepted; the grant is commit-pinned to `63c6355c4` and to the
+  `b6-repair-r3-final3` bundle. See `docs/00_CLOSURE_RECORD.md` G.
 * **Two disclosed invalidated attempts.** The production agent's
   `b6-repair-r3-final` and `-final2` are infrastructure failures
   (`INCOMPLETE_INFRA`), explicitly not test verdicts; the accepted run is the third

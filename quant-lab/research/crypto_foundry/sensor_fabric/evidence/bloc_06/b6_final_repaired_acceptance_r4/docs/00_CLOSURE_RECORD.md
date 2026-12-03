@@ -4,7 +4,9 @@ SECOND-AGENT TECHNICAL VERIFICATION — NOT ORGANIZATIONALLY INDEPENDENT
 
 Candidate `63c6355c4462813a720221ea1bf0e9fbb3490bf6`, publication
 `56ebee773bd5a3ac391422444a38536c94dbad03`, on
-`agent/crypto-sensor-fabric-b6-repair-r3`.
+`agent/crypto-sensor-fabric-b6-repair-r3`. The branch tip later advanced to
+`51cca518e` (a descendant of the publication); that commit is **not** covered by
+the grant — see G.
 
 **Disposition: `B6_FINAL_INDEPENDENT_BOUNDED_IMPLEMENTATION_ACCEPTANCE` — granted
 for the six material findings, with `I16-06b` transferred forward as an explicit
@@ -138,3 +140,43 @@ merge; Bloc 7.
    `PARTIAL` passing the gate classifier) are policy judgements, not frozen law.
    The documented freshness-band ambiguity is preserved; no resolution was
    invented.
+6. **Branch tip moved after the pin.** See G.
+
+---
+
+## G. Post-pin branch movement (recorded, not accepted)
+
+While this record was being published, the production lane resolved remote
+publication and then **advanced the branch past the pinned candidate**:
+
+| Field | Value |
+| --- | --- |
+| branch | `agent/crypto-sensor-fabric-b6-repair-r3` |
+| remote tip | `51cca518ec92c3afde1fdecbcc5de9057219c07c` |
+| parent | `56ebee773` (the pinned publication) |
+| committed | `2026-12-03T09:27:45-05:00` |
+| subject | `quality: PARTIAL is partially measured, not a verified hard-gate pass (B6 R3)` |
+| delta | `quality/scoring.py` (hard-gate classification) and `quality/test_scoring.py` (tests) |
+
+The tie is linear: `63c6355` and `56ebee7` are both ancestors of the tip, so the
+delta is exactly this one commit. Its subject reverses the policy this record
+examined at `I11-02b`: `PASS` becomes `VERIFIED`/`ACCEPTABLE_WITH_FLAGS` only,
+`PARTIAL` and `UNKNOWN` become `NOT_EVALUATED`, and `QUARANTINED`/`BLOCKED` still
+fail.
+
+**This acceptance does not cover the tip.** Run `b6-repair-r3-final3` was executed
+on `63c6355`, there is no canonical bundle for `51cca518e`, the commit changes a
+hard-gate mechanism this round verified, and no second full regression was
+authorised. The tip is therefore *reported*, not accepted: it is a descendant of
+the accepted commit whose own evidence has not been produced. The reversal is a
+static reading of the diff only — it was not executed here.
+
+Before the branch tip can be called accepted it needs: a new anchored canonical
+run on `51cca518e`; a targeted reattack of `I11-02` and the `PARTIAL` question on
+that commit; and confirmation that `QUARANTINED` and `BLOCKED` still `FAIL` under
+the new classifier (the R4 mutation `M2` targets the old bytes, so it is pinned to
+`63c6355` and does not carry forward). Details: `results/09_post_pin_movement.json`.
+
+What still stands: the grant is **commit-pinned** to `63c6355c4` and to the
+`b6-repair-r3-final3` bundle, which is exactly what the mission asked this
+verification to judge.

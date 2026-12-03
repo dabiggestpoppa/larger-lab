@@ -1,0 +1,30 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Post-pin branch movement observed during publication",
+  "pinned_candidate": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+  "pinned_publication": "56ebee773bd5a3ac391422444a38536c94dbad03",
+  "branch": "agent/crypto-sensor-fabric-b6-repair-r3",
+  "branch_tip_local_and_remote": "51cca518ec92c3afde1fdecbcc5de9057219c07c",
+  "tip_parent": "56ebee773bd5a3ac391422444a38536c94dbad03",
+  "tip_committed": "2026-12-03T09:27:45-05:00",
+  "tip_subject": "quality: PARTIAL is partially measured, not a verified hard-gate pass (B6 R3)",
+  "delta": {
+    "quant-lab/src/crypto_sensor_fabric/quality/scoring.py": "hard-gate classification changed",
+    "quant-lab/tests/crypto_sensor_fabric/quality/test_scoring.py": "tests added"
+  },
+  "tip_claim_as_written": "PASS is VERIFIED/ACCEPTABLE_WITH_FLAGS; PARTIAL and UNKNOWN are NOT_EVALUATED; QUARANTINED, BLOCKED and any future member FAIL; gate details name the declared state",
+  "relationship_to_the_pinned_candidate": "a descendant: 56ebee7 and 63c6355 are both ancestors, so the tie is linear and the delta is exactly this one commit",
+  "covered_by_this_acceptance": false,
+  "why_not_covered": [
+    "the anchored canonical run b6-repair-r3-final3 was executed on 63c6355, not on this commit; there is no canonical bundle for the tip",
+    "the commit changes hard-gate classification, which is one of the six repaired mechanisms; the R4 controls were executed on the pinned candidate only",
+    "no additional full regression was authorised by the mission"
+  ],
+  "what_it_means_for_the_recorded_findings": "I11-02b recorded that PARTIAL passes the PIT, identity and semantic gates and stops at NOT_EVALUATED on integrity, and classified that as a disclosed policy judgement rather than a frozen law. The tip reverses that policy. The reversal is a static reading only: it was not executed here and is not accepted here.",
+  "required_before_the_branch_tip_can_be_called_accepted": [
+    "a new anchored canonical run on 51cca518e with the universe anchor recorded",
+    "a targeted reattack of I11-02 and the PARTIAL question on 51cca518e",
+    "confirmation that QUARANTINED and BLOCKED still FAIL under the new classifier (the mutation M2 target text moved, so the R4 mutation is pinned to the old bytes)"
+  ],
+  "pinned_verification_still_stands_for": "63c6355c4 and the b6-repair-r3-final3 bundle, which is what this acceptance grants"
+}
