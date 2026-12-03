@@ -1,0 +1,221 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "mission": "SENSOR-B6-MATERIAL-FINDINGS-CLOSURE-R4",
+  "references": {
+    "governance_acceptance": "b0a77b04e2d39e9dd13b5c9cbf3b6d7b59f07e6e",
+    "original_independent_findings": "9f6544822e481212a4e0cf46809874818cd97239",
+    "governance_baseline": "f937a7e4ea2eaf87fe2f20874024ea06bdd24ad6",
+    "tested_candidate": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+    "acceptance_publication": "56ebee773bd5a3ac391422444a38536c94dbad03",
+    "branch": "agent/crypto-sensor-fabric-b6-repair-r3"
+  },
+  "A_material_findings": {
+    "I16-03": {
+      "disposition": "CLOSED",
+      "adapted_controls": [
+        "I16-03"
+      ],
+      "verdicts": {
+        "I16-03": "AGREE"
+      }
+    },
+    "I16-04": {
+      "disposition": "CLOSED",
+      "adapted_controls": [
+        "I16-04"
+      ],
+      "verdicts": {
+        "I16-04": "AGREE"
+      }
+    },
+    "I11-02": {
+      "disposition": "CLOSED",
+      "adapted_controls": [
+        "I11-02"
+      ],
+      "verdicts": {
+        "I11-02": "AGREE"
+      }
+    },
+    "I09-03": {
+      "disposition": "CLOSED",
+      "adapted_controls": [
+        "I09-03"
+      ],
+      "verdicts": {
+        "I09-03": "AGREE"
+      }
+    },
+    "I04-03": {
+      "disposition": "CLOSED",
+      "adapted_controls": [
+        "I04-03"
+      ],
+      "verdicts": {
+        "I04-03": "AGREE"
+      }
+    },
+    "I13-08": {
+      "disposition": "CLOSED",
+      "adapted_controls": [
+        "I13-08"
+      ],
+      "verdicts": {
+        "I13-08": "AGREE"
+      }
+    }
+  },
+  "B_adjacent_bounded_debt": {
+    "bounded_debt_controls": [
+      "I16-03f",
+      "I16-03e",
+      "I16-04b"
+    ],
+    "open_controls": [
+      "I16-06b"
+    ],
+    "observation_controls": [
+      "I19-02"
+    ],
+    "detail": {
+      "I16-03f": {
+        "claim": "the writer-verification test is a substring match, so a state string that merely CONTAINS 'VERIFIED' binds",
+        "note": "`bind_verified_generation` tests `if \"VERIFIED\" not in state`, and 'VERIFIED' is a substring of 'UNVERIFIED' and 'NOT_VERIFIED', so a generation whose own state says it was NOT verified still binds. The writer's real states (GenerationIntegrity: VERIFIED, FILE_MISSING, UNREADABLE, DIGEST_MISMATCH, PARTITION_*) never contain the substring, so real writer output is not affected, and no operator authority follows (see I16-04b/c); the docstring's \"an unverified generation never binds\" is nevertheless not true as written. Enum equality (state is GenerationIntegrity.VERIFIED) is the honest test"
+      },
+      "I16-03e": {
+        "claim": "tampered generation content is caught at the writer boundary, not re-derived by the batch pass",
+        "note": "the pass trusts the writer's verification: it checks WHICH generation it serves and which rows are members, and never re-derives content bytes. Tampering after verification is therefore invisible to the pass. The writer does re-derive (`content_digest_of` vs `record.content_digest` in normalization/generation/writer.py, raising GenerationIntegrityError), and no operator authority follows, so this is bounded debt rather than a material reopening"
+      },
+      "I16-04b": {
+        "claim": "a hand-built binding cannot be distinguished from a writer-minted one",
+        "note": "`BatchGenerationBinding` is a NamedTuple, so `verified_by_writer` and `synthetic` are caller-writable and the docstring's \"only bind_verified_generation sets verified_by_writer\" is a convention, not an enforcement. Real-observation authority is unaffected (non-synthetic AND operator-admitted digest, and the admitted set is empty), but the PASS-LEVEL `synthetic_generation` label follows the forged flag, so a forged binding can present a synthetic generation as non-synthetic in the report"
+      },
+      "I16-06b": {
+        "claim": "a QUARANTINED observation is not replay-eligible, and its eligibility agrees with its own hard-gate verdict",
+        "note": "`run_batch_quality_pass` builds replay eligibility from the replay axis, lineage, normalization status, freshness and revision state only. A row whose time, identity, semantic or integrity axis is QUARANTINED is therefore replay_eligible=True while the same assessment reports quality_status=UNUSABLE and a FAILED hard gate: two contradictory statements about one row. The repaired exhaustive classifier (I11-02) is not consulted by the eligibility test, so the R2 finding (I16-02: a blocked replay state is not eligible) is fixed only for the replay axis. A strict replay consumer filtering on replay_eligible can pull quarantined evidence into a strict claim"
+      }
+    },
+    "mutation_detection": {
+      "detected": [
+        "M1-generation-membership",
+        "M2-hard-gate-classifier",
+        "M3-semantic-eligibility",
+        "M4-single-source-cap"
+      ],
+      "not_detected": [],
+      "all_restored": true
+    }
+  },
+  "C_governance_integrity": {
+    "authorized_paths": {
+      "candidate": 62,
+      "publication": 66,
+      "historical_discrepancy": {
+        "published_report": 61,
+        "r2_findings": 74,
+        "r3_measured": 62,
+        "r4_candidate": 62,
+        "r4_publication": 66
+      }
+    },
+    "checks_passed": 8,
+    "checks_failed": [],
+    "in_repo_admission_control_at_publication": {
+      "module": "quant-lab/tests/crypto_sensor_fabric/quality/test_b6_scope_admission_controls.py",
+      "result": "91 passed",
+      "command": "python -m pytest <module> -q (clean checkout of 56ebee7)"
+    },
+    "prior_r3_governance_acceptance": "not reopened"
+  },
+  "D_canonical_reconciliation": {
+    "run_id": "b6-repair-r3-final3",
+    "reconciler_checks_passed": 17,
+    "reconciler_failed": [],
+    "reconciler_limitations": [],
+    "recomputed": {
+      "collected": 5800,
+      "executed": 5800,
+      "passed": 5789,
+      "failed": 0,
+      "skipped": 11,
+      "duplicates": 0,
+      "digest": "7a19ecb7387aada4786eea802642139b098521060e2955fdaf5f8e923d6d046f"
+    },
+    "junit": {
+      "retained": true,
+      "partitions": [
+        {
+          "file": "junit_0.xml",
+          "cases": 5800,
+          "module_level_nodes": 0,
+          "failures": 0,
+          "skips": 11,
+          "sha256": "0f332d6c26eda2fe4646d6c10a550ee861e0b474814783c1d957da326f218c5a"
+        }
+      ],
+      "total_cases": 5800,
+      "agrees_with_stream": true
+    },
+    "provenance_checks_passed": 10,
+    "provenance_failed": [],
+    "anchor": "self-recorded in the bundle; external agreement is with the count and digest stated in the mission",
+    "no_additional_regression": true
+  },
+  "E_bounded_implementation_acceptance": {
+    "disposition": "B6_FINAL_INDEPENDENT_BOUNDED_IMPLEMENTATION_ACCEPTANCE",
+    "granted": true,
+    "scope": "the six material findings on the repaired synthetic mechanisms, on candidate 63c6355c4, with the anchored canonical run recomputed",
+    "not_granted": [
+      "strict-replay eligibility of quarantined batch rows (I16-06b)",
+      "any real observation authority (ADMITTED_GENERATION_DIGESTS is empty)",
+      "provider admission, methodology approval, manifest activation, production merge, Bloc 7 advancement"
+    ],
+    "conditions": [
+      "I16-06b must be repaired before any strict-replay consumer reads per-row replay_eligible for real evidence",
+      "the audit package stays on its own carrier branch; merging it into the governed branch needs the admission manifest re-pinned"
+    ],
+    "row_counts": {
+      "executed_adapted_rows": 30,
+      "agree": 25,
+      "bounded_debt": 3,
+      "disagree": 1,
+      "observation": 1,
+      "error": 0
+    }
+  },
+  "F_outstanding_dependencies": [
+    {
+      "id": "I16-06b",
+      "status": "OPEN - transferred condition",
+      "requirement": "a quarantined axis must not be replay-eligible; eligibility must agree with the row's own hard-gate verdict",
+      "control": "probes/r4_controls.py::I16-06b",
+      "frozen": "bloc_06/04 \u00a75 (a failed hard gate is UNUSABLE) + I11",
+      "observed": "replay_eligible=True with quality_status=UNUSABLE for a QUARANTINED time, identity, semantic or integrity axis"
+    },
+    {
+      "id": "GOV-1",
+      "status": "OPEN - carrier branch",
+      "requirement": "the audit package is not part of the governed candidate; admitting it to the Bloc 6 grant requires an exact-file amendment"
+    },
+    {
+      "id": "REAL-1",
+      "status": "OPEN - operator authority",
+      "requirement": "operator admission of a non-synthetic generation digest (ADMITTED_GENERATION_DIGESTS is empty in this build)"
+    },
+    {
+      "id": "REAL-2",
+      "status": "OPEN - real data",
+      "requirement": "provider collection, replay and custody admission were not performed and are not claimed"
+    },
+    {
+      "id": "POLICY-1",
+      "status": "OPEN - operator review",
+      "requirement": "three conservative posture choices disclosed by the repairing agent (fail-closed feed health, single-source RESEARCH_ONLY, PARTIAL passing the gate classifier) are policy judgements, not frozen law"
+    },
+    {
+      "id": "POLICY-2",
+      "status": "OPEN - operator review",
+      "requirement": "the documented freshness-band ambiguity is preserved; no resolution was invented"
+    }
+  ]
+}

@@ -1,0 +1,811 @@
+{
+  "candidate": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+  "controls": [
+    {
+      "check_id": "I16-01",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a valid synthetic generation member is replay-eligible, and the pass still reports itself as synthetic with no real-observation authority",
+      "oracle_expected": {
+        "replay_eligible": true,
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "production_observed": {
+        "replay_eligible": true,
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false,
+        "replay_eligible_count": 1,
+        "reasons": [
+          "EXPECTED_OBSERVATION_PRESENT"
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "the meaningful positive synthetic path survives the repair",
+      "adapted_from": "I16-01",
+      "adaptation": "call signature only: bind_verified_generation(...) replaces the caller-supplied generation_id/admitted/synthetic_generation keywords",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-03",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a row bound to another generation is refused, not passed through",
+      "oracle_expected": {
+        "refused": true
+      },
+      "production_observed": {
+        "refused": true,
+        "error": "ValueError: the pass is bound to generation 'gen-synth-1' (digest a9d3620ccd80\u2026) but the decision context names 'gen-foreign-9'; an identifier that merely equals itself is not a generation binding"
+      },
+      "verdict": "AGREE",
+      "note": "R2 controlled a caller-supplied generation_id string; the repaired pass compares versions.t1_generation against the binding's verified generation",
+      "adapted_from": "I16-03",
+      "adaptation": "the foreign generation is now expressed by the decision context (versions.t1_generation) because the pass no longer accepts a caller generation_id; the intended expectation (refusal) is unchanged",
+      "frozen_reference": "bloc_06/01 I16: a quality pass may only speak about the generation it was bound to"
+    },
+    {
+      "check_id": "I16-03b",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a row outside the bound generation is refused even when the generation id matches",
+      "oracle_expected": {
+        "refused": true
+      },
+      "production_observed": {
+        "refused": true,
+        "error": "ValueError: rows ['T1-FOREIGN-2'] are not members of generation 'gen-synth-1'; a batch pass cannot assess rows the bound generation does not contain"
+      },
+      "verdict": "AGREE",
+      "note": "membership, not identifier equality, decides whether a row belongs to the pass",
+      "adapted_from": "I16-03",
+      "adaptation": "new control enabled by the repaired interface (the R2 interface had no membership to test); intended behaviour is I16-03's",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-03c",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a mixed-generation batch is refused rather than partially assessed",
+      "oracle_expected": {
+        "refused": true
+      },
+      "production_observed": {
+        "refused": true,
+        "error": "ValueError: rows ['T1-FOREIGN-2'] are not members of generation 'gen-synth-1'; a batch pass cannot assess rows the bound generation does not contain"
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I16-03",
+      "adaptation": "new control enabled by the repaired interface",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-03d",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "an empty generation cannot bind a batch",
+      "oracle_expected": {
+        "empty": "ValueError"
+      },
+      "production_observed": {
+        "empty": "ValueError: a verified generation with no members cannot bind a batch"
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I16-04",
+      "adaptation": "new control: the binding refuses to be minted from a generation with no members",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-03f",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "the writer-verification test is a substring match, so a state string that merely CONTAINS 'VERIFIED' binds",
+      "oracle_expected": {
+        "unverified": "refused",
+        "substring_states": [
+          "UNVERIFIED",
+          "NOT_VERIFIED"
+        ]
+      },
+      "production_observed": {
+        "unverified": "ACCEPTED"
+      },
+      "verdict": "BOUNDED_DEBT",
+      "note": "`bind_verified_generation` tests `if \"VERIFIED\" not in state`, and 'VERIFIED' is a substring of 'UNVERIFIED' and 'NOT_VERIFIED', so a generation whose own state says it was NOT verified still binds. The writer's real states (GenerationIntegrity: VERIFIED, FILE_MISSING, UNREADABLE, DIGEST_MISMATCH, PARTITION_*) never contain the substring, so real writer output is not affected, and no operator authority follows (see I16-04b/c); the docstring's \"an unverified generation never binds\" is nevertheless not true as written. Enum equality (state is GenerationIntegrity.VERIFIED) is the honest test",
+      "adapted_from": "I16-04",
+      "adaptation": "new control; the R2 lane had no generation state surface",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-03e",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "tampered generation content is caught at the writer boundary, not re-derived by the batch pass",
+      "oracle_expected": {
+        "detected": "by the writer that verified the generation"
+      },
+      "production_observed": {
+        "accepted": true,
+        "digest_rechecked_by_pass": false,
+        "binding_digest": "a9d3620ccd80cde6",
+        "content_digest_now": "6d43f47803dcee50"
+      },
+      "verdict": "BOUNDED_DEBT",
+      "note": "the pass trusts the writer's verification: it checks WHICH generation it serves and which rows are members, and never re-derives content bytes. Tampering after verification is therefore invisible to the pass. The writer does re-derive (`content_digest_of` vs `record.content_digest` in normalization/generation/writer.py, raising GenerationIntegrityError), and no operator authority follows, so this is bounded debt rather than a material reopening",
+      "adapted_from": "I16-03",
+      "adaptation": "the R2 lane had no content-digest surface; the control is new",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-04",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "the admission is an authority, not a caller-supplied boolean",
+      "oracle_expected": {
+        "admitted_parameter": null,
+        "binding_parameter": true,
+        "unverified_binding_blocks_rows": true,
+        "real_authority": false
+      },
+      "production_observed": {
+        "admitted_parameter": null,
+        "binding_parameter": true,
+        "unverified_binding_blocks_rows": true,
+        "unverified_binding_reasons": [
+          "EXPECTED_OBSERVATION_PRESENT",
+          "T1_GENERATION_UNVERIFIED",
+          "REPLAY_NOT_ELIGIBLE"
+        ],
+        "caller_binding_without_membership": "ValueError: rows ['T1-SYNTH-1'] are not members of generation 'gen-synth-1'; a batch pass cannot assess rows the bound generation does not contain",
+        "admitted_digests": 0
+      },
+      "verdict": "AGREE",
+      "note": "the caller boolean is gone; an unverified binding blocks every row and an operator admission would have to come from the operator-populated digest set, which is empty",
+      "adapted_from": "I16-04",
+      "adaptation": "the R2 control inspected the `admitted: bool = True` parameter; the same requirement (admission must be an authority) is now checked on the repaired signature, the unverified-binding path and the empty admission set",
+      "frozen_reference": "bloc_06/01 I16 + accepted Bloc 5 boundary: generation integrity does not grant operator authority"
+    },
+    {
+      "check_id": "I16-04b",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a hand-built binding cannot be distinguished from a writer-minted one",
+      "oracle_expected": {
+        "forgeable": true,
+        "real_observation_authority": false,
+        "note": "NamedTuple fields, no capability token"
+      },
+      "production_observed": {
+        "forgeable": true,
+        "reported_synthetic_generation": false,
+        "real_observation_authority": false
+      },
+      "verdict": "BOUNDED_DEBT",
+      "note": "`BatchGenerationBinding` is a NamedTuple, so `verified_by_writer` and `synthetic` are caller-writable and the docstring's \"only bind_verified_generation sets verified_by_writer\" is a convention, not an enforcement. Real-observation authority is unaffected (non-synthetic AND operator-admitted digest, and the admitted set is empty), but the PASS-LEVEL `synthetic_generation` label follows the forged flag, so a forged binding can present a synthetic generation as non-synthetic in the report",
+      "adapted_from": "I16-04",
+      "adaptation": "new control (R2's finding was the boolean; this is the residual property of the replacement mechanism)",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-04c",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a synthetic binding presented as real historical authority is refused",
+      "oracle_expected": {
+        "refused": true
+      },
+      "production_observed": {
+        "refused": true,
+        "error": "ValueError: no operator-admitted generation digest matches this binding; a synthetic or unadmitted generation cannot be consumed as a real historical quality pass",
+        "real_observation_authority": false
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I16-04",
+      "adaptation": "new control enabled by the repaired interface",
+      "frozen_reference": "bloc_06/01 I16: generation integrity does not grant operator authority"
+    },
+    {
+      "check_id": "I16-05",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a row without record-specific replay eligibility reports DATA_BLOCKED, not a quiet exclusion",
+      "oracle_expected": {
+        "partial_lineage": "DATA_BLOCKED",
+        "partial_replay": "DATA_BLOCKED"
+      },
+      "production_observed": {
+        "partial_lineage": {
+          "replay_eligible": false,
+          "data_blocked": true,
+          "reasons": [
+            "EXPECTED_OBSERVATION_PRESENT",
+            "LINEAGE_NOT_VERIFIED",
+            "REPLAY_NOT_ELIGIBLE"
+          ]
+        },
+        "partial_replay": {
+          "replay_eligible": false,
+          "data_blocked": true,
+          "reasons": [
+            "EXPECTED_OBSERVATION_PRESENT",
+            "REPLAY_NOT_ELIGIBLE"
+          ]
+        }
+      },
+      "verdict": "AGREE",
+      "note": "PARTIAL is not replay-ready for a strict historical pass even though it passes the hard-gate classifier (see I11-02b): the two uses are distinguished",
+      "adapted_from": "I16-02",
+      "adaptation": "new control for the repaired DATA_BLOCKED path",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-06",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a stale row and a source mutation are not replay-eligible",
+      "oracle_expected": {
+        "stale": false,
+        "mutated": false
+      },
+      "production_observed": {
+        "stale": false,
+        "mutated": false,
+        "stale_blocked": true,
+        "mutated_blocked": true
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I16-02",
+      "adaptation": "call signature only",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I16-06b",
+      "checkpoint": "SENSOR-B6-I16",
+      "claim": "a QUARANTINED observation is not replay-eligible, and its eligibility agrees with its own hard-gate verdict",
+      "oracle_expected": {
+        "every quarantined axis": "not replay-eligible"
+      },
+      "production_observed": {
+        "axes": {
+          "replay_quality": {
+            "replay_eligible": false,
+            "data_blocked": true,
+            "quality_status": "HEALTHY"
+          },
+          "time_quality": {
+            "replay_eligible": true,
+            "data_blocked": false,
+            "quality_status": "HEALTHY"
+          },
+          "identity_quality": {
+            "replay_eligible": true,
+            "data_blocked": false,
+            "quality_status": "HEALTHY"
+          },
+          "semantic_quality": {
+            "replay_eligible": true,
+            "data_blocked": false,
+            "quality_status": "SEMANTIC_REVIEW_REQUIRED"
+          },
+          "source_integrity_quality": {
+            "replay_eligible": true,
+            "data_blocked": false,
+            "quality_status": "INTEGRITY_FAILURE"
+          }
+        },
+        "eligible_despite_quarantine": [
+          "time_quality",
+          "identity_quality",
+          "semantic_quality",
+          "source_integrity_quality"
+        ]
+      },
+      "verdict": "DISAGREE",
+      "note": "`run_batch_quality_pass` builds replay eligibility from the replay axis, lineage, normalization status, freshness and revision state only. A row whose time, identity, semantic or integrity axis is QUARANTINED is therefore replay_eligible=True while the same assessment reports quality_status=UNUSABLE and a FAILED hard gate: two contradictory statements about one row. The repaired exhaustive classifier (I11-02) is not consulted by the eligibility test, so the R2 finding (I16-02: a blocked replay state is not eligible) is fixed only for the replay axis. A strict replay consumer filtering on replay_eligible can pull quarantined evidence into a strict claim",
+      "adapted_from": "I16-02",
+      "adaptation": "new control: the R2 lane attacked only the replay axis, and the repair's claim covers the whole observation",
+      "frozen_reference": "bloc_06/04 \u00a75 (a failed hard gate is UNUSABLE) + I11 exhaustive classification; bloc_06/04 \u00a721.1 'hard semantic failure blocks despite high other scores'"
+    },
+    {
+      "check_id": "I11-02",
+      "checkpoint": "SENSOR-B6-I11",
+      "claim": "a QUARANTINED or BLOCKED replay, time, identity, semantic or integrity dimension cannot fall through a gate to PASS",
+      "oracle_expected": {
+        "every gate": "FAIL",
+        "status": "UNUSABLE"
+      },
+      "production_observed": {
+        "matrix": {
+          "VERIFIED": {
+            "replay_quality->PIT_VALIDITY": "PASS",
+            "time_quality->PIT_VALIDITY": "PASS",
+            "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+            "source_integrity_quality->INTEGRITY": "PASS"
+          },
+          "ACCEPTABLE_WITH_FLAGS": {
+            "replay_quality->PIT_VALIDITY": "PASS",
+            "time_quality->PIT_VALIDITY": "PASS",
+            "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+            "source_integrity_quality->INTEGRITY": "PASS"
+          },
+          "PARTIAL": {
+            "replay_quality->PIT_VALIDITY": "PASS",
+            "time_quality->PIT_VALIDITY": "PASS",
+            "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+            "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+          },
+          "UNKNOWN": {
+            "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+            "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+            "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+            "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+          },
+          "BLOCKED": {
+            "replay_quality->PIT_VALIDITY": "FAIL",
+            "time_quality->PIT_VALIDITY": "FAIL",
+            "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+            "source_integrity_quality->INTEGRITY": "FAIL"
+          },
+          "QUARANTINED": {
+            "replay_quality->PIT_VALIDITY": "FAIL",
+            "time_quality->PIT_VALIDITY": "FAIL",
+            "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+            "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+            "source_integrity_quality->INTEGRITY": "FAIL"
+          }
+        },
+        "status": {
+          "QUARANTINED": "UNUSABLE",
+          "BLOCKED": "UNUSABLE"
+        }
+      },
+      "verdict": "AGREE",
+      "note": "R2's finding was that PIT, identity and semantic tested only BLOCKED and the unmeasured set; the classifier is now exhaustive",
+      "adapted_from": "I11-02",
+      "adaptation": "same control, exhaustive over every declared state per gate rather than only the quarantined axes R2 attacked",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I11-02b",
+      "checkpoint": "SENSOR-B6-I11",
+      "claim": "PARTIAL passes the hard-gate classifier on the measured axes, is NOT equivalent to VERIFIED, and keeps its applicable restrictions",
+      "oracle_expected": {
+        "pit/identity/semantic": "PASS with a 0.5 coordinate",
+        "integrity": "NOT_EVALUATED (integrity admits only VERIFIED/ACCEPTABLE_WITH_FLAGS)",
+        "strict replay eligibility": "excluded"
+      },
+      "production_observed": {
+        "gates": {
+          "PIT_VALIDITY": [
+            "PASS",
+            "PASS"
+          ],
+          "IDENTITY_CONFIDENCE": [
+            "PASS"
+          ],
+          "SEMANTIC_CONFIDENCE": [
+            "PASS"
+          ],
+          "INTEGRITY": [
+            "NOT_EVALUATED"
+          ]
+        },
+        "statuses": {
+          "PARTIAL": "HIGH",
+          "VERIFIED": "HIGH"
+        },
+        "partial_vector_score": 0.5,
+        "strict_replay_eligible": false,
+        "strict_replay_data_blocked": true
+      },
+      "verdict": "AGREE",
+      "note": "Agent 1 reports that PARTIAL passes the classifier. That is true for the PIT, identity and semantic gates and false for INTEGRITY, so the blanket statement is imprecise. The frozen books list PARTIAL as a dimension state (bloc_05/05 \u00a710) and require 'all hard gates pass' for FULL (bloc_06/04 \u00a75) without mapping PARTIAL to a gate outcome, so passing it is a disclosed POLICY judgement, not a frozen law, and no stricter law is invented here. PARTIAL is not VERIFIED: its coordinate is 0.5, integrity stops at NOT_EVALUATED, and strict historical replay excludes it (I16-05). Two consequences are recorded for the operator rather than judged: a PARTIAL axis can still sit inside a HIGH status when every other dimension is perfect (observed status HIGH), and a PARTIAL PIT axis is exactly the case bloc_06/04 \u00a721.5 says must be DATA_BLOCKED in strict replay and may be RESEARCH_ONLY in exploratory mode",
+      "adapted_from": "I11-02",
+      "adaptation": "new control for the PARTIAL question raised by Agent 1",
+      "frozen_reference": "bloc_05/05 \u00a710 (dimension states); bloc_06/04 \u00a75 and \u00a721.5 (status after hard gates, PIT ambiguity by use case)"
+    },
+    {
+      "check_id": "I11-02c",
+      "checkpoint": "SENSOR-B6-I11",
+      "claim": "UNKNOWN is measured as not-evaluated and cannot become a pass",
+      "oracle_expected": {
+        "gates": "NOT_EVALUATED",
+        "status": "LOW"
+      },
+      "production_observed": {
+        "gates": {
+          "PIT_VALIDITY": [
+            "NOT_EVALUATED",
+            "NOT_EVALUATED"
+          ],
+          "IDENTITY_CONFIDENCE": [
+            "NOT_EVALUATED"
+          ],
+          "SEMANTIC_CONFIDENCE": [
+            "NOT_EVALUATED"
+          ],
+          "INTEGRITY": [
+            "NOT_EVALUATED"
+          ]
+        },
+        "status": "LOW"
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I11-04",
+      "adaptation": "call signature only",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I11-02d",
+      "checkpoint": "SENSOR-B6-I11",
+      "claim": "ACCEPTABLE_WITH_FLAGS passes only where the policy admits it, and VALID VERIFIED controls survive",
+      "oracle_expected": {
+        "acceptable": "PASS",
+        "verified": "PASS"
+      },
+      "production_observed": {
+        "acceptable": {
+          "replay_quality->PIT_VALIDITY": "PASS",
+          "time_quality->PIT_VALIDITY": "PASS",
+          "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+          "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+          "source_integrity_quality->INTEGRITY": "PASS"
+        },
+        "verified": {
+          "replay_quality->PIT_VALIDITY": "PASS",
+          "time_quality->PIT_VALIDITY": "PASS",
+          "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+          "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+          "source_integrity_quality->INTEGRITY": "PASS"
+        }
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I11-01",
+      "adaptation": "call signature only",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I11-03",
+      "checkpoint": "SENSOR-B6-I11",
+      "claim": "a high average cannot compensate for a failed hard gate",
+      "oracle_expected": {
+        "status": "UNUSABLE",
+        "blocking": [
+          "INTEGRITY"
+        ]
+      },
+      "production_observed": {
+        "status": "UNUSABLE",
+        "blocking": [
+          "INTEGRITY"
+        ],
+        "composite": 0.861111
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I11-03",
+      "adaptation": "call signature only",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I09-03",
+      "checkpoint": "SENSOR-B6-I09",
+      "claim": "a NOT_COMPARABLE observation leaves the eligible set, and numeric permissions refer only to genuinely eligible observations",
+      "oracle_expected": {
+        "eligible": [
+          "OBS-A"
+        ],
+        "excluded": [
+          "OBS-Z"
+        ],
+        "reason": "SEMANTIC_INSUFFICIENT",
+        "numeric_ops": [],
+        "positive_eligible": [
+          "OBS-A",
+          "OBS-B"
+        ],
+        "positive_numeric": true
+      },
+      "production_observed": {
+        "eligible": [
+          "OBS-A"
+        ],
+        "excluded": [
+          "OBS-Z"
+        ],
+        "reasons": [
+          "SEMANTIC_INSUFFICIENT"
+        ],
+        "state": "SEMANTIC_MISMATCH",
+        "semantic_compatibility": "EXACT_EQUIVALENT",
+        "numeric_ops": [],
+        "positive_eligible": [
+          "OBS-A",
+          "OBS-B"
+        ],
+        "positive_numeric": [
+          "CROSS_VENUE_BREADTH",
+          "NOTIONAL_SUM",
+          "WEIGHTED_AGGREGATION"
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "R2 found the eligible set was built from the caller's exclusion flag; the candidate now builds it from the observation's own semantic class. The positive control (two exact-equivalent aligned sources keep NOTIONAL_SUM) is retained",
+      "adapted_from": "I09-03",
+      "adaptation": "same control; the positive path is asserted in the same row",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I09-03b",
+      "checkpoint": "SENSOR-B6-I09",
+      "claim": "a caller flag can still remove an observation but cannot add an incompatible one",
+      "oracle_expected": {
+        "flagged_removed": true,
+        "caller_declared_independence": "cannot override collapse"
+      },
+      "production_observed": {
+        "flagged_removed": true,
+        "eligible": [
+          "OBS-A",
+          "OBS-B"
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "exclusion is subtractive only; the semantic class decides inclusion",
+      "adapted_from": "I09-03",
+      "adaptation": "new control for the subtractive direction",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I09-03c",
+      "checkpoint": "SENSOR-B6-I09",
+      "claim": "caller-declared independence labels cannot override dependency collapse",
+      "oracle_expected": {
+        "ambiguous_state": "DEPENDENCY_AMBIGUOUS",
+        "ambiguous_ops": []
+      },
+      "production_observed": {
+        "ambiguous_state": "DEPENDENCY_AMBIGUOUS",
+        "ambiguous_ops": [],
+        "declared_labels": [
+          "INDEPENDENT_VENUES",
+          "INDEPENDENT_VENUES"
+        ],
+        "declared_collapse_independent": 2,
+        "collapsed_units": 1
+      },
+      "verdict": "AGREE",
+      "note": "the collapse result, not the label on the candidate, decides the unit count",
+      "adapted_from": "I09-04",
+      "adaptation": "new control for the label-override question",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I04-03",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "a feed never reports healthier than its provider, and without a provider statement it fails closed",
+      "oracle_expected": {
+        "feed_of_down_provider": "PROVIDER_DOWN",
+        "feed_with_healthy_provider": "HEALTHY",
+        "feed_without_statement": "UNVERIFIED",
+        "reason": "PROVIDER_UNAVAILABLE"
+      },
+      "production_observed": {
+        "feed_of_down_provider": "PROVIDER_DOWN",
+        "reasons": [
+          "PROVIDER_UNAVAILABLE",
+          "SCHEMA_DRIFT"
+        ],
+        "feed_with_healthy_provider": "HEALTHY",
+        "feed_without_statement": "UNVERIFIED"
+      },
+      "verdict": "AGREE",
+      "note": "R2 found the feed could be HEALTHY above a DOWN provider; the provider axis is now mandatory and worst-first",
+      "adapted_from": "I04-03",
+      "adaptation": "call signature only: the control now passes the provider snapshot R2 found missing; the intended expectation (a feed is never healthier than its provider) is unchanged",
+      "frozen_reference": "bloc_06/01 \u00a74.2 + F1/G1 layering"
+    },
+    {
+      "check_id": "I04-03b",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "another provider's outage cannot be attributed to this feed",
+      "oracle_expected": {
+        "refused": true
+      },
+      "production_observed": {
+        "error": "ValueError: provider_health names 'BETA_EX' but the readiness rows belong to 'ALPHA_EX'; a state about another provider is not this feed's provider state",
+        "refused": true
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I04-03",
+      "adaptation": "new control for the attribution direction",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I04-03c",
+      "checkpoint": "SENSOR-B6-I04",
+      "claim": "a later outage does not invalidate evidence already acquired",
+      "oracle_expected": {
+        "health": "HEALTHY",
+        "provider_axis_applied": false
+      },
+      "production_observed": {
+        "health": "HEALTHY",
+        "reasons": []
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I04-03",
+      "adaptation": "new control for the temporal direction",
+      "frozen_reference": "bloc_06/01: a later condition is not evidence about an earlier instant"
+    },
+    {
+      "check_id": "I13-08",
+      "checkpoint": "SENSOR-B6-I13",
+      "claim": "a healthy configured fallback is redundancy, not degradation, and an activated fallback is reported as such",
+      "oracle_expected": {
+        "with_standby": "FULL + STANDBY_REDUNDANCY_AVAILABLE",
+        "activated": "DEGRADED_REDUNDANT + PARTIAL_COVERAGE"
+      },
+      "production_observed": {
+        "with_standby": "FULL",
+        "with_standby_reasons": [
+          "QUORUM_MET",
+          "STANDBY_REDUNDANCY_AVAILABLE"
+        ],
+        "selected": [
+          "ALPHA",
+          "BETA"
+        ],
+        "activated": "DEGRADED_REDUNDANT",
+        "activated_reasons": [
+          "PARTIAL_COVERAGE"
+        ],
+        "activated_selected": [
+          "BETA"
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "R2 found a healthy standby forced DEGRADED_REDUNDANT; availability and activation are now distinguished, and activation carries an explicit reason",
+      "adapted_from": "I13-08",
+      "adaptation": "same control; the activated-fallback direction is asserted in the same row because the repair's claim is a distinction between the two",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I13-08b",
+      "checkpoint": "SENSOR-B6-I13",
+      "claim": "routing cannot state a stronger mode than the authoritative I12 decision, including on the granularity-refusal path",
+      "oracle_expected": {
+        "capped": "RESEARCH_ONLY",
+        "refusal_path": "not stronger than RESEARCH_ONLY"
+      },
+      "production_observed": {
+        "capped": "RESEARCH_ONLY",
+        "refusal_path": "DATA_BLOCKED",
+        "refusal_reasons": [
+          "GRANULARITY_REQUIREMENT_UNMET",
+          "FAILOVER_BLOCKED"
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "",
+      "adapted_from": "I13-08",
+      "adaptation": "new control for the second half of the R2 finding (two mode producers)",
+      "frozen_reference": "bloc_06/04: a downstream node cannot upgrade a parent's mode"
+    },
+    {
+      "check_id": "I07-01",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "RX dependency ambiguity is a quorum refusal, not a label beside a met quorum",
+      "oracle_expected": {
+        "quorum_met": false,
+        "unmet": "INDEPENDENCE_RESOLVABLE"
+      },
+      "production_observed": {
+        "quorum_met": false,
+        "unmet": [
+          "INDEPENDENCE_RESOLVABLE"
+        ],
+        "redundancy": "RX_DEPENDENCY_AMBIGUOUS",
+        "reasons": [
+          "QUORUM_NOT_MET",
+          "DEPENDENCY_AMBIGUOUS"
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "the candidate now refuses the quorum it cannot resolve",
+      "adapted_from": "I07-01",
+      "adaptation": "call signature only",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I07-04",
+      "checkpoint": "SENSOR-B6-I07",
+      "claim": "a single independent source is an explicit research-only disposition, labelled",
+      "oracle_expected": {
+        "single_source_research_only": true,
+        "mode": "RESEARCH_ONLY",
+        "label": "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+      },
+      "production_observed": {
+        "single_source_research_only": true,
+        "quorum_met": true,
+        "labels": [
+          "QUORUM_MET",
+          "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+        ],
+        "mode": "RESEARCH_ONLY",
+        "blockers": [
+          "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+        ]
+      },
+      "verdict": "AGREE",
+      "note": "R2 found a one-source U2 set met the quorum with no research-only rule; the cap is now explicit in both the quorum result and the operating mode",
+      "adapted_from": "I07-04",
+      "adaptation": "call signature only",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I19-01",
+      "checkpoint": "SENSOR-B6-I19",
+      "claim": "a whitespace-only identity is refused on all four identity fields",
+      "oracle_expected": {
+        "source_id": "ValidationError",
+        "provider_id": "ValidationError",
+        "venue_id": "ValidationError",
+        "independence_group_id": "ValidationError"
+      },
+      "production_observed": {
+        "source_id": "ValidationError",
+        "provider_id": "ValidationError",
+        "venue_id": "ValidationError",
+        "independence_group_id": "ValidationError"
+      },
+      "verdict": "AGREE",
+      "note": "R2 found min_length=1 admitted '   ' for source_id; the field validator now refuses all four",
+      "adapted_from": "I19-01",
+      "adaptation": "widened from source_id to the four identity fields the repair covers",
+      "frozen_reference": null
+    },
+    {
+      "check_id": "I19-02",
+      "checkpoint": "SENSOR-B6-I19",
+      "claim": "the documented freshness-band ambiguity is preserved, not resolved by invention",
+      "oracle_expected": {
+        "band": "unchanged policy readings",
+        "unknown_cadence": "not a pass"
+      },
+      "production_observed": {
+        "states": {
+          "FRESH": {
+            "status": "HIGH",
+            "freshness_score": 1.0
+          },
+          "LATE_WITHIN_TOLERANCE": {
+            "status": "HIGH",
+            "freshness_score": 0.75
+          },
+          "STALE": {
+            "status": "GOOD",
+            "freshness_score": 0.25
+          },
+          "UNKNOWN_CADENCE": {
+            "status": "HIGH",
+            "freshness_score": null
+          },
+          "NOT_EXPECTED": {
+            "status": "HIGH",
+            "freshness_score": null
+          }
+        }
+      },
+      "verdict": "OBSERVATION",
+      "note": "no repair claims to settle the freshness readings; UNKNOWN_CADENCE and NOT_EXPECTED score None (unmeasured) and STALE scores 0.25. The ambiguity named in the R3 limitations is retained as a policy question, and no stricter law is invented here",
+      "adapted_from": null,
+      "adaptation": "new observation control; there is no frozen expectation to agree with",
+      "frozen_reference": null
+    }
+  ]
+}

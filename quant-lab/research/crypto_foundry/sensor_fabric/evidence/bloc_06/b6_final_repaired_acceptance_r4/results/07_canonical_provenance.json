@@ -1,0 +1,148 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 5b - canonical provenance detail",
+  "bundle": "C:\\Users\\wifik\\Desktop\\larger-lab\\.worktrees\\b6-repair\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b6-repair-r3-final3",
+  "checks": [
+    {
+      "check": "anchor_equals_own_measurement",
+      "status": "PASS",
+      "detail": {
+        "anchor": {
+          "count": 5800,
+          "digest": "7a19ecb7387aada4786eea802642139b098521060e2955fdaf5f8e923d6d046f"
+        },
+        "collection": {
+          "count": 5800,
+          "digest": "7a19ecb7387aada4786eea802642139b098521060e2955fdaf5f8e923d6d046f"
+        }
+      }
+    },
+    {
+      "check": "anchor_is_self_recorded_not_externally_receipted",
+      "status": "PASS",
+      "detail": {
+        "anchor_stored_in": "evidence.json:universe_anchor",
+        "external_receipt_file": null,
+        "judgement": "SELF_RECORDED",
+        "note": "the run records the count/digest it was anchored to inside its own evidence file; no separately signed anchor receipt is retained in the bundle, so equality here proves internal consistency. The independent anchor in this acceptance is the count and digest stated in the mission (5,800 / 7a19ecb7...046f), which matches the recomputed value \u2014 that is external agreement, not bundle self-agreement"
+      }
+    },
+    {
+      "check": "sentinel_present_once",
+      "status": "PASS",
+      "detail": {
+        "sentinel_records": 1,
+        "record_type": "session_end",
+        "payload": {
+          "reports": 17398,
+          "nodes": 5800,
+          "exitstatus": 0
+        }
+      }
+    },
+    {
+      "check": "partition_exit_zero",
+      "status": "PASS",
+      "detail": {
+        "exit_code": 0,
+        "status": "ok",
+        "timed_out": false,
+        "infrastructure_error": null
+      }
+    },
+    {
+      "check": "stream_row_accounting",
+      "status": "PASS",
+      "detail": {
+        "declared_record_count": 17398,
+        "rows_on_disk": 17399,
+        "phase_rows": 17398,
+        "sentinel_rows": 1,
+        "stream": {
+          "records": 17398,
+          "sentinel_present": true,
+          "sentinel_reports": 17398,
+          "sentinel_nodes": 5800
+        },
+        "accounting_errors": []
+      }
+    },
+    {
+      "check": "restoration_recorded_at_run_level",
+      "status": "PASS",
+      "detail": {
+        "run_level": {
+          "attempted": true,
+          "verified": true,
+          "paths": 11
+        },
+        "partition_level": {
+          "attempted": false,
+          "verified": true,
+          "paths": [],
+          "failed": []
+        },
+        "modified_paths_in_partition": 11,
+        "note": "restoration is recorded once for the run; this serial run has one partition whose own restoration block is a no-op, which is why the eleven guarded paths appear only at the run level"
+      }
+    },
+    {
+      "check": "declared_junit_identity",
+      "status": "PASS",
+      "detail": {
+        "declared_sha256": "0f332d6c26eda2fe4646d6c10a550ee861e0b474814783c1d957da326f218c5a",
+        "recomputed_sha256": "0f332d6c26eda2fe4646d6c10a550ee861e0b474814783c1d957da326f218c5a",
+        "declared_case_count": 5800,
+        "declared_bytes": 1008059,
+        "actual_bytes": 1008059
+      }
+    },
+    {
+      "check": "junit_bijection_with_executed_nodes",
+      "status": "PASS",
+      "detail": {
+        "cases": 5800,
+        "executed": 5800,
+        "mapped_from_junit": 5800,
+        "stream_only": [],
+        "junit_only": [],
+        "classname_less": []
+      }
+    },
+    {
+      "check": "junit_outcomes_match_stream",
+      "status": "PASS",
+      "detail": {
+        "junit_skips": 11,
+        "junit_failures_or_errors": 0,
+        "stream_skips": 11,
+        "stream_failed": 0
+      }
+    },
+    {
+      "check": "artifact_inventory_matches_published",
+      "status": "PASS",
+      "detail": {
+        "artifacts": 6,
+        "mismatched": [],
+        "computed": {
+          "collection.json": "07f0cd8c8719f0500d145afcc7c18fba3338937e81f35699aecc0ad358e8f052",
+          "evidence.json": "8534e13e6a06789b9fd27273df2b1e3589e99cdb46a45c4a0dc7f02fe17e7430",
+          "guard_baseline.json": "6315ace903a8eb164c0ae51c78aac3f415eabc5d1947a69cebe7f495e761c7da",
+          "junit_0.xml": "0f332d6c26eda2fe4646d6c10a550ee861e0b474814783c1d957da326f218c5a",
+          "partition_0.json": "d86cc7dda8e251d31d8c5db28c511c29bdaba953513e50eda510bd90db41e9a7",
+          "results_0.jsonl": "12aa441f945d65c844ba901fa32f06420752a47d1294e51253dc8493f347c2a5"
+        }
+      }
+    }
+  ],
+  "passed": 10,
+  "failed": [],
+  "phase_rows": 17398,
+  "sentinel": {
+    "record_type": "session_end",
+    "reports": 17398,
+    "nodes": 5800,
+    "exitstatus": 0
+  }
+}

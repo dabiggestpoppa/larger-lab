@@ -1,0 +1,406 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "SENSOR-B6-MATERIAL-FINDINGS-CLOSURE-R4 / targeted reattack",
+  "candidate": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+  "candidate_path": "C:\\tmp\\b6-r4\\cand",
+  "counterexample_source": "C:\\Users\\wifik\\Desktop\\larger-lab\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_06\\b6_final_repaired_acceptance_r4\\probes\\r2_counterexamples",
+  "unmodified_pass": {
+    "executed": 95,
+    "errored": [
+      "I16-GROUP",
+      "CHAIN-GROUP"
+    ],
+    "note": "errors here are INTERFACE MOVES, not findings: the repair changed the call surface the R2 control was written against. They are superseded by the adapted rows and are never counted as closure."
+  },
+  "material": [
+    {
+      "finding": "I16-03",
+      "disposition": "CLOSED",
+      "adapted_rows": [
+        {
+          "check_id": "I16-03",
+          "verdict": "AGREE",
+          "claim": "a row bound to another generation is refused, not passed through",
+          "adapted_from": "I16-03",
+          "adaptation": "the foreign generation is now expressed by the decision context (versions.t1_generation) because the pass no longer accepts a caller generation_id; the intended expectation (refusal) is unchanged",
+          "oracle_expected": {
+            "refused": true
+          },
+          "production_observed": {
+            "refused": true,
+            "error": "ValueError: the pass is bound to generation 'gen-synth-1' (digest a9d3620ccd80\u2026) but the decision context names 'gen-foreign-9'; an identifier that merely equals itself is not a generation binding"
+          },
+          "note": "R2 controlled a caller-supplied generation_id string; the repaired pass compares versions.t1_generation against the binding's verified generation",
+          "frozen_reference": "bloc_06/01 I16: a quality pass may only speak about the generation it was bound to"
+        }
+      ],
+      "unmodified_rows": []
+    },
+    {
+      "finding": "I16-04",
+      "disposition": "CLOSED",
+      "adapted_rows": [
+        {
+          "check_id": "I16-04",
+          "verdict": "AGREE",
+          "claim": "the admission is an authority, not a caller-supplied boolean",
+          "adapted_from": "I16-04",
+          "adaptation": "the R2 control inspected the `admitted: bool = True` parameter; the same requirement (admission must be an authority) is now checked on the repaired signature, the unverified-binding path and the empty admission set",
+          "oracle_expected": {
+            "admitted_parameter": null,
+            "binding_parameter": true,
+            "unverified_binding_blocks_rows": true,
+            "real_authority": false
+          },
+          "production_observed": {
+            "admitted_parameter": null,
+            "binding_parameter": true,
+            "unverified_binding_blocks_rows": true,
+            "unverified_binding_reasons": [
+              "EXPECTED_OBSERVATION_PRESENT",
+              "T1_GENERATION_UNVERIFIED",
+              "REPLAY_NOT_ELIGIBLE"
+            ],
+            "caller_binding_without_membership": "ValueError: rows ['T1-SYNTH-1'] are not members of generation 'gen-synth-1'; a batch pass cannot assess rows the bound generation does not contain",
+            "admitted_digests": 0
+          },
+          "note": "the caller boolean is gone; an unverified binding blocks every row and an operator admission would have to come from the operator-populated digest set, which is empty",
+          "frozen_reference": "bloc_06/01 I16 + accepted Bloc 5 boundary: generation integrity does not grant operator authority"
+        }
+      ],
+      "unmodified_rows": []
+    },
+    {
+      "finding": "I11-02",
+      "disposition": "CLOSED",
+      "adapted_rows": [
+        {
+          "check_id": "I11-02",
+          "verdict": "AGREE",
+          "claim": "a QUARANTINED or BLOCKED replay, time, identity, semantic or integrity dimension cannot fall through a gate to PASS",
+          "adapted_from": "I11-02",
+          "adaptation": "same control, exhaustive over every declared state per gate rather than only the quarantined axes R2 attacked",
+          "oracle_expected": {
+            "every gate": "FAIL",
+            "status": "UNUSABLE"
+          },
+          "production_observed": {
+            "matrix": {
+              "VERIFIED": {
+                "replay_quality->PIT_VALIDITY": "PASS",
+                "time_quality->PIT_VALIDITY": "PASS",
+                "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+                "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+                "source_integrity_quality->INTEGRITY": "PASS"
+              },
+              "ACCEPTABLE_WITH_FLAGS": {
+                "replay_quality->PIT_VALIDITY": "PASS",
+                "time_quality->PIT_VALIDITY": "PASS",
+                "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+                "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+                "source_integrity_quality->INTEGRITY": "PASS"
+              },
+              "PARTIAL": {
+                "replay_quality->PIT_VALIDITY": "PASS",
+                "time_quality->PIT_VALIDITY": "PASS",
+                "identity_quality->IDENTITY_CONFIDENCE": "PASS",
+                "semantic_quality->SEMANTIC_CONFIDENCE": "PASS",
+                "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+              },
+              "UNKNOWN": {
+                "replay_quality->PIT_VALIDITY": "NOT_EVALUATED",
+                "time_quality->PIT_VALIDITY": "NOT_EVALUATED",
+                "identity_quality->IDENTITY_CONFIDENCE": "NOT_EVALUATED",
+                "semantic_quality->SEMANTIC_CONFIDENCE": "NOT_EVALUATED",
+                "source_integrity_quality->INTEGRITY": "NOT_EVALUATED"
+              },
+              "BLOCKED": {
+                "replay_quality->PIT_VALIDITY": "FAIL",
+                "time_quality->PIT_VALIDITY": "FAIL",
+                "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+                "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+                "source_integrity_quality->INTEGRITY": "FAIL"
+              },
+              "QUARANTINED": {
+                "replay_quality->PIT_VALIDITY": "FAIL",
+                "time_quality->PIT_VALIDITY": "FAIL",
+                "identity_quality->IDENTITY_CONFIDENCE": "FAIL",
+                "semantic_quality->SEMANTIC_CONFIDENCE": "FAIL",
+                "source_integrity_quality->INTEGRITY": "FAIL"
+              }
+            },
+            "status": {
+              "QUARANTINED": "UNUSABLE",
+              "BLOCKED": "UNUSABLE"
+            }
+          },
+          "note": "R2's finding was that PIT, identity and semantic tested only BLOCKED and the unmeasured set; the classifier is now exhaustive",
+          "frozen_reference": null
+        }
+      ],
+      "unmodified_rows": [
+        {
+          "check_id": "I11-02",
+          "verdict": "AGREE",
+          "note": "only integrity treats QUARANTINED as a failure; the PIT, identity and semantic gates test BLOCKED and the unmeasured set but not QUARANTINED, so a quarantined axis scores 0.0 in the vector and still records a PASS gate"
+        }
+      ]
+    },
+    {
+      "finding": "I09-03",
+      "disposition": "CLOSED",
+      "adapted_rows": [
+        {
+          "check_id": "I09-03",
+          "verdict": "AGREE",
+          "claim": "a NOT_COMPARABLE observation leaves the eligible set, and numeric permissions refer only to genuinely eligible observations",
+          "adapted_from": "I09-03",
+          "adaptation": "same control; the positive path is asserted in the same row",
+          "oracle_expected": {
+            "eligible": [
+              "OBS-A"
+            ],
+            "excluded": [
+              "OBS-Z"
+            ],
+            "reason": "SEMANTIC_INSUFFICIENT",
+            "numeric_ops": [],
+            "positive_eligible": [
+              "OBS-A",
+              "OBS-B"
+            ],
+            "positive_numeric": true
+          },
+          "production_observed": {
+            "eligible": [
+              "OBS-A"
+            ],
+            "excluded": [
+              "OBS-Z"
+            ],
+            "reasons": [
+              "SEMANTIC_INSUFFICIENT"
+            ],
+            "state": "SEMANTIC_MISMATCH",
+            "semantic_compatibility": "EXACT_EQUIVALENT",
+            "numeric_ops": [],
+            "positive_eligible": [
+              "OBS-A",
+              "OBS-B"
+            ],
+            "positive_numeric": [
+              "CROSS_VENUE_BREADTH",
+              "NOTIONAL_SUM",
+              "WEIGHTED_AGGREGATION"
+            ]
+          },
+          "note": "R2 found the eligible set was built from the caller's exclusion flag; the candidate now builds it from the observation's own semantic class. The positive control (two exact-equivalent aligned sources keep NOTIONAL_SUM) is retained",
+          "frozen_reference": null
+        }
+      ],
+      "unmodified_rows": [
+        {
+          "check_id": "I09-03",
+          "verdict": "AGREE",
+          "note": "reconcile filters only on the observation's declared exclusion_reason, never on its semantic_class: a NOT_COMPARABLE observation with no exclusion stays in eligible_source_ids and the state is ALIGNED. Numeric operations are still withheld and semantic_compatibility reports NOT_COMPARABLE, so the composite is not produced, but an incompatible observation is admitted to the eligible set the T2 consumer reads"
+        }
+      ]
+    },
+    {
+      "finding": "I04-03",
+      "disposition": "CLOSED",
+      "adapted_rows": [
+        {
+          "check_id": "I04-03",
+          "verdict": "AGREE",
+          "claim": "a feed never reports healthier than its provider, and without a provider statement it fails closed",
+          "adapted_from": "I04-03",
+          "adaptation": "call signature only: the control now passes the provider snapshot R2 found missing; the intended expectation (a feed is never healthier than its provider) is unchanged",
+          "oracle_expected": {
+            "feed_of_down_provider": "PROVIDER_DOWN",
+            "feed_with_healthy_provider": "HEALTHY",
+            "feed_without_statement": "UNVERIFIED",
+            "reason": "PROVIDER_UNAVAILABLE"
+          },
+          "production_observed": {
+            "feed_of_down_provider": "PROVIDER_DOWN",
+            "reasons": [
+              "PROVIDER_UNAVAILABLE",
+              "SCHEMA_DRIFT"
+            ],
+            "feed_with_healthy_provider": "HEALTHY",
+            "feed_without_statement": "UNVERIFIED"
+          },
+          "note": "R2 found the feed could be HEALTHY above a DOWN provider; the provider axis is now mandatory and worst-first",
+          "frozen_reference": "bloc_06/01 \u00a74.2 + F1/G1 layering"
+        }
+      ],
+      "unmodified_rows": [
+        {
+          "check_id": "I04-03",
+          "verdict": "AGREE",
+          "note": "evaluate_feed_health takes no provider state: a provider recorded DOWN still yields a HEALTHY feed when access/schema/coverage/freshness pass, so the lower layer can report better than the layer above it (F1 layering)"
+        }
+      ]
+    },
+    {
+      "finding": "I13-08",
+      "disposition": "CLOSED",
+      "adapted_rows": [
+        {
+          "check_id": "I13-08",
+          "verdict": "AGREE",
+          "claim": "a healthy configured fallback is redundancy, not degradation, and an activated fallback is reported as such",
+          "adapted_from": "I13-08",
+          "adaptation": "same control; the activated-fallback direction is asserted in the same row because the repair's claim is a distinction between the two",
+          "oracle_expected": {
+            "with_standby": "FULL + STANDBY_REDUNDANCY_AVAILABLE",
+            "activated": "DEGRADED_REDUNDANT + PARTIAL_COVERAGE"
+          },
+          "production_observed": {
+            "with_standby": "FULL",
+            "with_standby_reasons": [
+              "QUORUM_MET",
+              "STANDBY_REDUNDANCY_AVAILABLE"
+            ],
+            "selected": [
+              "ALPHA",
+              "BETA"
+            ],
+            "activated": "DEGRADED_REDUNDANT",
+            "activated_reasons": [
+              "PARTIAL_COVERAGE"
+            ],
+            "activated_selected": [
+              "BETA"
+            ]
+          },
+          "note": "R2 found a healthy standby forced DEGRADED_REDUNDANT; availability and activation are now distinguished, and activation carries an explicit reason",
+          "frozen_reference": null
+        }
+      ],
+      "unmodified_rows": [
+        {
+          "check_id": "I13-08",
+          "verdict": "AGREE",
+          "note": "a healthy fallback is selected alongside the preferred source and the route then reports DEGRADED_REDUNDANT purely because a non-PREFERRED role is present, so a fully healthy redundant set cannot reach FULL while a set with no fallback can. RoutingDecision also carries its own `mode` field beside I12's authoritative OperatingModeDecision, so two mode producers exist"
+        }
+      ]
+    }
+  ],
+  "material_closed": [
+    "I16-03",
+    "I16-04",
+    "I11-02",
+    "I09-03",
+    "I04-03",
+    "I13-08"
+  ],
+  "material_open": [],
+  "related": [
+    {
+      "check_id": "I16-01",
+      "verdict": "AGREE",
+      "claim": "a valid synthetic generation member is replay-eligible, and the pass still reports itself as synthetic with no real-observation authority",
+      "oracle_expected": {
+        "replay_eligible": true,
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false
+      },
+      "production_observed": {
+        "replay_eligible": true,
+        "data_blocked": false,
+        "synthetic_generation": true,
+        "real_observation_authority": false,
+        "replay_eligible_count": 1,
+        "reasons": [
+          "EXPECTED_OBSERVATION_PRESENT"
+        ]
+      },
+      "note": "the meaningful positive synthetic path survives the repair"
+    },
+    {
+      "check_id": "I11-03",
+      "verdict": "AGREE",
+      "claim": "a high average cannot compensate for a failed hard gate",
+      "oracle_expected": {
+        "status": "UNUSABLE",
+        "blocking": [
+          "INTEGRITY"
+        ]
+      },
+      "production_observed": {
+        "status": "UNUSABLE",
+        "blocking": [
+          "INTEGRITY"
+        ],
+        "composite": 0.861111
+      },
+      "note": ""
+    },
+    {
+      "check_id": "I07-01",
+      "verdict": "AGREE",
+      "claim": "RX dependency ambiguity is a quorum refusal, not a label beside a met quorum",
+      "oracle_expected": {
+        "quorum_met": false,
+        "unmet": "INDEPENDENCE_RESOLVABLE"
+      },
+      "production_observed": {
+        "quorum_met": false,
+        "unmet": [
+          "INDEPENDENCE_RESOLVABLE"
+        ],
+        "redundancy": "RX_DEPENDENCY_AMBIGUOUS",
+        "reasons": [
+          "QUORUM_NOT_MET",
+          "DEPENDENCY_AMBIGUOUS"
+        ]
+      },
+      "note": "the candidate now refuses the quorum it cannot resolve"
+    },
+    {
+      "check_id": "I07-04",
+      "verdict": "AGREE",
+      "claim": "a single independent source is an explicit research-only disposition, labelled",
+      "oracle_expected": {
+        "single_source_research_only": true,
+        "mode": "RESEARCH_ONLY",
+        "label": "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+      },
+      "production_observed": {
+        "single_source_research_only": true,
+        "quorum_met": true,
+        "labels": [
+          "QUORUM_MET",
+          "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+        ],
+        "mode": "RESEARCH_ONLY",
+        "blockers": [
+          "R1_SINGLE_SOURCE_RESEARCH_ONLY"
+        ]
+      },
+      "note": "R2 found a one-source U2 set met the quorum with no research-only rule; the cap is now explicit in both the quorum result and the operating mode"
+    },
+    {
+      "check_id": "I19-01",
+      "verdict": "AGREE",
+      "claim": "a whitespace-only identity is refused on all four identity fields",
+      "oracle_expected": {
+        "source_id": "ValidationError",
+        "provider_id": "ValidationError",
+        "venue_id": "ValidationError",
+        "independence_group_id": "ValidationError"
+      },
+      "production_observed": {
+        "source_id": "ValidationError",
+        "provider_id": "ValidationError",
+        "venue_id": "ValidationError",
+        "independence_group_id": "ValidationError"
+      },
+      "note": "R2 found min_length=1 admitted '   ' for source_id; the field validator now refuses all four"
+    }
+  ],
+  "adapted_rows": 30
+}

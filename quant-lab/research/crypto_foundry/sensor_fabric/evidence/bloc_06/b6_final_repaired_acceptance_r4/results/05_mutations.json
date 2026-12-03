@@ -1,0 +1,78 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 2b - mutation detection (in place, restored)",
+  "candidate": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+  "method": "mutate one mechanism in a disposable checkout, re-execute the naming control, restore the exact bytes, verify restoration",
+  "mutations": [
+    {
+      "id": "M1-generation-membership",
+      "mechanism": "I16 generation membership (B6 R1)",
+      "control": "I16-03b",
+      "expects": "a row outside the bound generation is refused",
+      "applied": true,
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/observation_health.py",
+      "original_sha256": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12",
+      "restored_sha256": "0a3ff53fca6f6234be59a9bf34556c9b9ad20e2f35daaf2ed1f6f02b36eb1d12",
+      "restored_byte_identical": true,
+      "baseline_verdict": "AGREE",
+      "mutated_verdict": "DISAGREE",
+      "disposition": "DETECTED",
+      "child_stderr": ""
+    },
+    {
+      "id": "M2-hard-gate-classifier",
+      "mechanism": "I11 exhaustive hard-gate classification (B6 R3)",
+      "control": "I11-02",
+      "expects": "a QUARANTINED axis cannot reach PASS",
+      "applied": true,
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/scoring.py",
+      "original_sha256": "b2c70b4b90cb0e13696f103632de06e6c3734e6e01b650dd9f917ff7633f5529",
+      "restored_sha256": "b2c70b4b90cb0e13696f103632de06e6c3734e6e01b650dd9f917ff7633f5529",
+      "restored_byte_identical": true,
+      "baseline_verdict": "AGREE",
+      "mutated_verdict": "DISAGREE",
+      "disposition": "DETECTED",
+      "child_stderr": ""
+    },
+    {
+      "id": "M3-semantic-eligibility",
+      "mechanism": "I09 semantic eligibility of the reconciled set (B6 R4)",
+      "control": "I09-03",
+      "expects": "a NOT_COMPARABLE observation leaves the eligible set",
+      "applied": true,
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/reconciliation.py",
+      "original_sha256": "3830d3514afbbd95adb0b00a6e836fa4d87c4e4fa3326ece7921278d48b1860c",
+      "restored_sha256": "3830d3514afbbd95adb0b00a6e836fa4d87c4e4fa3326ece7921278d48b1860c",
+      "restored_byte_identical": true,
+      "baseline_verdict": "AGREE",
+      "mutated_verdict": "DISAGREE",
+      "disposition": "DETECTED",
+      "child_stderr": ""
+    },
+    {
+      "id": "M4-single-source-cap",
+      "mechanism": "I07 single-source research-only cap (adjacent debt)",
+      "control": "I07-04",
+      "expects": "a single independent source is labelled research-only",
+      "applied": true,
+      "file": "quant-lab/src/crypto_sensor_fabric/quality/quorum.py",
+      "original_sha256": "79ddb4ef0929b3448794226df808f4ae48ec178e2a64501142d84e5f0a33d435",
+      "restored_sha256": "79ddb4ef0929b3448794226df808f4ae48ec178e2a64501142d84e5f0a33d435",
+      "restored_byte_identical": true,
+      "baseline_verdict": "AGREE",
+      "mutated_verdict": "DISAGREE",
+      "disposition": "DETECTED",
+      "child_stderr": ""
+    }
+  ],
+  "detected": [
+    "M1-generation-membership",
+    "M2-hard-gate-classifier",
+    "M3-semantic-eligibility",
+    "M4-single-source-cap"
+  ],
+  "not_detected": [],
+  "all_restored": true,
+  "worktree_clean_after": true,
+  "worktree_status": ""
+}

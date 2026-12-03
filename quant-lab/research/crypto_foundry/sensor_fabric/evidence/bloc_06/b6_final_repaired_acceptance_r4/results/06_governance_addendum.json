@@ -1,0 +1,119 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 6 - governance addendum (final manifest, publication delta)",
+  "candidate": "63c6355c4462813a720221ea1bf0e9fbb3490bf6",
+  "publication": "56ebee773bd5a3ac391422444a38536c94dbad03",
+  "authorized_path_count": {
+    "candidate": 62,
+    "publication": 66,
+    "historical_discrepancy": {
+      "published_report": 61,
+      "r2_findings": 74,
+      "r3_measured": 62,
+      "r4_candidate": 62,
+      "r4_publication": 66
+    }
+  },
+  "checks": [
+    {
+      "check": "manifest_is_exact_file_only",
+      "status": "PASS",
+      "detail": {
+        "globs": [],
+        "directory_prefixes": [],
+        "entries": 66
+      }
+    },
+    {
+      "check": "manifest_within_authorized_roots",
+      "status": "PASS",
+      "detail": {
+        "roots": [
+          "config/crypto_sensor_fabric/",
+          "research/crypto_foundry/sensor_fabric/evidence/bloc_06/",
+          "src/crypto_sensor_fabric/quality/",
+          "tests/crypto_sensor_fabric/quality/"
+        ],
+        "outside": []
+      }
+    },
+    {
+      "check": "candidate_grant_equals_added_paths",
+      "status": "PASS",
+      "detail": {
+        "granted": 62,
+        "added": 62,
+        "granted_not_added": [],
+        "added_not_granted": []
+      }
+    },
+    {
+      "check": "publication_grant_equals_added_paths",
+      "status": "PASS",
+      "detail": {
+        "granted": 66,
+        "added": 66,
+        "granted_not_added": [],
+        "added_not_granted": []
+      }
+    },
+    {
+      "check": "publication_changes_only_scope_and_evidence",
+      "status": "PASS",
+      "detail": {
+        "src_changed": [
+          "quant-lab/src/crypto_sensor_fabric/quality/scope.py"
+        ],
+        "delta": [
+          "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/01_REPAIR_MANIFEST.md",
+          "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/02_CANONICAL_REGRESSION.md",
+          "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/03_SHA256_INVENTORY.txt",
+          "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/04_LIMITATIONS_AND_RESIDUALS.md",
+          "M\tquant-lab/src/crypto_sensor_fabric/quality/scope.py"
+        ]
+      }
+    },
+    {
+      "check": "manifest_change_is_purely_additive",
+      "status": "PASS",
+      "detail": {
+        "removed_lines": [],
+        "added_lines": [
+          "+    \"research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/01_REPAIR_MANIFEST.md\",",
+          "+    \"research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/02_CANONICAL_REGRESSION.md\",",
+          "+    \"research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/03_SHA256_INVENTORY.txt\",",
+          "+    \"research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/04_LIMITATIONS_AND_RESIDUALS.md\","
+        ]
+      }
+    },
+    {
+      "check": "grant_delta_is_the_publication_evidence",
+      "status": "PASS",
+      "detail": {
+        "added": [
+          "research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/01_REPAIR_MANIFEST.md",
+          "research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/02_CANONICAL_REGRESSION.md",
+          "research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/03_SHA256_INVENTORY.txt",
+          "research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/04_LIMITATIONS_AND_RESIDUALS.md"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "check": "quality_mechanisms_unchanged_by_publication",
+      "status": "PASS",
+      "detail": {
+        "stat": "quant-lab/src/crypto_sensor_fabric/quality/scope.py | 4 ++++\n 1 file changed, 4 insertions(+)"
+      }
+    }
+  ],
+  "passed": 8,
+  "failed": [],
+  "delta": [
+    "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/01_REPAIR_MANIFEST.md",
+    "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/02_CANONICAL_REGRESSION.md",
+    "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/03_SHA256_INVENTORY.txt",
+    "A\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_repair_r3_acceptance/docs/04_LIMITATIONS_AND_RESIDUALS.md",
+    "M\tquant-lab/src/crypto_sensor_fabric/quality/scope.py"
+  ]
+}
