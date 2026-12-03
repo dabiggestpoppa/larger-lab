@@ -121,11 +121,69 @@ deterministic_run`).
 
 ## 7. Canonical anchored run and publication
 
-Populated by the additive addendum commit after the hardened anchored regression:
+### 7.1 The tested candidate
 
-* candidate commit SHA (tested) and evidence-publication SHA;
-* remote reference measured by `git ls-remote`;
-* collection count and collection digest, measured independently before execution;
-* original JUnit XML digest and the complete SHA-256 artifact inventory;
-* retained artifact location (outside the worktree);
-* failures and incomplete attempts, disclosed rather than discarded.
+| Field | Value |
+| --- | --- |
+| Candidate commit tested | `7d75db2560e5b2745cd68e0c0dd9cce94b110472` |
+| Branch | `agent/crypto-sensor-fabric-b6-repair-r3` |
+| Remote reference (`git ls-remote`) at publication time | `7d75db2560e5b2745cd68e0c0dd9cce94b110472\trefs/heads/agent/crypto-sensor-fabric-b6-repair-r3` |
+| Execution worktree | clean registered worktree `C:\tmp\b6-i16-candidate`, branch `b6-i16-candidate`, no untracked evidence drafts |
+| Run id | `b6-i16-closure-r5-final` |
+| Verdict | `COMPLETE` / `ANCHORED_COMPLETE` / `GREEN` |
+| Collected / executed | 5,876 / 5,876 |
+| Passed / failed / errored / skipped | 5,865 / 0 / 0 / 11 |
+| Missing / extra / duplicates | 0 / 0 / 0 |
+| Collection digest | `ee51ef5c6206dbf0f41c1979a5c4d7f62aa9b2fb75ef3457d0868068f2fc8dc8` |
+| JUnit SHA-256 | `48065e755a5f5a1f9bdf71f275b6cb16b75cf1c5e111707c7b7aa7495b517749` |
+| Run window | 2026-12-03T16:30:23Z → 2026-12-03T16:48:01Z (17m38s) |
+| Limits | `workers=1`, partition timeout 3,600 s, thread caps of one (`OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `NUMEXPR_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`) |
+| Guarded paths restored | `restoration.attempted=true`, `restoration.verified=true` |
+| Candidate worktree after the run | `tree.clean_after=true`, no dirty paths, no untracked additions |
+
+The universe was measured independently BEFORE execution with
+`canonical_runner.py collect` into `C:\tmp\b6-i16-collection.json` (count 5,876,
+digest `ee51ef5c…`, 0 duplicates, 0 malformed). The run carried that count and
+digest as its external anchor (`--expect-count 5876 --expect-digest ee51ef5c…`), and
+`verify --require-anchor` re-checked both against the retained bytes:
+`external_anchor_checked=true`, `anchored=true`. The previous 5,819-node anchor was
+**not** reused: the source and the tests changed.
+
+### 7.2 Retained artifact inventory (outside the worktree)
+
+`C:\tmp\b6-i16-closure-r5-retained\b6-i16-closure-r5-final\`
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `collection.json` (external collection anchor + collection inventory) | `a1effd9ef4d44a5ba81c46761bc0af554efb86e53cb6e438fdd37f9ec0115f03` |
+| `evidence.json` (evidence receipt) | `ae13c09896e8eaf38e374a5668fa5500e19c3440a4f8acb0e70706c6856562c3` |
+| `guard_baseline.json` (guard baseline) | `e4aa041d3d64fe7c5490855cd63baae2edb569d9b769b0b7ca928e7b342b8046` |
+| `junit_0.xml` (original JUnit XML) | `48065e755a5f5a1f9bdf71f275b6cb16b75cf1c5e111707c7b7aa7495b517749` |
+| `partition_0.json` (partition manifest) | `74775e87a5823327ddf0ff777105eff8a50cc7df5a7e63452047ae82cc4f618f` |
+| `results_0.jsonl` (raw execution stream, 17,627 lines) | `fe5ff2074ee028864f97e9fc089834ddbf0b401866a54960fe338acfc63a8405` |
+| `SHA256SUMS.txt` | `sha256sum -c SHA256SUMS.txt` → all six OK |
+
+Every hash above was measured from the retained bytes, not copied from an
+expectation. No attempt was discarded: this is the first and only attempt of this
+run, and its artifacts are complete.
+
+### 7.3 Independent targeted closure before the regression
+
+Agent 2 executed 57 independent controls against this candidate from a separate
+temporary directory (`C:\tmp\b6_i16_verify\`), writing nothing into the candidate:
+**0 DISAGREE, 0 ERROR**. Six positive paths returned `replay_eligible=True`
+(including a generation staged from the production `T1LiquidationRecord` class) and
+20/20 non-passing states were refused, so the repair is not green by refusing
+everything. Its two observations — exact-byte membership refuses a legitimate
+member re-serialized through a DIFFERENT record class (fail-closed), and duplicate
+input rows are counted twice — are recorded and do not reopen any finding.
+
+### 7.4 The addendum and the publication commit
+
+This section is the additive addendum commit on
+`agent/crypto-sensor-fabric-b6-repair-r3`. It changes one document: it adds no test
+node, no source line and no manifest entry, so the universe anchor in §7.1 and
+every mechanism it measured are unchanged. The tested candidate `7d75db2` and the
+publication commit that contains this section are therefore identical for every
+governed surface. The publication SHA is the branch tip reported to Agent 2 in the
+handoff and resolvable with `git ls-remote` / `git rev-parse`.
