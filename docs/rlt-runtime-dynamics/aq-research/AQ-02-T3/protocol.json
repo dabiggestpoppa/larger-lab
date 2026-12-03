@@ -1,0 +1,158 @@
+{
+  "schema": "AQ-02-T3-research-protocol-v1",
+  "date": "2026-12-03",
+  "status": "PREREGISTERED_NOT_RUN",
+  "source_commit": "3db912005226c5fc3fee5efcec31c0189f05b2ed",
+  "parent_t1": "46f910e9a0bafce33c35aaa545c2524e110b355a",
+  "aq01_final": "7fde6b999b25065e007787ecd02582f0b58dcb14",
+  "seed": 20261203,
+  "scope": "isolated research only, no active builds or live institutional operations",
+  "domain": {
+    "matrix": "explicit m,n nonnegative integer coefficients; reject bool,float,string,negative,ragged, invalid dimensions/order; allow zero dimensions, zero rows and columns",
+    "variables": "Boolean assignments in original coordinate order",
+    "rhs": "all ones",
+    "unknown": "resource exhaustion or unsupported domain is INCONCLUSIVE, not UNSAT or count zero"
+  },
+  "algorithms": {
+    "oracle1": "direct Boolean tuple enumeration, raw row dot products, no cap or frontier code",
+    "oracle2": "independent exact-cover recursion choosing unsatisfied row with fewest eligible columns, after independently justified coefficient>1 forced zero and free-column multiplier; count and witness validation",
+    "candidate1": "full-row capped weighted DP",
+    "candidate2": "active-window DP with close validation then forget",
+    "candidate3": "exact rational RREF with independent free-coordinate enumeration for consistent systems, compare original raw dot products; rank nullity proof obligation",
+    "checker": "independently typed input validation, direct original witness check, suffix-language oracle on selected cuts, weighted table mass validation; no shared candidate pruning in oracle1"
+  },
+  "families": [
+    {
+      "id": "E01",
+      "name": "binary exhaustive",
+      "m": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "n": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "coefficients": [
+        0,
+        1
+      ],
+      "matrices": 5058,
+      "assignment_checks": 74958
+    },
+    {
+      "id": "E02",
+      "name": "weighted exhaustive disjoint from E01",
+      "dimensions": "m=1,2 and n=1..4; m=3 and n=1..3",
+      "coefficients": [
+        0,
+        1,
+        2
+      ],
+      "filter": "at least one coefficient 2",
+      "matrices": 26985,
+      "assignment_checks": 263750
+    },
+    {
+      "id": "E03",
+      "name": "seeded random and planted",
+      "dimensions": "n=6,9,12; m=max(1,n//2),n; 12 matrices per cell per family",
+      "families": [
+        "binary iid Bernoulli(0.35)",
+        "weighted iid uniform {0,1,2,3}",
+        "planted Boolean witness: each row picks exactly one witness-one column with coefficient1 and any independently selected witness-zero columns with coefficient 1 or 2"
+      ],
+      "matrices": 216,
+      "notes": "plant choose nonempty witness via uniform bits conditioned on not-all-zero; do not assume unique or necessarily nonzero all columns"
+    },
+    {
+      "id": "E04",
+      "name": "four pinned twins and order optimization",
+      "matrices": 4,
+      "orders": "natural, reverse, source greedy, seeded 100 random orders each; exact subset minimax width, minimax realized states, minimum sum of pre-transition realized states; enumerate all 9! orders from independently computed subset scores as ordering oracle",
+      "notes": "replay best orders with actual DP; check 2000 source permutation trials only if time; report separately as reproduction not new unique cases"
+    },
+    {
+      "id": "E05",
+      "name": "structured independent pair family",
+      "pair_counts": [
+        4,
+        8,
+        12,
+        16,
+        24,
+        32
+      ],
+      "orderings": [
+        "interleave two variables per pair",
+        "all first variables then all second variables"
+      ],
+      "expected": "2^r models, width 1 versus r, peak live frontier 2 versus 2^r; separated orders for r>12 budget-stopped or analytical only, no false completed result",
+      "notes": "test free zero columns, component factorization and separator join on smaller sizes"
+    },
+    {
+      "id": "E06",
+      "name": "suffix equivalence and multiplicity",
+      "scope": "all prefix pairs on all 4 twins at each natural-order cut; compare direct suffix languages, equal active state implies same language; distinct extendable states imply disjoint languages; all dead histories equal empty language; compare count-only alias fixture x1+x2=1",
+      "notes": "enumerate prefix and suffix assignments separately; cache raw languages by prefix only for oracle, no candidate state reuse"
+    },
+    {
+      "id": "E07",
+      "name": "low nullity and domain",
+      "scope": "E01,E02,E03 and four twins; exact RREF with inconsistent, d=0, empty, rational non-Boolean solutions; enumerate all 2^d free bits when cap permits",
+      "notes": "compare entire counts, direct witness, rank and consistency; no floating comparisons"
+    },
+    {
+      "id": "E08",
+      "name": "conflict explanations",
+      "scope": "PST-U all 465 clause subsets sizes1..6; verify unique minimum core; deterministic deletion-based inclusion-minimal cores on all infeasible E03 cases; check removal of each retained row yields SAT",
+      "notes": "no minimum-cardinality claim except exact exhaustive proof"
+    },
+    {
+      "id": "E09",
+      "name": "adversarial semantics",
+      "controls": [
+        "negative coefficient/signed cancellation reject",
+        "bool/int alias reject",
+        "float/NaN/string/ragged/invalid dimensions reject",
+        "zero row UNSAT, empty rows count 2^n, zero cols multiply, n=0 explicit",
+        "weighted forced zero and empty resulting clause",
+        "non-bijective order reject",
+        "same count different witness identities",
+        "transformed RHS and domain not preserved",
+        "spectral collisions and distinct invariants same count",
+        "overflow/prune/close-zero mutant controls",
+        "merge-by-overwrite mutant",
+        "budget cutoff returns unknown",
+        "authority/evidence label mismatch in hypothetical adapter"
+      ]
+    },
+    {
+      "id": "E10",
+      "name": "baseline and cost",
+      "scope": "compare brute, exact-cover recursion, full-row DP, active DP, rational free-coordinate enumeration; optional installed mature solver only with same decision/count semantics; no installs",
+      "notes": "record operation counts, peak states, width, counts bit length, time and peak memory separately; optional mature solver absence explicitly disclosed; no speed claim from states"
+    }
+  ],
+  "checks": [
+    "E01 and E02 total 32043 distinct dimensioned matrices, 338708 direct Boolean assignment checks",
+    "all complete comparisons exact equality of counts; returned witnesses satisfy raw matrix and original IDs; independent prefix/suffix and order oracles agree",
+    "natural/reverse order on E01/E02, natural/reverse/greedy E03, additional orders E04",
+    "record actual coverage, invalid rejected, unsupported/incomplete separate, deterministic digest of inputs/results excluding timing",
+    "mutation negative controls must be detected; no production acceptance implied"
+  ],
+  "budgets": {
+    "per_family_wall_seconds": 120,
+    "per_solver_instance_wall_seconds": 10,
+    "max_live_states": 65536,
+    "max_free_coordinate_candidates": 65536,
+    "max_core_queries_per_instance": 64,
+    "notes": "explicit complete/partial/inconclusive per family, retain partial coverage; no silent skip or retrospective relaxation; if cap prevents exhaustive census mark family incomplete. For E04 permutation scoring streaming, no candidate solver for all orders; exact subset scores independent raw prefix enumeration."
+  },
+  "output": "protocol.json, independent scripts, results.json, source hashes, environment, counterexamples, cost metrics, evidence limits and dossier; repository research docs only"
+}
