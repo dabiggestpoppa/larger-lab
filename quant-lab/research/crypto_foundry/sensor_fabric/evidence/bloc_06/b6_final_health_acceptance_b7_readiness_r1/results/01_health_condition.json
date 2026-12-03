@@ -1,50 +1,47 @@
 {
   "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
   "task": "Section 1 - verify the only carried material condition (I16-06b/health)",
-  "candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
-  "candidate_tree": "C:\\tmp\\b6-i16-candidate",
+  "candidate": "abddc569234bc7971b94f67c47fe455abd63a380",
+  "candidate_tree": "C:\\tmp\\b6-health-candidate",
   "surface": {
     "function": "health_of_dimension_states",
-    "signature": "(*, integrity: 'QualityDimensionState', semantic: 'QualityDimensionState', revision: 'RevisionState', freshness: 'FreshnessState', status: 'NormalizationStatus', quarantined: 'bool' = False) -> 'HealthStatus'",
+    "signature": "(*, quality: 'T1Quality', revision: 'RevisionState', freshness: 'FreshnessState', status: 'NormalizationStatus', quarantined: 'bool' = False) -> 'HealthStatus'",
     "axis_parameters_present": [],
     "mapping_parameter": null,
-    "correction_present": false
+    "whole_quality_parameter": "quality",
+    "correction_present": true
   },
   "checks": [
     {
       "check_id": "R6-H01",
       "requirement": "replay, time and identity axis states are consumed by the descriptive health surface",
-      "status": "FAIL",
+      "status": "PASS",
       "observed": {
-        "unread_axes": [
-          "replay_quality",
-          "time_quality",
-          "identity_quality"
-        ],
+        "unread_axes": [],
         "matrix": {
           "replay_quality": {
             "VERIFIED": "HEALTHY",
-            "ACCEPTABLE_WITH_FLAGS": "HEALTHY",
-            "PARTIAL": "HEALTHY",
-            "UNKNOWN": "HEALTHY",
-            "BLOCKED": "HEALTHY",
-            "QUARANTINED": "HEALTHY"
+            "ACCEPTABLE_WITH_FLAGS": "DEGRADED",
+            "PARTIAL": "PARTIAL",
+            "UNKNOWN": "UNVERIFIED",
+            "BLOCKED": "DATA_BLOCKED",
+            "QUARANTINED": "DATA_BLOCKED"
           },
           "time_quality": {
             "VERIFIED": "HEALTHY",
-            "ACCEPTABLE_WITH_FLAGS": "HEALTHY",
-            "PARTIAL": "HEALTHY",
-            "UNKNOWN": "HEALTHY",
-            "BLOCKED": "HEALTHY",
-            "QUARANTINED": "HEALTHY"
+            "ACCEPTABLE_WITH_FLAGS": "DEGRADED",
+            "PARTIAL": "PARTIAL",
+            "UNKNOWN": "UNVERIFIED",
+            "BLOCKED": "DATA_BLOCKED",
+            "QUARANTINED": "DATA_BLOCKED"
           },
           "identity_quality": {
             "VERIFIED": "HEALTHY",
-            "ACCEPTABLE_WITH_FLAGS": "HEALTHY",
-            "PARTIAL": "HEALTHY",
-            "UNKNOWN": "HEALTHY",
-            "BLOCKED": "HEALTHY",
-            "QUARANTINED": "HEALTHY"
+            "ACCEPTABLE_WITH_FLAGS": "DEGRADED",
+            "PARTIAL": "PARTIAL",
+            "UNKNOWN": "UNVERIFIED",
+            "BLOCKED": "DATA_BLOCKED",
+            "QUARANTINED": "DATA_BLOCKED"
           }
         }
       },
@@ -54,15 +51,15 @@
     {
       "check_id": "R6-H02",
       "requirement": "semantic PARTIAL does not report a better health than a passing-with-flags semantic state",
-      "status": "FAIL",
+      "status": "PASS",
       "observed": {
-        "PARTIAL": "HEALTHY",
+        "PARTIAL": "PARTIAL",
         "ACCEPTABLE_WITH_FLAGS": "DEGRADED",
-        "better": true,
+        "better": false,
         "semantic_matrix": {
           "VERIFIED": "HEALTHY",
           "ACCEPTABLE_WITH_FLAGS": "DEGRADED",
-          "PARTIAL": "HEALTHY",
+          "PARTIAL": "PARTIAL",
           "UNKNOWN": "UNVERIFIED",
           "BLOCKED": "SEMANTIC_REVIEW_REQUIRED",
           "QUARANTINED": "SEMANTIC_REVIEW_REQUIRED"
@@ -74,25 +71,25 @@
     {
       "check_id": "R6-H03",
       "requirement": "UNKNOWN on any axis is distinguishable from a verified pass and never reports HEALTHY",
-      "status": "FAIL",
+      "status": "PASS",
       "observed": {
         "replay_quality": {
-          "UNKNOWN": "HEALTHY",
+          "UNKNOWN": "UNVERIFIED",
           "VERIFIED": "HEALTHY",
-          "distinguishable": false,
-          "reads_healthy": true
+          "distinguishable": true,
+          "reads_healthy": false
         },
         "time_quality": {
-          "UNKNOWN": "HEALTHY",
+          "UNKNOWN": "UNVERIFIED",
           "VERIFIED": "HEALTHY",
-          "distinguishable": false,
-          "reads_healthy": true
+          "distinguishable": true,
+          "reads_healthy": false
         },
         "identity_quality": {
-          "UNKNOWN": "HEALTHY",
+          "UNKNOWN": "UNVERIFIED",
           "VERIFIED": "HEALTHY",
-          "distinguishable": false,
-          "reads_healthy": true
+          "distinguishable": true,
+          "reads_healthy": false
         },
         "semantic_quality": {
           "UNKNOWN": "UNVERIFIED",
@@ -101,10 +98,10 @@
           "reads_healthy": false
         },
         "source_integrity_quality": {
-          "UNKNOWN": "HEALTHY",
+          "UNKNOWN": "UNVERIFIED",
           "VERIFIED": "HEALTHY",
-          "distinguishable": false,
-          "reads_healthy": true
+          "distinguishable": true,
+          "reads_healthy": false
         }
       },
       "frozen_reference": "bloc_06/04 F13 (unevaluated is not a pass)",
@@ -113,31 +110,31 @@
     {
       "check_id": "R6-H04",
       "requirement": "BLOCKED and QUARANTINED receive a health restriction on every axis",
-      "status": "FAIL",
+      "status": "PASS",
       "observed": {
         "BLOCKED/replay_quality": {
-          "health": "HEALTHY",
-          "restricted": false
+          "health": "DATA_BLOCKED",
+          "restricted": true
         },
         "QUARANTINED/replay_quality": {
-          "health": "HEALTHY",
-          "restricted": false
+          "health": "DATA_BLOCKED",
+          "restricted": true
         },
         "BLOCKED/time_quality": {
-          "health": "HEALTHY",
-          "restricted": false
+          "health": "DATA_BLOCKED",
+          "restricted": true
         },
         "QUARANTINED/time_quality": {
-          "health": "HEALTHY",
-          "restricted": false
+          "health": "DATA_BLOCKED",
+          "restricted": true
         },
         "BLOCKED/identity_quality": {
-          "health": "HEALTHY",
-          "restricted": false
+          "health": "DATA_BLOCKED",
+          "restricted": true
         },
         "QUARANTINED/identity_quality": {
-          "health": "HEALTHY",
-          "restricted": false
+          "health": "DATA_BLOCKED",
+          "restricted": true
         },
         "BLOCKED/semantic_quality": {
           "health": "SEMANTIC_REVIEW_REQUIRED",
@@ -219,125 +216,156 @@
       "status": "PASS",
       "observed": {
         "cells": 30,
+        "mismatches": [],
         "matrix": {
           "VERIFIED/replay_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "ACCEPTABLE_WITH_FLAGS/replay_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "PARTIAL/replay_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "UNKNOWN/replay_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "BLOCKED/replay_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "QUARANTINED/replay_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "VERIFIED/time_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "ACCEPTABLE_WITH_FLAGS/time_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "PARTIAL/time_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "UNKNOWN/time_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "BLOCKED/time_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "QUARANTINED/time_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "VERIFIED/identity_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "ACCEPTABLE_WITH_FLAGS/identity_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "PARTIAL/identity_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "UNKNOWN/identity_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "BLOCKED/identity_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "QUARANTINED/identity_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "VERIFIED/semantic_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "ACCEPTABLE_WITH_FLAGS/semantic_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "PARTIAL/semantic_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "UNKNOWN/semantic_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "BLOCKED/semantic_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "QUARANTINED/semantic_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "VERIFIED/source_integrity_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "ACCEPTABLE_WITH_FLAGS/source_integrity_quality": {
             "gate_outcome": "PASS",
+            "expected": "PASS",
             "all_axes_eligible": true
           },
           "PARTIAL/source_integrity_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "UNKNOWN/source_integrity_quality": {
             "gate_outcome": "NOT_EVALUATED",
-            "all_axes_eligible": true
+            "expected": "NOT_EVALUATED",
+            "all_axes_eligible": false
           },
           "BLOCKED/source_integrity_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           },
           "QUARANTINED/source_integrity_quality": {
             "gate_outcome": "FAIL",
+            "expected": "FAIL",
             "all_axes_eligible": false
           }
         }
@@ -360,57 +388,41 @@
     {
       "check_id": "R6-H09",
       "requirement": "no non-passing axis/state cell reproduces the healthy baseline or reports better health than it",
-      "status": "FAIL",
+      "status": "PASS",
       "observed": {
         "baseline": "HEALTHY",
         "cells": 30,
-        "cells_identical_to_baseline": [
-          "BLOCKED/identity_quality",
-          "BLOCKED/replay_quality",
-          "BLOCKED/time_quality",
-          "PARTIAL/identity_quality",
-          "PARTIAL/replay_quality",
-          "PARTIAL/semantic_quality",
-          "PARTIAL/source_integrity_quality",
-          "PARTIAL/time_quality",
-          "QUARANTINED/identity_quality",
-          "QUARANTINED/replay_quality",
-          "QUARANTINED/time_quality",
-          "UNKNOWN/identity_quality",
-          "UNKNOWN/replay_quality",
-          "UNKNOWN/source_integrity_quality",
-          "UNKNOWN/time_quality"
-        ],
+        "cells_identical_to_baseline": [],
         "cells_better_than_baseline": [],
         "matrix": {
           "VERIFIED/replay_quality": "HEALTHY",
-          "ACCEPTABLE_WITH_FLAGS/replay_quality": "HEALTHY",
-          "PARTIAL/replay_quality": "HEALTHY",
-          "UNKNOWN/replay_quality": "HEALTHY",
-          "BLOCKED/replay_quality": "HEALTHY",
-          "QUARANTINED/replay_quality": "HEALTHY",
+          "ACCEPTABLE_WITH_FLAGS/replay_quality": "DEGRADED",
+          "PARTIAL/replay_quality": "PARTIAL",
+          "UNKNOWN/replay_quality": "UNVERIFIED",
+          "BLOCKED/replay_quality": "DATA_BLOCKED",
+          "QUARANTINED/replay_quality": "DATA_BLOCKED",
           "VERIFIED/time_quality": "HEALTHY",
-          "ACCEPTABLE_WITH_FLAGS/time_quality": "HEALTHY",
-          "PARTIAL/time_quality": "HEALTHY",
-          "UNKNOWN/time_quality": "HEALTHY",
-          "BLOCKED/time_quality": "HEALTHY",
-          "QUARANTINED/time_quality": "HEALTHY",
+          "ACCEPTABLE_WITH_FLAGS/time_quality": "DEGRADED",
+          "PARTIAL/time_quality": "PARTIAL",
+          "UNKNOWN/time_quality": "UNVERIFIED",
+          "BLOCKED/time_quality": "DATA_BLOCKED",
+          "QUARANTINED/time_quality": "DATA_BLOCKED",
           "VERIFIED/identity_quality": "HEALTHY",
-          "ACCEPTABLE_WITH_FLAGS/identity_quality": "HEALTHY",
-          "PARTIAL/identity_quality": "HEALTHY",
-          "UNKNOWN/identity_quality": "HEALTHY",
-          "BLOCKED/identity_quality": "HEALTHY",
-          "QUARANTINED/identity_quality": "HEALTHY",
+          "ACCEPTABLE_WITH_FLAGS/identity_quality": "DEGRADED",
+          "PARTIAL/identity_quality": "PARTIAL",
+          "UNKNOWN/identity_quality": "UNVERIFIED",
+          "BLOCKED/identity_quality": "DATA_BLOCKED",
+          "QUARANTINED/identity_quality": "DATA_BLOCKED",
           "VERIFIED/semantic_quality": "HEALTHY",
           "ACCEPTABLE_WITH_FLAGS/semantic_quality": "DEGRADED",
-          "PARTIAL/semantic_quality": "HEALTHY",
+          "PARTIAL/semantic_quality": "PARTIAL",
           "UNKNOWN/semantic_quality": "UNVERIFIED",
           "BLOCKED/semantic_quality": "SEMANTIC_REVIEW_REQUIRED",
           "QUARANTINED/semantic_quality": "SEMANTIC_REVIEW_REQUIRED",
           "VERIFIED/source_integrity_quality": "HEALTHY",
           "ACCEPTABLE_WITH_FLAGS/source_integrity_quality": "DEGRADED",
-          "PARTIAL/source_integrity_quality": "HEALTHY",
-          "UNKNOWN/source_integrity_quality": "HEALTHY",
+          "PARTIAL/source_integrity_quality": "PARTIAL",
+          "UNKNOWN/source_integrity_quality": "UNVERIFIED",
           "BLOCKED/source_integrity_quality": "INTEGRITY_FAILURE",
           "QUARANTINED/source_integrity_quality": "INTEGRITY_FAILURE"
         }
@@ -419,20 +431,14 @@
       "note": "this is the exact R5B-03 shape, re-derived rather than copied"
     }
   ],
-  "passed": 4,
-  "failed": [
-    "R6-H01",
-    "R6-H02",
-    "R6-H03",
-    "R6-H04",
-    "R6-H09"
-  ],
-  "condition": "OPEN",
-  "verdict": "CONDITION_OPEN",
+  "passed": 9,
+  "failed": [],
+  "condition": "CLOSED",
+  "verdict": "CONDITION_CLOSED",
   "original_counterexample": {
     "control": "R5B-03",
     "shape": "an axis the function does not read produces the same health for every declared state; semantic PARTIAL rises above the baseline",
-    "reproduced": true
+    "reproduced": false
   },
   "scope": {
     "production_modifications": "none",

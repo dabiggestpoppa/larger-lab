@@ -114,8 +114,34 @@ def main() -> int:
         (name for name in ("axes", "dimensions", "gate_axes") if name in params), None
     )
 
+    #: the correction at abddc569 takes the whole declared quality object.  The
+    #: expectation is unchanged: one axis is moved to the declared state and the
+    #: other four stay VERIFIED, exactly as in the per-axis shapes.
+    whole_quality_param = "quality" if "quality" in params else None
+
     def health(**cells) -> str:
         """Evaluate one cell against whatever surface the candidate actually has."""
+        if whole_quality_param is not None:
+            dims = (
+                "identity_quality", "time_quality", "semantic_quality",
+                "unit_quality", "lineage_quality", "source_integrity_quality",
+                "coverage_quality", "replay_quality",
+            )
+            declared = T1Quality(
+                **{name: getattr(QualityDimensionState, "VERIFIED") for name in dims}
+            )
+            for axis in AXES:
+                if axis in cells:
+                    declared = declared.model_copy(
+                        update={axis: getattr(QualityDimensionState, cells[axis])}
+                    )
+            return health_of_dimension_states(
+                quality=declared,
+                revision=RevisionState.STABLE,
+                freshness=FreshnessState(cells.get("freshness", "FRESH")),
+                status=NormalizationStatus(cells.get("status", "NORMALIZED")),
+                quarantined=bool(cells.get("quarantined", False)),
+            ).value
         kwargs: dict[str, object] = {
             "integrity": getattr(QualityDimensionState, cells.get(
                 "source_integrity_quality", "VERIFIED")),
@@ -305,8 +331,20 @@ def main() -> int:
     #: every frozen dimension is REQUIRED by the model; the three the gate set does
     #: not classify are declared VERIFIED so the cell isolates one axis
     declared_dims = AXES + ("unit_quality", "lineage_quality", "coverage_quality")
+
+    #: the frozen expected outcome of each declared state, asserted cell by cell.
+    #: ``PASS`` is the only state a strict historical replay may use; NOT_EVALUATED
+    #: is explicitly NOT a pass (bloc_06/04 §5 + F13).
+    EXPECTED_GATE = {
+        "VERIFIED": "PASS",
+        "ACCEPTABLE_WITH_FLAGS": "PASS",
+        "PARTIAL": "NOT_EVALUATED",
+        "UNKNOWN": "NOT_EVALUATED",
+        "BLOCKED": "FAIL",
+        "QUARANTINED": "FAIL",
+    }
     replay_matrix = {}
-    replay_ok = True
+    replay_mismatches = []
     for axis in AXES:
         for state in STATES:
             quality = T1Quality(
@@ -317,28 +355,40 @@ def main() -> int:
             ).model_copy(update={axis: getattr(QualityDimensionState, state)})
             outcomes = strict_replay_gate_outcomes(quality)
             axis_outcome = outcomes[axis]
-            expected_eligible = hard_gate_outcome(
-                getattr(QualityDimensionState, state)
-            ).value not in ("FAIL",)
+            expected = EXPECTED_GATE[state]
+            all_eligible = all(value.value == "PASS" for value in outcomes.values())
             key = f"{state}/{axis}"
             replay_matrix[key] = {
                 "gate_outcome": axis_outcome.value,
-                "all_axes_eligible": all(
-                    value.value != "FAIL" for value in outcomes.values()
-                ),
+                "expected": expected,
+                "all_axes_eligible": all_eligible,
             }
-            if axis_outcome.value == "FAIL" and state in ("VERIFIED",
-                                                          "ACCEPTABLE_WITH_FLAGS"):
-                replay_ok = False
-            if axis_outcome.value != "FAIL" and state in ("BLOCKED", "QUARANTINED"):
-                replay_ok = False
-            del expected_eligible
+            if axis_outcome.value != expected:
+                replay_mismatches.append(
+                    {"cell": key, "expected": expected, "observed": axis_outcome.value}
+                )
+            # exactly the two passing states may leave the full matrix eligible
+            if all_eligible != (state in ("VERIFIED", "ACCEPTABLE_WITH_FLAGS")):
+                replay_mismatches.append(
+                    {
+                        "cell": key,
+                        "expected": "eligibility "
+                        + ("yes" if state in ("VERIFIED", "ACCEPTABLE_WITH_FLAGS")
+                           else "no"),
+                        "observed": f"eligibility {'yes' if all_eligible else 'no'}",
+                    }
+                )
+    replay_ok = not replay_mismatches
     add(
         "R6-H07",
         "strict replay eligibility is still decided by the shared hard-gate "
         "classifier: a declared failure or unevaluated axis is never a pass",
         replay_ok,
-        {"cells": len(replay_matrix), "matrix": replay_matrix},
+        {
+            "cells": len(replay_matrix),
+            "mismatches": replay_mismatches,
+            "matrix": replay_matrix,
+        },
         frozen="bloc_06/04 §4 + §5 + F13",
         note="this is the control the previous mission closed; a descriptive "
         "correction must not trade it away",
@@ -401,7 +451,10 @@ def main() -> int:
             "signature": str(signature),
             "axis_parameters_present": sorted(axis_params.values()),
             "mapping_parameter": mapping_param,
-            "correction_present": bool(axis_params or mapping_param),
+            "whole_quality_parameter": whole_quality_param,
+            "correction_present": bool(
+                axis_params or mapping_param or whole_quality_param
+            ),
         },
         "checks": checks,
         "passed": len(checks) - len(failed),

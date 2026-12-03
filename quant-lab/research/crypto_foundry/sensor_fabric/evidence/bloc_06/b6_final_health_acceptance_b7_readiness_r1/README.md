@@ -14,11 +14,13 @@
 
 ## Verdict
 
-**The target is withheld, not granted.** The one carried material condition —
-`I16-06b/health` — is still open at every published commit this mission could
-reach. No descriptive health correction exists on any branch, so there is nothing
-to accept: `health_of_dimension_states` still takes no replay, time or identity
-input.
+**Health condition CLOSED at `abddc569`; target withheld on one remaining gate.**
+The carried material condition `I16-06b/health` is closed: the corrected descriptor
+takes the whole `T1Quality`, and all nine controls pass — including the four that
+had to survive a correction (severity order, diagnostics, strict eligibility across
+30/30 cells, healthy-still-healthy). What is outstanding is the correction's own
+anchored canonical run, which Agent 1 owns and which no retained bundle covers yet;
+`build_disposition.py` refuses the target until that reconciliation exists.
 
 Everything else the mission asked for is complete and published here: the health
 control set (which flips to CLOSED on a real correction without being rewritten),
@@ -28,8 +30,8 @@ stops duplicate input from inflating a future backfill.
 
 | Section | Result |
 | --- | --- |
-| A. `I16-06b/health` | **OPEN** — 4 of 9 controls pass, 5 fail; no correction published |
-| B. Final candidate / canonical | inherited and preserved from R5 — no re-run, no supersession |
+| A. `I16-06b/health` | **CLOSED** at `abddc569` — 9/9 controls, 0 of 30 cells reproduce baseline |
+| B. Final candidate / canonical | `7d75db25` run inherited from R5; the correction's run is the remaining gate |
 | C. Bounded Bloc 6 acceptance | stands as granted in R5, with the health condition still carried |
 | D. Bloc 7 dependency matrix | additively updated; tiers A–F separated |
 | E. Historical feasibility | BTC evidence-rich, ETH one instrument, SOL and XRP unmeasured |

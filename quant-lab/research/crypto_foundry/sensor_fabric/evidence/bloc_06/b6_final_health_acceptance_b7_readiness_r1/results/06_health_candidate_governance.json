@@ -1,0 +1,106 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 5 - final candidate reconciliation",
+  "candidate": "abddc569234bc7971b94f67c47fe455abd63a380",
+  "publication": "abddc569234bc7971b94f67c47fe455abd63a380",
+  "authorized_path_count": {
+    "candidate": 81,
+    "publication": 81,
+    "git_added_at_candidate": 81,
+    "git_added_at_publication": 81,
+    "history": {
+      "published_report": 61,
+      "r2_findings": 74,
+      "r3_measured": 62,
+      "r4_candidate": 62,
+      "r4_publication": 66,
+      "r5_candidate": 81,
+      "r5_publication": 81
+    }
+  },
+  "scope_delta": {
+    "added": [],
+    "removed": []
+  },
+  "checks": [
+    {
+      "check": "manifest_is_exact_file_only",
+      "status": "PASS",
+      "detail": {
+        "entries": 81,
+        "globs": [],
+        "directory_prefixes": []
+      }
+    },
+    {
+      "check": "manifest_within_authorized_roots",
+      "status": "PASS",
+      "detail": {
+        "roots": [
+          "config/crypto_sensor_fabric/",
+          "research/crypto_foundry/sensor_fabric/evidence/bloc_06/",
+          "src/crypto_sensor_fabric/quality/",
+          "tests/crypto_sensor_fabric/quality/"
+        ],
+        "outside": []
+      }
+    },
+    {
+      "check": "candidate_grant_equals_git_added_paths",
+      "status": "PASS",
+      "detail": {
+        "granted": 81,
+        "added": 81,
+        "granted_not_added": [],
+        "added_not_granted": []
+      }
+    },
+    {
+      "check": "publication_grant_equals_git_added_paths",
+      "status": "PASS",
+      "detail": {
+        "granted": 81,
+        "added": 81,
+        "granted_not_added": [],
+        "added_not_granted": []
+      }
+    },
+    {
+      "check": "candidate_and_publication_are_source_equivalent",
+      "status": "PASS",
+      "detail": {
+        "deltas": {
+          "quant-lab/src": [],
+          "quant-lab/tests": [],
+          "quant-lab/config": []
+        },
+        "changed_roots": []
+      }
+    },
+    {
+      "check": "publication_delta_is_evidence_only",
+      "status": "PASS",
+      "detail": {
+        "delta": []
+      }
+    },
+    {
+      "check": "manifest_change_is_purely_additive",
+      "status": "PASS",
+      "detail": {
+        "added": [],
+        "removed": []
+      }
+    },
+    {
+      "check": "scope_changed_only_by_manifest_literals",
+      "status": "PASS",
+      "detail": {
+        "diff_present": false
+      }
+    }
+  ],
+  "passed": 8,
+  "failed": [],
+  "delta": []
+}

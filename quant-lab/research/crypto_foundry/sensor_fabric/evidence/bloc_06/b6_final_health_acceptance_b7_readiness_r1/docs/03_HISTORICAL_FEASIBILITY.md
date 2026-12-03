@@ -62,15 +62,29 @@ different asset.
 Thirteen of the 35 rows carry no verified window. Six of those are
 `GEO_BLOCKED` from the operator region — recorded as a hazard, never bypassed.
 
-### What "verified" means here, and what it does not
+### Archive existence is not continuous coverage
 
-`ERA_BOUNDARY_VERIFIED` with `probe_method = archive` means the provider's archive
-**existed and was reachable** at the sampled era boundaries, with the row's
-metadata and existence checked. The role matrix states the limitation in its own
-words: *"row timestamps/schema not inspected (metadata/existence evidence)"*. So
-these windows are **existence evidence**, not proof that a requested instrument and
-sensor can be retrieved hour-by-hour across that span. Paginating six years of
-aggTrades is a different claim, and no row in the evidence set makes it.
+Every window in this document is an **archive-existence** window unless it is a
+single live sample. `ERA_BOUNDARY_VERIFIED` with `probe_method = archive` means the
+provider's archive **existed and was reachable** at the sampled era boundaries,
+with the row's metadata and existence checked. The role matrix states the
+limitation in its own words: *"row timestamps/schema not inspected
+(metadata/existence evidence)"*.
+
+So the two claims must be kept apart, and this inventory keeps them apart:
+
+| Claim | What was measured | Consequence |
+| --- | --- | --- |
+| **archive existence** (every `ERA_BOUNDARY_VERIFIED` window here) | a file/endpoint existed and answered at the sampled boundary dates | proves depth is *plausible*; proves nothing about continuity between boundaries |
+| **continuous coverage** (`AVAILABLE_COMPLETE` / `AVAILABLE_PARTIAL`) | row-by-row presence across the whole span | **not established for any row in this inventory** |
+| **live sample** (single-point 2026-08 windows) | one endpoint answer, schema parsed | proves the adapter works; proves no depth at all |
+
+A boundary-verified window that starts `2021-06-15` and ends `2026-06-15` does not
+assert that June 2022, or any hour of it, can be retrieved. Paginating six years of
+aggTrades is a different claim, and no row in the evidence set makes it. Coverage
+state for every one of these spans therefore remains `AVAILABLE_PARTIAL` or
+`UNKNOWN` until a pilot acquires it — this is exactly the raggedness doctrine of
+`bloc_07/01` §11, applied to the inventory itself.
 
 The single-point windows (2026-08-23/30) are exactly that: one live sample, which
 establishes that the endpoint answers and the schema parses, not depth.

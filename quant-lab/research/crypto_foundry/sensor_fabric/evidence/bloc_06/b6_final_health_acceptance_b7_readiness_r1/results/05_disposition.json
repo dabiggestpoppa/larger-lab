@@ -9,51 +9,74 @@
     "production_tip_seen": "00ab61b77b2b9d8c0e0149c7d537838218c5747d",
     "provider_qualification_authority": "c9a91470232f3a44c9497da06bd982a1225bce15"
   },
-  "verdict": "B6_BOUNDED_ACCEPTANCE_HELD_ON_HEALTH_CONDITION_B7_READINESS_READY",
+  "verdict": "B6_HEALTH_CONDITION_CLOSED_CANONICAL_RECONCILIATION_PENDING",
   "target_granted": false,
+  "remaining_gates": [
+    "canonical_reconciliation"
+  ],
   "A_health_condition": {
     "condition": "I16-06b/health",
-    "status": "OPEN",
-    "candidate_measured": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
-    "correction_present": false,
-    "signature": "(*, integrity: 'QualityDimensionState', semantic: 'QualityDimensionState', revision: 'RevisionState', freshness: 'FreshnessState', status: 'NormalizationStatus', quarantined: 'bool' = False) -> 'HealthStatus'",
+    "status": "CLOSED",
+    "candidate_measured": "abddc569234bc7971b94f67c47fe455abd63a380",
+    "correction_present": true,
+    "signature": "(*, quality: 'T1Quality', revision: 'RevisionState', freshness: 'FreshnessState', status: 'NormalizationStatus', quarantined: 'bool' = False) -> 'HealthStatus'",
     "controls": {
-      "R6-H01": "FAIL",
-      "R6-H02": "FAIL",
-      "R6-H03": "FAIL",
-      "R6-H04": "FAIL",
+      "R6-H01": "PASS",
+      "R6-H02": "PASS",
+      "R6-H03": "PASS",
+      "R6-H04": "PASS",
       "R6-H05": "PASS",
       "R6-H06": "PASS",
       "R6-H07": "PASS",
       "R6-H08": "PASS",
-      "R6-H09": "FAIL"
+      "R6-H09": "PASS"
     },
-    "failed": [
-      "R6-H01",
-      "R6-H02",
-      "R6-H03",
-      "R6-H04",
-      "R6-H09"
-    ],
+    "failed": [],
     "original_counterexample": {
       "control": "R5B-03",
       "shape": "an axis the function does not read produces the same health for every declared state; semantic PARTIAL rises above the baseline",
-      "reproduced": true
+      "reproduced": false
     },
-    "why_withheld": "the descriptive health surface does not consume the replay, time or identity axis, so a declared non-passing state on those axes reports the same health as a verified one; semantic PARTIAL reports HEALTHY while ACCEPTABLE_WITH_FLAGS reports DEGRADED. R6-H01..H04 and R6-H09 fail at the candidate measured here"
+    "controls_passed": 9,
+    "why_withheld": null
   },
   "B_candidate_and_canonical": {
     "accepted_final_candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
     "anchored_execution": "INHERITED_FROM_R5 \u2014 the 5,876-node run at 7d75db25 was reconciled in results/10_repaired_anchored_run.json of the R5 package and is not re-run here",
     "previous_green_evidence": "PRESERVED \u2014 no run of this mission replaces, supersedes or re-measures it",
-    "correction_candidate": null,
+    "correction_candidate": "abddc569234bc7971b94f67c47fe455abd63a380",
+    "canonical_state": {
+      "reconciled": false,
+      "bundle": null,
+      "result_file": null,
+      "note": "the corrected candidate has no published anchored run yet; this record does not launch one (Agent 1 owns the run) and does not accept the candidate without it"
+    },
+    "governance_at_correction": {
+      "admitted_paths": {
+        "candidate": 81,
+        "publication": 81,
+        "git_added_at_candidate": 81,
+        "git_added_at_publication": 81,
+        "history": {
+          "published_report": 61,
+          "r2_findings": 74,
+          "r3_measured": 62,
+          "r4_candidate": 62,
+          "r4_publication": 66,
+          "r5_candidate": 81,
+          "r5_publication": 81
+        }
+      },
+      "checks_passed": 8,
+      "checks_failed": []
+    },
     "no_new_regression": true
   },
   "C_bounded_bloc6_acceptance": {
     "granted": "BOUNDED",
     "carried_conditions_from_r5": {
       "strict_replay_eligibility": "CLOSED at 7d75db25",
-      "observation_health_surface": "OPEN"
+      "observation_health_surface": "CLOSED"
     },
     "real_data_authority": "NOT_GRANTED (operator admission set is empty; a deployment precondition, not an implementation defect)"
   },
@@ -68,9 +91,57 @@
       "E_pilot_acceptance",
       "F_full_historical_sweep"
     ],
-    "tiers_grantable_by_this_record": [
-      "A_offline_synthetic_mechanism"
-    ],
+    "tier_a_status": "OFFLINE_IMPLEMENTATION_ELIGIBLE",
+    "tier_a_is_not": "operator-granted Bloc 7 implementation authority; this record issues an engineering eligibility finding only",
+    "checkpoint_accounting": {
+      "directly_offline_mechanisms": {
+        "count": 11,
+        "commits": [
+          "I01",
+          "I02",
+          "I03",
+          "I04",
+          "I05",
+          "I06",
+          "I15",
+          "I16",
+          "I17",
+          "I22",
+          "I23"
+        ]
+      },
+      "offline_provider_policy_mechanisms": {
+        "count": 8,
+        "commits": [
+          "I07",
+          "I08",
+          "I09",
+          "I10",
+          "I11",
+          "I12",
+          "I13",
+          "I14"
+        ]
+      },
+      "quality_dependent_mechanisms": {
+        "count": 4,
+        "commits": [
+          "I18",
+          "I19",
+          "I20",
+          "I21"
+        ]
+      },
+      "pilot_final_acceptance_checkpoints": {
+        "count": 2,
+        "commits": [
+          "I24",
+          "I25"
+        ]
+      },
+      "total": 25,
+      "frozen_dependency_order_retained": true
+    },
     "tiers_requiring_operator_authority": [
       "B",
       "C",
@@ -133,7 +204,14 @@
       "Current endpoint access is not historical depth: an adapter marked CURRENT_ONLY has no verified history at all.",
       "GEO-blocked REST from the operator region does not imply its PUBLIC archive is blocked, and vice versa; the two are recorded separately.",
       "A corroborator (aggregator or community archive) never counts as an independent first-party source for quorum."
-    ]
+    ],
+    "existence_versus_coverage": "every ERA_BOUNDARY_VERIFIED window is archive-EXISTENCE evidence; continuous coverage is established for no row in the inventory",
+    "single_point_samples": "the 2026-08 windows are live samples and establish no depth"
+  },
+  "planning_record_corrections": {
+    "terminology": "tier A is recorded as OFFLINE_IMPLEMENTATION_ELIGIBLE, not as operator-granted Bloc 7 implementation authority",
+    "checkpoint_accounting": "corrected to 11 directly offline + 8 offline provider-policy + 4 quality-dependent + 2 pilot/final = 25, with all frozen dependency-order restrictions retained",
+    "feasibility": "archive-existence evidence is now explicitly separated from continuous coverage; BTC/ETH/SOL/XRP findings are unchanged"
   },
   "F_pilot_oracles": {
     "document": "docs/04_PILOT_ORACLES.md",

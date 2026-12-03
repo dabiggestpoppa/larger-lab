@@ -2,34 +2,27 @@
 
 **Label:** SECOND-AGENT TECHNICAL VERIFICATION — NOT ORGANIZATIONALLY INDEPENDENT
 **Target:** `B6_FINAL_BOUNDED_ACCEPTANCE_B7_INDEPENDENT_READINESS_READY`
-**Verdict:** `B6_BOUNDED_ACCEPTANCE_HELD_ON_HEALTH_CONDITION_B7_READINESS_READY`
-— **the target is withheld, not granted.**
+**Verdict:** `B6_HEALTH_CONDITION_CLOSED_CANONICAL_RECONCILIATION_PENDING`
+— the health condition is **closed**; the corrected candidate's own anchored run
+is the single remaining gate, and this record does not launch one.
 
-## 1. Why the target is withheld
+## 1. The condition closed; one gate remains
 
-The mission asks this record to close one carried condition and then publish the
-unqualified target. The condition is not closed, and no correction exists to
-close it.
+The carried material condition is now closed by an independently measured
+correction, and the only thing between this record and the unqualified target is
+the corrected candidate's canonical execution — which Agent 1 owns and has not
+published at the time of writing. The disposition builder refuses the target until
+that file exists, so the gate is in code, not in prose (`remaining_gates`).
 
-`health_of_dimension_states` at every published commit reachable in this mission
-(`7d75db25`, `83bf4e0f6`, `00ab61b7`) still takes
+**Before:** `health_of_dimension_states(integrity, semantic, revision, freshness,
+status, quarantined)` read no replay, time or identity input; five of nine
+controls failed (15 cells reproducing the baseline, `PARTIAL` semantic above it).
 
-```python
-(integrity, semantic, revision, freshness, status, quarantined)
-```
-
-— no replay, time or identity input. Five of the nine controls fail:
-
-- `R6-H01` all three axes return one value across all six declared states;
-- `R6-H02` semantic `PARTIAL` → `HEALTHY` while `ACCEPTABLE_WITH_FLAGS` → `DEGRADED`;
-- `R6-H03` `UNKNOWN` on replay/time/identity is indistinguishable from `VERIFIED`;
-- `R6-H04` `BLOCKED`/`QUARANTINED` are unrestricted on those three axes;
-- `R6-H09` fifteen non-passing cells reproduce the baseline exactly.
-
-Four controls pass, and they matter as much: the severity order is intact
-(`R6-H05`), the diagnostics survive (`R6-H06`), strict replay eligibility is still
-decided by the hard-gate classifier across 30/30 cells (`R6-H07`), and a healthy
-row still reads `HEALTHY` (`R6-H08`).
+**After `abddc569`:** the descriptor takes the whole declared `T1Quality`, so the
+omission is not expressible, and all nine controls pass — including the four that
+already passed before. The four that must survive a correction survived it:
+severity order (`R6-H05`), diagnostics (`R6-H06`), strict eligibility across 30/30
+cells (`R6-H07`), and a healthy row still reading `HEALTHY` (`R6-H08`).
 
 Nothing here reopens Bloc 6's accepted mechanisms. The gate classifier, the
 eligibility boundary, the lineage and the diagnostics are all sound. What is
@@ -43,8 +36,10 @@ probe, only the correction.
 
 ## 2. A. The condition
 
-See `01_HEALTH_CONDITION.md`. Status: **OPEN**, candidate
-`7d75db25`, correction present: **no**.
+See `01_HEALTH_CONDITION.md`. Status: **CLOSED** at
+`abddc569234bc7971b94f67c47fe455abd63a380`, 9/9 controls, 0 of 30 cells
+reproducing the healthy baseline. The control file's expectations were not
+changed to obtain this: it accepted the new surface shape by signature inspection.
 
 ## 3. B. Candidate and canonical reconciliation
 
@@ -53,7 +48,9 @@ Inherited, not re-derived:
 | Item | Value |
 | --- | --- |
 | Accepted final candidate | `7d75db2560e5b2745cd68e0c0dd9cce94b110472` |
-| Anchored run | `b6-i16-closure-r5-final` — 5,876 collected / 5,865 passed / 0 failed / 0 errored / 11 skipped, digest `ee51ef5c…`, reconciled 17/17 + 10/10 + 8/8 in R5 |
+| Anchored run at `7d75db25` | `b6-i16-closure-r5-final` — 5,876 collected / 5,865 passed / 0 failed / 0 errored / 11 skipped, digest `ee51ef5c…`, reconciled 17/17 + 10/10 + 8/8 in R5 |
+| Correction candidate | `abddc569234bc7971b94f67c47fe455abd63a380` |
+| Anchored run for the correction | **not published** at the time of writing — the remaining gate |
 | Canonical publication | `83bf4e0f656e8371e57967dd55eeb297a94896a9` |
 | Production tip seen | `00ab61b77b2b9d8c0e0149c7d537838218c5747d` |
 
@@ -75,11 +72,19 @@ Stands as granted in R5, with its carried conditions updated:
 ## 5. D. Bloc 7 dependency matrix
 
 `02_BLOC_07_AUTHORIZATION_TIERS.md` separates six authorizations that must not be
-treated as interchangeable: offline synthetic mechanism implementation (granted),
-real acquisition, real T1 normalization/admission, real research-readiness claims,
-pilot acceptance, full historical sweep (all withheld). Nine of the twenty-five
-staged commits are writable today; five need the health correction before their
-outputs can be trusted; two need the operator.
+treated as interchangeable: offline synthetic mechanism implementation
+(**`OFFLINE_IMPLEMENTATION_ELIGIBLE`** — an engineering eligibility finding, not
+operator-granted implementation authority), real acquisition, real T1
+normalization/admission, real research-readiness claims, pilot acceptance, full
+historical sweep (all withheld).
+
+Checkpoint accounting against the actual matrix: **11** directly offline
+mechanisms (`I01`–`I06`, `I15`–`I17`, `I22`, `I23`), **8** offline provider-policy
+mechanisms (`I07`–`I14`), **4** quality-dependent mechanisms (`I18`–`I21`), and
+**2** pilot/final acceptance checkpoints (`I24`, `I25`). All frozen dependency-order
+restrictions are retained: provider policies are written offline but exercised
+only under tier B, quality-dependent mechanisms are trusted only after the health
+correction, and the pilot checkpoints await `bloc_07/07` §15.
 
 An addendum is appended to the previous matrix
 (`b6_final_independent_closure_r5/docs/05_…` §6) rather than editing it, so the R5
@@ -109,17 +114,32 @@ observations, coverage windows, independent sources) and forbids deriving
 coverage, completeness or quorum from row arithmetic. Bloc 6's row-count semantics
 are unchanged.
 
-## 9. What would make this record grant the target
+## 9. What remains before the target is granted
 
-1. A published health correction whose immutable SHA is on a branch.
-2. `r6_health_controls.py` against that candidate returning `condition: CLOSED`
-   (all nine controls PASS, including `R6-H07` and `R6-H08` — the correction must
-   not trade away eligibility or degrade healthy rows).
-3. Its own anchored canonical execution, reconciled the way R5 reconciled
-   `7d75db25`.
+Two of the three conditions are met.
 
-Then the target is grantable without further negotiation, because the controls
-already exist and are already the acceptance criterion.
+1. ~~A published health correction whose immutable SHA is on a branch.~~
+   `abddc569234bc7971b94f67c47fe455abd63a380`.
+2. ~~`r6_health_controls.py` against that candidate returning `condition: CLOSED`.~~
+   9/9 PASS, `results/01_health_condition.json`.
+3. **Outstanding:** the correction's own anchored canonical execution, reconciled
+the way R5 reconciled `7d75db25` (bundle identity, reconciler, provenance,
+governance, mirror). The producer document
+`b6_health_closure_r1/docs/02_CANONICAL_RECOLLECTION.md` is currently a template
+whose §5 defers to "the publication commit", and no retained bundle exists yet.
+
+Measured while waiting, and recorded so the reconciliation step is a single
+verification rather than a new investigation:
+
+| Check | Value |
+| --- | --- |
+| Admitted paths at `abddc569` | **81** (was 76), grant == Git-added 81/81, 8/8 governance checks |
+| Scope delta | +5, all under `evidence/bloc_06/b6_health_closure_r1/docs/` |
+| Source delta | `quality/observation_health.py`, `quality/scope.py`, two test files |
+
+When the run lands, `probes/probe_repair_anchored.py` reconciles it against this
+same 81-path tree and `build_disposition.py` grants the target only if that
+returns `ANCHORED_RECONCILED`.
 
 ## 10. Scope
 

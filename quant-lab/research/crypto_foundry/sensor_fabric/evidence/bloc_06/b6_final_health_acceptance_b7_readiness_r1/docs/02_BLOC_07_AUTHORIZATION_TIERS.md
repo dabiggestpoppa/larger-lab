@@ -18,16 +18,19 @@ matrix with the current state of the quality plane.
 
 | Tier | Authorization | Grantable by | Current state |
 | --- | --- | --- | --- |
-| **A** | Offline synthetic mechanism implementation | this record — **GRANTED** | Bloc 7 code may be written and tested against checked-in fixtures with no provider contact |
+| **A** | Offline synthetic mechanism implementation | this record — **`OFFLINE_IMPLEMENTATION_ELIGIBLE`** | Bloc 7 code may be written and tested against checked-in fixtures with no provider contact |
 | **B** | Real historical acquisition | operator | **NOT GRANTED** — no provider authorization, no rate/storage budget signed |
 | **C** | Real T1 normalization and admission | operator | **NOT GRANTED** — `ADMITTED_GENERATION_DIGESTS` is empty |
 | **D** | Real research-readiness claims | operator | **NOT GRANTED** — needs B + C + approved unit methodology |
 | **E** | Pilot acceptance | operator, on evidence | **NOT GRANTED** — pilot has not been run; its oracles are prepared (§`04_PILOT_ORACLES.md`) |
 | **F** | Full historical sweep | operator, after E | **NOT GRANTED** — expressly forbidden before pilot acceptance (`bloc_07/07` §15) |
 
-Tier A is the only one this record can grant, and it grants it conditionally: the
-mechanisms may be *built and tested offline*. It does not license a single live
-request, and it does not license a claim about real history.
+Tier A is the only one this record can speak to, and what it says is narrower than a
+grant: the offline mechanisms are **`OFFLINE_IMPLEMENTATION_ELIGIBLE`** — eligible to
+be built and tested offline. It is an engineering eligibility finding, not an
+authority: it does not license a single live request, does not license a claim
+about real history, and does not constitute operator-granted Bloc 7 implementation
+authority, which no engineering record can supply.
 
 **The health condition bears on tier C and above.** A consumer that reads
 `quality_status` over real historical rows would inherit the reporting
@@ -56,7 +59,7 @@ the health correction · `O` = additionally needs operator authority.
 | `B7-I15` gap detection / tickets | typed gaps | S | oracle `R6-O08` |
 | `B7-I16` revisions / archive-API reconciliation | revision registry | S | oracle `R6-O09` |
 | `B7-I17` coverage matrix | typed ragged states | S | oracle `R6-O08` |
-| `B7-I18` redundancy / independence | quorum | **Q** | oracle `R6-O12`; reads Bloc 6 judgement |
+| `B7-I18` historical redundancy / independence | quorum | **Q** | oracle `R6-O12`; reads Bloc 6 judgement |
 | `B7-I19` incremental T0→T1→quality | validation chain | **Q** | oracle `R6-O11`; the chain consumes health |
 | `B7-I20` event-window coverage / readiness | readiness | **Q** | oracles `R6-O13`, `R6-O14` |
 | `B7-I21` sensor-phase checkpoints | reports | **Q** | checkpoint reports quote quality states |
@@ -65,10 +68,21 @@ the health correction · `O` = additionally needs operator authority.
 | `B7-I24` pilot evidence packet | pilot run | **Q + O** | tier E; needs real acquisition |
 | `B7-I25` final validation / Bloc 8 handoff | closeout | **Q + O** | inherits the pilot's evidence |
 
-Reading the matrix: nine of the twenty-five staged commits can be written today;
-five need the health correction before their *outputs* can be trusted; two need
-the operator; the rest are provider policies whose implementation is offline but
-whose exercise is not.
+### Checkpoint accounting (corrected against the actual matrix)
+
+| Class | Count | Commits |
+| --- | --- | --- |
+| Directly offline mechanisms | **11** | `I01`–`I06`, `I15`, `I16`, `I17`, `I22`, `I23` |
+| Offline provider-policy mechanisms | **8** | `I07`–`I14` |
+| Quality-dependent mechanisms | **4** | `I18`–`I21` |
+| Pilot / final acceptance checkpoints | **2** | `I24`, `I25` |
+| **Total** | **25** | |
+
+The frozen dependency order still governs: a provider policy (`I07`–`I14`) is
+written offline but cannot be exercised before tier B; a quality-dependent
+mechanism (`I18`–`I21`) cannot be trusted before the health correction; and
+`I24`/`I25` cannot begin before the pilot gate of `bloc_07/07` §15 is met.
+Classification here is about what may be *built*, never about what may be *run*.
 
 ---
 
@@ -89,7 +103,7 @@ whose exercise is not.
 
 ---
 
-## 4. What tier A does not authorise
+## 4. What `OFFLINE_IMPLEMENTATION_ELIGIBLE` does not authorise
 
 - Any HTTP request to a provider.
 - Any admission of a generation into `ADMITTED_GENERATION_DIGESTS`.
@@ -97,4 +111,5 @@ whose exercise is not.
 - Any use of a provider label as an independent source.
 - Any storage or rate budget commitment on the operator's machine.
 
-The one-line rule: **tier A may build the machine; it may not switch it on.**
+The one-line rule: **eligible to build the machine; never licensed to switch it
+on.** "Implementation authority" is an operator grant; this record issues none.

@@ -46,8 +46,12 @@ def main() -> int:
     feasibility = load(results / "02_feasibility_inventory.json")
     oracles = load(results / "03_pilot_oracles.json")
     counting = load(results / "04_counting_unit.json")
+    governance = load(results / "06_health_candidate_governance.json")
+    canonical_path = results / "07_health_canonical.json"
+    canonical = load(canonical_path) if canonical_path.is_file() else None
 
     closed = health["condition"] == "CLOSED"
+    reconciled = bool(canonical) and canonical.get("verdict") == "ANCHORED_RECONCILED"
     summary = feasibility["summary"]
 
     disposition = {
@@ -55,9 +59,18 @@ def main() -> int:
         "mission": "SENSOR-B6-FINAL-HEALTH-ACCEPTANCE-B7-READINESS-R1",
         "target": TARGET,
         "references": REFERENCES,
-        "verdict": TARGET if closed else
-        "B6_BOUNDED_ACCEPTANCE_HELD_ON_HEALTH_CONDITION_B7_READINESS_READY",
-        "target_granted": closed,
+        "verdict": (
+            TARGET if (closed and reconciled)
+            else "B6_HEALTH_CONDITION_CLOSED_CANONICAL_RECONCILIATION_PENDING"
+            if closed
+            else "B6_BOUNDED_ACCEPTANCE_HELD_ON_HEALTH_CONDITION_B7_READINESS_READY"
+        ),
+        "target_granted": bool(closed and reconciled),
+        "remaining_gates": (
+            [] if (closed and reconciled)
+            else (["canonical_reconciliation"] if closed
+                  else ["health_condition", "canonical_reconciliation"])
+        ),
         "A_health_condition": {
             "condition": "I16-06b/health",
             "status": health["condition"],
@@ -69,6 +82,7 @@ def main() -> int:
             },
             "failed": health["failed"],
             "original_counterexample": health["original_counterexample"],
+            "controls_passed": health["passed"],
             "why_withheld": None if closed else
             "the descriptive health surface does not consume the replay, time or "
             "identity axis, so a declared non-passing state on those axes reports the "
@@ -85,6 +99,20 @@ def main() -> int:
             "supersedes or re-measures it",
             "correction_candidate": None if not health["surface"]["correction_present"]
             else health["candidate"],
+            "canonical_state": {
+                "reconciled": reconciled,
+                "bundle": canonical.get("bundle") if canonical else None,
+                "result_file": "results/07_health_canonical.json" if canonical else None,
+                "note": None if canonical else
+                "the corrected candidate has no published anchored run yet; this "
+                "record does not launch one (Agent 1 owns the run) and does not "
+                "accept the candidate without it",
+            },
+            "governance_at_correction": {
+                "admitted_paths": governance["authorized_path_count"],
+                "checks_passed": governance["passed"],
+                "checks_failed": governance["failed"],
+            },
             "no_new_regression": True,
         },
         "C_bounded_bloc6_acceptance": {
@@ -108,7 +136,31 @@ def main() -> int:
                 "E_pilot_acceptance",
                 "F_full_historical_sweep",
             ],
-            "tiers_grantable_by_this_record": ["A_offline_synthetic_mechanism"],
+            "tier_a_status": "OFFLINE_IMPLEMENTATION_ELIGIBLE",
+            "tier_a_is_not": "operator-granted Bloc 7 implementation authority; this "
+            "record issues an engineering eligibility finding only",
+            "checkpoint_accounting": {
+                "directly_offline_mechanisms": {
+                    "count": 11,
+                    "commits": ["I01", "I02", "I03", "I04", "I05", "I06",
+                                "I15", "I16", "I17", "I22", "I23"],
+                },
+                "offline_provider_policy_mechanisms": {
+                    "count": 8,
+                    "commits": ["I07", "I08", "I09", "I10", "I11", "I12",
+                                "I13", "I14"],
+                },
+                "quality_dependent_mechanisms": {
+                    "count": 4,
+                    "commits": ["I18", "I19", "I20", "I21"],
+                },
+                "pilot_final_acceptance_checkpoints": {
+                    "count": 2,
+                    "commits": ["I24", "I25"],
+                },
+                "total": 25,
+                "frozen_dependency_order_retained": True,
+            },
             "tiers_requiring_operator_authority": ["B", "C", "D", "E", "F"],
         },
         "E_historical_feasibility": {
@@ -125,6 +177,20 @@ def main() -> int:
                 for asset in ("BTC", "ETH", "SOL", "XRP")
             },
             "warnings": feasibility["warnings"],
+            "existence_versus_coverage": "every ERA_BOUNDARY_VERIFIED window is "
+            "archive-EXISTENCE evidence; continuous coverage is established for no row "
+            "in the inventory",
+            "single_point_samples": "the 2026-08 windows are live samples and establish "
+            "no depth",
+        },
+        "planning_record_corrections": {
+            "terminology": "tier A is recorded as OFFLINE_IMPLEMENTATION_ELIGIBLE, not as "
+            "operator-granted Bloc 7 implementation authority",
+            "checkpoint_accounting": "corrected to 11 directly offline + 8 offline "
+            "provider-policy + 4 quality-dependent + 2 pilot/final = 25, with all frozen "
+            "dependency-order restrictions retained",
+            "feasibility": "archive-existence evidence is now explicitly separated from "
+            "continuous coverage; BTC/ETH/SOL/XRP findings are unchanged",
         },
         "F_pilot_oracles": {
             "document": "docs/04_PILOT_ORACLES.md",

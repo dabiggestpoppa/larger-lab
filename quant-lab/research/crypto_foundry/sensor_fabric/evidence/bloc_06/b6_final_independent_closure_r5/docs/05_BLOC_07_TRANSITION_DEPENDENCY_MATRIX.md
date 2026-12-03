@@ -118,7 +118,8 @@ is incomplete.
 
 **Six authorizations, not two.** §1's two axes are refined into the tiers used by
 `bloc_06/b6_final_health_acceptance_b7_readiness_r1/docs/02_BLOC_07_AUTHORIZATION_TIERS.md`:
-A offline synthetic implementation (granted), B real acquisition, C real T1
+A offline synthetic implementation (`OFFLINE_IMPLEMENTATION_ELIGIBLE` — eligibility,
+not operator-granted authority), B real acquisition, C real T1
 normalization and admission, D real readiness claims, E pilot acceptance, F full
 sweep (all withheld). Nine of the twenty-five staged commits are writable under A;
 five (`I18`–`I21`) produce outputs that must not be trusted until the health
