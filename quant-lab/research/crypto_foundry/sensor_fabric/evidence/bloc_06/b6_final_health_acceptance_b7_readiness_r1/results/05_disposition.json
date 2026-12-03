@@ -1,0 +1,190 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "mission": "SENSOR-B6-FINAL-HEALTH-ACCEPTANCE-B7-READINESS-R1",
+  "target": "B6_FINAL_BOUNDED_ACCEPTANCE_B7_INDEPENDENT_READINESS_READY",
+  "references": {
+    "r5_acceptance": "1c2cbf10b5df5410f725b99d22ad3a3f2ad0841e",
+    "accepted_final_candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+    "canonical_publication": "83bf4e0f656e8371e57967dd55eeb297a94896a9",
+    "production_tip_seen": "00ab61b77b2b9d8c0e0149c7d537838218c5747d",
+    "provider_qualification_authority": "c9a91470232f3a44c9497da06bd982a1225bce15"
+  },
+  "verdict": "B6_BOUNDED_ACCEPTANCE_HELD_ON_HEALTH_CONDITION_B7_READINESS_READY",
+  "target_granted": false,
+  "A_health_condition": {
+    "condition": "I16-06b/health",
+    "status": "OPEN",
+    "candidate_measured": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+    "correction_present": false,
+    "signature": "(*, integrity: 'QualityDimensionState', semantic: 'QualityDimensionState', revision: 'RevisionState', freshness: 'FreshnessState', status: 'NormalizationStatus', quarantined: 'bool' = False) -> 'HealthStatus'",
+    "controls": {
+      "R6-H01": "FAIL",
+      "R6-H02": "FAIL",
+      "R6-H03": "FAIL",
+      "R6-H04": "FAIL",
+      "R6-H05": "PASS",
+      "R6-H06": "PASS",
+      "R6-H07": "PASS",
+      "R6-H08": "PASS",
+      "R6-H09": "FAIL"
+    },
+    "failed": [
+      "R6-H01",
+      "R6-H02",
+      "R6-H03",
+      "R6-H04",
+      "R6-H09"
+    ],
+    "original_counterexample": {
+      "control": "R5B-03",
+      "shape": "an axis the function does not read produces the same health for every declared state; semantic PARTIAL rises above the baseline",
+      "reproduced": true
+    },
+    "why_withheld": "the descriptive health surface does not consume the replay, time or identity axis, so a declared non-passing state on those axes reports the same health as a verified one; semantic PARTIAL reports HEALTHY while ACCEPTABLE_WITH_FLAGS reports DEGRADED. R6-H01..H04 and R6-H09 fail at the candidate measured here"
+  },
+  "B_candidate_and_canonical": {
+    "accepted_final_candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+    "anchored_execution": "INHERITED_FROM_R5 \u2014 the 5,876-node run at 7d75db25 was reconciled in results/10_repaired_anchored_run.json of the R5 package and is not re-run here",
+    "previous_green_evidence": "PRESERVED \u2014 no run of this mission replaces, supersedes or re-measures it",
+    "correction_candidate": null,
+    "no_new_regression": true
+  },
+  "C_bounded_bloc6_acceptance": {
+    "granted": "BOUNDED",
+    "carried_conditions_from_r5": {
+      "strict_replay_eligibility": "CLOSED at 7d75db25",
+      "observation_health_surface": "OPEN"
+    },
+    "real_data_authority": "NOT_GRANTED (operator admission set is empty; a deployment precondition, not an implementation defect)"
+  },
+  "D_bloc7_dependency_matrix": {
+    "document": "docs/02_BLOC_07_AUTHORIZATION_TIERS.md",
+    "addendum_applied_to": "b6_final_independent_closure_r5/docs/05_BLOC_07_TRANSITION_DEPENDENCY_MATRIX.md (\u00a76)",
+    "authorization_tiers": [
+      "A_offline_synthetic_mechanism",
+      "B_real_historical_acquisition",
+      "C_real_t1_normalization_and_admission",
+      "D_real_research_readiness_claims",
+      "E_pilot_acceptance",
+      "F_full_historical_sweep"
+    ],
+    "tiers_grantable_by_this_record": [
+      "A_offline_synthetic_mechanism"
+    ],
+    "tiers_requiring_operator_authority": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ]
+  },
+  "E_historical_feasibility": {
+    "document": "docs/03_HISTORICAL_FEASIBILITY.md",
+    "source_rows": {
+      "role_matrix": 34,
+      "history_boundaries": 35,
+      "coverage_matrix": 34,
+      "adapter_readiness": 17
+    },
+    "assets": {
+      "BTC": {
+        "status": "EVIDENCE_PRESENT",
+        "rows": 34,
+        "verified_rows": 21,
+        "earliest_verified_any": "2021-06-15T00:00:00Z",
+        "providers": [
+          "BINANCE_USDM",
+          "BITFINEX_COMMUNITY_ARCHIVE",
+          "BYBIT_LINEAR",
+          "COINALYZE",
+          "DERIBIT",
+          "GATE_FUTURES",
+          "KRAKEN_FUTURES",
+          "OKX_SWAP"
+        ]
+      },
+      "ETH": {
+        "status": "EVIDENCE_PRESENT",
+        "rows": 1,
+        "verified_rows": 1,
+        "earliest_verified_any": "2024-06-15T00:00:00Z",
+        "providers": [
+          "KRAKEN_FUTURES"
+        ]
+      },
+      "SOL": {
+        "status": "NO_EVIDENCE",
+        "rows": 0,
+        "verified_rows": 0,
+        "earliest_verified_any": null,
+        "providers": []
+      },
+      "XRP": {
+        "status": "NO_EVIDENCE",
+        "rows": 0,
+        "verified_rows": 0,
+        "earliest_verified_any": null,
+        "providers": []
+      }
+    },
+    "warnings": [
+      "A June 2020 program horizon does not imply any provider has June 2020 data; every verified window here starts later.",
+      "Current endpoint access is not historical depth: an adapter marked CURRENT_ONLY has no verified history at all.",
+      "GEO-blocked REST from the operator region does not imply its PUBLIC archive is blocked, and vice versa; the two are recorded separately.",
+      "A corroborator (aggregator or community archive) never counts as an independent first-party source for quorum."
+    ]
+  },
+  "F_pilot_oracles": {
+    "document": "docs/04_PILOT_ORACLES.md",
+    "oracles": 14,
+    "audit_passed": 7,
+    "audit_failed": [],
+    "scope": "controls prepared, nothing implemented, no pilot data acquired"
+  },
+  "G_operator_requirements": {
+    "document": "docs/05_OPERATOR_REQUIREMENTS.md",
+    "counting_unit": {
+      "document": "docs/05_OPERATOR_REQUIREMENTS.md \u00a72",
+      "measured": {
+        "one_row": {
+          "row_count": 1,
+          "assessments": 1,
+          "replay_eligible_count": 1,
+          "blocked_row_count": 0,
+          "distinct_t1_record_ids": 1
+        },
+        "same_row_twice": {
+          "row_count": 2,
+          "assessments": 2,
+          "replay_eligible_count": 2,
+          "blocked_row_count": 0,
+          "distinct_t1_record_ids": 1
+        },
+        "same_row_four_times": {
+          "row_count": 4,
+          "assessments": 4,
+          "replay_eligible_count": 4,
+          "blocked_row_count": 0,
+          "distinct_t1_record_ids": 1
+        },
+        "generation": {
+          "generation_id": "gen-r6-dupes",
+          "writer_verification_state": "VERIFIED"
+        }
+      },
+      "inflation_confirmed": true,
+      "bloc6_row_semantics_changed": false
+    }
+  },
+  "scope_of_this_record": {
+    "production_modifications": "none",
+    "bloc5_reopened": false,
+    "provider_collection": "none",
+    "methodology_admission": "none",
+    "authority_activation": "none",
+    "production_merge": "none",
+    "bloc7_implementation": "none",
+    "generalized_audit_expansion": "none"
+  }
+}

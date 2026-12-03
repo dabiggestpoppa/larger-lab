@@ -1,0 +1,131 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Section 6 - duplicate counting at the consumer contract level",
+  "candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+  "measurements": {
+    "one_row": {
+      "row_count": 1,
+      "assessments": 1,
+      "replay_eligible_count": 1,
+      "blocked_row_count": 0,
+      "distinct_t1_record_ids": 1
+    },
+    "same_row_twice": {
+      "row_count": 2,
+      "assessments": 2,
+      "replay_eligible_count": 2,
+      "blocked_row_count": 0,
+      "distinct_t1_record_ids": 1
+    },
+    "same_row_four_times": {
+      "row_count": 4,
+      "assessments": 4,
+      "replay_eligible_count": 4,
+      "blocked_row_count": 0,
+      "distinct_t1_record_ids": 1
+    },
+    "generation": {
+      "generation_id": "gen-r6-dupes",
+      "writer_verification_state": "VERIFIED"
+    }
+  },
+  "inflation": {
+    "row_count_doubles_with_no_new_evidence": true,
+    "replay_eligible_count_doubles": true,
+    "distinct_t1_record_ids_unchanged": true,
+    "four_copies_four_rows_one_observation": true
+  },
+  "checks": [
+    {
+      "check_id": "R6-C01",
+      "claim": "the batch pass counts the rows it is handed, so duplicated input rows inflate row_count and replay_eligible_count",
+      "status": "CONFIRMED",
+      "observed": {
+        "one_row": {
+          "row_count": 1,
+          "assessments": 1,
+          "replay_eligible_count": 1,
+          "blocked_row_count": 0,
+          "distinct_t1_record_ids": 1
+        },
+        "same_row_twice": {
+          "row_count": 2,
+          "assessments": 2,
+          "replay_eligible_count": 2,
+          "blocked_row_count": 0,
+          "distinct_t1_record_ids": 1
+        },
+        "same_row_four_times": {
+          "row_count": 4,
+          "assessments": 4,
+          "replay_eligible_count": 4,
+          "blocked_row_count": 0,
+          "distinct_t1_record_ids": 1
+        },
+        "generation": {
+          "generation_id": "gen-r6-dupes",
+          "writer_verification_state": "VERIFIED"
+        }
+      }
+    },
+    {
+      "check_id": "R6-C02",
+      "claim": "the same duplication leaves the count of distinct observations unchanged, so a consumer CAN count honestly",
+      "status": "CONFIRMED",
+      "observed": {
+        "distinct_t1_record_ids_one": 1,
+        "distinct_t1_record_ids_twice": 1,
+        "distinct_t1_record_ids_four": 1
+      }
+    }
+  ],
+  "passed": 2,
+  "failed": [],
+  "contract": {
+    "purpose": "the counting unit a Bloc 7 historical consumer must use, so duplicate batch input can never inflate coverage, completeness or independent quorum",
+    "does_not_change": "Bloc 6 row-count semantics; the pass keeps counting the rows it is handed and this record does not ask it to change",
+    "units": [
+      {
+        "unit": "acquired_records",
+        "definition": "distinct committed T0 evidence blobs and their acquisition records, keyed by their hard content identity",
+        "never": "HTTP responses, pages fetched, retries or request count",
+        "frozen_reference": "bloc_04 \u00a72/\u00a73 exact T0 evidence; bloc_07/06 B7-T17 (hard-ID duplicates are not doubled in T1)"
+      },
+      {
+        "unit": "unique_observations",
+        "definition": "distinct t1_record_id after Bloc 5 lineage; the same record presented twice is one observation",
+        "never": "len(pass.assessments), pass.row_count or pass.replay_eligible_count",
+        "frozen_reference": "bloc_05/05 \u00a72 lineage identity; measured here as R6-C02"
+      },
+      {
+        "unit": "coverage_windows",
+        "definition": "distinct (sensor_family, instrument, granularity, window_start, window_end) cells that hold at least one valid observation; a cell is covered or not",
+        "never": "a sum of rows, or the same window counted once per provider when the providers are the same source",
+        "frozen_reference": "bloc_07/01 \u00a711 raggedness vocabulary; bloc_07/04 coverage truth"
+      },
+      {
+        "unit": "independent_sources",
+        "definition": "distinct provider roots AFTER dependency resolution (an aggregator that re-publishes a venue is that venue)",
+        "never": "distinct provider_id labels, or rows, or venues",
+        "frozen_reference": "bloc_06/02 source independence and quorum; bloc_07/06 B7-T19"
+      }
+    ],
+    "consumer_rules": [
+      "coverage and completeness are ratios of covered WINDOW CELLS, never of rows",
+      "independent quorum is a maximum over resolved source roots, never a sum over rows, providers or venues",
+      "a strict replay count must be derived from DISTINCT t1_record_id values, not from pass.replay_eligible_count",
+      "de-duplication happens at the identity boundary (hard ID / t1_record_id), never by dropping rows silently inside a quality pass"
+    ],
+    "forbidden_inferences": [
+      "row_count as an evidence count",
+      "replay_eligible_count as a coverage measure",
+      "len(assessments) as a unique-observation count",
+      "two provider labels over one underlying source as two independent sources"
+    ]
+  },
+  "scope": {
+    "bloc_6_reopened": false,
+    "production_modifications": "none",
+    "backfill_implementation": "none"
+  }
+}

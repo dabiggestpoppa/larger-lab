@@ -97,3 +97,35 @@ any readiness claim over real rows.
 - This matrix is a dependency reading, not a gate waiver. If a later mission
   authorises Bloc 7, `bloc_06/07` §11 and `bloc_07/07` §15 still have to be met on
   their own terms.
+
+---
+
+## 6. Addendum — state after the I16 repair (SENSOR-B6-…-B7-READINESS-R1)
+
+Added, not rewritten, so §1–§5 stand as published.
+
+**What changed since §1–§5 was written.** Strict replay eligibility is now closed
+at `7d75db25` (accepted in R5, with its own anchored run reconciled there). The
+historical quality consumer therefore no longer inherits the *eligibility*
+contradiction.
+
+**What did not change.** The descriptive health surface still does not consume the
+replay, time or identity axis, and semantic `PARTIAL` still reads `HEALTHY`. No
+correction has been published. So the row of §1 that said the quality plane's
+judgement is not yet sound enough for real rows **still holds**, for a narrower
+reason: not because eligibility is wrong, but because the surface a consumer reads
+is incomplete.
+
+**Six authorizations, not two.** §1's two axes are refined into the tiers used by
+`bloc_06/b6_final_health_acceptance_b7_readiness_r1/docs/02_BLOC_07_AUTHORIZATION_TIERS.md`:
+A offline synthetic implementation (granted), B real acquisition, C real T1
+normalization and admission, D real readiness claims, E pilot acceptance, F full
+sweep (all withheld). Nine of the twenty-five staged commits are writable under A;
+five (`I18`–`I21`) produce outputs that must not be trusted until the health
+correction lands; `I24`–`I25` need the operator as well.
+
+**Reading §3 again.** The reason `I19`–`I21`, `I24`, `I25` need *full* acceptance
+is unchanged and now more precise: they quote quality states into reports and
+readiness answers, so a surface that can report `HEALTHY` for a declared
+non-passing axis would put that error into a research artifact rather than into a
+logged debug value.
