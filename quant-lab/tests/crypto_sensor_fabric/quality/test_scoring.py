@@ -11,6 +11,7 @@ from crypto_sensor_fabric.quality.enums import (
     FreshnessState,
     HardGate,
     HardGateState,
+    OperatingMode,
     QualityDimension,
     QualityStatus,
     RedundancyClass,
@@ -148,3 +149,53 @@ def test_coverage_state_and_measurement_both_decide_completeness(build) -> None:
     assert (
         coverage_is_complete(build.coverage(state=CoverageState.PARTIAL)) is False
     )
+
+
+def test_a_partial_axis_is_partially_measured_not_verified(build) -> None:
+    """B6 R3 correction: PARTIAL is not a passing hard-gate state.
+
+    The frozen blocker law (bloc_06/04 section 4, F13) names hard failures and
+    grants no provision admitting a partially measured axis, so PARTIAL must
+    stay visibly *partially measured* instead of being reported as verified.
+    """
+    from crypto_sensor_fabric.quality.scoring import (
+        _identity_gate,
+        _pit_gate,
+        _semantic_gate,
+        mode_ceiling_for,
+    )
+
+    def gate_inputs(dimension: str, state: QualityDimensionState) -> QualityInputs:
+        t1 = build.t1_quality().model_copy(update={dimension: state})
+        return _inputs(build, t1_quality=t1)
+
+    cases = (
+        ("replay_quality", _pit_gate),
+        ("time_quality", _pit_gate),
+        ("identity_quality", _identity_gate),
+        ("semantic_quality", _semantic_gate),
+    )
+    for dimension, gate in cases:
+        # Negative control: partially measured is not a pass.
+        partial = gate(gate_inputs(dimension, QualityDimensionState.PARTIAL))
+        assert partial.state is HardGateState.NOT_EVALUATED, dimension
+        assert "PARTIAL" in partial.detail, dimension
+
+        # Positive control: the same axis VERIFIED still passes, and the detail
+        # names VERIFIED rather than a generic "verified".
+        verified = gate(gate_inputs(dimension, QualityDimensionState.VERIFIED))
+        assert verified.state is HardGateState.PASS, dimension
+        assert "VERIFIED" in verified.detail, dimension
+
+    assessment = _assess(
+        build,
+        _inputs(
+            build,
+            t1_quality=build.t1_quality().model_copy(
+                update={"replay_quality": QualityDimensionState.PARTIAL}
+            ),
+        ),
+    )
+    assert assessment.quality_status is QualityStatus.LOW
+    assert assessment.blocking_gates == ()
+    assert mode_ceiling_for(assessment.quality_status) is OperatingMode.DEGRADED_PARTIAL

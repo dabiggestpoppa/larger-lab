@@ -139,13 +139,30 @@ def _gate(gate: HardGate, state: HardGateState, detail: str) -> HardGateResult:
 
 
 #: B6 R3: a hard gate classifies a declared state EXHAUSTIVELY.  Only the
-#: passing states pass, UNKNOWN is not-evaluated, and every other declaration --
-#: including QUARANTINED and any member added later -- FAILS.  A predicate that
-#: lists only BLOCKED lets a quarantined axis be averaged away by its peers.
+#: accepted states pass, a partially measured or undetermined axis is
+#: NOT_EVALUATED, and every other declaration -- including QUARANTINED and any
+#: member added later -- FAILS.  A predicate that lists only BLOCKED lets a
+#: quarantined axis be averaged away by its peers.
+#:
+#: PARTIAL is deliberately NOT a passing state.  The frozen Bloc 6 blocker law
+#: (bloc_06/04 section 4, F13) names only hard failures -- PIT_VALIDITY failed,
+#: IDENTITY_CONFIDENCE unresolved, SEMANTIC_CONFIDENCE incompatible, INTEGRITY
+#: failed -- and grants no provision that admits a partially measured axis.  The
+#: accepted pre-repair implementation carried PARTIAL as not-evaluated; letting
+#: it pass would promote "partially measured" to "verified" with no frozen
+#: provision authorising it.
 _GATE_PASS_STATES = frozenset(
     {
         QualityDimensionState.VERIFIED,
         QualityDimensionState.ACCEPTABLE_WITH_FLAGS,
+    }
+)
+
+#: Partially measured and undetermined are both non-passes, and they stay
+#: distinguishable: the gate detail names the declared state.
+_GATE_NOT_EVALUATED_STATES = frozenset(
+    {
+        QualityDimensionState.UNKNOWN,
         QualityDimensionState.PARTIAL,
     }
 )
@@ -161,7 +178,7 @@ def _gate_outcome(state: QualityDimensionState) -> HardGateState:
     """PASS / NOT_EVALUATED / FAIL, with FAIL as the open-ended default."""
     if state in _GATE_PASS_STATES:
         return HardGateState.PASS
-    if state is QualityDimensionState.UNKNOWN:
+    if state in _GATE_NOT_EVALUATED_STATES:
         return HardGateState.NOT_EVALUATED
     return HardGateState.FAIL
 
@@ -202,23 +219,23 @@ def _integrity_gate(inputs: QualityInputs) -> HardGateResult:
 
 
 def _pit_gate(inputs: QualityInputs) -> HardGateResult:
-    outcome = _worst(
-        _gate_outcome(inputs.t1_quality.replay_quality),
-        _gate_outcome(inputs.t1_quality.time_quality),
-    )
+    replay = inputs.t1_quality.replay_quality
+    time = inputs.t1_quality.time_quality
+    axes = f"replay {replay.value}; time {time.value}"
+    outcome = _worst(_gate_outcome(replay), _gate_outcome(time))
     if outcome is HardGateState.FAIL:
         return _gate(
             HardGate.PIT_VALIDITY,
             HardGateState.FAIL,
-            "replay or time axis failed its hard gate (blocked or quarantined)",
+            f"{axes}: hard gate failed",
         )
     if outcome is HardGateState.NOT_EVALUATED:
         return _gate(
             HardGate.PIT_VALIDITY,
             HardGateState.NOT_EVALUATED,
-            "replay or time axis not fully determined",
+            f"{axes}: not fully determined",
         )
-    return _gate(HardGate.PIT_VALIDITY, HardGateState.PASS, "point-in-time replay verified")
+    return _gate(HardGate.PIT_VALIDITY, HardGateState.PASS, axes)
 
 
 def _identity_gate(inputs: QualityInputs) -> HardGateResult:
@@ -234,7 +251,7 @@ def _identity_gate(inputs: QualityInputs) -> HardGateResult:
         return _gate(
             HardGate.IDENTITY_CONFIDENCE,
             HardGateState.NOT_EVALUATED,
-            "identity not fully resolved",
+            f"identity {state.value}: not fully resolved",
         )
     return _gate(
         HardGate.IDENTITY_CONFIDENCE, HardGateState.PASS, f"identity {state.value}"
@@ -260,7 +277,7 @@ def _semantic_gate(inputs: QualityInputs) -> HardGateResult:
         return _gate(
             HardGate.SEMANTIC_CONFIDENCE,
             HardGateState.NOT_EVALUATED,
-            "semantic equivalence not fully determined",
+            f"semantic {state.value}: equivalence not fully determined",
         )
     if inputs.semantic_class is SemanticEquivalence.CORROBORATION_ONLY:
         return _gate(
@@ -269,7 +286,9 @@ def _semantic_gate(inputs: QualityInputs) -> HardGateResult:
             "corroboration-only semantics: numeric use excluded downstream",
         )
     return _gate(
-        HardGate.SEMANTIC_CONFIDENCE, HardGateState.PASS, f"semantics {inputs.semantic_class.value}"
+        HardGate.SEMANTIC_CONFIDENCE,
+        HardGateState.PASS,
+        f"semantics {inputs.semantic_class.value}; quality {state.value}",
     )
 
 
