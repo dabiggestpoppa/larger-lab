@@ -100,5 +100,63 @@ anchored one, and the two must not be conflated.
 ## 6. Not done, by directive
 
 No Bloc 5 reopening. No provider approval. No methodology admission. No actual
-replay or custody admission. No manifest activation. No production merge. No
-gate promotion. No Bloc 7 work.
+replay or custody admission. No manifest activation. No production merge. No gate promotion. No Bloc 7 work.
+
+## 7. Anchored canonical execution of the frozen head
+
+The correction changed quality code, so the `63c6355c4` bundle no longer covers
+it. A fresh anchored run was executed at the corrected head against an anchor
+recorded independently of it.
+
+| Field | Value |
+| --- | --- |
+| Run id | `b6-repair-r3-final5` |
+| Candidate | `f96cf63709ee2735c77d849dc524971b84fdf183` |
+| Independent anchor | `count 5819`, `digest 7f2916ee3f32a0d348aa91edeaf89e309468225504eb58fa335961e9324e9e11`, recorded `2026-12-03T14:57:05+00:00` by a separate `collect` pass before the run |
+| Verdict | `COMPLETE` / `ANCHORED_COMPLETE` / `GREEN` |
+| Collected / executed | 5,819 |
+| Passed | 5,808 |
+| Failed / errored | 0 / 0 |
+| Skipped | 11 (the unchanged explained skips) |
+| Missing / extra / duplicate | 0 / 0 / 0 |
+| Guard restoration | 11 paths, `verified: true` |
+| Tree after | clean, no dirty paths, no untracked additions |
+
+Retained at both locations, hashes recomputed after the copy:
+
+```text
+primary  : …/evidence/bloc_05/canonical_runs/b6-repair-r3-final5/
+retained : C:/tmp/b6-repair-r3-final5-retained/   (+ SHA256SUMS.txt)
+```
+
+| Artifact | Bytes | SHA-256 |
+| --- | --- | --- |
+| `collection.json` | 827,536 | `1688f57a96345bec1ffb131de75ebb1517b8291757cd64b9ac60ac47f0193388` |
+| `evidence.json` | 3,486,731 | `7b63157aaf933bb42e5f1661fa9d7c9909961f9995046c180dd72acbbadb7fc1` |
+| `guard_baseline.json` | 109,745 | `f63728f1c1d20d8bc312897d9f13092f5c1120d166f3d988cba25722a0827756` |
+| `junit_0.xml` | 1,013,337 | `5b166c0af928fb0b843125affc023917e4bc1d9bc7d89da8de13b123ec27cdde` |
+| `partition_0.json` | 847,710 | `08714acf31b7ad35e5d05ca361b7fe1dcd440f7f5b07ccffe92dd37e453179db` |
+| `results_0.jsonl` | 3,657,924 | `0a43cd499926b49681b4eba43419db662cbc01e24601795465eac61128b9b7e2` |
+
+### Why 5,819 and not 5,800
+
+The universe is a function of the authorized-path manifest: each admitted path
+adds one parametrized case at each of the two admission surfaces.
+
+```text
+63c6355c4  5,800
++8         four acceptance-doc paths × two surfaces   (5,808)
++1         the new gate control                        (5,809)
++10        five handoff-doc paths × two surfaces       (5,819)
+```
+
+The 5,800 anchor describes `63c6355c4` only. It was not reused as if it still
+described the corrected head.
+
+### Disclosure about this document
+
+This run executed the tree of `f96cf6370`. The commit that adds this section
+changes documentation only, and is evidence-equivalent under section 3. The
+earlier run `b6-repair-r3-final4` at `51cca518e` reached `GREEN` but only
+`SELF_CONSISTENT_COMPLETE`, because it was launched with the superseded 5,800
+anchor; both runs are disclosed so that neither is mistaken for the other.
