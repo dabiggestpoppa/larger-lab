@@ -148,3 +148,57 @@ provider collection, no methodology admission, no authority activation, no
 production merge, no Bloc 7 implementation. The six original findings, the four
 I16 residuals and the anchored execution are accepted from R5 and were not
 re-audited.
+
+---
+
+## 11. Append-only correction (R7)
+
+**Nothing above this line has been edited.** This section records a contradiction
+that existed inside this document and supersedes exactly one cell of it.
+
+### 11.1 The stale cell
+
+§4's table reads, as written when the R6 package was published:
+
+| Condition | State (as written) |
+| --- | --- |
+| observation-health surface (`I16-06b/health`) | **OPEN** |
+
+That line was correct when it was written and became false eleven minutes later,
+when `abddc569234bc7971b94f67c47fe455abd63a380` landed. It contradicts §1, §2 and §9
+of this same document, which report the condition CLOSED with 9/9 controls, and it
+contradicts `results/05_disposition.json`, which reports
+`A_health_condition.status = CLOSED`.
+
+### 11.2 The superseding value
+
+| Condition | Authoritative state | Evidence |
+| --- | --- | --- |
+| observation-health surface (`I16-06b/health`) | **CLOSED** at `abddc569` | `results/01_health_condition.json` — 9/9 controls, 0 of 30 cells reproducing the healthy baseline |
+
+No other row of §4 changes: strict replay eligibility remains CLOSED at `7d75db25`,
+and real-data authority remains NOT GRANTED.
+
+### 11.3 Which statements are authoritative
+
+For any future reader reconciling this record:
+
+1. `results/05_disposition.json` is the machine-readable truth.
+2. §1, §2, §9 and this §11 agree with it.
+3. **§4's health cell is the single known stale statement in this document**, and it
+   is stale by supersession, not by silence — this section names it explicitly.
+4. §10 (scope) is unaffected.
+
+The contradiction is machine-checked: `probes/check_record_consistency.py` asserts
+that the human-readable record and the disposition agree, that §4's stale cell is
+present *and* named by this section, and that no other "OPEN" claim about the health
+condition survives anywhere in the file. Its output is
+`results/08_record_consistency.json`; a failure there withholds the final target.
+
+### 11.4 Why append-only
+
+Editing §4 would have produced a document that reads as if it had always been
+consistent, which is precisely the property this project's acceptance records are
+not allowed to have. A record that silently rewrites its own earlier claim cannot
+be used to audit the earlier claim. The cost is one visibly superseded cell; the
+benefit is that the sequence — claim, correction, supersession — is inspectable.

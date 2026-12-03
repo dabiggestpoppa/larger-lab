@@ -9,7 +9,7 @@
     "production_tip_seen": "00ab61b77b2b9d8c0e0149c7d537838218c5747d",
     "provider_qualification_authority": "c9a91470232f3a44c9497da06bd982a1225bce15"
   },
-  "verdict": "B6_HEALTH_CONDITION_CLOSED_CANONICAL_RECONCILIATION_PENDING",
+  "verdict": "CANONICAL_RECONCILIATION_PENDING",
   "target_granted": false,
   "remaining_gates": [
     "canonical_reconciliation"
@@ -219,6 +219,70 @@
     "audit_passed": 7,
     "audit_failed": [],
     "scope": "controls prepared, nothing implemented, no pilot data acquired"
+  },
+  "I_record_consistency": {
+    "consistent": true,
+    "checks_passed": 6,
+    "checks_failed": [],
+    "stale_cell_preserved": true,
+    "superseded_by": "docs/00_ACCEPTANCE_RECORD.md \u00a711 (append-only)",
+    "note": "\u00a74's health cell was written before the correction landed and is kept visible by design; \u00a711 supersedes it and this gate proves the human-readable record and the machine disposition cannot drift apart"
+  },
+  "J_bloc7_readiness": {
+    "ready": true,
+    "checks_passed": 7,
+    "checks_failed": [],
+    "checkpoint_matrix": {
+      "directly_offline_mechanisms": 11,
+      "offline_provider_policy_mechanisms": 8,
+      "quality_dependent_mechanisms": 4,
+      "pilot_final_acceptance_checkpoints": 2,
+      "total": 25
+    },
+    "checkpoint_classes": {
+      "directly offline mechanisms": [
+        "I01",
+        "I02",
+        "I03",
+        "I04",
+        "I05",
+        "I06",
+        "I15",
+        "I16",
+        "I17",
+        "I22",
+        "I23"
+      ],
+      "offline provider-policy mechanisms": [
+        "I07",
+        "I08",
+        "I09",
+        "I10",
+        "I11",
+        "I12",
+        "I13",
+        "I14"
+      ],
+      "quality-dependent mechanisms": [
+        "I18",
+        "I19",
+        "I20",
+        "I21"
+      ],
+      "pilot / final acceptance checkpoints": [
+        "I24",
+        "I25"
+      ]
+    },
+    "oracles": 14,
+    "counting_units": [
+      "acquired_records",
+      "unique_observations",
+      "coverage_windows",
+      "independent_sources"
+    ],
+    "tier_a_status": "OFFLINE_IMPLEMENTATION_ELIGIBLE",
+    "operator_handoff": "docs/06_OPERATOR_HANDOFF.md (seven items)"
   },
   "G_operator_requirements": {
     "document": "docs/05_OPERATOR_REQUIREMENTS.md",

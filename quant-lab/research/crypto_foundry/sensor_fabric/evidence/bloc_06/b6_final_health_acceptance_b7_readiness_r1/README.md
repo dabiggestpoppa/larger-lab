@@ -73,3 +73,20 @@ No production change. No Bloc 5 reopening. No provider collection. No methodolog
 admission. No authority activation. No production merge. No Bloc 7 implementation.
 No generalized audit expansion: the six original findings, the four I16 residuals
 and the anchored execution are accepted from R5 and were not re-audited.
+
+---
+
+## R7 — reconciliation pass
+
+| Item | State |
+| --- | --- |
+| Health condition | **CLOSED** at `abddc569` — 9/9 controls, 30/30 eligibility cells, 0 baseline cells |
+| Record consistency | 6/6 — the stale §4 cell is preserved and superseded by `docs/00_ACCEPTANCE_RECORD.md` §11 |
+| Bloc 7 readiness | 7/7 — 25 checkpoints (11 / 8 / 4 / 2), 14 oracles, 4 counting units, `OFFLINE_IMPLEMENTATION_ELIGIBLE` |
+| Canonical reconciliation | **PENDING** — no retained bundle for `abddc569` exists yet |
+| Target | withheld: `CANONICAL_RECONCILIATION_PENDING` |
+
+`probes/check_record_consistency.py` and `probes/check_transition_readiness.py` are
+new in this pass; both are gates in `build_disposition.py`, so the target cannot be
+granted while either fails. `docs/06_OPERATOR_HANDOFF.md` carries the seven-item
+handoff.

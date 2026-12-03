@@ -1,0 +1,212 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 4 - Bloc 7 independent readiness reconfirmed",
+  "checkpoint_matrix": {
+    "directly_offline_mechanisms": 11,
+    "offline_provider_policy_mechanisms": 8,
+    "quality_dependent_mechanisms": 4,
+    "pilot_final_acceptance_checkpoints": 2,
+    "total": 25
+  },
+  "checkpoint_classes": {
+    "directly offline mechanisms": [
+      "I01",
+      "I02",
+      "I03",
+      "I04",
+      "I05",
+      "I06",
+      "I15",
+      "I16",
+      "I17",
+      "I22",
+      "I23"
+    ],
+    "offline provider-policy mechanisms": [
+      "I07",
+      "I08",
+      "I09",
+      "I10",
+      "I11",
+      "I12",
+      "I13",
+      "I14"
+    ],
+    "quality-dependent mechanisms": [
+      "I18",
+      "I19",
+      "I20",
+      "I21"
+    ],
+    "pilot / final acceptance checkpoints": [
+      "I24",
+      "I25"
+    ]
+  },
+  "oracles": 14,
+  "counting_units": [
+    "acquired_records",
+    "unique_observations",
+    "coverage_windows",
+    "independent_sources"
+  ],
+  "tier_a_status": "OFFLINE_IMPLEMENTATION_ELIGIBLE",
+  "checks": [
+    {
+      "check": "checkpoint_accounting_matches_frozen_classification",
+      "status": "PASS",
+      "detail": {
+        "observed": {
+          "directly_offline_mechanisms": 11,
+          "offline_provider_policy_mechanisms": 8,
+          "quality_dependent_mechanisms": 4,
+          "pilot_final_acceptance_checkpoints": 2,
+          "total": 25
+        },
+        "expected": {
+          "directly_offline_mechanisms": 11,
+          "offline_provider_policy_mechanisms": 8,
+          "quality_dependent_mechanisms": 4,
+          "pilot_final_acceptance_checkpoints": 2,
+          "total": 25
+        }
+      }
+    },
+    {
+      "check": "checkpoint_classes_cover_the_25_staged_commits_exactly",
+      "status": "PASS",
+      "detail": {
+        "observed_classes": {
+          "directly_offline_mechanisms": [
+            "I01",
+            "I02",
+            "I03",
+            "I04",
+            "I05",
+            "I06",
+            "I15",
+            "I16",
+            "I17",
+            "I22",
+            "I23"
+          ],
+          "offline_provider_policy_mechanisms": [
+            "I07",
+            "I08",
+            "I09",
+            "I10",
+            "I11",
+            "I12",
+            "I13",
+            "I14"
+          ],
+          "quality_dependent_mechanisms": [
+            "I18",
+            "I19",
+            "I20",
+            "I21"
+          ],
+          "pilot_final_acceptance_checkpoints": [
+            "I24",
+            "I25"
+          ]
+        },
+        "expected_classes": {
+          "directly_offline_mechanisms": [
+            "I01",
+            "I02",
+            "I03",
+            "I04",
+            "I05",
+            "I06",
+            "I15",
+            "I16",
+            "I17",
+            "I22",
+            "I23"
+          ],
+          "offline_provider_policy_mechanisms": [
+            "I07",
+            "I08",
+            "I09",
+            "I10",
+            "I11",
+            "I12",
+            "I13",
+            "I14"
+          ],
+          "quality_dependent_mechanisms": [
+            "I18",
+            "I19",
+            "I20",
+            "I21"
+          ],
+          "pilot_final_acceptance_checkpoints": [
+            "I24",
+            "I25"
+          ]
+        },
+        "distinct_commits": 25
+      }
+    },
+    {
+      "check": "fourteen_pilot_oracles_with_clean_audit",
+      "status": "PASS",
+      "detail": {
+        "oracles": 14,
+        "audit_passed": 7,
+        "audit_failed": []
+      }
+    },
+    {
+      "check": "four_distinct_counting_units",
+      "status": "PASS",
+      "detail": {
+        "units": [
+          "acquired_records",
+          "unique_observations",
+          "coverage_windows",
+          "independent_sources"
+        ],
+        "inflation_measured": {
+          "row_count_doubles_with_no_new_evidence": true,
+          "replay_eligible_count_doubles": true,
+          "distinct_t1_record_ids_unchanged": true,
+          "four_copies_four_rows_one_observation": true
+        }
+      }
+    },
+    {
+      "check": "tier_a_is_eligibility_not_authority",
+      "status": "PASS",
+      "detail": {
+        "tier_a_row": "| **A** | Offline synthetic mechanism implementation | this record \u2014 **`OFFLINE_IMPLEMENTATION_ELIGIBLE`** | Bloc 7 code may be written and tested against checked-in fixtures with no provider contact |",
+        "uses_offline_implementation_eligible": true,
+        "tier_a_labeled_granted": false,
+        "disclaims_operator_authority": true
+      }
+    },
+    {
+      "check": "seven_item_operator_handoff_present",
+      "status": "PASS",
+      "detail": {
+        "file": "docs\\06_OPERATOR_HANDOFF.md",
+        "numbered_items": 7
+      }
+    },
+    {
+      "check": "no_acquisition_or_implementation_claimed",
+      "status": "PASS",
+      "detail": {
+        "counting_scope": {
+          "bloc_6_reopened": false,
+          "production_modifications": "none",
+          "backfill_implementation": "none"
+        }
+      }
+    }
+  ],
+  "passed": 7,
+  "failed": [],
+  "ready": true
+}

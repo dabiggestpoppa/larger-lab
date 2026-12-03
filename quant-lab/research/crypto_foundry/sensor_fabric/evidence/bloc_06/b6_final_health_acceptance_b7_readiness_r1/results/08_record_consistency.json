@@ -1,0 +1,63 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 3 - human-readable and machine-readable dispositions agree",
+  "record": "docs/00_ACCEPTANCE_RECORD.md",
+  "disposition": "results/05_disposition.json",
+  "checks": [
+    {
+      "check": "machine_disposition_says_closed",
+      "status": "PASS",
+      "detail": {
+        "status": "CLOSED",
+        "controls_passed": 9
+      }
+    },
+    {
+      "check": "human_sections_agree_with_machine",
+      "status": "PASS",
+      "detail": {
+        "## 1.": true,
+        "## 2. A.": true,
+        "## 9.": true
+      }
+    },
+    {
+      "check": "stale_section_4_cell_preserved",
+      "status": "PASS",
+      "detail": {
+        "expected_text": "observation-health surface (`I16-06b/health`) | **OPEN**",
+        "present": true,
+        "note": "append-only: the stale cell is kept so the sequence of claims stays auditable"
+      }
+    },
+    {
+      "check": "correction_section_names_the_stale_cell",
+      "status": "PASS",
+      "detail": {
+        "section_present": true,
+        "names_surface": true,
+        "names_section_4": true,
+        "superseding_value_present": true
+      }
+    },
+    {
+      "check": "no_unaddressed_open_claims",
+      "status": "PASS",
+      "detail": {
+        "stray_lines": []
+      }
+    },
+    {
+      "check": "correction_matches_machine",
+      "status": "PASS",
+      "detail": {
+        "machine": "CLOSED",
+        "correction_states_closed_at_candidate": true
+      }
+    }
+  ],
+  "passed": 6,
+  "failed": [],
+  "consistent": true,
+  "note": "a failure here withholds the final target; the stale \u00a74 cell is expected to be present and expected to be superseded by \u00a711"
+}

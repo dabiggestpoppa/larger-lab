@@ -47,11 +47,15 @@ def main() -> int:
     oracles = load(results / "03_pilot_oracles.json")
     counting = load(results / "04_counting_unit.json")
     governance = load(results / "06_health_candidate_governance.json")
+    consistency = load(results / "08_record_consistency.json")
+    readiness = load(results / "09_transition_readiness.json")
     canonical_path = results / "07_health_canonical.json"
     canonical = load(canonical_path) if canonical_path.is_file() else None
 
     closed = health["condition"] == "CLOSED"
     reconciled = bool(canonical) and canonical.get("verdict") == "ANCHORED_RECONCILED"
+    consistent = bool(consistency.get("consistent"))
+    b7_ready = bool(readiness.get("ready"))
     summary = feasibility["summary"]
 
     disposition = {
@@ -60,17 +64,19 @@ def main() -> int:
         "target": TARGET,
         "references": REFERENCES,
         "verdict": (
-            TARGET if (closed and reconciled)
-            else "B6_HEALTH_CONDITION_CLOSED_CANONICAL_RECONCILIATION_PENDING"
-            if closed
-            else "B6_BOUNDED_ACCEPTANCE_HELD_ON_HEALTH_CONDITION_B7_READINESS_READY"
+            TARGET if (closed and reconciled and consistent and b7_ready)
+            else "CANONICAL_RECONCILIATION_PENDING" if (closed and consistent)
+            else "B6_BOUNDED_ACCEPTANCE_HELD_ON_OPEN_GATES"
         ),
-        "target_granted": bool(closed and reconciled),
-        "remaining_gates": (
-            [] if (closed and reconciled)
-            else (["canonical_reconciliation"] if closed
-                  else ["health_condition", "canonical_reconciliation"])
-        ),
+        "target_granted": bool(closed and reconciled and consistent and b7_ready),
+        "remaining_gates": [
+            name for name, ok in (
+                ("health_condition", closed),
+                ("canonical_reconciliation", reconciled),
+                ("record_consistency", consistent),
+                ("bloc7_readiness", b7_ready),
+            ) if not ok
+        ],
         "A_health_condition": {
             "condition": "I16-06b/health",
             "status": health["condition"],
@@ -198,6 +204,27 @@ def main() -> int:
             "audit_passed": oracles["passed"],
             "audit_failed": oracles["failed"],
             "scope": "controls prepared, nothing implemented, no pilot data acquired",
+        },
+        "I_record_consistency": {
+            "consistent": consistent,
+            "checks_passed": consistency["passed"],
+            "checks_failed": consistency["failed"],
+            "stale_cell_preserved": True,
+            "superseded_by": "docs/00_ACCEPTANCE_RECORD.md §11 (append-only)",
+            "note": "§4's health cell was written before the correction landed and "
+            "is kept visible by design; §11 supersedes it and this gate proves the "
+            "human-readable record and the machine disposition cannot drift apart",
+        },
+        "J_bloc7_readiness": {
+            "ready": b7_ready,
+            "checks_passed": readiness["passed"],
+            "checks_failed": readiness["failed"],
+            "checkpoint_matrix": readiness["checkpoint_matrix"],
+            "checkpoint_classes": readiness["checkpoint_classes"],
+            "oracles": readiness["oracles"],
+            "counting_units": readiness["counting_units"],
+            "tier_a_status": readiness["tier_a_status"],
+            "operator_handoff": "docs/06_OPERATOR_HANDOFF.md (seven items)",
         },
         "G_operator_requirements": {
             "document": "docs/05_OPERATOR_REQUIREMENTS.md",
