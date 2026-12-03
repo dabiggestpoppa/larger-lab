@@ -48,6 +48,7 @@ def main() -> int:
     mutations = load(results / "06_mutations.json")
     governance = load(results / "07_governance.json")
     repaired = load(results / "09_repaired_candidate.json")
+    anchored = load(results / "10_repaired_anchored_run.json")
 
     gate_failed = {entry["check"] for entry in gate["checks"] if entry["status"] == "FAIL"}
     healthy_leak = next(
@@ -99,14 +100,25 @@ def main() -> int:
             "residuals_closed": repaired["closed"],
             "residuals_open": repaired["open"],
             "control_verdicts": repaired["control_verdicts"],
-            "anchored_run_present": repaired["anchored_run_present"],
-            "canonical_bundle_owning_this_commit": repaired[
-                "canonical_bundle_owning_this_commit"
-            ],
+            "anchored_execution": {
+                "verdict": anchored["verdict"],
+                "bundle": anchored["bundle"],
+                "run_owns_the_candidate": anchored["candidate"],
+                "anchor_publication": anchored["anchored_publication"],
+                "branch_tip_at_measurement": anchored["branch_tip_at_measurement"],
+                "checks_passed": anchored["passed"],
+                "checks_failed": anchored["failed"],
+                "reconciler": anchored["reconciler"],
+                "provenance_passed": anchored["provenance"]["passed"],
+                "governance_passed": anchored["governance"]["passed"],
+                "admitted_paths": anchored["governance"]["counts"],
+                "publication_delta": anchored["governance"]["publication_delta"],
+            },
             "note": "the four residuals are CLOSED here by independent controls, not by "
-            "the producer's own tests; but no canonical bundle owns this commit, so the "
-            "candidate itself is not the accepted final candidate and its acceptance "
-            "still needs its own anchored execution",
+            "the producer's own tests; and the candidate's own anchored execution was "
+            "reconciled from its retained bundle with the same instruments as the "
+            "pinned one, so the repair is accepted as the final candidate rather than "
+            "as an unanchored branch tip",
         },
         "C_partial_correction": {
             "gate_surface": "ACCEPTED",
@@ -165,15 +177,19 @@ def main() -> int:
             "covers": [
                 "the six original repairs, closed at 63c6355c4 and undisturbed since",
                 "the PARTIAL gate-policy correction in quality/scoring.py",
-                "the exact-file governance manifest at 71 measured entries",
+                "the exact-file governance manifest at 76 measured entries for the "
+                "accepted candidate and its publication",
                 "the anchored final5 execution reconciled from retained bytes",
                 "the R1/R2 generation-binding behaviour that still holds (R5-09)",
                 "closure of I16-06b, I16-03e, I16-03f and I16-04b at 7d75db25, decided "
                 "by independent controls rather than by the producer's own tests",
             ],
+            "accepted_final_candidate": {
+                "commit": repaired["candidate"],
+                "anchored": anchored["verdict"],
+                "evidence_publication": anchored["anchored_publication"],
+            },
             "not_granted": [
-                "7d75db25 as the accepted final candidate: no canonical bundle owns that "
-                "commit, so its own anchored execution is still outstanding",
                 "the batch/observation-health surface as a faithful carrier of the "
                 "corrected gate policy (R5B-03 still disagrees)",
                 "any real-data, provider, admission or activation authority",
@@ -197,10 +213,12 @@ def main() -> int:
             "matrix": "docs/05_BLOC_07_TRANSITION_DEPENDENCY_MATRIX.md",
             "implementation_authorized": False,
         },
-        "verdict": "GRANTED_BOUNDED_WITH_CARRIED_CONDITIONS",
-        "material_contradiction_remaining": bool(repaired["open"])
-        or repaired["health_condition"]["verdict"] != "AGREE"
+        "verdict": "GRANTED_BOUNDED_WITH_ONE_CARRIED_CONDITION",
+        "material_strict_replay_contradiction_remaining": bool(repaired["open"]),
+        "carried_condition_remaining": repaired["health_condition"]["verdict"] != "AGREE"
         or bool(gate_failed),
+        "unqualified_acceptance": "NOT_GRANTED while the observation-health surface "
+        "gap is open; every strict-replay eligibility contradiction is closed",
         "carried_conditions": [
             {
                 "id": "I16-06b (at the pinned candidate)",

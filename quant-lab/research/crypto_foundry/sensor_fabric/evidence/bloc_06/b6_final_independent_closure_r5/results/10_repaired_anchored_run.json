@@ -1,0 +1,162 @@
+{
+  "label": "SECOND-AGENT TECHNICAL VERIFICATION - NOT ORGANIZATIONALLY INDEPENDENT",
+  "task": "Task 5 (late) - repaired candidate anchored execution",
+  "candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+  "anchored_publication": "83bf4e0f656e8371e57967dd55eeb297a94896a9",
+  "branch_tip_at_measurement": "00ab61b77b2b9d8c0e0149c7d537838218c5747d",
+  "bundle": "C:\\tmp\\b6-i16-closure-r5-retained\\b6-i16-closure-r5-final",
+  "mirror": "C:\\tmp\\b6-i16-candidate\\quant-lab\\research\\crypto_foundry\\sensor_fabric\\evidence\\bloc_05\\canonical_runs\\b6-i16-closure-r5-final",
+  "reconciler": {
+    "passed": 17,
+    "failed": [],
+    "limitations": [],
+    "recomputed": {
+      "collected": 5876,
+      "executed": 5876,
+      "passed": 5865,
+      "failed": 0,
+      "skipped": 11,
+      "duplicates": 0,
+      "digest": "ee51ef5c6206dbf0f41c1979a5c4d7f62aa9b2fb75ef3457d0868068f2fc8dc8"
+    }
+  },
+  "provenance": {
+    "passed": 10,
+    "failed": [],
+    "checks": {
+      "anchor_equals_own_measurement": "PASS",
+      "anchor_is_self_recorded_not_externally_receipted": "PASS",
+      "sentinel_present_once": "PASS",
+      "partition_exit_zero": "PASS",
+      "stream_row_accounting": "PASS",
+      "restoration_recorded_at_run_level": "PASS",
+      "declared_junit_identity": "PASS",
+      "junit_bijection_with_executed_nodes": "PASS",
+      "junit_outcomes_match_stream": "PASS",
+      "artifact_inventory_matches_published": "PASS"
+    }
+  },
+  "governance": {
+    "passed": 8,
+    "failed": [],
+    "counts": {
+      "candidate": 76,
+      "publication": 76,
+      "git_added_at_candidate": 76,
+      "git_added_at_publication": 76,
+      "history": {
+        "published_report": 61,
+        "r2_findings": 74,
+        "r3_measured": 62,
+        "r4_candidate": 62,
+        "r4_publication": 66,
+        "r5_candidate": 76,
+        "r5_publication": 76
+      }
+    },
+    "publication_delta": [
+      "M\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_i16_final_closure/docs/04_CONTROLS_AND_CANONICAL_EVIDENCE.md"
+    ]
+  },
+  "checks": [
+    {
+      "check": "retained_bundle_equals_runner_mirror",
+      "status": "PASS",
+      "detail": {
+        "retained_files": [
+          "SHA256SUMS.txt",
+          "collection.json",
+          "evidence.json",
+          "guard_baseline.json",
+          "junit_0.xml",
+          "partition_0.json",
+          "results_0.jsonl"
+        ],
+        "mirror_files": [
+          "collection.json",
+          "evidence.json",
+          "guard_baseline.json",
+          "junit_0.xml",
+          "partition_0.json",
+          "results_0.jsonl"
+        ],
+        "inventory_only_in_retained": [
+          "SHA256SUMS.txt"
+        ],
+        "differing": []
+      }
+    },
+    {
+      "check": "anchored_run_owns_the_candidate",
+      "status": "PASS",
+      "detail": {
+        "run_id": "b6-i16-closure-r5-final",
+        "ownership_commit": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+        "candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+        "ownership_worktree": "C:\\tmp\\b6-i16-candidate",
+        "ownership_branch": "b6-i16-candidate"
+      }
+    },
+    {
+      "check": "reconciler_clean",
+      "status": "PASS",
+      "detail": {
+        "passed": 17,
+        "failed": [],
+        "limitations": [],
+        "recomputed": {
+          "collected": 5876,
+          "executed": 5876,
+          "passed": 5865,
+          "failed": 0,
+          "skipped": 11,
+          "duplicates": 0,
+          "digest": "ee51ef5c6206dbf0f41c1979a5c4d7f62aa9b2fb75ef3457d0868068f2fc8dc8"
+        }
+      }
+    },
+    {
+      "check": "provenance_clean",
+      "status": "PASS",
+      "detail": {
+        "passed": 10,
+        "failed": []
+      }
+    },
+    {
+      "check": "governance_clean",
+      "status": "PASS",
+      "detail": {
+        "passed": 8,
+        "failed": [],
+        "counts": {
+          "candidate": 76,
+          "publication": 76,
+          "git_added_at_candidate": 76,
+          "git_added_at_publication": 76,
+          "history": {
+            "published_report": 61,
+            "r2_findings": 74,
+            "r3_measured": 62,
+            "r4_candidate": 62,
+            "r4_publication": 66,
+            "r5_candidate": 76,
+            "r5_publication": 76
+          }
+        },
+        "delta": [
+          "M\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_i16_final_closure/docs/04_CONTROLS_AND_CANONICAL_EVIDENCE.md"
+        ]
+      }
+    }
+  ],
+  "passed": 5,
+  "failed": [],
+  "verdict": "ANCHORED_RECONCILED",
+  "note": "the three R5 probes are reused unaltered, so the repaired candidate is measured by the same instruments as the pinned one; the producer's own tests and its own 57-control report are not counted as this record's evidence",
+  "scope": {
+    "production_modifications": "none",
+    "provider_collection": "none",
+    "admission_or_activation": "none"
+  }
+}

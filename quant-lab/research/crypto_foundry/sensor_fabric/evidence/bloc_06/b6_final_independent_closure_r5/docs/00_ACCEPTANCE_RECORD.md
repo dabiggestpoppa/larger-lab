@@ -73,12 +73,27 @@ content-bound, and eligibility is re-derived from the shared hard-gate classifie
 There is no string to substring-match and no tuple to construct, which is why
 `R5B-06` reports `AGREE` for two residuals at once.
 
-**But `7d75db25` is not accepted as the final candidate.** No canonical bundle owns
-that commit: the retained bundles are `final3` (`63c6355c4`), `final4`
-(`51cca518e`) and `final5` (`f96cf6370`), and its own evidence documents describe a
-`pytest` run rather than an anchored canonical execution. Its acceptance still
-needs that run, reconciled the way §3 of `docs/04_GOVERNANCE_AND_RECONCILIATION.md`
-reconciles `final5`.
+**And `7d75db25` is the accepted final candidate**, because its own anchored
+execution was published while this record was being assembled and this record then
+reconciled it rather than taking the claim on trust
+(`results/10_repaired_anchored_run.json`):
+
+| Item | Measured |
+| --- | --- |
+| Bundle | `C:/tmp/b6-i16-closure-r5-retained/b6-i16-closure-r5-final` (run `b6-i16-closure-r5-final`) |
+| Runner mirror inside the candidate worktree | byte-identical to the retained copy for all six artifacts |
+| Run's owned commit | `7d75db25` = the candidate, from the receipt itself |
+| Collected / executed / passed / failed / skipped | 5,876 / 5,876 / 5,865 / 0 / 11 |
+| Collection digest | `ee51ef5c6206dbf0f41c1979a5c4d7f62aa9b2fb75ef3457d0868068f2fc8dc8` |
+| Reconciler | 17/17 checks, 0 limitations, figures recomputed from the raw stream |
+| Provenance | 10/10 (sentinel, exit, JUnit bijection, restoration, 6/6 inventory digests) |
+| Governance | 8/8, **76** admitted paths at candidate and publication, grant == Git-added 76/76 |
+| Publication delta | one evidence `.md`; `src`/`tests`/`config` identical to the candidate |
+
+These are the *same* instruments that reconciled `final5`, run against a different
+bundle: nothing was relaxed for the repaired candidate. The node universe is 5,876
+rather than 5,819 because the repair changed source and tests — the earlier anchor
+was not inherited, which is what made the newer anchor necessary.
 
 `docs/02_I16_RESIDUALS.md` gives the exact reproducible control and frozen
 requirement for each.
@@ -125,11 +140,9 @@ posture choice. Accordingly:
 
 **Not granted**
 
-1. `7d75db25` as the accepted final candidate — no canonical bundle owns that
-   commit, so its own anchored execution is outstanding.
-2. The batch/observation-health surface as a faithful carrier of the corrected
+1. The batch/observation-health surface as a faithful carrier of the corrected
    gate policy (`R5B-03` still disagrees).
-3. Any real-data, provider, admission, activation or custody authority.
+2. Any real-data, provider, admission, activation or custody authority.
 
 ## 5. What this changes for a consumer
 

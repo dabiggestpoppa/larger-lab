@@ -90,9 +90,50 @@
       "R5B-06": "AGREE",
       "R5B-07": "AGREE"
     },
-    "anchored_run_present": false,
-    "canonical_bundle_owning_this_commit": [],
-    "note": "the four residuals are CLOSED here by independent controls, not by the producer's own tests; but no canonical bundle owns this commit, so the candidate itself is not the accepted final candidate and its acceptance still needs its own anchored execution"
+    "anchored_execution": {
+      "verdict": "ANCHORED_RECONCILED",
+      "bundle": "C:\\tmp\\b6-i16-closure-r5-retained\\b6-i16-closure-r5-final",
+      "run_owns_the_candidate": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+      "anchor_publication": "83bf4e0f656e8371e57967dd55eeb297a94896a9",
+      "branch_tip_at_measurement": "00ab61b77b2b9d8c0e0149c7d537838218c5747d",
+      "checks_passed": 5,
+      "checks_failed": [],
+      "reconciler": {
+        "passed": 17,
+        "failed": [],
+        "limitations": [],
+        "recomputed": {
+          "collected": 5876,
+          "executed": 5876,
+          "passed": 5865,
+          "failed": 0,
+          "skipped": 11,
+          "duplicates": 0,
+          "digest": "ee51ef5c6206dbf0f41c1979a5c4d7f62aa9b2fb75ef3457d0868068f2fc8dc8"
+        }
+      },
+      "provenance_passed": 10,
+      "governance_passed": 8,
+      "admitted_paths": {
+        "candidate": 76,
+        "publication": 76,
+        "git_added_at_candidate": 76,
+        "git_added_at_publication": 76,
+        "history": {
+          "published_report": 61,
+          "r2_findings": 74,
+          "r3_measured": 62,
+          "r4_candidate": 62,
+          "r4_publication": 66,
+          "r5_candidate": 76,
+          "r5_publication": 76
+        }
+      },
+      "publication_delta": [
+        "M\tquant-lab/research/crypto_foundry/sensor_fabric/evidence/bloc_06/b6_i16_final_closure/docs/04_CONTROLS_AND_CANONICAL_EVIDENCE.md"
+      ]
+    },
+    "note": "the four residuals are CLOSED here by independent controls, not by the producer's own tests; and the candidate's own anchored execution was reconciled from its retained bundle with the same instruments as the pinned one, so the repair is accepted as the final candidate rather than as an unanchored branch tip"
   },
   "C_partial_correction": {
     "gate_surface": "ACCEPTED",
@@ -257,13 +298,17 @@
     "covers": [
       "the six original repairs, closed at 63c6355c4 and undisturbed since",
       "the PARTIAL gate-policy correction in quality/scoring.py",
-      "the exact-file governance manifest at 71 measured entries",
+      "the exact-file governance manifest at 76 measured entries for the accepted candidate and its publication",
       "the anchored final5 execution reconciled from retained bytes",
       "the R1/R2 generation-binding behaviour that still holds (R5-09)",
       "closure of I16-06b, I16-03e, I16-03f and I16-04b at 7d75db25, decided by independent controls rather than by the producer's own tests"
     ],
+    "accepted_final_candidate": {
+      "commit": "7d75db2560e5b2745cd68e0c0dd9cce94b110472",
+      "anchored": "ANCHORED_RECONCILED",
+      "evidence_publication": "83bf4e0f656e8371e57967dd55eeb297a94896a9"
+    },
     "not_granted": [
-      "7d75db25 as the accepted final candidate: no canonical bundle owns that commit, so its own anchored execution is still outstanding",
       "the batch/observation-health surface as a faithful carrier of the corrected gate policy (R5B-03 still disagrees)",
       "any real-data, provider, admission or activation authority"
     ]
@@ -286,8 +331,10 @@
     "matrix": "docs/05_BLOC_07_TRANSITION_DEPENDENCY_MATRIX.md",
     "implementation_authorized": false
   },
-  "verdict": "GRANTED_BOUNDED_WITH_CARRIED_CONDITIONS",
-  "material_contradiction_remaining": true,
+  "verdict": "GRANTED_BOUNDED_WITH_ONE_CARRIED_CONDITION",
+  "material_strict_replay_contradiction_remaining": false,
+  "carried_condition_remaining": true,
+  "unqualified_acceptance": "NOT_GRANTED while the observation-health surface gap is open; every strict-replay eligibility contradiction is closed",
   "carried_conditions": [
     {
       "id": "I16-06b (at the pinned candidate)",

@@ -14,19 +14,25 @@
 | Latest tested candidate | `f96cf63709ee2735c77d849dc524971b84fdf183` |
 | Gate-policy correction | `51cca518ec92c3afde1fdecbcc5de9057219c07c` |
 | Last candidate with the six findings closed | `63c6355c4462813a720221ea1bf0e9fbb3490bf6` |
-| Published I16 repair (landed mid-mission) | `7d75db2560e5b2745cd68e0c0dd9cce94b110472` |
+| Published I16 repair (landed mid-mission) — **accepted final candidate** | `7d75db2560e5b2745cd68e0c0dd9cce94b110472` |
+| Publication carrying that candidate's anchored run | `83bf4e0f656e8371e57967dd55eeb297a94896a9` |
+| Repaired-candidate bundle (reconciled here) | `b6-i16-closure-r5-final` |
 | Retained bundle | `b6-repair-r3-final5` |
 
 Granted: the six original repairs (closed at `63c6355c4`, undisturbed since), the
 PARTIAL gate-policy correction in `quality/scoring.py`, the exact-file governance
-manifest at 71 measured entries, the anchored final5 execution reconciled from
-retained bytes, and the closure of all four I16 residuals at `7d75db25` — decided
-by this record's own controls, not by the producer's tests.
+manifest at 76 measured entries for the accepted candidate and its publication, the
+anchored final5 execution reconciled from retained bytes, the closure of all four
+I16 residuals at `7d75db25` — decided by this record's own controls, not by the
+producer's tests — and `7d75db25` itself as the **accepted final candidate**, whose
+own anchored run (`5,876 / 5,865 / 0 / 0 / 11`, digest `ee51ef5c…`) was reconciled
+from its retained bundle with the same reconciler, provenance probe and governance
+probe used for `final5`.
 
-Not granted: `7d75db25` as the accepted final candidate (no canonical bundle owns
-that commit, so its own anchored execution is outstanding); the
-batch/observation-health surface as a faithful carrier of the corrected gate
-policy; and any real-data, provider, admission or activation authority.
+Not granted: the batch/observation-health surface as a faithful carrier of the
+corrected gate policy (`R5B-03` still disagrees), and any real-data, provider,
+admission or activation authority. Acceptance is therefore bounded by one carried
+condition, not by an open contradiction.
 
 The mission directed that acceptance not be granted unqualified while a material
 strict-replay eligibility contradiction remains. One does remain, so the record
@@ -60,6 +66,8 @@ python probes/probe_mutations_r5.py --candidate <tree> --label <commit> --out re
 python probes/probe_governance_r5.py --candidate <tree> --publication <tree> \
     --label <commit> --publication-label <commit> --out results
 python probes/probe_repaired_candidate.py --candidate <tree> --label <commit> --out results
+python probes/probe_repair_anchored.py --bundle <bundle> --mirror <mirror> --tree <tree> \
+    --candidate-label <commit> --anchored-publication <commit> --current-tip <commit> --out results
 python probes/build_disposition.py --results results --out results
 ```
 

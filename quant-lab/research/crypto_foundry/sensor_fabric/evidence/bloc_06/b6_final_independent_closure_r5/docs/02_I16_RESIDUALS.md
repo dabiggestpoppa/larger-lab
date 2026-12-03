@@ -201,8 +201,21 @@ own `semantic = ACCEPTABLE_WITH_FLAGS` produces):
   (`INTEGRITY_FAILURE`, `SEMANTIC_REVIEW_REQUIRED`), which is why the earlier R5
   fifteen-cell list is not reproduced verbatim here.
 
-**No anchored run exists for `7d75db25`.** The retained bundles are `final3`
-(`63c6355c4`), `final4` (`51cca518e`) and `final5` (`f96cf6370`); no bundle's
-evidence receipt names `7d75db25` as its owner, and its own documents describe a
-`pytest` run. So the *counterexamples* are closed, while the *candidate* is not yet
-the accepted final candidate — that needs its own anchored execution.
+**`7d75db25` does have its own anchored run, and it was reconciled here.** When this
+section was first written no bundle named that commit; one was published shortly
+afterwards (`b6-i16-closure-r5-final`, artifacts retained at
+`C:/tmp/b6-i16-closure-r5-retained/`), and this record reconciled it instead of
+accepting the claim:
+
+| Item | Measured |
+| --- | --- |
+| Owned commit in the receipt | `7d75db25` |
+| Collected / passed / failed / errored / skipped | 5,876 / 5,865 / 0 / 0 / 11 |
+| Collection digest | `ee51ef5c6206dbf0f41c1979a5c4d7f62aa9b2fb75ef3457d0868068f2fc8dc8` |
+| Reconciler / provenance / governance | 17/17 / 10/10 / 8/8 |
+| Retained copy vs runner mirror | identical for all six artifacts |
+| Admitted paths, candidate and publication | 76 and 76, grant == Git-added |
+
+So the counterexamples are closed **and** the candidate is anchored. The repair is
+accepted as the final candidate; what stays open is the health surface above, not
+the candidacy.

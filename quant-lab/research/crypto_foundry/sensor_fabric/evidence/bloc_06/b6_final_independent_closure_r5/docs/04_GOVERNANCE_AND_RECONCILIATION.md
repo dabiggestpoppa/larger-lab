@@ -109,8 +109,11 @@ to disclose.
 
 This reconciliation describes `f96cf6370` → `bf81a1ab7`. The I16 repair published
 later at `7d75db2560e5b2745cd68e0c0dd9cce94b110472` is a different candidate with
-its own source delta and no canonical bundle owning it, so nothing here carries
-over to it; see `docs/00_ACCEPTANCE_RECORD.md` §2 and
+its own source delta, so nothing here carries over to it. It was reconciled
+separately and by the same instruments — 76 admitted paths at both the candidate
+and its publication `83bf4e0f6`, grant == Git-added 76/76, publication delta one
+evidence `.md`, source/test/config identical — recorded in
+`results/10_repaired_anchored_run.json`; see `docs/00_ACCEPTANCE_RECORD.md` §2 and
 `docs/02_I16_RESIDUALS.md` §6.
 
 ## 6. What is deliberately absent
