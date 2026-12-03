@@ -17,6 +17,8 @@ Two laws are carried verbatim from Bloc 5:
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Sequence
 from enum import Enum
 from typing import NamedTuple
@@ -29,16 +31,20 @@ from ..normalization.enums import (
     NormalizationStatus,
     QualityDimensionState,
 )
-from ..normalization.models import T1BaseEnvelope
+from ..normalization.generation import GenerationIntegrity, T1GenerationRecord
+from ..normalization.models import T1BaseEnvelope, T1Quality
+from ..storage import StorageEncoding
 from ..storage.enums import RevisionState
 from .enums import (
     MISSINGNESS_FROM_T1_CAUSE,
     DecisionReason,
     EmptySemantics,
     FreshnessState,
+    HardGateState,
     HealthStatus,
     MissingnessState,
 )
+from .scoring import hard_gate_outcome
 from .models import (
     BatchQualityPass,
     BatchRowAssessment,
@@ -55,6 +61,7 @@ __all__ = [
     "health_of_dimension_states",
     "measured_zero_evidence",
     "run_batch_quality_pass",
+    "strict_replay_gate_outcomes",
 ]
 
 
@@ -262,29 +269,83 @@ _BLOCKING_MISSINGNESS = frozenset(
     if state.name.endswith("_BLOCKED") or state.name == "UNSUPPORTED"
 )
 
-_REPLAY_READY = frozenset(
+#: The five declared quality dimensions that are HARD GATES for a strict
+#: historical replay row.  Each is classified by
+#: :func:`crypto_sensor_fabric.quality.scoring.hard_gate_outcome` -- the SAME
+#: exhaustive classifier the quality status uses -- so the eligibility boundary
+#: cannot hold a second, more permissive reading of the same declared state
+#: (B6 I16-06b).
+_STRICT_REPLAY_GATE_AXES: tuple[str, ...] = (
+    "source_integrity_quality",
+    "time_quality",
+    "identity_quality",
+    "semantic_quality",
+    "replay_quality",
+)
+
+#: The reason that names WHICH hard gate made a row ineligible.  A blanket
+#: ``REPLAY_NOT_ELIGIBLE`` alone would not say what failed.
+_GATE_FAILURE_REASON: dict[str, DecisionReason] = {
+    "source_integrity_quality": DecisionReason.INTEGRITY_FAILED,
+    "time_quality": DecisionReason.TIME_ALIGNMENT_FAILED,
+    "identity_quality": DecisionReason.IDENTITY_UNRESOLVED,
+    "semantic_quality": DecisionReason.SEMANTIC_INCOMPATIBLE,
+    "replay_quality": DecisionReason.REPLAY_NOT_ELIGIBLE,
+}
+
+#: Normalization statuses that may carry a strict historical claim.
+_REPLAY_READY_STATUSES = frozenset(
     {
-        QualityDimensionState.VERIFIED,
-        QualityDimensionState.ACCEPTABLE_WITH_FLAGS,
+        NormalizationStatus.NORMALIZED,
+        NormalizationStatus.PARTIALLY_NORMALIZED,
     }
 )
+
+#: Freshness readings a strict historical claim may rest on.
+_REPLAY_READY_FRESHNESS = frozenset(
+    {
+        FreshnessState.FRESH,
+        FreshnessState.LATE_WITHIN_TOLERANCE,
+    }
+)
+
+
+def strict_replay_gate_outcomes(quality: T1Quality) -> dict[str, HardGateState]:
+    """The hard-gate outcome of every axis a strict historical replay must pass.
+
+    Read from the shared classifier, never re-decided here: ``VERIFIED`` and
+    ``ACCEPTABLE_WITH_FLAGS`` pass, ``UNKNOWN`` and ``PARTIAL`` are
+    not-evaluated, and ``BLOCKED``, ``QUARANTINED`` or any state added later
+    FAIL.  An unevaluated axis is not a pass (B6 I16-06b).
+    """
+    return {
+        axis: hard_gate_outcome(getattr(quality, axis))
+        for axis in _STRICT_REPLAY_GATE_AXES
+    }
 
 
 class BatchRow(NamedTuple):
     """One prepared batch input: the row, its expectation and its freshness.
 
     Kept as a tuple (not a model) because it is a CALL signature: the batch pass
-    consumes already-assessed evidence and must not re-derive an expectation it was
-    not given.
+    consumes already-assessed evidence and must not re-derive an expectation it
+    was not given.
+
+    ``quarantined`` is an explicit observation-level quarantine declared by the
+    caller.  It can only WITHHOLD strict use -- it never grants anything -- and it
+    is applied through the same ``quarantine_active`` integrity failure that
+    :func:`assess_observation_health` already owns.
     """
 
     record: T1BaseEnvelope
     expectation: ObservationExpectation
     freshness: FreshnessAssessment
+    quarantined: bool = False
 
 
 #: Operator admission of a real (non-synthetic) generation for strict quality
-#: claims.  EMPTY: engineering cannot admit a generation the operator has not
+#: claims, keyed by the content digest MEASURED from the generation's stored
+#: bytes.  EMPTY: engineering cannot admit a generation the operator has not
 #: verified, so no batch pass in this build can authorize real observations.
 ADMITTED_GENERATION_DIGESTS: frozenset[str] = frozenset()
 
@@ -296,76 +357,48 @@ class BatchAuthority(str, Enum):
     OPERATOR_ADMITTED = "OPERATOR_ADMITTED"
 
 
-class BatchGenerationBinding(NamedTuple):
-    """Proof that a batch pass targets THIS verified generation (B6 R1/R2).
+def _member_content_digests(
+    generations: object, record: T1GenerationRecord
+) -> dict[str, str]:
+    """The stored content digest of every member of a verified generation.
 
-    A caller-supplied ``generation_id`` string cannot be proof: it agrees with
-    itself no matter which rows were handed over.  The binding carries the
-    content digest and the exact record membership of a generation object the
-    writer already verified, plus whether that generation is synthetic.  Only
-    :func:`bind_verified_generation` sets ``verified_by_writer``.
+    Membership is CONTENT, not an identifier: the digest is taken over the exact
+    bytes the generation stores for the row, so a caller who reuses a member's
+    ``t1_record_id`` while changing a native value, an economic field, a quality
+    dimension, a revision or its lineage cannot inherit that member's
+    verification (B6 I16-03e).
+
+    The bytes are read through the accepted Bloc 5 writer's own blob store; no
+    second content format is invented here.
     """
-
-    generation_id: str
-    content_digest: str
-    record_ids: tuple[str, ...]
-    synthetic: bool
-    verified_by_writer: bool
-
-    @property
-    def authorizes_real_observations(self) -> bool:
-        """Real authority needs a verified, non-synthetic, operator-admitted row."""
-        return (
-            self.verified_by_writer
-            and not self.synthetic
-            and self.content_digest in ADMITTED_GENERATION_DIGESTS
-        )
-
-
-def bind_verified_generation(
-    verified_generation: object, *, synthetic: bool = True
-) -> BatchGenerationBinding:
-    """Build a binding from a generation the writer already verified.
-
-    The state is read from the generation object itself; a binding cannot be
-    minted from an identifier, and an unverified generation never binds.
-    """
-    state = str(getattr(verified_generation, "state", ""))
-    if "VERIFIED" not in state:
+    store = getattr(generations, "store", None)
+    if store is None:
         raise ValueError(
-            f"generation is not verified (state {state or 'unknown'}); a quality "
-            "pass cannot be bound to a generation the writer did not verify"
+            "this generation reader exposes no blob store, so member content "
+            "cannot be measured; a record id alone is not a content binding"
         )
-    rows = getattr(verified_generation, "records", None)
-    if rows is None:
-        rows = getattr(getattr(verified_generation, "record", None), "records", ())
-    record_ids = tuple(
-        str(getattr(row, "t1_record_id", "")) for row in rows or ()
-    )
-    if not record_ids:
-        raise ValueError("a verified generation with no members cannot bind a batch")
-    generation_id = getattr(
-        verified_generation,
-        "generation_id",
-        getattr(getattr(verified_generation, "record", None), "generation_id", None),
-    )
-    content_digest = getattr(
-        verified_generation,
-        "content_digest",
-        getattr(getattr(verified_generation, "record", None), "content_digest", None),
-    )
-    if not generation_id or not content_digest:
-        raise ValueError(
-            "the verified generation does not expose its id and content digest; "
-            "an identifier alone is not a binding"
-        )
-    return BatchGenerationBinding(
-        generation_id=str(generation_id),
-        content_digest=str(content_digest),
-        record_ids=record_ids,
-        synthetic=synthetic,
-        verified_by_writer=True,
-    )
+    digests: dict[str, str] = {}
+    for partition in record.partitions:
+        with store.open_blob(partition.checksum, StorageEncoding.NONE) as handle:
+            payload = handle.read()
+        for line in payload.splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError as exc:  # pragma: no cover - verify() rejects these first
+                raise ValueError(
+                    f"partition {partition.checksum[:12]}… carries a row that is "
+                    f"not readable JSON: {exc}"
+                ) from None
+            record_id = row.get("t1_record_id") if isinstance(row, dict) else None
+            if not isinstance(record_id, str) or not record_id:
+                raise ValueError(
+                    f"partition {partition.checksum[:12]}… carries a row with no "
+                    "t1_record_id; membership cannot be established"
+                )
+            digests[record_id] = hashlib.sha256(line).hexdigest()
+    return digests
 
 
 def run_batch_quality_pass(
@@ -373,55 +406,84 @@ def run_batch_quality_pass(
     *,
     scope: DecisionScope,
     versions: DecisionVersions,
-    binding: BatchGenerationBinding,
+    generations: T1GenerationWriter,
+    generation_id: str,
     authority: BatchAuthority = BatchAuthority.SYNTHETIC_TEST,
 ) -> BatchQualityPass:
-    """Run the quality pass across one VERIFIED T1 generation.
+    """Run the quality pass across one VERIFIED, PUBLISHED T1 generation.
 
-    The generation is identified by its verified digest and record membership,
-    not by a caller's string: ``versions.t1_generation`` must equal the bound
-    generation and every row must be one of its members, or the pass refuses
-    (B6 R1).  There is no caller-supplied admission boolean (B6 R2): rows are
-    admitted only when the binding came from a verified generation, and real
-    observation authority additionally needs a non-synthetic, operator-admitted
-    digest, which this build does not contain.
+    The generation is not named by a caller's claim: ``generations`` is the
+    accepted Bloc 5 writer and the pass MEASURES the generation against its own
+    stored bytes (:meth:`T1GenerationWriter.verify`, then the partition payloads
+    themselves) before any row is assessed (B6 I16-04b).  There is no binding
+    object to forge, no ``verified_by_writer`` boolean and no verification-state
+    string: a caller-built proof is not a proof.
 
-    A row that cannot be replayed under the strict historical law is
-    ``data_blocked`` -- ineligible is not a quiet exclusion.
+    Membership is content-bound (B6 I16-03e): every row must match the exact bytes
+    the generation stores, so reusing a member's record id while altering a
+    native value, an economic field, a quality dimension, a revision or its
+    lineage is refused rather than inheriting the original verification.
+
+    A row is ``replay_eligible`` only when EVERY applicable hard gate passes under
+    the shared exhaustive classifier, its lineage and normalization status are
+    complete, its freshness is usable and its source did not mutate.  A failed
+    gate (``BLOCKED`` / ``QUARANTINED``) and an unevaluated gate (``UNKNOWN`` /
+    ``PARTIAL``) both prevent strict eligibility, and each names itself in the
+    row's reasons (B6 I16-06b).  An ineligible row is ``data_blocked`` -- the pass
+    reports a wall, never a quiet exclusion -- while its descriptive health
+    (``quality_status``, ``missingness``) is preserved beside it.
+
+    Real observation authority additionally needs a non-synthetic,
+    operator-admitted content digest, and :data:`ADMITTED_GENERATION_DIGESTS` is
+    empty: every pass in this build is synthetic and says so.
     """
-    if not binding.verified_by_writer:
-        # A binding that did not come from a verified generation is exactly the
-        # caller-declared admission this repair removes.  Every row is blocked.
-        binding_verified = False
-    else:
-        binding_verified = True
-        if versions.t1_generation != binding.generation_id:
+    report = generations.verify(generation_id)
+    generation_verified = report.state is GenerationIntegrity.VERIFIED
+    content_digest = report.content_digest or ""
+
+    if generation_verified:
+        if versions.t1_generation != generation_id:
             raise ValueError(
-                f"the pass is bound to generation {binding.generation_id!r} "
-                f"(digest {binding.content_digest[:12]}…) but the decision "
-                f"context names {versions.t1_generation!r}; an identifier that "
-                "merely equals itself is not a generation binding"
+                f"the pass is bound to generation {generation_id!r} (digest "
+                f"{content_digest[:12]}…) but the decision context names "
+                f"{versions.t1_generation!r}; an identifier that merely equals "
+                "itself is not a generation binding"
             )
+        # read() re-derives the record's own digest from its bytes and raises
+        # GenerationIntegrityError if the file no longer measures up.
+        record = generations.read(generation_id)
+        member_digests = _member_content_digests(generations, record)
         foreign = [
             row.record.t1_record_id
             for row in rows
-            if row.record.t1_record_id not in binding.record_ids
+            if row.record.t1_record_id not in member_digests
         ]
         if foreign:
             raise ValueError(
                 f"rows {foreign} are not members of generation "
-                f"{binding.generation_id!r}; a batch pass cannot assess rows the "
-                "bound generation does not contain"
+                f"{generation_id!r}; a batch pass cannot assess rows the "
+                "verified generation does not contain"
             )
-        if authority is BatchAuthority.OPERATOR_ADMITTED and (
-            binding.synthetic
-            or binding.content_digest not in ADMITTED_GENERATION_DIGESTS
-        ):
-            raise ValueError(
-                "no operator-admitted generation digest matches this binding; "
-                "a synthetic or unadmitted generation cannot be consumed as a "
-                "real historical quality pass"
-            )
+        for row in rows:
+            observed = hashlib.sha256(row.record.canonical_json()).hexdigest()
+            if observed != member_digests[row.record.t1_record_id]:
+                raise ValueError(
+                    f"row {row.record.t1_record_id!r} carries the record id of a "
+                    f"member of generation {generation_id!r} but its content is "
+                    "not that member's verified content: a record id does not "
+                    "establish economic content integrity"
+                )
+
+    # The only thing that may make a pass speak about real observations is an
+    # operator-admitted digest measured from stored bytes.  No caller flag can
+    # substitute for it, and the set is empty in this build.
+    admitted = generation_verified and content_digest in ADMITTED_GENERATION_DIGESTS
+    if authority is BatchAuthority.OPERATOR_ADMITTED and not admitted:
+        raise ValueError(
+            "no operator-admitted generation digest matches this measured "
+            "generation; a synthetic or unadmitted generation cannot be consumed "
+            "as a real historical quality pass"
+        )
 
     assessments: list[BatchRowAssessment] = []
     for row in rows:
@@ -431,9 +493,31 @@ def run_batch_quality_pass(
             freshness=row.freshness,
             scope=scope,
             versions=versions,
+            quarantine_active=row.quarantined,
         )
         missingness = snapshot.expected_observation_state
         reasons: list[DecisionReason] = list(snapshot.reason_codes)
+
+        gate_outcomes = strict_replay_gate_outcomes(row.record.quality)
+        failed_gates = [
+            axis
+            for axis in _STRICT_REPLAY_GATE_AXES
+            if gate_outcomes[axis] is HardGateState.FAIL
+        ]
+        unevaluated_gates = [
+            axis
+            for axis in _STRICT_REPLAY_GATE_AXES
+            if gate_outcomes[axis] is HardGateState.NOT_EVALUATED
+        ]
+        if row.quarantined:
+            # An explicit observation quarantine is an integrity failure even
+            # while every declared dimension reads VERIFIED.
+            failed_gates.append("source_integrity_quality")
+        for axis in failed_gates:
+            reasons.append(_GATE_FAILURE_REASON[axis])
+        if unevaluated_gates:
+            reasons.append(DecisionReason.HARD_GATE_NOT_EVALUATED)
+
         # The accepted Bloc 5 vocabulary spells a complete lineage
         # LINEAGE_COMPLETE; a partial or absent one cannot carry a strict claim.
         lineage_text = str(getattr(row.record, "lineage_state", "")).upper()
@@ -444,26 +528,20 @@ def run_batch_quality_pass(
         )
         if not lineage_verified:
             reasons.append(DecisionReason.LINEAGE_NOT_VERIFIED)
+
         replay_eligible = (
-            binding_verified
+            generation_verified
+            and not failed_gates
+            and not unevaluated_gates
             and missingness not in _BLOCKING_MISSINGNESS
             and lineage_verified
-            and row.record.normalization_status
-            in (NormalizationStatus.NORMALIZED, NormalizationStatus.PARTIALLY_NORMALIZED)
-            and row.record.quality.replay_quality in _REPLAY_READY
-            and row.freshness.state
-            in (FreshnessState.FRESH, FreshnessState.LATE_WITHIN_TOLERANCE)
+            and row.record.normalization_status in _REPLAY_READY_STATUSES
+            and row.freshness.state in _REPLAY_READY_FRESHNESS
             and row.record.source_revision_state is not RevisionState.SOURCE_MUTATION
         )
-        blocked = (
-            not binding_verified
-            or missingness in _BLOCKING_MISSINGNESS
-            or not lineage_verified
-            or not replay_eligible
-        )
-        if not binding_verified and DecisionReason.T1_GENERATION_UNVERIFIED not in reasons:
+        if not generation_verified:
             reasons.append(DecisionReason.T1_GENERATION_UNVERIFIED)
-        if not replay_eligible and DecisionReason.REPLAY_NOT_ELIGIBLE not in reasons:
+        if not replay_eligible:
             reasons.append(DecisionReason.REPLAY_NOT_ELIGIBLE)
         assessments.append(
             BatchRowAssessment(
@@ -473,7 +551,7 @@ def run_batch_quality_pass(
                 native_instrument=row.record.native_instrument,
                 missingness=missingness,
                 quality_status=snapshot.quality_status,
-                data_blocked=blocked,
+                data_blocked=not replay_eligible,
                 replay_eligible=replay_eligible,
                 reasons=tuple(dict.fromkeys(reasons)),
             )
@@ -483,9 +561,9 @@ def run_batch_quality_pass(
     return BatchQualityPass(
         scope=scope,
         versions=versions,
-        generation_id=binding.generation_id,
-        synthetic_generation=binding.synthetic,
-        real_observation_authority=binding.authorizes_real_observations,
+        generation_id=generation_id,
+        synthetic_generation=not admitted,
+        real_observation_authority=admitted,
         row_count=len(assessments),
         assessments=tuple(assessments),
         blocked_row_count=blocked_count,
@@ -496,6 +574,6 @@ def run_batch_quality_pass(
         reason_codes=(
             DecisionReason.T1_GENERATION_VERIFIED,
         )
-        if binding_verified
+        if generation_verified
         else (DecisionReason.T1_GENERATION_UNVERIFIED,),
     )

@@ -238,6 +238,56 @@ class Builders:
         payload.update(overrides)
         return AdapterReadinessRecord(**payload)  # type: ignore[arg-type]
 
+    # -- published generations (I16 content binding) ---------------------
+    def generation_descriptor(
+        self,
+        *,
+        generation_id: str = "gen-synth-1",
+        input_refs: tuple[str, ...] = ("pm-synth-1",),
+    ):
+        """The defining descriptors of a SYNTHETIC generation."""
+        from crypto_sensor_fabric.normalization.lineage import GenerationDescriptor
+
+        return GenerationDescriptor(
+            generation_id=generation_id,
+            code_commit="b6-i16-closure-r5",
+            identity_registry_version="ir-1",
+            semantic_registry_version="sr-1",
+            methodology_registry_version="mr-1",
+            time_semantics_version="ts-1",
+            source_revision_mode="AS_KNOWN_THEN",
+            input_manifest_refs=input_refs,
+        )
+
+    def publish_generation(
+        self, root, records, *, generation_id: str = "gen-synth-1"
+    ):
+        """Stage and publish a SYNTHETIC generation with the accepted Bloc 5 writer.
+
+        Returns ``(writer, receipt)``.  The writer is the trusted verification
+        boundary the quality pass measures against; no test builds its own proof.
+        """
+        from types import SimpleNamespace
+
+        from crypto_sensor_fabric.normalization.generation import (
+            T1GenerationWriter,
+            stage_generation,
+        )
+
+        staged = stage_generation(
+            descriptor=self.generation_descriptor(generation_id=generation_id),
+            records=tuple(records),
+        )
+        writer = T1GenerationWriter(root)
+        manifests = tuple(
+            SimpleNamespace(partition_manifest_id=ref)
+            for ref in staged.record.descriptor.input_manifest_refs
+        )
+        receipt = writer.publish(
+            staged, published_at=self.ts(5), input_manifests=manifests
+        )
+        return writer, receipt
+
     # -- coverage and permissions ---------------------------------------
     def coverage(self, **overrides: object) -> CoverageSummary:
         payload: dict[str, object] = {

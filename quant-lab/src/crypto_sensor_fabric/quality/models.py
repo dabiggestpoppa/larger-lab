@@ -1699,6 +1699,12 @@ class BatchQualityPass(ScopedDecision):
     The pass states what it covered and how much it could not use.  It never
     claims a real historical quality pass: the generation is synthetic and
     ``synthetic_generation`` says so.
+
+    ``synthetic_generation`` is not a caller's declaration.  The pass cannot
+    learn provenance from stored bytes, so the only generation it may treat as
+    real is one whose MEASURED content digest the operator has admitted; every
+    other generation is reported as synthetic and carries no real authority (B6
+    I16-04b).
     """
 
     generation_id: str = Field(min_length=1)
@@ -1735,5 +1741,10 @@ class BatchQualityPass(ScopedDecision):
             raise ValueError(
                 "data_blocked must be true exactly when at least one row is "
                 "blocked: a partial pass cannot be reported as clean"
+            )
+        if self.real_observation_authority and self.synthetic_generation:
+            raise ValueError(
+                "a synthetic generation cannot carry real-observation authority: "
+                "the two labels describe incompatible audiences for one pass"
             )
         return self

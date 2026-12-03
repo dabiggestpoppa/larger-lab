@@ -17,9 +17,11 @@ from crypto_sensor_fabric.contracts.enums import (
 from crypto_sensor_fabric.normalization.enums import (
     BLOCKED_STATUS_MISSINGNESS_REASON,
     NormalizationStatus,
+    QualityDimensionState,
 )
 from crypto_sensor_fabric.quality.enums import (
     AlignmentState,
+    DecisionReason,
     DisagreementClass,
     EmptySemantics,
     FreeOnlyState,
@@ -40,7 +42,6 @@ from crypto_sensor_fabric.quality.models import (
     canonical_decision_bytes,
 )
 from crypto_sensor_fabric.quality.observation_health import (
-    BatchGenerationBinding,
     BatchRow,
     run_batch_quality_pass,
 )
@@ -85,101 +86,123 @@ def _fresh(build, expectation, *, as_of_minutes: int = 5):
     )
 
 
-def _row(build, *, record_id: str = "t1r-1", **record_overrides: object):
-    record = build.t1_envelope(record_id=record_id, **record_overrides)
-    expectation = _expectation(build, provider_id=record.provider)
-    return BatchRow(record=record, expectation=expectation, freshness=_fresh(build, expectation))
+GENERATION = "gen-synth-1"
 
 
-def _binding(*record_ids: str, synthetic: bool = True, verified: bool = True):
-    """A batch binding, optionally NOT writer-verified, for the repair controls."""
-    return BatchGenerationBinding(
-        generation_id="gen-synth-1",
-        content_digest="a" * 64,
-        record_ids=tuple(record_ids),
-        synthetic=synthetic,
-        verified_by_writer=verified,
-    )
+def _record(build, *, record_id: str = "t1r-1", **record_overrides: object):
+    """One synthetic T1 row, before publication."""
+    return build.t1_envelope(record_id=record_id, **record_overrides)
 
 
-def test_a_clean_admitted_batch_is_not_blocked(build) -> None:
-    result = run_batch_quality_pass(
-        (_row(build), _row(build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES")),
+def _batch_rows(build, records, *, as_of_minutes: int = 5):
+    """Batch rows for EXACTLY the records a generation stores (the same objects)."""
+    rows = []
+    for record in records:
+        expectation = _expectation(build, provider_id=record.provider)
+        rows.append(
+            BatchRow(
+                record=record,
+                expectation=expectation,
+                freshness=_fresh(build, expectation, as_of_minutes=as_of_minutes),
+            )
+        )
+    return tuple(rows)
+
+
+def _publish(build, root, records, *, generation_id: str = GENERATION):
+    """Publish a SYNTHETIC generation with the accepted Bloc 5 writer."""
+    return build.publish_generation(root, records, generation_id=generation_id)
+
+
+def _pass(
+    build,
+    writer,
+    rows,
+    *,
+    generation_id: str = GENERATION,
+    versions=None,
+    authority=None,
+):
+    kwargs = {} if authority is None else {"authority": authority}
+    return run_batch_quality_pass(
+        rows,
         scope=build.scope(),
-        versions=build.versions(),
-        binding=_binding("t1r-1", "t1r-2"),
+        versions=versions or build.versions(),
+        generations=writer,
+        generation_id=generation_id,
+        **kwargs,
     )
+
+
+def test_a_clean_published_batch_is_not_blocked(build, tmp_path) -> None:
+    records = (
+        _record(build, record_id="t1r-1"),
+        _record(
+            build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES"
+        ),
+    )
+    writer, receipt = _publish(build, tmp_path, records)
+    result = _pass(build, writer, _batch_rows(build, records))
+    assert receipt.committed_new is True
     assert result.data_blocked is False
     assert result.blocked_row_count == 0
     assert result.replay_eligible_count == 2
     assert result.synthetic_generation is True
+    assert result.real_observation_authority is False
 
 
-def test_an_unverified_binding_produces_data_blocked(build) -> None:
-    # B6 R2: there is no caller admission flag any more.  A binding that did not
-    # come from a verified generation blocks every row.
-    result = run_batch_quality_pass(
-        (_row(build),),
-        scope=build.scope(),
-        versions=build.versions(),
-        binding=_binding("t1r-1", verified=False),
+def test_an_unpublished_generation_blocks_every_row(build, tmp_path) -> None:
+    # B6 I16-04b: there is no caller admission and no binding object any more.
+    # A generation the writer cannot measure blocks every row instead of passing.
+    record = _record(build)
+    writer, _ = _publish(build, tmp_path, (record,))
+    result = _pass(
+        build, writer, _batch_rows(build, (record,)), generation_id="gen-absent-9"
     )
     assert result.data_blocked is True
     assert result.replay_eligible_count == 0
     assert result.reason_codes[0].value == "T1_GENERATION_UNVERIFIED"
+    assessment = result.assessments[0]
     assert any(
-        reason.value == "T1_GENERATION_UNVERIFIED" for reason in result.assessments[0].reasons
+        reason.value == "T1_GENERATION_UNVERIFIED" for reason in assessment.reasons
+    )
+    assert any(
+        reason.value == "REPLAY_NOT_ELIGIBLE" for reason in assessment.reasons
     )
 
 
-def test_a_blocked_row_is_reported_not_dropped(build) -> None:
+def test_a_blocked_row_is_reported_not_dropped(build, tmp_path) -> None:
     blocked_status, blocked_reason = next(iter(BLOCKED_STATUS_MISSINGNESS_REASON.items()))
-    result = run_batch_quality_pass(
-        (
-            _row(build),
-            _row(
-                build,
-                record_id="t1r-2",
-                status=blocked_status,
-                missingness=blocked_reason,
-            ),
+    records = (
+        _record(build, record_id="t1r-1"),
+        _record(
+            build,
+            record_id="t1r-2",
+            status=blocked_status,
+            missingness=blocked_reason,
         ),
-        scope=build.scope(),
-        versions=build.versions(),
-        binding=_binding("t1r-1", "t1r-2"),
     )
+    writer, _ = _publish(build, tmp_path, records)
+    result = _pass(build, writer, _batch_rows(build, records))
     assert result.row_count == 2
     assert result.blocked_row_count == 1
     assert result.data_blocked is True
     assert {row.t1_record_id for row in result.assessments} == {"t1r-1", "t1r-2"}
 
 
-def test_a_stale_row_is_not_replay_eligible(build) -> None:
-    record = build.t1_envelope(record_id="t1r-stale")
-    expectation = _expectation(build)
-    row = BatchRow(
-        record=record,
-        expectation=expectation,
-        freshness=_fresh(build, expectation, as_of_minutes=60),
-    )
-    result = run_batch_quality_pass(
-        (row,),
-        scope=build.scope(),
-        versions=build.versions(),
-        binding=_binding("t1r-stale"),
-    )
+def test_a_stale_row_is_not_replay_eligible(build, tmp_path) -> None:
+    record = _record(build, record_id="t1r-stale")
+    writer, _ = _publish(build, tmp_path, (record,))
+    result = _pass(build, writer, _batch_rows(build, (record,), as_of_minutes=60))
     assessment = result.assessments[0]
     assert assessment.replay_eligible is False
     assert any(reason.value == "REPLAY_NOT_ELIGIBLE" for reason in assessment.reasons)
 
 
-def test_a_revision_mutation_is_not_replay_eligible(build) -> None:
-    result = run_batch_quality_pass(
-        (_row(build, revision_state=RevisionState.SOURCE_MUTATION),),
-        scope=build.scope(),
-        versions=build.versions(),
-        binding=_binding("t1r-1"),
-    )
+def test_a_revision_mutation_is_not_replay_eligible(build, tmp_path) -> None:
+    record = _record(build, revision_state=RevisionState.SOURCE_MUTATION)
+    writer, _ = _publish(build, tmp_path, (record,))
+    result = _pass(build, writer, _batch_rows(build, (record,)))
     assert result.assessments[0].replay_eligible is False
     # B6: a strict historical replay-ineligible row is DATA_BLOCKED, not a
     # quietly excluded row.
@@ -189,14 +212,17 @@ def test_a_revision_mutation_is_not_replay_eligible(build) -> None:
     )
 
 
-def test_the_batch_pass_is_byte_deterministic(build) -> None:
-    rows = (_row(build), _row(build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES"))
-    first = run_batch_quality_pass(
-        rows, scope=build.scope(), versions=build.versions(), binding=_binding("t1r-1", "t1r-2")
+def test_the_batch_pass_is_byte_deterministic(build, tmp_path) -> None:
+    records = (
+        _record(build, record_id="t1r-1"),
+        _record(
+            build, record_id="t1r-2", provider="GATE_FUTURES", venue="GATE_FUTURES"
+        ),
     )
-    second = run_batch_quality_pass(
-        rows, scope=build.scope(), versions=build.versions(), binding=_binding("t1r-1", "t1r-2")
-    )
+    writer, _ = _publish(build, tmp_path, records)
+    rows = _batch_rows(build, records)
+    first = _pass(build, writer, rows)
+    second = _pass(build, writer, rows)
     assert canonical_decision_bytes(first) == canonical_decision_bytes(second)
 
 
@@ -326,7 +352,9 @@ def test_no_pipeline_decision_carries_the_t1_generation_forward_untouched(build)
 # ---------------------------------------------------------------------------
 
 
-def test_the_whole_quality_plane_runs_with_networking_disabled(build, monkeypatch) -> None:
+def test_the_whole_quality_plane_runs_with_networking_disabled(
+    build, monkeypatch, tmp_path
+) -> None:
     """The pipeline is proven offline by making every socket call an error.
 
     This is the I17 boundary as an executable fact: provider health consumes
@@ -355,11 +383,14 @@ def test_the_whole_quality_plane_runs_with_networking_disabled(build, monkeypatc
     assert len(snapshots) == 1
     assert snapshots[0].provider_id == "KRAKEN_FUTURES"
 
+    record = _record(build, record_id="t1r-1")
+    writer, _ = _publish(build, tmp_path, (record,))
     result = run_batch_quality_pass(
-        (_row(build),),
+        _batch_rows(build, (record,)),
         scope=build.scope(),
         versions=build.versions(),
-        binding=_binding("t1r-1"),
+        generations=writer,
+        generation_id=GENERATION,
     )
     assert result.row_count == 1
 
@@ -644,48 +675,361 @@ def test_every_pipeline_stage_is_byte_deterministic(build) -> None:
 
 
 # ---------------------------------------------------------------------------
-# B6 R1/R2 controls -- generation binding replaces caller admission
+# SENSOR-B6-I16-FINAL-ELIGIBILITY-CLOSURE-R5
+# I16-06b (strict eligibility boundary) and I16-03e / I16-03f / I16-04b
+# ---------------------------------------------------------------------------
+
+#: The five quality dimensions that are hard gates for a strict replay row.
+_GATE_AXES = (
+    "source_integrity_quality",
+    "time_quality",
+    "identity_quality",
+    "semantic_quality",
+    "replay_quality",
+)
+
+#: The reason that must name each failed axis.
+_GATE_REASON = {
+    "source_integrity_quality": DecisionReason.INTEGRITY_FAILED,
+    "time_quality": DecisionReason.TIME_ALIGNMENT_FAILED,
+    "identity_quality": DecisionReason.IDENTITY_UNRESOLVED,
+    "semantic_quality": DecisionReason.SEMANTIC_INCOMPATIBLE,
+    "replay_quality": DecisionReason.REPLAY_NOT_ELIGIBLE,
+}
+
+_PASS_STATES = (QualityDimensionState.VERIFIED, QualityDimensionState.ACCEPTABLE_WITH_FLAGS)
+
+
+def _axis_row(build, axis: str, state: QualityDimensionState, *, record_id: str):
+    return build.t1_envelope(
+        record_id=record_id, quality_overrides={axis: state}
+    )
+
+
+@pytest.mark.parametrize("state", list(QualityDimensionState))
+@pytest.mark.parametrize("axis", _GATE_AXES)
+def test_a_hard_gate_axis_decides_strict_replay_eligibility(
+    build, tmp_path, axis: str, state: QualityDimensionState
+) -> None:
+    """I16-06b: every applicable axis, every declared state, one execution each.
+
+    POSITIVE: VERIFIED and ACCEPTABLE_WITH_FLAGS keep a strict claim.
+    NEGATIVE: QUARANTINED and BLOCKED fail the gate and block the row.
+    NEGATIVE: PARTIAL and UNKNOWN are unevaluated and are never read as PASS.
+    """
+    record_id = f"t1r-{axis.replace('_quality', '')}-{state.value.lower()}"
+    record = _axis_row(build, axis, state, record_id=record_id)
+    writer, _ = _publish(build, tmp_path, (record,))
+    assessment = _pass(build, writer, _batch_rows(build, (record,))).assessments[0]
+
+    expected_eligible = state in _PASS_STATES
+    assert assessment.replay_eligible is expected_eligible, (axis, state)
+    assert assessment.data_blocked is (not expected_eligible), (axis, state)
+    reasons = {reason.value for reason in assessment.reasons}
+
+    if state in (QualityDimensionState.BLOCKED, QualityDimensionState.QUARANTINED):
+        assert _GATE_REASON[axis].value in reasons, (axis, state)
+        assert "REPLAY_NOT_ELIGIBLE" in reasons
+    if state in (QualityDimensionState.PARTIAL, QualityDimensionState.UNKNOWN):
+        assert "HARD_GATE_NOT_EVALUATED" in reasons, (axis, state)
+        assert "REPLAY_NOT_ELIGIBLE" in reasons
+    if expected_eligible:
+        assert "HARD_GATE_NOT_EVALUATED" not in reasons
+        assert "REPLAY_NOT_ELIGIBLE" not in reasons
+
+
+def test_eligibility_agrees_with_the_shared_hard_gate_classifier(build, tmp_path) -> None:
+    """The pass has no second, permissive reading of the declared states.
+
+    Every axis is classified by ``scoring.hard_gate_outcome``; the eligibility
+    boundary consumes that outcome, so a state cannot be a hard-gate PASS and
+    still be refused, or fail the gate and still be replay-eligible.
+    """
+    from crypto_sensor_fabric.quality.scoring import hard_gate_outcome
+
+    records = []
+    for axis in _GATE_AXES:
+        for state in QualityDimensionState:
+            if state in _PASS_STATES:
+                continue  # the positive path is controlled below and above
+            records.append(
+                _axis_row(
+                    build,
+                    axis,
+                    state,
+                    record_id=f"t1r-x-{axis.replace('_quality', '')}-{state.value.lower()}",
+                )
+            )
+    writer, _ = _publish(build, tmp_path, records)
+    result = _pass(build, writer, _batch_rows(build, records))
+    assert result.replay_eligible_count == 0
+    for assessment in result.assessments:
+        assert assessment.data_blocked is True, assessment.t1_record_id
+    for axis in _GATE_AXES:
+        for state in _PASS_STATES:
+            # The classifier agrees with the pass about what may pass.
+            assert hard_gate_outcome(state).value == "PASS"
+
+
+def test_a_replay_ineligible_row_keeps_its_descriptive_health(build, tmp_path) -> None:
+    """Strict use is prohibited; the DESCRIPTIVE record does not disappear."""
+    record = _axis_row(
+        build,
+        "source_integrity_quality",
+        QualityDimensionState.QUARANTINED,
+        record_id="t1r-descriptive",
+    )
+    writer, _ = _publish(build, tmp_path, (record,))
+    result = _pass(build, writer, _batch_rows(build, (record,)))
+    assessment = result.assessments[0]
+    assert assessment.replay_eligible is False
+    assert assessment.data_blocked is True
+    # The observation is still described: identity, window-level state and the
+    # descriptive health status all survive the strict refusal.
+    assert assessment.t1_record_id == "t1r-descriptive"
+    assert assessment.quality_status is HealthStatus.INTEGRITY_FAILURE
+    assert assessment.missingness is not None
+    assert result.row_count == 1
+
+
+def test_an_explicit_observation_quarantine_blocks_strict_replay(build, tmp_path) -> None:
+    record = _record(build, record_id="t1r-quarantined")
+    writer, _ = _publish(build, tmp_path, (record,))
+    expectation = _expectation(build)
+    row = BatchRow(
+        record=record,
+        expectation=expectation,
+        freshness=_fresh(build, expectation),
+        quarantined=True,
+    )
+    result = _pass(build, writer, (row,))
+    assessment = result.assessments[0]
+    assert assessment.replay_eligible is False
+    assert assessment.data_blocked is True
+    assert DecisionReason.QUARANTINED in assessment.reasons
+    assert assessment.quality_status is HealthStatus.INTEGRITY_FAILURE
+
+
+def test_stale_evidence_blocks_strict_replay(build, tmp_path) -> None:
+    record = _record(build, record_id="t1r-stale-evidence")
+    writer, _ = _publish(build, tmp_path, (record,))
+    assessment = _pass(
+        build, writer, _batch_rows(build, (record,), as_of_minutes=60)
+    ).assessments[0]
+    assert assessment.replay_eligible is False
+    assert assessment.data_blocked is True
+    assert any(reason.value == "FRESHNESS_LATE" for reason in assessment.reasons)
+
+
+def test_a_source_mutation_blocks_strict_replay(build, tmp_path) -> None:
+    record = _record(
+        build, record_id="t1r-mutated", revision_state=RevisionState.SOURCE_MUTATION
+    )
+    writer, _ = _publish(build, tmp_path, (record,))
+    assessment = _pass(build, writer, _batch_rows(build, (record,))).assessments[0]
+    assert assessment.replay_eligible is False
+    assert assessment.data_blocked is True
+    assert assessment.quality_status is HealthStatus.REVISION_CONFLICT
+
+
+# ---------------------------------------------------------------------------
+# I16-03e -- content-bound membership (a record id is not economic integrity)
 # ---------------------------------------------------------------------------
 
 
-def test_a_foreign_generation_id_is_refused(build) -> None:
+def _content_mutations(record):
+    """Five same-ID mutations: quantity, economic field, quality, revision, lineage."""
+    quantity = record.native_values[0]
+    return {
+        "altered_quantity": record.model_copy(
+            update={
+                "native_values": (
+                    quantity.model_copy(update={"native_value": quantity.native_value + 1}),
+                )
+            }
+        ),
+        "altered_economic_value": record.model_copy(
+            update={
+                "native_values": (
+                    quantity.model_copy(update={"native_field_name": "native_notional"}),
+                )
+            }
+        ),
+        "altered_quality": record.model_copy(
+            update={
+                "quality": record.quality.model_copy(
+                    update={"semantic_quality": QualityDimensionState.ACCEPTABLE_WITH_FLAGS}
+                )
+            }
+        ),
+        "altered_revision": record.model_copy(
+            update={"source_revision_id": f"{record.t1_record_id}-rev-2"}
+        ),
+        "altered_lineage": record.model_copy(
+            update={
+                "lineage": record.lineage.model_copy(
+                    update={"acquisition_refs": ("acq-altered",)}
+                )
+            }
+        ),
+    }
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "altered_quantity",
+        "altered_economic_value",
+        "altered_quality",
+        "altered_revision",
+        "altered_lineage",
+    ],
+)
+def test_a_member_with_altered_content_cannot_inherit_verification(
+    build, tmp_path, mutation: str
+) -> None:
+    record = _record(build, record_id="t1r-member")
+    writer, _ = _publish(build, tmp_path, (record,))
+    tampered = _content_mutations(record)[mutation]
+    expectation = _expectation(build)
+    row = BatchRow(
+        record=tampered,
+        expectation=expectation,
+        freshness=_fresh(build, expectation),
+    )
+    with pytest.raises(ValueError, match="verified content"):
+        _pass(build, writer, (row,))
+
+
+def test_the_original_verified_member_still_passes(build, tmp_path) -> None:
+    """POSITIVE control beside the five mutation refusals."""
+    record = _record(build, record_id="t1r-member")
+    writer, _ = _publish(build, tmp_path, (record,))
+    result = _pass(build, writer, _batch_rows(build, (record,)))
+    assert result.assessments[0].replay_eligible is True
+    assert result.assessments[0].data_blocked is False
+
+
+def test_a_row_outside_the_published_generation_is_refused(build, tmp_path) -> None:
+    record = _record(build, record_id="t1r-member")
+    writer, _ = _publish(build, tmp_path, (record,))
+    foreign = _record(build, record_id="t1r-foreign")
+    with pytest.raises(ValueError, match="not members of generation"):
+        _pass(build, writer, _batch_rows(build, (foreign,)))
+
+
+def test_a_mixed_generation_batch_is_refused(build, tmp_path) -> None:
+    record = _record(build, record_id="t1r-member")
+    writer, _ = _publish(build, tmp_path, (record,))
+    foreign = _record(build, record_id="t1r-foreign")
+    with pytest.raises(ValueError, match="not members of generation"):
+        _pass(build, writer, _batch_rows(build, (record, foreign)))
+
+
+def test_a_decision_context_naming_another_generation_is_refused(
+    build, tmp_path
+) -> None:
+    record = _record(build, record_id="t1r-member")
+    writer, _ = _publish(build, tmp_path, (record,))
     with pytest.raises(ValueError, match="bound to generation"):
-        run_batch_quality_pass(
-            (_row(build),),
-            scope=build.scope(),
+        _pass(
+            build,
+            writer,
+            _batch_rows(build, (record,)),
             versions=build.versions().model_copy(
                 update={"t1_generation": "gen-foreign-9"}
             ),
-            binding=_binding("t1r-1"),
         )
 
 
-def test_a_row_outside_the_bound_generation_is_refused(build) -> None:
-    with pytest.raises(ValueError, match="not members of generation"):
-        run_batch_quality_pass(
-            (_row(build, record_id="t1r-x"),),
-            scope=build.scope(),
-            versions=build.versions(),
-            binding=_binding("t1r-1"),
-        )
+# ---------------------------------------------------------------------------
+# I16-03f / I16-04b -- no caller-supplied verification state of any kind
+# ---------------------------------------------------------------------------
 
 
-def test_a_synthetic_pass_cannot_authorize_real_observations(build) -> None:
-    from crypto_sensor_fabric.quality.observation_health import BatchAuthority
+def test_the_pass_accepts_no_caller_supplied_verification_state() -> None:
+    """The forged-binding surface is gone, not replaced by another boolean."""
+    import inspect
 
-    result = run_batch_quality_pass(
-        (_row(build),),
-        scope=build.scope(),
-        versions=build.versions(),
-        binding=_binding("t1r-1"),
+    from crypto_sensor_fabric.quality import observation_health as module
+
+    parameters = set(inspect.signature(module.run_batch_quality_pass).parameters)
+    assert "binding" not in parameters
+    assert not {
+        "verified_by_writer",
+        "admitted",
+        "verified",
+        "generation_digest_verified",
+        "verification_state",
+    } & parameters
+    assert not hasattr(module, "BatchGenerationBinding")
+    assert not hasattr(module, "bind_verified_generation")
+
+
+@pytest.mark.parametrize("state", ["UNVERIFIED", "NOT_VERIFIED", "verified"])
+def test_a_bare_verification_string_is_not_a_verified_generation(
+    build, tmp_path, state: str
+) -> None:
+    """I16-03f: 'UNVERIFIED' contains 'VERIFIED' and is still not VERIFIED."""
+    from types import SimpleNamespace
+
+    record = _record(build, record_id="t1r-string-state")
+    writer, _ = _publish(build, tmp_path, (record,))
+
+    class _StringStateReader:
+        store = writer.store
+
+        def verify(self, generation_id: str):
+            return SimpleNamespace(state=state, content_digest="a" * 64)
+
+        def read(self, generation_id: str):  # pragma: no cover - never reached
+            raise AssertionError("an unverified generation must not be read")
+
+    result = _pass(build, _StringStateReader(), _batch_rows(build, (record,)))
+    assert result.replay_eligible_count == 0
+    assert result.assessments[0].data_blocked is True
+    assert result.reason_codes[0].value == "T1_GENERATION_UNVERIFIED"
+
+
+def test_a_generation_whose_record_no_longer_rederives_is_not_verified(
+    build, tmp_path
+) -> None:
+    """The measurement is over stored bytes, so a tampered record is caught."""
+    import json as json_module
+
+    record = _record(build, record_id="t1r-tampered-generation")
+    writer, _ = _publish(build, tmp_path, (record,))
+    path = writer.record_path(GENERATION)
+    payload = json_module.loads(path.read_text(encoding="utf-8"))
+    payload["row_count"] = payload["row_count"] + 1
+    path.write_text(
+        json_module.dumps(payload, sort_keys=True, separators=(",", ":")),
+        encoding="utf-8",
     )
+    result = _pass(build, writer, _batch_rows(build, (record,)))
+    assert result.replay_eligible_count == 0
+    assert result.assessments[0].data_blocked is True
+    assert result.reason_codes[0].value == "T1_GENERATION_UNVERIFIED"
+
+
+def test_a_synthetic_generation_cannot_authorize_real_observations(
+    build, tmp_path
+) -> None:
+    from crypto_sensor_fabric.quality.observation_health import (
+        ADMITTED_GENERATION_DIGESTS,
+        BatchAuthority,
+    )
+
+    assert ADMITTED_GENERATION_DIGESTS == frozenset()
+    record = _record(build, record_id="t1r-authority")
+    writer, _ = _publish(build, tmp_path, (record,))
+    result = _pass(build, writer, _batch_rows(build, (record,)))
     assert result.real_observation_authority is False
     assert result.synthetic_generation is True
     with pytest.raises(ValueError, match="operator-admitted"):
-        run_batch_quality_pass(
-            (_row(build),),
-            scope=build.scope(),
-            versions=build.versions(),
-            binding=_binding("t1r-1", synthetic=False),
+        _pass(
+            build,
+            writer,
+            _batch_rows(build, (record,)),
             authority=BatchAuthority.OPERATOR_ADMITTED,
         )

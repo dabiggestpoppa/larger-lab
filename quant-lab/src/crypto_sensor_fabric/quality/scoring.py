@@ -43,6 +43,7 @@ __all__ = [
     "QualityInputs",
     "QualityScoringPolicy",
     "evaluate_quality",
+    "hard_gate_outcome",
     "state_score",
 ]
 
@@ -174,8 +175,14 @@ _GATE_SEVERITY = {
 }
 
 
-def _gate_outcome(state: QualityDimensionState) -> HardGateState:
-    """PASS / NOT_EVALUATED / FAIL, with FAIL as the open-ended default."""
+def hard_gate_outcome(state: QualityDimensionState) -> HardGateState:
+    """PASS / NOT_EVALUATED / FAIL, with FAIL as the open-ended default.
+
+    This is the ONE exhaustive reading of a declared dimension state.  The
+    quality status uses it (``evaluate_quality``) and the strict-replay
+    eligibility boundary uses it too (``observation_health``), so a state can
+    never pass one boundary while failing the other (B6 I16-06b).
+    """
     if state in _GATE_PASS_STATES:
         return HardGateState.PASS
     if state in _GATE_NOT_EVALUATED_STATES:
@@ -222,7 +229,7 @@ def _pit_gate(inputs: QualityInputs) -> HardGateResult:
     replay = inputs.t1_quality.replay_quality
     time = inputs.t1_quality.time_quality
     axes = f"replay {replay.value}; time {time.value}"
-    outcome = _worst(_gate_outcome(replay), _gate_outcome(time))
+    outcome = _worst(hard_gate_outcome(replay), hard_gate_outcome(time))
     if outcome is HardGateState.FAIL:
         return _gate(
             HardGate.PIT_VALIDITY,
@@ -240,7 +247,7 @@ def _pit_gate(inputs: QualityInputs) -> HardGateResult:
 
 def _identity_gate(inputs: QualityInputs) -> HardGateResult:
     state = inputs.t1_quality.identity_quality
-    outcome = _gate_outcome(state)
+    outcome = hard_gate_outcome(state)
     if outcome is HardGateState.FAIL:
         return _gate(
             HardGate.IDENTITY_CONFIDENCE,
@@ -266,7 +273,7 @@ def _semantic_gate(inputs: QualityInputs) -> HardGateResult:
             "semantics not comparable for this use",
         )
     state = inputs.t1_quality.semantic_quality
-    outcome = _gate_outcome(state)
+    outcome = hard_gate_outcome(state)
     if outcome is HardGateState.FAIL:
         return _gate(
             HardGate.SEMANTIC_CONFIDENCE,

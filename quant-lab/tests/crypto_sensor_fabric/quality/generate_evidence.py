@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import sys
 from decimal import Decimal
+import tempfile
 from pathlib import Path
 
 QUANT_LAB = Path(__file__).resolve().parents[3]
@@ -72,7 +73,6 @@ from crypto_sensor_fabric.quality.models import (  # noqa: E402
     SourceCandidate,
 )
 from crypto_sensor_fabric.quality.observation_health import (  # noqa: E402
-    BatchGenerationBinding,
     BatchRow,
     run_batch_quality_pass,
 )
@@ -307,26 +307,24 @@ def main() -> None:
         as_of=build.ts(5),
         policy=FreshnessPolicy(policy_version="fp-1"),
     )
-    batch = run_batch_quality_pass(
-        (
-            BatchRow(
-                record=build.t1_envelope(record_id="t1r-1"),
-                expectation=expectation,
-                freshness=freshness,
+    batch_record = build.t1_envelope(record_id="t1r-1")
+    with tempfile.TemporaryDirectory() as generations_root:
+        # The pass measures a PUBLISHED generation; this fixture is explicitly
+        # synthetic and ``real_observation_authority`` stays False.
+        writer, _ = build.publish_generation(generations_root, (batch_record,))
+        batch = run_batch_quality_pass(
+            (
+                BatchRow(
+                    record=batch_record,
+                    expectation=expectation,
+                    freshness=freshness,
+                ),
             ),
-        ),
-        scope=scope,
-        versions=versions,
-        # Explicitly synthetic fixture binding: this generator never claims a
-        # real generation.  ``real_observation_authority`` stays False.
-        binding=BatchGenerationBinding(
+            scope=scope,
+            versions=versions,
+            generations=writer,
             generation_id="gen-synth-1",
-            content_digest="a" * 64,
-            record_ids=("t1r-1",),
-            synthetic=True,
-            verified_by_writer=True,
-        ),
-    )
+        )
 
     tables = {
         "provider_health_summary.csv": [provider_health_row(row) for row in provider],
