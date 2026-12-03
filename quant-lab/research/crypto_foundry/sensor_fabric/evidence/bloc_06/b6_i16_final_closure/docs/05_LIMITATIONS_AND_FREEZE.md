@@ -15,9 +15,10 @@
 * **No Bloc 5 change.** The accepted generation writer, query boundary and
   consumer are untouched; the I16 pass reads them.
 * **No production merge, no Bloc 7 work, no Bloc 5 reopening.**
-* **No canonical green yet.** The anchored run for this candidate is recorded
-  additively (`04_CONTROLS_AND_CANONICAL_EVIDENCE.md` §7) once it exists. Absent
-  that record, the candidate is tested but not canonically anchored.
+* **No acceptance.** The anchored run for the tested candidate is recorded in
+  `04_CONTROLS_AND_CANONICAL_EVIDENCE.md` §7 (`COMPLETE` / `ANCHORED_COMPLETE` /
+  `GREEN`). That is canonical green for the candidate only; independent acceptance
+  and operator ratification remain outstanding.
 
 ## Remaining residuals
 

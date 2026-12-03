@@ -46,8 +46,10 @@ methodology or Bloc 5 mechanism was touched, and no file under
 
 * no real observation, replay, custody or methodology admission;
 * no provider approval, no manifest activation, no production merge, no Bloc 7;
-* no canonical green yet: the anchored run for this candidate is recorded
-  additively in `04_CONTROLS_AND_CANONICAL_EVIDENCE.md` §7 once it exists;
+* no acceptance: canonical green was reached for the candidate only — the anchored
+  run is recorded additively in `04_CONTROLS_AND_CANONICAL_EVIDENCE.md` §7
+  (`COMPLETE` / `ANCHORED_COMPLETE` / `GREEN`), which is not independent
+  acceptance and not operator ratification;
 * no independent acceptance: this package is the repairing agent's evidence and
   Agent 2's targeted closure is what turns it into a candidate for acceptance.
 
