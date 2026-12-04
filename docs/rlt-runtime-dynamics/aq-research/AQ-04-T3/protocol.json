@@ -1,0 +1,240 @@
+{
+  "schema": "aq04.independent-experiment.v1",
+  "date": "2026-12-04",
+  "status": "FROZEN_RESEARCH_PROTOCOL_NOT_EXECUTED",
+  "parent": "66829f8a121803564823011d4d756e81af27c250",
+  "source": {
+    "repo": "lmtlssss/math",
+    "revision": "3db912005226c5fc3fee5efcec31c0189f05b2ed",
+    "directory": "mathematics/analysis/affine-cycles",
+    "paper_blob": "a73031cc8f30e045faa4fe283e23803cab4d3d83",
+    "paper_sha256": "b3f1366ac1db5760be0c0544156e17983b1682fe2e3df21a225dc7f1b5d10c77",
+    "verifier_blob": "959259f4ea8e7ef57c0f8abe3a52dd91be9d011e",
+    "verifier_sha256": "eef7e36d90beba4e90bcdce692d127ad7f5078b94d4f4ceef34257a892d32da4",
+    "evidence_sha256": "42b139eb0ddd8a0289ac06b805d9fcbeb5f0e224c285580a4b5df7599c3632f3",
+    "figure_sha256": "fb633ebd7f89e559f8dffd2fda322c45389aa9ca1b87f91028cedb9f85b4787f",
+    "manifest_mismatches": [
+      "paper.tex",
+      "README.md",
+      "CITATION.cff",
+      "evidence/PRIOR_ART.md"
+    ],
+    "archive_dois": [
+      "10.5281/zenodo.23931722",
+      "10.5281/zenodo.24618347"
+    ],
+    "archive_correspondence": "UNRESOLVED"
+  },
+  "inherits": {
+    "AQ01": "7fde6b999b25065e007787ecd02582f0b58dcb14",
+    "AQ02": "1c8c420c0384471687bb3264172abbab3f055b5b",
+    "AQ03": "9acaa441a0f1dffb071563bbed48d96ffc9dd148",
+    "affine_cases": {
+      "total": 472,
+      "complete": 430,
+      "inconclusive": 42,
+      "rule": "Historical status immutable; no relaxation or retroactive pass. If raw archive available verify hashes and retain IDs; no rerun required."
+    },
+    "F03_01": "UNKNOWN mathematical verdict incorrectly accepted as certified in archived mock; preserve negative, new separate strict mock only",
+    "resource": "Original crypto exit1 and separate stdlib recovery, not full qualification"
+  },
+  "execution": {
+    "environment": "Disposable offline stdlib Python 3.11+ (record actual version/platform); no installs, no active repo code, no credentials or live actions. Exact Fraction or explicit reduced integer pairs. Separate independent source replay and new implementation lanes.",
+    "limits": {
+      "address_space_bytes": 268435456,
+      "case_seconds": 5,
+      "family_seconds": 120,
+      "whole_run_seconds": 900,
+      "raw_log_bytes": 33554432,
+      "statement_bytes": 65536,
+      "artifact_bytes": 262144,
+      "depth": 32,
+      "container_entries": 4096,
+      "integer_bits": 256,
+      "polynomial_degree": 4
+    },
+    "arithmetic": "Strict input integers excluding bool; rational pair denominator positive, gcd=1; zero 0/1; no floats, implicit coercions or duplicate decoded keys. Check absolute bit_length of each input, reduced numerator/denominator, and raw products/cross-products/sums before reduction in every candidate and oracle primitive (including elimination, interpolation, powers); multiplication of bounded operands may allocate <=512-bit scratch, sum <=513, then reject raw >256 before reduction. No claim zero scratch beyond 256 or full sandbox security. Report first stage and operand/result bit length, no alternate grouping after failure to rescue original result. Exact rank operations and direct reference may have different resource admissibility; report separately.",
+    "isolation": "Apply hard RLIMIT_AS before interpreter launch when supported, independent watchdog process/family and total, per-case signal deadline in serial runner where supported; distinguish case cooperative/interruptible from process hard limits. If unavailable BLOCKED or explicitly incomplete, not qualified. Stream raw records and hashes; no unbounded final read. Stop at cap, preserve prefix and not-run IDs.",
+    "outcomes": [
+      "PASS_SCOPED",
+      "FAIL_COUNTEREXAMPLE",
+      "INCONCLUSIVE_RESOURCE",
+      "INCONCLUSIVE_ENVIRONMENT",
+      "BLOCKED",
+      "NOT_RUN",
+      "FAIL_SCHEMA"
+    ],
+    "rules": "Every required complete comparison must agree exactly. Missing/unsupported/timeout/cap/ambiguous schema never positive proof or infeasibility. Record candidate and oracle statuses separately. No adaptive pruning or threshold changes. Amendments append before execution, original results immutable."
+  },
+  "generation": {
+    "seed": 20261204,
+    "algorithm": "Python random.Random; separate seed 20261204+family_number (E03 seed20261207,E05 seed20261209,E06 seed20261210,E07 uses E03); lexicographic nested loops in listed order. For each rational draw call randrange(-2,3), then randrange(1,4), reduce. Matrix entries row-major. Preserve actual inputs/IDs and seeds.",
+    "affine_step": "Draw A d*d, b d, L m*d, a m in this order. Cost evaluated at pre-state.",
+    "points": "All lexicographically ordered Cartesian {-1,0,1}^d unless otherwise specified."
+  },
+  "families": [
+    {
+      "id": "E01",
+      "name": "Source custody and named replay",
+      "required": "Fetch pinned evidence and figure bytes, independently compare exact SHA256. Five named words (including quadratic), all {-1,0,1}^d and every cut including zero =270 cut comparisons. Principal full 343 grid at {-3,...,3}^3 =1372 cut comparisons; match archived costs, final states, defect polynomials, ranks/fibers. Recompute all69 derivative coefficient ranks and row multisets from archived polynomials, no claim random trajectories from absent words.",
+      "optional": "If exact verifier bytes can be placed in disposable directory, run unmodified without -O under separate caps, compare generated verification.json and figure.json exact bytes and semantic contents, preserve outputs and status. Original source has no per-primitive cap; separate historical compatibility lane, not strict arithmetic qualification. Otherwise BLOCKED; no substitute called upstream pass."
+    },
+    {
+      "id": "E02",
+      "name": "Exhaustive scalar affine census",
+      "count": 6642,
+      "domain": "81 local tuples (A,b,L,a) in {-1,0,1}^4, all ordered words lengths1,2 with repetition; 81+6561. Three initial points -1,0,1, all cuts =39609. Independent direct chronological execution and direct rotated paths vs candidate composition and boundary. Recover full/cut affine coefficients from evaluations at 0,1 and check -1; rank from exact nonzero coefficient, verify consistency and row-space reconstruction. Both word orders for length2 already in census. Every split, zero-cut, constant/no-defect, singular cases retained."
+    },
+    {
+      "id": "E03",
+      "name": "Factorial vector composition and joint recovery",
+      "count": 144,
+      "domain": "d in [1,2,3],m in [1,2,3],n in [1,2,4,8],rep in range(4), in that order; draw n affine steps, then one observation row V of d rationals and offset. Compare specialized formula, augmented (d+m+1) matrix product and direct trajectories. All {-1,0,1}^d (1872 original points;7020 cuts); direct affine coefficient reconstruction at 0 and basis e_j independent of candidate, all splits. Joint H=(all defects,all totals,Vx+offset); rank via independent determinant minors (largest dimension3), row basis decoder reconstructs exact coefficients and check grid; for insufficient candidate summary produce ker S vector separating H. Record rank hist normalized by d; no forced compression."
+    },
+    {
+      "id": "E04",
+      "name": "Affine feasibility and counterexamples",
+      "count": 729,
+      "domain": "All 2x2 K with entries {-1,0,1}, all h in {-1,0,1}^2. Independent rank minors of K and augmented, candidate elimination; if feasible provide rational solution and null basis verified directly; if inconsistent provide left-null y with y^T K=0, y^T h!=0. These are algebraic systems, not necessarily realized as cycle matrices. Additionally source no-fixed-point, singular, inconsistent, n=1, zero rank nonzero offset, fixed point but invisible displacement and rank-equality conditions; prove exact checks. For rank collision compare K=[[1,0],[1,0]], h=(0,0) vs (0,1). Negative contract cases reset vs transported (id prefix cost x then translation by1, cut reset defect0 vs transported1), pre/post cost (single x->x+1 cost x, at0 pre0 post1), order (translation then dilation at0 final2 vs1), scalar projection (vectors(3,0),(0,3) same sum)."
+    },
+    {
+      "id": "E05",
+      "name": "Interval replacements and ordered tree",
+      "count": 28,
+      "domain": "n in [1,2,3,7,16,31,64], rep0..3, d=2,m=2. Generate n baseline and n alternate steps; fixed x=(1,-1). Balanced recursive split floor(n/2), nonempty children. Independent replacement sets from original baseline: every singleton, {first,last}, all, even indices 0-based (deduplicate sets per word). Each set recompute direct trajectory, full fold, tree update on exact ancestor union, sequential hybrid telescoping and simultaneous perturbation recurrence. Compare root state/cost and each observed prefix state/cost to direct. Bound internal products <=min(n-1,k ceil(log2 n)); tree nodes2n-1. Include interaction control baseline two identity maps then cost x; replacement first translation+1, second dilation2, x0=0, individual deltas1,0 vs joint2. Record coefficient bit lengths, wall time and bytes separately; no speed claim without full comparator. Tree data structure overhead not inferred from count."
+    },
+    {
+      "id": "E06",
+      "name": "Polynomial extension and derivative rank",
+      "count": 72,
+      "domain": "degree p in [2,3,4],d in [2,3],m in [1,2],n in [2,3],rep0..2. For each step draw A,b as above; then m cost polynomials all monomials total degree<=p (lexicographic exponent tuples in [0,p]^d, filter sum<=p), one rational coefficient per monomial including zeros. Candidate sparse polynomial substitution, exact boundary and derivative coefficients. Independent direct numeric trajectory on tensor grid {0,...,p}^d, reconstruct polynomial by tensor Newton forward-difference interpolation; compare all defect and total coefficients and derivative ranks via minors. Check nullspace directions by shifting each grid point by each basis direction, compare direct observation (polynomial identity via grid). Full rank and rank-zero, source xy examples, degree3 example F=(x+1,y), prefix x*y^2 -> D=y^2, rank1; degree4 F=(2x,y), prefix x^2*y^2 -> D=3x^2*y^2 rank2. Do not claim original source verifier supports degree>2."
+    },
+    {
+      "id": "E07",
+      "name": "Repeated-cycle future observations",
+      "count": 144,
+      "domain": "Reuse all E03 words, same K (stack of cut rows) and full-cost L; use joint observation J=[K;L;V]. Stack J M^t for t=0..d-1, compare independent ranks for t=0..d+1 and construct row basis S. Check find B such that SM=B S, and reduced affine offset S b; verify exact all coefficients and direct iteration through d+2 cycles on grid when within caps. All-time claim only from Cayley-Hamilton proof; sampled iteration not proof. Explicit counterexample M=[[0,1],[1,0]], observation J=[1,0], instantaneous rank1, future rank2. Preserve known offsets and no authority observations silently dropped."
+    },
+    {
+      "id": "E08",
+      "name": "Typed and bounded arithmetic controls",
+      "domain": "Exactly 16 fixtures in e08_controls; expressions 2^k denote exact integer construction (not eval); schema controls use explicit invalid raw or decoded fixture. For VERSION use supported schema version1 vs supplied99. For duplicate key parse raw before dict materialization. Addition primitive is raw numerator cross-products plus sum and denominator product, checked before reduction. No cross-cancellation or alternate grouping in bounded primitive. For raw-over-reduced-small control verify analytically that unbounded result is 1/2^199 but do not promote bounded result.",
+      "expected": "Malformed -> FAIL_SCHEMA non-promoting; arithmetic overcap -> INCONCLUSIVE_RESOURCE, successful boundary controls exact. Additional real forced child timeout and log streaming under prelaunch cap. Preserve AQ03 42 IDs if available, no reclassification."
+    },
+    {
+      "id": "E09",
+      "name": "Governed execution and acceptance separation",
+      "domain": "Offline toy (not QCAE actual): initial used0 limit5, charge6 before approved increase3 -> used5, exhausted+denied, stop; increase3 then charge6 -> used6 limit8, admitted. Unapproved increase denied, no operation; retry with same attempt id must not duplicate spend in toy; distinct attempt charges accumulate; equal final total with differing guard history not interchangeable. Partial transported prefix guard example x=0, prefix defined only x<=0, prefix id cost x, suffix x->x+1, original valid rotated prefix invalid. Compare full explicit trace and identity, do not infer live QCAE behavior. F03-01 supplemental cross product math [CERTIFIED,BROKEN,UNKNOWN,INVALID], authority [ALLOW,DENY,PENDING], receipt_required [false,true], receipt [MISSING,VALID,INVALID] =72 plus four single required integrity/domain/trust/applicability UNKNOWN and four FAIL. Strict mock: INVALID or required check FAIL => REJECT; UNKNOWN or required check UNKNOWN => UNRESOLVED unless FAIL; supplied invalid receipt rejects even optional; required missing unresolved; certified valid => ACCEPT_POSITIVE, broken valid => ACCEPT_NEGATIVE; operational eligibility only ACCEPT_POSITIVE AND authority ALLOW and separate all actual gates (toy gate not real authorization). No patch archived mock. Precedence FAIL over UNKNOWN. Use direct enumerated truth table independent of candidate code."
+    }
+  ],
+  "e08_controls": [
+    [
+      "BOOL",
+      true,
+      "FAIL_SCHEMA"
+    ],
+    [
+      "FLOAT",
+      1.5,
+      "FAIL_SCHEMA"
+    ],
+    [
+      "ZERO_DEN",
+      [
+        1,
+        0
+      ],
+      "FAIL_SCHEMA"
+    ],
+    [
+      "NEG_DEN",
+      [
+        1,
+        -2
+      ],
+      "FAIL_SCHEMA"
+    ],
+    [
+      "UNREDUCED",
+      [
+        2,
+        4
+      ],
+      "FAIL_SCHEMA"
+    ],
+    [
+      "DUP_KEY",
+      "{\"a\":1,\"a\":2}",
+      "FAIL_SCHEMA"
+    ],
+    [
+      "VERSION",
+      99,
+      "FAIL_SCHEMA"
+    ],
+    [
+      "RAGGED",
+      [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "FAIL_SCHEMA"
+    ],
+    [
+      "MAX_INPUT",
+      "2^255",
+      "PASS_SCOPED"
+    ],
+    [
+      "OVER_INPUT",
+      "2^256",
+      "INCONCLUSIVE_RESOURCE"
+    ],
+    [
+      "OVER_DEN",
+      "1/2^256",
+      "INCONCLUSIVE_RESOURCE"
+    ],
+    [
+      "OVER_PRODUCT",
+      "2^255 * 2",
+      "INCONCLUSIVE_RESOURCE"
+    ],
+    [
+      "OVER_SUM",
+      "2^255 + 2^255",
+      "INCONCLUSIVE_RESOURCE"
+    ],
+    [
+      "CANCEL_WITHIN",
+      "(2^200/3)*(3/2^200)=1",
+      "PASS_SCOPED"
+    ],
+    [
+      "HALF_WITHIN",
+      "(2^200/3)*(3/2^201)=1/2",
+      "PASS_SCOPED"
+    ],
+    [
+      "RAW_OVER_REDUCED_SMALL",
+      "(1/2^200)+(1/2^200) = 1/2^199; raw denominator 2^400",
+      "INCONCLUSIVE_RESOURCE"
+    ]
+  ],
+  "acceptance": "All complete comparisons exact; every expected negative non-promoting; no count or performance inflation; retain concrete counterexample or null certificate; no unknown as certified. Resource/infrastructure exclusion separate from mathematical FAIL; zero false promotion. New research only, no active tests/build changes.",
+  "outputs": [
+    "Exact frozen protocol hash",
+    "source inventory and byte digests",
+    "runner scripts and independent oracle",
+    "raw JSONL with stable case IDs, input/seed, candidate/oracle results, ranks/witness/counterexample, bounds/status and elapsed",
+    "summary counts planned/visited/complete/failed/inconclusive/not-run per family",
+    "actual commands/environment/limits/exit logs",
+    "SHA256 manifest and ZIP packet; repository docs-only summary, raw archive separate",
+    "explicit blocked upstream lane and unchanged historical failures"
+  ]
+}
