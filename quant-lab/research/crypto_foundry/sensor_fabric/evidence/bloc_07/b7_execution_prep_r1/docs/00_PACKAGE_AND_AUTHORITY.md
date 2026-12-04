@@ -22,6 +22,10 @@ names:
 | F — operational safeguards and pilot | `I22`–`I25` | `06_LANE_F_SAFEGUARDS_AND_PILOT.md` |
 | all | dependency, budget and gate matrix | `07_CHECKPOINT_MATRIX_AND_BUDGETS.md` |
 | all | handoff protocol from Bloc 7 onward | `08_HANDOFF_PROTOCOL.md` |
+| all | six authorization tiers, reconciled 11/8/4/2 accounting, executable order | `09_AUTHORIZATION_TIERS_AND_ACCOUNTING.md` |
+| all | historical feasibility, asset priorities, capability-probe requirements | `10_FEASIBILITY_AND_ASSET_PRIORITIES.md` |
+| all | counting-unit contract for every coverage, completeness and quorum figure | `11_COUNTING_UNIT_CONTRACT.md` |
+| all | measured prerequisites, dependency graph, lanes, verification schedule, operator grants | `12_VERIFICATION_SCHEDULE_AND_OPERATOR_AUTHORIZATION.md` |
 
 Every checkpoint section carries the nine fields the mission requires: exact
 authorized paths, dependencies, synthetic implementation eligibility, real
@@ -39,13 +43,16 @@ This package says, for every checkpoint, which axis it is on. All 25 are
 synthetic-eligible except the pilot *run* inside `I24`, which is explicitly
 `SYNTHETIC_PILOT_DRY_RUN` when built from fixtures.
 
-`I19`–`I21`, `I24` and `I25` consume the quality plane's **judgement**, not only its
+`I18`–`I21`, `I24` and `I25` consume the quality plane's **judgement**, not only its
 mechanisms. Their real variants therefore additionally require **full** Bloc 6
 acceptance of the batch surfaces — in particular `quality_status`, whose carrier
-condition (`I16-06b/health`) is what this mission closes, subject to independent
-verification and operator ratification. Their synthetic variants do not: a synthetic
-pass carries `real_observation_authority=False` and cannot be mistaken for a
-historical claim.
+condition (`I16-06b/health`) is now closed: nine of nine independent adaptive
+controls (`R6-H01`…`R6-H09`) pass against a clean worktree at the published tip
+`fd4f3ed8`, with 0 of 30 matrix cells reproducing the pre-correction baseline
+(`b6_health_closure_r1/docs/02_CANONICAL_RECOLLECTION.md` §7). Closure makes the
+quality-dependent checkpoints *buildable*; it does not make them *trustworthy over
+real rows*, which stays behind tiers B–F. Their synthetic variants carry
+`real_observation_authority=False` and cannot be mistaken for a historical claim.
 
 ## 3. What is explicitly not authorized
 
@@ -56,8 +63,12 @@ merge. No Bloc 7 production implementation, no historical acquisition, no Bloc 8
 
 The dependency matrix in the independent R5 record
 (`b6_final_independent_closure_r5/docs/05_BLOC_07_TRANSITION_DEPENDENCY_MATRIX.md`)
-was used as an input. It is not a substitute for the frozen contract: every
-requirement below cites the book section or freeze clause it answers to.
+was used as an input, as was the independent R6 package
+`1172e8287bdd3f943f644b8a52acf23cf976f4d4`: its six authorization tiers, its
+feasibility inventory, its fourteen pilot oracles and its counting-unit contract are
+adopted here and cited by name rather than recreated. Nothing from it is a substitute
+for the frozen contract: every requirement below cites the book section or freeze
+clause it answers to.
 
 ## 4. How the package was built, and what it could not ground
 
@@ -93,10 +104,19 @@ Five honest gaps, stated rather than papered over:
 
 ## 5. Reading order for an authorizing operator
 
-1. `07_CHECKPOINT_MATRIX_AND_BUDGETS.md` — the ladder, its gates and its budgets.
-2. `08_HANDOFF_PROTOCOL.md` — how each checkpoint must be handed over.
-3. The lane document for whichever checkpoint is being authorized.
-4. The frozen book section each field cites, before accepting any claim.
+1. `09_AUTHORIZATION_TIERS_AND_ACCOUNTING.md` — the six tiers, the reconciled
+   11/8/4/2 accounting and the executable order.
+2. `12_VERIFICATION_SCHEDULE_AND_OPERATOR_AUTHORIZATION.md` — measured
+   prerequisites, dependency graph, parallel lanes, verification schedule and the
+   exact grants required.
+3. `10_FEASIBILITY_AND_ASSET_PRIORITIES.md` — what the evidence set contains, the
+   asset priorities, and the capability probes ETH, SOL and XRP still need.
+4. `11_COUNTING_UNIT_CONTRACT.md` — the four units every coverage, completeness and
+   quorum figure must use.
+5. `07_CHECKPOINT_MATRIX_AND_BUDGETS.md` — the ladder, its gates and its budgets.
+6. `08_HANDOFF_PROTOCOL.md` — how each checkpoint must be handed over.
+7. The lane document for whichever checkpoint is being authorized.
+8. The frozen book section each field cites, before accepting any claim.
 
 ## 6. Governance consequence of this branch (read before running the suite)
 

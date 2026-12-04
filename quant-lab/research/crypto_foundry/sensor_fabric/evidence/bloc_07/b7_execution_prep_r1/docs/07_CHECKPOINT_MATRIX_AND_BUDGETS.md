@@ -9,6 +9,12 @@ provider). `Real blocked on` = what a real execution would additionally require;
 `ESTIMATE` of added collected nodes — the frozen books publish no numbers, so no
 figure here is an acceptance value.
 
+Authorization classes are reconciled in `09_AUTHORIZATION_TIERS_AND_ACCOUNTING.md`
+§2: **11** directly offline (`I01`–`I06`, `I15`–`I17`, `I22`, `I23`), **8** offline
+provider-policy (`I07`–`I14`), **4** quality-dependent (`I18`–`I21`), **2** pilot or
+final acceptance (`I24`, `I25`). A checkpoint can be synthesizable (tier A) and still
+be quality-dependent for trust; the two columns answer different questions.
+
 ## 1. The ladder
 
 | # | Checkpoint | Depends on | Synth | Real blocked on | Budget (est.) | Start gate | Acceptance gate |
@@ -30,7 +36,7 @@ figure here is an acceptance value.
 | I15 | typed gaps, gap-ticket registry | I01–I04 | yes | real boundary + `PROVIDER_EMPTY_CONFIRMED` evidence | 18–24 | I01–I03 merged; Bloc 6 bounded acceptance | F3/F12; no typed state coerced to 0/false |
 | I16 | non-destructive revisions, archive/API reconciliation | I01, I15, I17 | yes | second byte set, replay admission (`R3`/`R4`), custody | 20–26 | I15 accepted; Bloc 4/5 immutability accepted | old blob retained; no destructive merge; review gate |
 | I17 | typed coverage matrix, exact accounting | I15, I16, I02, I03 | yes | real ragged history + real PIT | 22–30 | I15/I16 accepted | F3/F18; no ratio without cadence; methodology version |
-| I18 | independence-aware redundancy | I17 + Bloc 6 dependency graph | yes | real provider evidence, resolved graph | 16–22 | I17 accepted | F14; aggregation/community classes separated; no zero-fill |
+| I18 | independence-aware redundancy | I17 + Bloc 6 dependency graph | yes (build); **Q** to trust | real provider evidence, resolved graph, trustworthy quality plane (`I16-06b/health` closed 9/9) | 16–22 | I17 accepted | F14; aggregation/community classes separated; no zero-fill |
 | I19 | incremental T0→T1→quality | I03, I06, I15, I17 | yes | **full** Bloc 6 acceptance + provider + PIT + methodology + replay + custody | 24–32 | chain inputs accepted; batch health independently accepted before the real variant | F9, F17; Gates F, G; no silent drop |
 | I20 | event-window coverage, scope readiness | I17, I18, I19 | yes | **full** Bloc 6 acceptance (incl. `quality_status`) + real coverage/independence + methodology + replay + custody | 26–34 | I17–I19 accepted | F18/F19; Gate I; no imputation, no global boolean |
 | I21 | sensor-phase checkpoints | I15–I20 | yes | real evaluated rows per family, real redundancy, methodology, replay, custody | 20–26 | I15–I20 accepted | F20; Gates G, H; sentinel coverage; no synthetic checkpoint published |
@@ -58,10 +64,14 @@ figure here is an acceptance value.
   internals beyond the policy contract; each may be authorized, implemented and
   accepted separately, which is the cheapest way to keep unverified capability
   claims from spreading.
-* **Lane E is the real-data wall.** I19–I21 may be implemented synthetically now and
+* **Lane E is the real-data wall.** I18–I21 may be implemented synthetically now and
   must not emit a real readiness claim until full Bloc 6 acceptance, provider
   authorization, real PIT evidence, approved methodology, replay admission and
   custody authorization all exist.
+* **Coverage and quorum figures must use the counting-unit contract**
+  (`11_COUNTING_UNIT_CONTRACT.md`). `row_count`, `replay_eligible_count` and
+  `len(assessments)` are properties of the call, not of the market: one observation
+  presented four times yields four rows and one distinct observation.
 * **I24 is the only checkpoint whose real execution is a program, not a test.** Its
   budget cannot be estimated from the books; the operator sets it from the I05
   forecast and `bloc_07/03` §7 samples.
