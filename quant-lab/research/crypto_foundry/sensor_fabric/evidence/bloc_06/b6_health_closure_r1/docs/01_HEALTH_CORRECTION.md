@@ -145,7 +145,7 @@ their controls unchanged.
 
 | Check | Result |
 | --- | --- |
-| `tests/crypto_sensor_fabric/quality/` | **460 passed, 0 failed** (was 392; +68 health nodes) |
+| `tests/crypto_sensor_fabric/quality/` | **465 passed, 0 failed** (392 at the accepted candidate; +68 health nodes and +5 scope-admission cases for the five new documents) |
 | the eight governance surfaces | **389 passed, 0 failed**, exit 0 |
 | independent R5B probe, run unchanged against this tree | `R5B-01`…`R5B-07` all **AGREE**; `R5B-03` flips `DISAGREE` → **AGREE** |
 | `R5B-03` observed after the fix | `cells_identical_to_baseline: []`, `cells_reported_HEALTHY_above_baseline: []` |
