@@ -28,3 +28,13 @@ documentation disagreement is not one. In particular:
 * L4 does not change any freshness band; it records that two bands were never
   interpreted.
 * L5 is the honest state of a build with no real-data authority.
+
+## Retained evidence, outside the worktree
+
+Artifacts a candidate produces must not be able to influence the worktree they were
+collected from, so everything is retained elsewhere and inventoried.
+
+| Artifact | Retained at | Integrity |
+| --- | --- | --- |
+| anchored run bundle: collection, evidence, guard baseline, JUnit, partition, stream + `SHA256SUMS.txt` | `C:\tmp\b7-health-closure-retained\b7-health-closure-r1\` | `sha256sum -c` OK on all six |
+| independent R6 controls result (`R6-H01`…`R6-H09`) | `…\b7-health-closure-r1\r6-controls\01_health_condition.json` with `SHA256SUMS-r6-controls.txt` | `8a67f618b97b1b16b93b4bea814ac7bdbdbd9cddc47a177c48383a88fb7157a2` |

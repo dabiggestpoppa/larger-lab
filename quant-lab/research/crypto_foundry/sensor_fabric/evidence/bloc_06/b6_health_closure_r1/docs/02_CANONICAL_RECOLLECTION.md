@@ -81,9 +81,45 @@ against both).
 
 ## 6. Execution survived a runner restart
 
-The agent runner restarted while the run was in flight (about 25 minutes in). The
-persistent process was checked rather than assumed: the canonical runner
+The agent runner restarted while the run was in flight (about 25 minutes in). The persistent process was checked rather than assumed: the canonical runner
 (`python …/canonical_runner.py`) and its pytest child were both alive, the stream
 kept growing, and the run completed normally with `interrupted=false`. No step was
 re-run and no artifact was regenerated, which is why the receipts and this document
 agree down to the second.
+
+## 7. Independent R6 closure, re-run at the published tip
+
+The independent R6 package (`1172e8287bdd3f943f644b8a52acf23cf976f4d4`, branch
+`agent/crypto-sensor-fabric-b6-final-r5`) carries an adaptive control library,
+`probes/r6_health_controls.py`, with nine controls `R6-H01`…`R6-H09`. It graded the
+pre-correction surface 4/9 at `7d75db25` and 9/9 at `abddc569`, **without changing
+its expectations** — it detects the surface shape from the signature, which is what
+makes the two measurements comparable.
+
+Re-run unchanged in this mission against a clean detached worktree at
+`fd4f3ed865d4ebb73d52120a18003b2412ee54d7`, head of this branch when the record was
+written (every later commit on the branch is documentation and re-collects
+identically):
+
+| Check | Result |
+| --- | --- |
+| `R6-H01` replay, time and identity consumed | PASS |
+| `R6-H02` semantic `PARTIAL` does not improve health | PASS |
+| `R6-H03` `UNKNOWN` distinguishable and never `HEALTHY` | PASS |
+| `R6-H04` `BLOCKED`/`QUARANTINED` restricted on every axis | PASS |
+| `R6-H05` integrity → semantic → staleness precedence | PASS |
+| `R6-H06` diagnostics still carried | PASS |
+| `R6-H07` strict eligibility, 30/30 cells | PASS |
+| `R6-H08` a healthy row still reads `HEALTHY` | PASS |
+| `R6-H09` no non-passing cell reproduces the baseline | PASS — 0 of 30 |
+| Overall | `condition: CLOSED`, **9 passed, 0 failed**, `cells_identical_to_baseline: 0`, `cells_better_than_baseline: none` |
+| Affected positives, same clean tree | quality subtree **465 passed**; the eight governance surfaces **399 passed**, exit 0 |
+
+Retained: `C:\tmp\b6-r6-health-controls\01_health_condition.json`, SHA-256
+`8a67f618b97b1b16b93b4bea814ac7bdbdbd9cddc47a177c48383a88fb7157a2`.
+
+No new full regression was run for this, and none is required: the anchored run
+`b7-health-closure-r1` owns the tested candidate `abddc569`, and the published tip
+differs from it by documentation only — re-collection at the tip is byte-identical
+(5,954 nodes, `570a2bd3…`, same node list), so the anchored evidence governs the
+tip.

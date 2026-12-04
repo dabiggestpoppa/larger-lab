@@ -14,6 +14,7 @@
 | R5 | The descriptive health surface now carries the same policy in all 30 cells | this package `01_HEALTH_CORRECTION.md`; independent `R5B-03` re-run flips to AGREE |
 | R6 | The final candidate is canonically anchored and independently reconciled | `b6-i16-closure-r5-final`: 5,876/5,865/0/0/11, 17/17 reconciler, 10/10 provenance, 8/8 governance, 76 exact paths |
 | R7 | The health candidate has its own anchored execution | `02_CANONICAL_RECOLLECTION.md` |
+| R8 | The descriptive health surface is independently closed by the R6 adaptive controls | `02_CANONICAL_RECOLLECTION.md` §7: `R6-H01`…`R6-H09` 9/9 at the published tip, re-run unchanged against a clean worktree |
 
 Independent acceptance already exists and is not pending: R5 at
 `1c2cbf10b5df5410f725b99d22ad3a3f2ad0841e`, verdict
@@ -77,3 +78,28 @@ Independent verifier: ______________________  Date: ____________
 No claim of organisational independence (the R5 record labels itself a
 second-agent technical verification). No production merge. No manifest activation.
 No provider approval. No economic composite. No Bloc 7 production implementation.
+
+## 7. Exact operator authorization requirements
+
+Engineering cannot supply any row below, and their absence is a deployment
+precondition rather than an implementation defect. Each is a decision with a named
+scope, not a general permission.
+
+| # | Decision required | Current state | Effect if granted | Tier |
+| --- | --- | --- | --- | --- |
+| O1 | Offline Bloc 7 implementation | `OFFLINE_IMPLEMENTATION_ELIGIBLE` (engineering finding) | permits writing/testing the 25 checkpoints with synthetic fixtures; no live request | A |
+| O2 | Provider authorization and terms acceptance | none recorded | permits contact with a named endpoint set | B |
+| O3 | Rate and storage budgets on the operator's machine | none signed | permits sustained acquisition within stated limits | B |
+| O4 | Real PIT lifecycle evidence | not acquired | permits a real universe snapshot | B |
+| O5 | Real generation admission (`ADMITTED_GENERATION_DIGESTS`) | empty by construction | permits real T1 admission | C |
+| O6 | Approved unit methodology per sensor | not approved | permits normalized-unit semantics per sensor | C |
+| O7 | Replay admission of a real generation | none | permits strict historical claims over admitted rows | D |
+| O8 | Custody authorization for retained raw evidence | none | permits keeping the superseded and raw bytes | D |
+| O9 | Pilot acceptance, then full sweep | not run / forbidden before acceptance | permits `I24`, then `bloc_07/07` §15 sweep | E, F |
+| O10 | Universe decision on SOL / XRP and on the pilot's ETH breadth | proposed only | admits or withholds named assets without inventing coverage | operator |
+
+Two of these deserve emphasis, because they are the ones a plan is tempted to
+assume: **O5** is not an engineering switch (an empty admission set is the correct
+posture), and **O10** is not implied by asset priority. BTC, ETH, SOL and XRP are
+planning priorities in the Bloc 7 package; none of them is a universe admission,
+and no archive-existence evidence is continuous historical coverage.
